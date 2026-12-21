@@ -35,7 +35,7 @@ hash	source	translation	source_encoding
 00D3AFED	 индейский Флейт '@SHIPNAME__FEMALE0'	 индейский флейт '@SHIPNAME__FEMALE0'	cp1251
 00D3C1F9	 голландский Вест-индский торговец '@SHIPNAME__FEMALE0'	" голландский Вест-индийский ""купец"" ""@SHIPNAME__FEMALE0"""	cp1251
 00D798A0	 испанский Большой флейт '@SHIPNAME__FEMALE0'	 Испанский большой флейт '@SHIPNAME__FEMALE0'	cp1251
-00D86A39	The King has ordered me to dispatch an ultimatum to the голландский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в голландский город @CITYNAME0 , что непременно приведет к войне с Испанией.	cp1251
+00D86A39	The King has ordered me to dispatch an ultimatum to the голландский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в голландский город @CITYNAME0, что непременно приведет к войне с Испанией.	cp1251
 00DB7800	" I believe she's французский Большое торговое судно bound for @CITYNAME0', the barmaid whispers.
 "	" Судно под французским флагом типа Большое торговое судно направляется в @CITYNAME0, - шепчет служанка.
 "	cp1251
@@ -47,7 +47,7 @@ hash	source	translation	source_encoding
 "	"Какой корабль мы будем атаковать нашим флагманом
 ""@SHIPNAME0""? (Большой торговый корабль, пушки: @__NUM0/экипаж: 1)
 "	cp1251
-00F0C48F	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME__MALE0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME__MALE0 , что непременно приведет к войне с пиратами.	cp1251
+00F0C48F	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME__MALE0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME__MALE0, что непременно приведет к войне с пиратами.	cp1251
 00F25116	индейский Боевая каноэ headed for @CITYNAME0	Под индейским флагом идет судно типа Боевая каноэ, направляющееся к @CITYNAME0	cp1251
 00F53D43	The King has ordered me to dispatch an offer of peace to the иезуитский city of @CITYNAME__FEMALE0.	Король приказал мне отправить мирное предложение в город иезуитов @CITYNAME__FEMALE0.	cp1251
 01106018	"In fact a juicy поселенческий Военный бриг was seen this morning headed in that direction!
@@ -299,7 +299,7 @@ hash	source	translation	source_encoding
 066B7CD1	@CITYNAME__FEMALE0 is a Процветающая пиратский Поселение.	@CITYNAME__FEMALE0 -- это процветающее пиратское поселение.	cp1251
 066EB8A2	 иезуитский Вест-индский торговец '@SHIPNAME__FEMALE0'	" вест-индийский ""купец"" иезуитов '@SHIPNAME__FEMALE0'"	cp1251
 067EC901	пиратский Шлюп headed for @CITYNAME0	Под пиратским флагом идет судно типа Шлюп, направляющееся к @CITYNAME0	cp1251
-0684A176	The King has ordered me to dispatch an ultimatum to the голландский city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в голландский город @CITYNAME__MALE0 , что непременно приведет к войне с Испанией.	cp1251
+0684A176	The King has ordered me to dispatch an ultimatum to the голландский city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в голландский город @CITYNAME__MALE0, что непременно приведет к войне с Испанией.	cp1251
 068526CC	@CITYNAME0 is a Бедная голландский Поселение.	@CITYNAME0 -- это бедное голландское поселение.	cp1251
 0693F04F	@CITYNAME__FEMALE0 is a Скромная индейский Гавань.	@CITYNAME__FEMALE0 - скромная индейская гавань.	cp1251
 0695BDD8	Процветающая испанский Колония	Процветающая испанская колония	cp1251
@@ -506,7 +506,7 @@ Wealth"	"Показать
 0BAEDFF0	@CITYNAME__MALE0 is a Процветающая французский Порт.	@CITYNAME__MALE0 - процветающий французский порт.	cp1251
 0BC79EBC	@CITYNAME__MALE0 is a Процветающая индейский Колония.	@CITYNAME__MALE0 - процветающая индейская колония.	cp1251
 0BD1328D	 индейский Почтовый корабль '@SHIPNAME__MALE0'	 индейский почтовый баркас '@SHIPNAME__MALE0'	cp1251
-0BD13C9F	The King has ordered me to dispatch an ultimatum to the английский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в английский город @CITYNAME0 , что непременно приведет к войне с Францией.	cp1251
+0BD13C9F	The King has ordered me to dispatch an ultimatum to the английский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в английский город @CITYNAME0, что непременно приведет к войне с Францией.	cp1251
 0BD7F5F5	The поселенческий Крепость of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - поселенческая крепость (население: @__NUM0). 	cp1251
 0BD905D5	@CITYNAME__FEMALE0 is a Процветающая индейский Город.	@CITYNAME__FEMALE0 это процветающий индейский городок.	cp1251
 0C16E56A	" @CITYNAME__FEMALE0 (французский, @__NUM0 leagues away.)
@@ -1083,7 +1083,7 @@ Wealth"	"Показать
 18A9542D	"In fact a juicy французский Военный бриг was seen this morning headed in that direction!
 "	"Вообще-то, лакомая добыча, французский военный бриг, был замечен этим утром и направлялся в ту сторону!
 "	cp1251
-18A95B02	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME__MALE0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME__MALE0 , что непременно приведет к войне с Голландией.	cp1251
+18A95B02	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME__MALE0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME__MALE0, что непременно приведет к войне с Голландией.	cp1251
 18ABF6E2	Press <X> to attack пиратский Большой фрегат	Нажмите <X>, чтобы атаковать пиратский большой фрегат.	cp1251
 18C6DA55	"As this map will show, the nearest enemy city is the французский city of @CITYNAME0, which lies a long distance to the Юго-запад.
 "	"Как ясно из этой карты, ближайший вражеский город это французский порт @CITYNAME0, который расположен на большом расстоянии к юго-западу.
@@ -1304,7 +1304,7 @@ Wealth"	"Показать
 1DF89D8A	The иезуитский Крепость of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - иезуитская крепость (население: @__NUM0). 	cp1251
 1E05F534	 английский Быстрый галеон '@SHIPNAME__FEMALE0'	 английский быстрый галеон '@SHIPNAME__FEMALE0'	cp1251
 1E0A62F5	'We're bound for @CITYNAME__FEMALE0.' (английский Колония)	'Мы держим курс на @CITYNAME__FEMALE0.' (английская колония)	cp1251
-1E0B503C	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME__FEMALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум во французский город @CITYNAME__FEMALE0 , что непременно приведет к войне с Францией.	cp1251
+1E0B503C	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME__FEMALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум во французский город @CITYNAME__FEMALE0, что непременно приведет к войне с Францией.	cp1251
 1E15A670	 индейский Королевский галеон '@SHIPNAME__FEMALE0'	 индейский королевский галеон '@SHIPNAME__FEMALE0'	cp1251
 1E2065DD	"As this map will show, the nearest enemy city is the иезуитский city of @CITYNAME__MALE0, which lies a short distance to the Юг.
 "	"Как ясно из этой карты, ближайший вражеский город это иезуитский порт @CITYNAME__MALE0, который расположен недалеко на юге.
@@ -1458,7 +1458,7 @@ Wealth"	"Показать
 "	cp1251
 210A0799	@CITYNAME__MALE0 is a Процветающая английский Миссия.	@CITYNAME__MALE0 - процветающая английская миссия.	cp1251
 212853F6	'We're bound for @CITYNAME__MALE0.' (голландский Колония)	'Мы держим курс на @CITYNAME__MALE0.' (голландская колония)	cp1251
-212A9248	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME0 , что непременно приведет к войне с Францией.	cp1251
+212A9248	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME0, что непременно приведет к войне с Францией.	cp1251
 212D1A37	"I trust you will tend to the Военный бриг '@SHIPNAME__FEMALE0' which is delivering a peace treaty to @CITYNAME__FEMALE1.
 "	"Я доверяю вам заботу о военном бриге ""@SHIPNAME__FEMALE0"", который повезет мирный договор в город @CITYNAME__FEMALE1.
 "	cp1251
@@ -2028,7 +2028,7 @@ Wealth"	"Показать
 "	"Как ясно из этой карты, ближайшим вражеским городом является город иезуитов @CITYNAME__MALE0, расположенный на небольшом расстоянии к западу отсюда.
 "	cp1251
 2BF58822	 иезуитский Королевский галеон '@SHIPNAME0'	" иезуитский королевский галеон ""@SHIPNAME0"""	cp1251
-2BF65B3F	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум во французский город @CITYNAME__MALE0 , что непременно приведет к войне с Испанией.	cp1251
+2BF65B3F	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум во французский город @CITYNAME__MALE0, что непременно приведет к войне с Испанией.	cp1251
 2BF8A440	"I trust you will tend to the Большой фрегат '@SHIPNAME__FEMALE0' which is delivering a peace treaty to @CITYNAME__MALE1.
 "	"Я доверяю вам управление большим фрегатом '@SHIPNAME__FEMALE0', который должен доставить мирный договор в город @CITYNAME__MALE1.
 "	cp1251
@@ -2515,7 +2515,7 @@ Wealth"	"Показать
 "	" Судно под испанским флагом типа Военный шлюп направляется в @CITYNAME0, - шепчет служанка.
 "	cp1251
 35B2BAB2	The индейский Поселение of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - индейское поселение (население: @__NUM0). 	cp1251
-35B40AF0	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME__FEMALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME__FEMALE0 , что непременно приведет к войне с Францией.	cp1251
+35B40AF0	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME__FEMALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME__FEMALE0, что непременно приведет к войне с Францией.	cp1251
 35BA589C	"I am about to send the Brig '@SHIPNAME__MALE0' to blockade @CITYNAME__MALE1. Perhaps you would like to tag along and pluck a few французский prizes!
 "	"Я собираюсь направить бриг '@SHIPNAME__MALE0', чтобы блокировать город @CITYNAME__MALE1. Возможно вы захотите отправиться туда же и захватить сокровища французов!
 "	cp1251
@@ -3615,7 +3615,7 @@ Wealth"	"Показать
 4D27FDEB	The King has ordered me to dispatch an ultimatum to the индейский city of @CITYNAME__MALE0 which will surely lead to war with Англия.	Король приказал мне направить ультиматум в индейский город @CITYNAME__MALE0, что, безусловно, приведет к войне с Англией.	cp1251
 4D2A3046	@CITYNAME__FEMALE0 is a Бедная поселенческий Крепость.	@CITYNAME__FEMALE0 - бедная поселенческая крепость.	cp1251
 4D375E12	французский Торговый галеон '@SHIPNAME__MALE0'	Французский торговый галеон '@SHIPNAME__MALE0'	cp1251
-4D37E78A	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME__MALE0 , что непременно приведет к войне с Испанией.	cp1251
+4D37E78A	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME__MALE0, что непременно приведет к войне с Испанией.	cp1251
 4D43F281	" I believe she's английский Бригантина bound for @CITYNAME0', the barmaid whispers.
 "	" Судно под английским флагом типа Бригантина направляется в @CITYNAME0, - шепчет служанка.
 "	cp1251
@@ -4048,7 +4048,7 @@ Wealth"	"Показать
 "	"Как ясно из этой карты, ближайший вражеский город это английский порт @CITYNAME__FEMALE0, который расположен на большом расстоянии на северо-западе.
 "	cp1251
 56B5FB03	 поселенческий Бригантина '@SHIPNAME__FEMALE0'	 бригантина поселения '@SHIPNAME__FEMALE0'	cp1251
-56C62432	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME0 , что непременно приведет к войне с пиратами.	cp1251
+56C62432	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME0, что непременно приведет к войне с пиратами.	cp1251
 56CE6B1D	индейский Вест-индский торговец '@SHIPNAME__MALE0'	"Индейский вест-индийский ""купец"" '@SHIPNAME__MALE0'"	cp1251
 56CFAF8C	голландский Пинас '@SHIPNAME0'	Голландский пинас '@SHIPNAME0'	cp1251
 56E13BE9	Press keypad '5' to attack пиратский Боевой галеон	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать пиратский боевой галеон.	cp1251
@@ -4127,7 +4127,7 @@ Wealth"	"Показать
 58E80449	 индейский Военный шлюп '@SHIPNAME0'	 индейский боевой шлюп '@SHIPNAME0'	cp1251
 58F25B06	 испанский Почтовый корабль '@SHIPNAME__FEMALE0'	 испанский почтовый баркас '@SHIPNAME__FEMALE0'	cp1251
 5913E343	@CITYNAME__FEMALE0 is a Процветающая французский Торговый пост.	@CITYNAME__FEMALE0 -- это процветающая французская фактория.	cp1251
-59176345	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME__MALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME__MALE0 , что непременно приведет к войне с Францией.	cp1251
+59176345	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME__MALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в испанский город @CITYNAME__MALE0, что непременно приведет к войне с Францией.	cp1251
 5922107D	@CITYNAME__FEMALE0 is a Бедная английский Форпост.	@CITYNAME__FEMALE0 - бедный английский аванпост.	cp1251
 592D1B6A	@CITYNAME0 is a Богатая поселенческий Столица.	@CITYNAME0 - богатая поселенческая столица.	cp1251
 593D989B	@CITYNAME__MALE0 is a Бедная испанский Форпост.	@CITYNAME__MALE0 - бедный испанский аванпост.	cp1251
@@ -5921,7 +5921,7 @@ Wealth"	"Показать
 7D93D552	@CITYNAME0 is a Скромная пиратский Торговый пост.	@CITYNAME0 это скромная пиратская фактория.	cp1251
 7D947A79	The пиратский Поселение of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - пиратское поселение (население: @__NUM0). 	cp1251
 7D95C161	голландский Миссия	Голландская миссия	cp1251
-7DA032DC	The King has ordered me to dispatch an ultimatum to the английский city of @CITYNAME__MALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в английский город @CITYNAME__MALE0 , что непременно приведет к войне с Францией.	cp1251
+7DA032DC	The King has ordered me to dispatch an ultimatum to the английский city of @CITYNAME__MALE0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум в английский город @CITYNAME__MALE0, что непременно приведет к войне с Францией.	cp1251
 7DB7D5D2	@CITYNAME0 is a Бедная французский Столица.	@CITYNAME0 - бедная французская столица.	cp1251
 7DB932FC	@CITYNAME0 is a Процветающая английский Миссия.	@CITYNAME0 - процветающая английская миссия.	cp1251
 7DC04A72	"As this map will show, the nearest enemy city is the индейский city of @CITYNAME0, which lies a long distance to the Север.
@@ -6003,7 +6003,7 @@ Wealth"	"Показать
 7EE04DD9	французский Деревня	Французская деревня	cp1251
 7EE75017	The английский Миссия of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - английская миссия (население: @__NUM0). 	cp1251
 7F1B3899	The поселенческий Торговый пост of @CITYNAME0 (pop. @__NUM0). 	@CITYNAME0 - поселенческий торговый пост (население: @__NUM0). 	cp1251
-7F1C1585	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME__FEMALE0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME__FEMALE0 , что непременно приведет к войне с Голландией.	cp1251
+7F1C1585	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME__FEMALE0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в пиратский город @CITYNAME__FEMALE0, что непременно приведет к войне с Голландией.	cp1251
 7F1C2B71	'We're bound for @CITYNAME0.' (голландский Поселение)	'Мы держим курс на @CITYNAME0.' (голландское поселение)	cp1251
 7F51E6BC	 пиратский Королевский шлюп '@SHIPNAME0'	" пиратский королевский шлюп ""@SHIPNAME0"""	cp1251
 7F547848	Скромная поселенческий Порт	скромный поселенческий порт	cp1251
@@ -6548,7 +6548,7 @@ Wealth"	"Показать
 8AD0D286	испанский Флагманский галеон '@SHIPNAME__MALE0'	Испанский флагманский галеон '@SHIPNAME__MALE0'	cp1251
 8AD66876	The пиратский Столица of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - пиратская столица (население: @__NUM0). 	cp1251
 8ADCA0F1	 пиратский Торговое судно '@SHIPNAME0'	 пиратский торговый корабль '@SHIPNAME0'	cp1251
-8AE74B94	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум во французский город @CITYNAME0 , что непременно приведет к войне с Францией.	cp1251
+8AE74B94	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME0 which will surely lead to war with Франция.	Король приказал мне доставить ультиматум во французский город @CITYNAME0, что непременно приведет к войне с Францией.	cp1251
 8AE89631	"Майор @PCNAME__MALE0, your deeds have not gone unnoticed at court. Would you swear your allegiance to the пиратский crown?
  I would be honored.
  Perhaps another time.
@@ -9696,7 +9696,7 @@ D2344FAD	"As this map will show, the nearest enemy city is the пиратски�
 "	"Как ясно из этой карты, ближайшим вражеским городом является пиратский город @CITYNAME0, расположенный на большом расстоянии к юго-западу отсюда.
 "	cp1251
 D23D8296	The голландский Крепость of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - голландская крепость (население: @__NUM0). 	cp1251
-D2422DC5	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME0 , что непременно приведет к войне с Голландией.	cp1251
+D2422DC5	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME0 which will surely lead to war with Голландия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME0, что непременно приведет к войне с Голландией.	cp1251
 D248F40C	Press keypad '5' to attack индейский Бригантина	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать индейская бригантина.	cp1251
 D26225BF	"In fact a juicy индейский Барк was seen this morning headed in that direction!
 "	"Кстати, неплохой индейский барк видели сегодня утром, и направлялся он как раз в ту сторону!
@@ -10650,7 +10650,7 @@ E6C81DB2	"I trust you will tend to the Флагманский галеон '@SHI
 "	"Я доверяю вам управление флагманским галеоном '@SHIPNAME__MALE0', который должен доставить мирный договор в город @CITYNAME__FEMALE1.
 "	cp1251
 E6C923E2	иезуитский: Барон (@__NUM0/1)	Иезуиты: Барон (@__NUM0/1)	cp1251
-E6D8C142	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум во французский город @CITYNAME0 , что непременно приведет к войне с Испанией.	cp1251
+E6D8C142	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум во французский город @CITYNAME0, что непременно приведет к войне с Испанией.	cp1251
 E70F66C0	 иезуитский Военный шлюп '@SHIPNAME__MALE0'	" иезуитский боевой шлюп ""@SHIPNAME__MALE0"""	cp1251
 E710F5CD	голландский: Капитан (@__NUM0/1)	Голландия: Капитан (@__NUM0/1)	cp1251
 E7199478	Press keypad '5' to attack пиратский Прибрежная барка	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать пиратская прибрежная барка.	cp1251
@@ -10671,7 +10671,7 @@ E755DEC2	" @CITYNAME__FEMALE0 (пиратский, @__NUM0 leagues away.)
 E76413BB	"As this map will show, the nearest enemy city is the испанский city of @CITYNAME__MALE0, which lies a short distance to the Восток.
 "	"Как ясно из этой карты, ближайшим вражеским городом является испанский город @CITYNAME__MALE0, расположенный на небольшом расстоянии к востоку отсюда.
 "	cp1251
-E765B14D	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME0 , что непременно приведет к войне с Испанией.	cp1251
+E765B14D	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME0, что непременно приведет к войне с Испанией.	cp1251
 E76F9C82	The испанский Порт of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - испанский порт (население: @__NUM0). 	cp1251
 E77ACBC2	Бедная иезуитский Порт	бедный иезуитский порт	cp1251
 E7833C52	"I trust you will tend to the Пинас '@SHIPNAME__FEMALE0' which is delivering a peace treaty to @CITYNAME__MALE1.
@@ -10961,7 +10961,7 @@ EE1A64DC	"I trust you will tend to the Барк '@SHIPNAME__FEMALE0' which is de
 EE1B73A3	английский Боевой галеон '@SHIPNAME__MALE0'	Английский боевой галеон '@SHIPNAME__MALE0'	cp1251
 EE1D825F	@CITYNAME__FEMALE0 is a Богатая пиратский Столица.	@CITYNAME__FEMALE0 - богатая пиратская столица.	cp1251
 EE2FDF2C	Press keypad '5' to attack пиратский Фрегат	"Нажмите ""5"" на цифровой панели, чтобы атаковать пиратский фрегат"	cp1251
-EE3515E5	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME__MALE0 which will surely lead to war with Англия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME__MALE0 , что непременно приведет к войне с Англией.	cp1251
+EE3515E5	The King has ordered me to dispatch an ultimatum to the иезуитский city of @CITYNAME__MALE0 which will surely lead to war with Англия.	Король приказал мне доставить ультиматум в иезуитский город @CITYNAME__MALE0, что непременно приведет к войне с Англией.	cp1251
 EE43C669	"Hide
 Romance"	"Скрыть
 романтику"	cp1252
@@ -11730,7 +11730,7 @@ FDB15E8E	"Which ship shall we attack with our flagship
 "	"Какой корабль атаковать флагманом?
 '@SHIPNAME0'? (ост-индский торговец, @__NUM0 орудий/1 человек)
 "	cp1251
-FDBB7FED	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME__FEMALE0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME__FEMALE0 , что непременно приведет к войне с пиратами.	cp1251
+FDBB7FED	The King has ordered me to dispatch an ultimatum to the поселенческий city of @CITYNAME__FEMALE0 which will surely lead to war with Пираты.	Король приказал мне доставить ультиматум в поселенческий город @CITYNAME__FEMALE0, что непременно приведет к войне с пиратами.	cp1251
 FDBB9D97	"In fact a juicy французский Торговое судно was seen this morning headed in that direction!
 "	"Кстати, неплохой французский торговый корабль видели сегодня утром, и направлялся он как раз в ту сторону!
 "	cp1251
