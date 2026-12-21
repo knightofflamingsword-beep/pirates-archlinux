@@ -75,7 +75,7 @@ text.ini	ITEM:3	Goods	Товары
 text.ini	ITEM:4	Spice	Пряности
 text.ini	ITEM:5	Sugar	Сахар
 text.ini	ITEM:6	Cannon	Пушки
-text.ini	SHIPTYPE:0	War Canoe	Боевая каноэ
+text.ini	SHIPTYPE:0	War Canoe	Боевое каноэ
 text.ini	SHIPTYPE:1	Sloop	Шлюп
 text.ini	SHIPTYPE:2	Brigantine	Бригантина
 text.ini	SHIPTYPE:3	Coastal Barque	Прибрежная барка
