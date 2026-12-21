@@ -35,7 +35,7 @@ The columns are:
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
-contains 18,386 unique translations.
+contains 18,397 unique translations.
 
 Validate edits from the project root with:
 
