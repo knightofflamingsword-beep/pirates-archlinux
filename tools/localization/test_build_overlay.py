@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_overlay import apply_text_ini, apply_timed_text, build_overlay, encode_runtime_text
+from build_overlay import apply_text_ini, apply_timed_text, build_overlay, decode_source, encode_runtime_text
 
 
 class OverlayBuilderTests(unittest.TestCase):
