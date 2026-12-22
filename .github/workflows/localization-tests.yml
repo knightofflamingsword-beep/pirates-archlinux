@@ -63,11 +63,11 @@ jobs:
     container:
       image: archlinux:latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
       - name: Install Arch Linux build dependencies
         run: |
           pacman -Sy --noconfirm archlinux-keyring
           pacman -Syu --noconfirm --needed base-devel clang cmake ffmpeg flex bison git glslang ninja pkgconf python sdl3 spirv-headers vulkan-headers vulkan-icd-loader wine perl-json meson autoconf automake libtool
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Build native Arch Linux executable
         run: ./build.sh
