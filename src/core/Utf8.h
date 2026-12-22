@@ -107,6 +107,37 @@ inline bool Validate(const char* data, size_t length) {
     return true;
 }
 
+// Counts Unicode scalar values. Malformed bytes are counted individually so callers can still move through
+// damaged text without getting stuck.
+inline int Count(const char* data, size_t length) {
+    if (data == NULL) return 0;
+    size_t offset = 0;
+    int count = 0;
+    while (offset < length) {
+        size_t next = offset;
+        uint32_t codePoint = 0;
+        if (!DecodeNext(data, length, &next, &codePoint)) next = offset + 1;
+        offset = next;
+        ++count;
+    }
+    return count;
+}
+
+// Returns the byte offset at the start of the Unicode scalar at index; the end offset when index is past the end.
+inline size_t ByteOffset(const char* data, size_t length, int index) {
+    if (data == NULL || index <= 0) return 0;
+    size_t offset = 0;
+    int count = 0;
+    while (offset < length && count < index) {
+        size_t next = offset;
+        uint32_t codePoint = 0;
+        if (!DecodeNext(data, length, &next, &codePoint)) next = offset + 1;
+        offset = next;
+        ++count;
+    }
+    return offset;
+}
+
 }  // namespace Utf8
 
 #endif  // CORE_UTF8_H
