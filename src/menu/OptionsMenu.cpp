@@ -1377,7 +1377,7 @@ static void RunKeyboardControlsPage()
             : "Up / Down: Select    Left / Right: Context    Enter: Change    Escape: Back";
         DrawHudText(NULL, footer, g_hudWidth / 2, g_hudHeight - 55, 75, 0xffffffff,
                     HUD_ALIGN_CENTRED, -1, 0);
-        if (status[0] != '\\0') {
+        if (status[0] != '\0') {
             DrawHudText(NULL, status, g_hudWidth / 2, g_hudHeight - 82, 75, 0xffff8080,
                         HUD_ALIGN_CENTRED, -1, 0);
         }
@@ -1388,7 +1388,7 @@ static void RunKeyboardControlsPage()
         if (capturing) {
             if (key == INPUT_KEY_VIRTUAL + VK_ESCAPE) {
                 capturing = false;
-                status[0] = '\\0';
+                status[0] = '\0';
                 continue;
             }
             if (key < 32 || key > 126) continue;
@@ -1397,7 +1397,7 @@ static void RunKeyboardControlsPage()
                 strcpy(replacement, "Space");
             } else {
                 replacement[0] = (char)key;
-                replacement[1] = '\\0';
+                replacement[1] = '\0';
             }
             bool conflict = false;
             int current = 0;
@@ -1435,10 +1435,10 @@ static void RunKeyboardControlsPage()
             }
             selected = 0;
             scroll = 0;
-            status[0] = '\\0';
-        } else if (key == '\\r' || key == ' ') {
+            status[0] = '\0';
+        } else if (key == '\r' || key == ' ') {
             capturing = true;
-            status[0] = '\\0';
+            status[0] = '\0';
         }
     }
     FlushInput();
