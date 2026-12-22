@@ -6,7 +6,7 @@ from pathlib import Path
 from validate_string_catalog import (
     parse_hash,
     read_bitmap_font_glyphs,
-    source_hash,
+    source_hash_bytes,
     validate_catalogue,
     validate_font_coverage,
     validate_runtime_text_ini,
@@ -14,7 +14,7 @@ from validate_string_catalog import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOGUE_HEADER = ("hash", "source", "translation", "source_encoding")
+CATALOGUE_HEADER = ("hash", "source", "translation", "hash_offset")
 MAIN_MENU_SOURCE = (
     "\n Play Sid Meier's Pirates!\n"
     " Load A Game\n"
@@ -36,15 +36,19 @@ MAIN_MENU_TRANSLATION = (
 
 
 def write_catalogue(path: Path, rows: list[dict[str, str]]) -> None:
+    byte_data = bytearray()
+    stored_rows = []
+    for original in rows:
+        row = dict(original)
+        encoded = bytes.fromhex(row.pop("_hash_bytes", ""))
+        row["hash_offset"] = str(len(byte_data)) if row["source"] else ""
+        byte_data.extend(encoded)
+        stored_rows.append(row)
     with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(
-            stream,
-            fieldnames=CATALOGUE_HEADER,
-            delimiter="\t",
-            lineterminator="\n",
-        )
+        writer = csv.DictWriter(stream, fieldnames=CATALOGUE_HEADER, delimiter="\t", lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(stored_rows)
+    path.with_name(f"{path.stem}.hashes.bin").write_bytes(byte_data)
 
 
 def write_font(path: Path, glyphs: set[int]) -> None:
@@ -56,20 +60,24 @@ def write_font(path: Path, glyphs: set[int]) -> None:
 def make_row(
     source: str = "",
     translation: str = "Перевод",
-    encoding: str = "cp1252",
+    hash_bytes: str | None = None,
 ) -> dict[str, str]:
+    if source and hash_bytes is None:
+        hash_bytes = source.encode("ascii").hex().upper()
+    hash_bytes = hash_bytes or ""
     return {
-        "hash": f"{source_hash(source, encoding):08X}" if source else "00000001",
+        "hash": f"{source_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
         "source": source,
         "translation": translation,
-        "source_encoding": encoding if source else "",
+        "hash_offset": "",
+        "_hash_bytes": hash_bytes,
     }
 
 
 class StringCatalogueValidatorTests(unittest.TestCase):
-    def test_hash_matches_runtime_signed_byte_algorithm_for_cp1252_and_cp1251(self):
-        self.assertEqual(source_hash("Café", "cp1252"), 0x00266713)
-        self.assertEqual(source_hash("Привет", "cp1251"), 0x8C8404E0)
+    def test_hash_matches_stored_original_bytes_without_code_pages(self):
+        self.assertEqual(source_hash_bytes(bytes.fromhex("436166E9")), 0x00266713)
+        self.assertEqual(source_hash_bytes(bytes.fromhex("CFF0E8E2E5F2")), 0x8C8404E0)
 
     def test_parse_hash_accepts_plain_and_prefixed_hex_values(self):
         self.assertEqual(parse_hash("9E7D3959", 1), 0x9E7D3959)
@@ -203,7 +211,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
         translation = "Первая строка\nВторая строка"
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
-            write_catalogue(catalogue, [make_row(source, translation, "ascii")])
+            write_catalogue(catalogue, [make_row(source, translation)])
             self.assertEqual(validate_catalogue(catalogue), 1)
 
     def test_current_main_menu_block_has_a_real_russian_translation(self):
@@ -218,8 +226,10 @@ class StringCatalogueValidatorTests(unittest.TestCase):
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0]["source"], MAIN_MENU_SOURCE)
         self.assertEqual(matches[0]["translation"], MAIN_MENU_TRANSLATION)
+        hash_data = catalogue.with_name("strings.hashes.bin").read_bytes()
+        offset = int(matches[0]["hash_offset"])
         self.assertEqual(
-            source_hash(matches[0]["source"], matches[0]["source_encoding"]),
+            source_hash_bytes(hash_data[offset:offset + len(matches[0]["source"])]),
             0x9E7D3959,
         )
 

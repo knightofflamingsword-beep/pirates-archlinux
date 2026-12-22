@@ -101,7 +101,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
         )
 
     def test_catalogue_headers_and_record_shapes_are_stable(self):
-        expected = ["hash", "source", "translation", "source_encoding"]
+        expected = ["hash", "source", "translation", "hash_offset"]
         for path in (STRINGS, DYNAMIC):
             with self.subTest(catalogue=path.name):
                 with path.open("r", encoding="utf-8-sig", newline="") as stream:

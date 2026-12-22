@@ -7,33 +7,45 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_string_catalog import source_hash, validate_catalogue
+from validate_string_catalog import source_hash_bytes, validate_catalogue
 
 
-HEADER = ("hash", "source", "translation", "source_encoding")
+HEADER = ("hash", "source", "translation", "hash_offset")
 
 
 def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False) -> None:
+    byte_data = bytearray()
+    stored_rows = []
+    for original in rows:
+        entry = dict(original)
+        encoded = bytes.fromhex(entry.pop("_hash_bytes", ""))
+        entry["hash_offset"] = str(len(byte_data)) if entry["source"] else ""
+        byte_data.extend(encoded)
+        stored_rows.append(entry)
     with path.open("w", encoding="utf-8-sig" if bom else "utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=HEADER, delimiter="\t", lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(stored_rows)
+    path.with_name(f"{path.stem}.hashes.bin").write_bytes(byte_data)
 
 
-def row(source: str = "", translation: str = "Перевод", encoding: str = "") -> dict[str, str]:
+def row(source: str = "", translation: str = "Перевод", hash_bytes: str = "") -> dict[str, str]:
+    if source and not hash_bytes:
+        hash_bytes = source.encode("ascii").hex().upper()
     return {
-        "hash": f"{source_hash(source, encoding or 'cp1252'):08X}" if source else "00000001",
+        "hash": f"{source_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
         "source": source,
         "translation": translation,
-        "source_encoding": encoding,
+        "hash_offset": "",
+        "_hash_bytes": hash_bytes,
     }
 
 
 class StringCatalogueValidatorTests(unittest.TestCase):
-    def test_accepts_utf8_bom_and_cp1252_source_hash(self):
+    def test_accepts_utf8_bom_and_stored_source_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
-            write_catalogue(catalogue, [row("Café", "Кафе", "cp1252")], bom=True)
+            write_catalogue(catalogue, [row("Café", "Кафе", "436166E9")], bom=True)
 
             self.assertEqual(validate_catalogue(catalogue), 1)
 

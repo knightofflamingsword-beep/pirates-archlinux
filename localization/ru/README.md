@@ -31,9 +31,9 @@ The columns are:
 - `hash`: the original 32-bit game hash in hexadecimal.
 - `source`: the original phrase when it is known; blank for imported 1C entries that only preserve a hash.
 - `translation`: the Russian translation, edited as normal UTF-8 text.
-- `source_encoding`: temporary migration metadata used by the offline catalogue validator to reproduce historical
-  source-byte hashes. It is not used by the game runtime; this field and its legacy-encoding implementation are
-  scheduled for replacement with explicit stored hash bytes so the catalogue no longer depends on code pages.
+- `hash_offset`: byte offset into the adjacent `strings.hashes.bin` or `strings-dynamic.hashes.bin` file containing
+  the exact original source bytes used for the historical ID. The validator hashes these bytes directly without
+  decoding or encoding source text.
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
