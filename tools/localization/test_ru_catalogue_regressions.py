@@ -83,7 +83,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
 
     def test_validator_accepts_both_runtime_catalogues(self):
         # Also checks source hashes, duplicate hashes across both files,
-        # unsupported bitmap-font glyphs and CP1251 encodability.
+        # unsupported Unicode bitmap-font glyphs.
         self.assertGreater(validate_catalogue(STRINGS), 18_397)
 
     def test_tavern_war_status_template_is_translated(self):
@@ -191,7 +191,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
     def test_all_placeholders_reference_declared_text_ini_groups(self):
         declared_types = {}
         current_group = None
-        for line in TEXT_INI.read_text(encoding="cp1251").splitlines():
+        for line in TEXT_INI.read_text(encoding="utf-8").splitlines():
             section = re.match(r"^\s*\[([A-Za-z0-9_]+)\]\s*$", line)
             if section:
                 current_group = section.group(1).upper()
