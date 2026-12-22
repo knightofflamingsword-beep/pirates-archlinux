@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a CP1251 loose-file localization overlay from a UTF-8 translation catalogue."""
+"""Build a UTF-8 loose-file localization overlay from a UTF-8 translation catalogue."""
 
 from __future__ import annotations
 
@@ -44,24 +44,17 @@ def read_catalogue(path: Path) -> dict[str, dict[str, tuple[str, str]]]:
 
 
 def decode_source(path: Path) -> str:
-    """Read GOG text: UTF-8 BOM files as UTF-8, otherwise Windows-1252."""
+    """Read extracted source text as UTF-8, accepting an optional UTF-8 BOM."""
     data = path.read_bytes()
     if data.startswith(b"\xef\xbb\xbf"):
         return data.decode("utf-8-sig")
-    try:
-        return data.decode("utf-8")
-    except UnicodeDecodeError:
-        return data.decode("cp1252")
+    return data.decode("utf-8")
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
     # The supplied 1C bitmap fonts do not include separate Ё/ё glyphs.
     text = text.replace("Ё", "Е").replace("ё", "е")
-    try:
-        return text.encode("cp1251")
-    except UnicodeEncodeError as error:
-        bad = text[error.start:error.end]
-        raise ValueError(f"{resource}: character {bad!r} cannot be represented in CP1251") from error
+    return text.encode("utf-8")
 
 
 def apply_text_ini(source_text: str, translations: dict[str, tuple[str, str]]) -> tuple[str, set[str]]:
@@ -176,7 +169,7 @@ def main() -> int:
         parser.error(str(error))
     for path in written:
         print(path)
-    print(f"Built {len(written)} localized resources in CP1251.")
+    print(f"Built {len(written)} localized resources in UTF-8.")
     return 0
 
 

@@ -3,6 +3,7 @@
  */
 #include <pthread.h>
 #include <stdarg.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -123,52 +124,103 @@ void *d3dx_port_recalloc(void *block, size_t old_count, size_t count, size_t siz
     return ret;
 }
 
-/* ---- code pages ----
- * Only ever used on file names and on short messages. The "ANSI code page" is taken to be Latin-1:
- * every byte maps to the code unit of the same value and back, so a file name survives the
- * A -> W -> A round trip that the *FromFileA functions make, whatever its encoding really is. */
+/* ---- UTF-8 / UTF-16 conversion ---- */
+
+static int utf8_decode_one(const unsigned char *src, int remaining, uint32_t *codepoint, int *consumed)
+{
+    unsigned char a, b, c, d;
+    *consumed = 1;
+    if (remaining <= 0) return 0;
+    a = src[0];
+    if (a < 0x80) { *codepoint = a; return 1; }
+    if (a >= 0xC2 && a <= 0xDF && remaining >= 2)
+    {
+        b = src[1];
+        if ((b & 0xC0) == 0x80) { *codepoint = ((uint32_t)(a & 0x1F) << 6) | (b & 0x3F); *consumed = 2; return 1; }
+    }
+    else if (a >= 0xE0 && a <= 0xEF && remaining >= 3)
+    {
+        b = src[1]; c = src[2];
+        if ((b & 0xC0) == 0x80 && (c & 0xC0) == 0x80 && !(a == 0xE0 && b < 0xA0) && !(a == 0xED && b >= 0xA0))
+        { *codepoint = ((uint32_t)(a & 0x0F) << 12) | ((uint32_t)(b & 0x3F) << 6) | (c & 0x3F); *consumed = 3; return 1; }
+    }
+    else if (a >= 0xF0 && a <= 0xF4 && remaining >= 4)
+    {
+        b = src[1]; c = src[2]; d = src[3];
+        if ((b & 0xC0) == 0x80 && (c & 0xC0) == 0x80 && (d & 0xC0) == 0x80 && !(a == 0xF0 && b < 0x90) && !(a == 0xF4 && b > 0x8F))
+        { *codepoint = ((uint32_t)(a & 0x07) << 18) | ((uint32_t)(b & 0x3F) << 12) | ((uint32_t)(c & 0x3F) << 6) | (d & 0x3F); *consumed = 4; return 1; }
+    }
+    *codepoint = 0xFFFD;
+    return 0;
+}
+
+static int utf8_to_utf16(const char *src, int length, WCHAR *dst, int capacity, DWORD flags)
+{
+    int input = 0, output = 0;
+    while (input < length)
+    {
+        uint32_t cp; int consumed, count;
+        if (!utf8_decode_one((const unsigned char *)src + input, length - input, &cp, &consumed) && (flags & MB_ERR_INVALID_CHARS)) return 0;
+        count = cp > 0xFFFF ? 2 : 1;
+        if (dst && output + count > capacity) return 0;
+        if (dst)
+        {
+            if (count == 1) dst[output] = (WCHAR)cp;
+            else { cp -= 0x10000; dst[output] = (WCHAR)(0xD800 | (cp >> 10)); dst[output + 1] = (WCHAR)(0xDC00 | (cp & 0x3FF)); }
+        }
+        output += count; input += consumed;
+    }
+    return output;
+}
+
+static int utf8_encode_one(uint32_t cp, char *out)
+{
+    if (cp <= 0x7F) { out[0] = (char)cp; return 1; }
+    if (cp <= 0x7FF) { out[0] = (char)(0xC0 | (cp >> 6)); out[1] = (char)(0x80 | (cp & 0x3F)); return 2; }
+    if (cp > 0x10FFFF || (cp >= 0xD800 && cp <= 0xDFFF)) cp = 0xFFFD;
+    if (cp <= 0xFFFF) { out[0] = (char)(0xE0 | (cp >> 12)); out[1] = (char)(0x80 | ((cp >> 6) & 0x3F)); out[2] = (char)(0x80 | (cp & 0x3F)); return 3; }
+    out[0] = (char)(0xF0 | (cp >> 18)); out[1] = (char)(0x80 | ((cp >> 12) & 0x3F)); out[2] = (char)(0x80 | ((cp >> 6) & 0x3F)); out[3] = (char)(0x80 | (cp & 0x3F)); return 4;
+}
+
+static int utf16_to_utf8(const WCHAR *src, int length, char *dst, int capacity, DWORD flags)
+{
+    int input = 0, output = 0;
+    while (input < length)
+    {
+        uint32_t cp = src[input++]; char bytes[4]; int count, i;
+        if (cp >= 0xD800 && cp <= 0xDBFF)
+        {
+            if (input < length && src[input] >= 0xDC00 && src[input] <= 0xDFFF) cp = 0x10000 + ((cp - 0xD800) << 10) + (src[input++] - 0xDC00);
+            else if (flags & WC_ERR_INVALID_CHARS) return 0;
+            else cp = 0xFFFD;
+        }
+        else if (cp >= 0xDC00 && cp <= 0xDFFF) { if (flags & WC_ERR_INVALID_CHARS) return 0; cp = 0xFFFD; }
+        count = utf8_encode_one(cp, bytes);
+        if (dst && output + count > capacity) return 0;
+        if (dst) for (i = 0; i < count; ++i) dst[output + i] = bytes[i];
+        output += count;
+    }
+    return output;
+}
 
 int WINAPI MultiByteToWideChar(UINT codepage, DWORD flags, const char *src, int srclen, WCHAR *dst, int dstlen)
 {
-    int i;
-
-    (void)codepage; (void)flags;
-    if (!src)
-        return 0;
-    if (srclen < 0)
-        srclen = strlen(src) + 1;
-    if (!dstlen)
-        return srclen;
-    if (!dst || dstlen < srclen)
-        return 0;
-    for (i = 0; i < srclen; ++i)
-        dst[i] = (unsigned char)src[i];
-    return srclen;
+    (void)codepage;
+    if (!src || dstlen < 0 || (!dst && dstlen != 0)) return 0;
+    if (srclen < 0) srclen = strlen(src) + 1;
+    if (srclen <= 0) return 0;
+    return utf8_to_utf16(src, srclen, dst, dstlen, flags);
 }
 
 int WINAPI WideCharToMultiByte(UINT codepage, DWORD flags, const WCHAR *src, int srclen, char *dst, int dstlen,
         const char *default_char, BOOL *used_default)
 {
-    int i;
-
-    (void)codepage; (void)flags; (void)default_char;
-    if (used_default)
-        *used_default = FALSE;
-    if (!src)
-        return 0;
-    if (srclen < 0)
-    {
-        for (srclen = 0; src[srclen]; ++srclen)
-            ;
-        ++srclen;
-    }
-    if (!dstlen)
-        return srclen;
-    if (!dst || dstlen < srclen)
-        return 0;
-    for (i = 0; i < srclen; ++i)
-        dst[i] = src[i] < 256 ? (char)src[i] : '?';
-    return srclen;
+    (void)codepage; (void)default_char;
+    if (used_default) *used_default = FALSE;
+    if (!src || dstlen < 0 || (!dst && dstlen != 0)) return 0;
+    if (srclen < 0) { for (srclen = 0; src[srclen]; ++srclen) ; ++srclen; }
+    if (srclen <= 0) return 0;
+    return utf16_to_utf8(src, srclen, dst, dstlen, flags);
 }
 
 /* ---- critical sections ----

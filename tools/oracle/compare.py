@@ -44,8 +44,8 @@ def compare_region(r, da, db, maxn):
             return {'name': name, 'role': r.get('role'), 'status': 'identical', 'differing': 0, 'count': 1,
                     'diffs': []}
         return {'name': name, 'role': r.get('role'), 'status': 'text differs', 'differing': 1, 'count': 1,
-                'diffs': [{'index': 0, 'where': 'text', 'fields': [('text', ta.decode('cp1252', 'replace'),
-                                                                    tb.decode('cp1252', 'replace'))]}]}
+                'diffs': [{'index': 0, 'where': 'text', 'fields': [('text', ta.decode('utf-8', 'replace'),
+                                                                    tb.decode('utf-8', 'replace'))]}]}
     texts = None
     if r.get('strings'):
         texts = (regions.read_strings(os.path.join(da, r['strings'])),
@@ -62,7 +62,7 @@ def compare_region(r, da, db, maxn):
                     continue
                 elem_diffs.append((fa, va, vb))
         if texts is not None and texts[0][i] != texts[1][i]:
-            dec = lambda t: None if t is None else t.decode('cp1252', 'replace')
+            dec = lambda t: None if t is None else t.decode('utf-8', 'replace')
             elem_diffs.append(('text', dec(texts[0][i]), dec(texts[1][i])))
         if elem_diffs:
             ndiff_elems += 1

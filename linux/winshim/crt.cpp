@@ -11,6 +11,8 @@
 #include <malloc.h>
 #endif
 #include <string>
+#include <vector>
+#include "../../src/core/Utf8.h"
 #include <unistd.h>
 #if defined(PIRATES_MACOS)
 #include <mach-o/dyld.h>
@@ -522,43 +524,72 @@ extern "C" void _endthreadex(unsigned result) {
     ExitThread(result);
 }
 
-// ---- Wide characters (16-bit)
-
-// Windows-1251 bytes 0x80-0xFF as Unicode. Windows maps the undefined 0x98 byte to U+0098.
-static const unsigned short s_windows1251High[128] = {
-    0x0402, 0x0403, 0x201A, 0x0453, 0x201E, 0x2026, 0x2020, 0x2021,
-    0x20AC, 0x2030, 0x0409, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F,
-    0x0452, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
-    0x0098, 0x2122, 0x0459, 0x203A, 0x045A, 0x045C, 0x045B, 0x045F,
-    0x00A0, 0x040E, 0x045E, 0x0408, 0x00A4, 0x0490, 0x00A6, 0x00A7,
-    0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x0407,
-    0x00B0, 0x00B1, 0x0406, 0x0456, 0x0491, 0x00B5, 0x00B6, 0x00B7,
-    0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455, 0x0457,
-    0x0410, 0x0411, 0x0412, 0x0413, 0x0414, 0x0415, 0x0416, 0x0417,
-    0x0418, 0x0419, 0x041A, 0x041B, 0x041C, 0x041D, 0x041E, 0x041F,
-    0x0420, 0x0421, 0x0422, 0x0423, 0x0424, 0x0425, 0x0426, 0x0427,
-    0x0428, 0x0429, 0x042A, 0x042B, 0x042C, 0x042D, 0x042E, 0x042F,
-    0x0430, 0x0431, 0x0432, 0x0433, 0x0434, 0x0435, 0x0436, 0x0437,
-    0x0438, 0x0439, 0x043A, 0x043B, 0x043C, 0x043D, 0x043E, 0x043F,
-    0x0440, 0x0441, 0x0442, 0x0443, 0x0444, 0x0445, 0x0446, 0x0447,
-    0x0448, 0x0449, 0x044A, 0x044B, 0x044C, 0x044D, 0x044E, 0x044F,
-};
-
-char WideToWindows1251(unsigned int c) {
-    if (c < 0x80) {
-        return (char)c;
+// UTF-8 <-> UTF-16 helpers for the Windows CRT compatibility layer.
+static unsigned int DecodeUtf8CodePoint(const char* text, size_t remaining, size_t* consumed) {
+    size_t offset = 0;
+    uint32_t codePoint = 0;
+    if (!Utf8::DecodeNext(text, remaining, &offset, &codePoint)) {
+        *consumed = 1;
+        return 0xFFFD;
     }
-    for (int i = 0; i < 128; ++i) {
-        if (s_windows1251High[i] == c) {
-            return (char)(0x80 + i);
+    *consumed = offset;
+    return codePoint;
+}
+
+static void AppendUtf8(std::string* output, unsigned int codePoint) {
+    char bytes[4];
+    size_t length = 0;
+    if (!Utf8::Encode(codePoint, bytes, &length)) {
+        Utf8::Encode(0xFFFD, bytes, &length);
+    }
+    output->append(bytes, length);
+}
+
+static void AppendUtf16(std::vector<wchar_t>* output, unsigned int codePoint) {
+    if (codePoint <= 0xFFFF) {
+        output->push_back(static_cast<wchar_t>(codePoint));
+    } else {
+        codePoint -= 0x10000;
+        output->push_back(static_cast<wchar_t>(0xD800 | (codePoint >> 10)));
+        output->push_back(static_cast<wchar_t>(0xDC00 | (codePoint & 0x3FF)));
+    }
+}
+
+static void Utf8ToUtf16(const char* text, std::vector<wchar_t>* output) {
+    output->clear();
+    if (text == NULL) return;
+    const size_t length = strlen(text);
+    for (size_t i = 0; i < length;) {
+        size_t consumed = 1;
+        const unsigned int codePoint = DecodeUtf8CodePoint(text + i, length - i, &consumed);
+        AppendUtf16(output, codePoint);
+        i += consumed;
+    }
+}
+
+extern "C" size_t PiratesWcslen(const wchar_t* text);
+
+static void AppendUtf8FromUtf16(const wchar_t* text, std::string* output) {
+    if (text == NULL) return;
+    const size_t length = PiratesWcslen(text);
+    for (size_t i = 0; i < length; i++) {
+        unsigned int codePoint = static_cast<unsigned short>(text[i]);
+        if (codePoint >= 0xD800 && codePoint <= 0xDBFF && i + 1 < length) {
+            const unsigned int low = static_cast<unsigned short>(text[i + 1]);
+            if (low >= 0xDC00 && low <= 0xDFFF) {
+                codePoint = 0x10000 + ((codePoint - 0xD800) << 10) + (low - 0xDC00);
+                i++;
+            } else {
+                codePoint = 0xFFFD;
+            }
+        } else if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
+            codePoint = 0xFFFD;
         }
+        AppendUtf8(output, codePoint);
     }
-    return c >= 0x80 && c < 0xA0 ? (char)c : '?';
 }
 
-unsigned int Windows1251ToWide(unsigned char c) {
-    return c < 0x80 ? c : s_windows1251High[c - 0x80];
-}
+// ---- Wide characters (16-bit)
 
 // no_builtin: clang's loop idiom recognition turns this loop into a call to libc's wcslen, which reads 32-bit
 // characters (a clang-built target: macOS).
@@ -674,8 +705,8 @@ extern "C" int PiratesIswdigit(wchar_t c) {
     return c >= '0' && c <= '9';
 }
 
-// Microsoft's vswprintf without a count: each conversion is formatted by glibc's narrow snprintf and widened, except
-// the string and character conversions, whose arguments are wide here ("%s" in a wide format is a wide string).
+// Microsoft's vswprintf without a count: numeric conversions use glibc's narrow snprintf and are widened;
+// narrow string arguments are decoded from UTF-8 and wide strings are copied as UTF-16 code units.
 extern "C" int PiratesVswprintf(wchar_t* buffer, const wchar_t* format, va_list args) {
     wchar_t* out = buffer;
     while (*format != 0) {
@@ -749,7 +780,7 @@ extern "C" int PiratesVswprintf(wchar_t* buffer, const wchar_t* format, va_list 
             bool left = expanded[1] == '-';
             size_t count = 0;
             const wchar_t* wideText = NULL;
-            const char* narrowText = NULL;
+            std::vector<wchar_t> decodedText;
             if (wide) {
                 wideText = va_arg(args, const wchar_t*);
                 if (wideText == NULL) {
@@ -757,11 +788,14 @@ extern "C" int PiratesVswprintf(wchar_t* buffer, const wchar_t* format, va_list 
                 }
                 count = PiratesWcslen(wideText);
             } else {
-                narrowText = va_arg(args, const char*);
+                const char* narrowText = va_arg(args, const char*);
                 if (narrowText == NULL) {
                     narrowText = "(null)";
                 }
-                count = strlen(narrowText);
+                Utf8ToUtf16(narrowText, &decodedText);
+                decodedText.push_back(0);
+                wideText = decodedText.data();
+                count = decodedText.size() - 1;
             }
             if (precision >= 0 && count > (size_t)precision) {
                 count = (size_t)precision;
@@ -771,7 +805,7 @@ extern "C" int PiratesVswprintf(wchar_t* buffer, const wchar_t* format, va_list 
                 *out++ = ' ';
             }
             for (size_t i = 0; i < count; ++i) {
-                *out++ = wide ? wideText[i] : (wchar_t)Windows1251ToWide((unsigned char)narrowText[i]);
+                *out++ = wideText[i];
             }
             for (int i = 0; left && i < pad; ++i) {
                 *out++ = ' ';
@@ -831,8 +865,7 @@ extern "C" int PiratesSwprintf(wchar_t* buffer, const wchar_t* format, ...) {
 }
 
 // ---- printf, Microsoft's dialect
-// Each conversion is handed to glibc on its own with the argument it takes on Windows; wide text (16-bit) is
-// narrowed first.
+// Each conversion is handed to glibc with the argument width expected by Windows; wide text is encoded as UTF-8.
 
 namespace {
 
@@ -915,9 +948,7 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
                 if (wideText == NULL) {
                     narrowed = "(null)";
                 } else {
-                    for (; *wideText != 0; ++wideText) {
-                        narrowed += WideToWindows1251(*wideText);
-                    }
+                    AppendUtf8FromUtf16(wideText, &narrowed);
                 }
                 value = narrowed.c_str();
             } else {
@@ -938,8 +969,15 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         case 'c':
         case 'C': {
             int value = va_arg(args, int);
-            strcat(spec, "c");
-            made = snprintf(text, sizeof(text), spec, value < 256 ? value : (unsigned char)WideToWindows1251((unsigned int)value));
+            if (value >= 0 && value < 0x80) {
+                strcat(spec, "c");
+                made = snprintf(text, sizeof(text), spec, value);
+            } else {
+                std::string encoded;
+                AppendUtf8(&encoded, static_cast<unsigned int>(value));
+                strcat(spec, "s");
+                made = snprintf(text, sizeof(text), spec, encoded.c_str());
+            }
             break;
         }
         case 'd':

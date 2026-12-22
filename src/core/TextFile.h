@@ -30,11 +30,11 @@ public:
     void DetectEncoding();
     // Reads the whole text (after the mark) into m_text or m_wideText.
     void LoadText();
-    // A line without its line break, read as the file's characters and narrowed when they are wide.
+    // A line without its line break; UTF-16 input is converted to UTF-8.
     int ReadLineNarrow(String* line);
-    // A line of an 8-bit file (0 for a wide one); returns its length.
+    // A line of a UTF-8 file (0 for a UTF-16 file); returns the number of bytes.
     int ReadLine(String* line);
-    // A line of a UTF-16 file (0 for an 8-bit one); returns its length.
+    // A line of a UTF-16 file (0 for a UTF-8 file); returns the number of UTF-16 code units.
     int ReadLineWide(WideString* line);
     // Writes the line and a line break in the file's characters.
     int WriteLine(String* line);

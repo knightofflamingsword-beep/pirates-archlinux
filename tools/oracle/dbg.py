@@ -432,7 +432,7 @@ class Debugger:
                 info = ev.u.DebugString
                 try:
                     s = self.read(info.lpDebugStringData, info.nDebugStringLength)
-                    s = s.decode('utf-16-le' if info.fUnicode else 'latin-1', 'replace').rstrip('\0')
+                    s = s.decode('utf-16-le' if info.fUnicode else 'utf-8', 'replace').rstrip('\0')
                     self.debug_strings.append(s)
                 except DebugError:
                     pass

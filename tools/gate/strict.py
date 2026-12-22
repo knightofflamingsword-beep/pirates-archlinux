@@ -90,8 +90,22 @@ def ftext(key):
 
 
 def esc(s):
-    s = s.replace('\n', '\\n').replace('\t', '\\t').replace('\r', '\\r')
-    return ''.join(c if c >= ' ' else '\\x%02x' % ord(c) for c in s)
+    out = []
+    for c in s:
+        value = ord(c)
+        if c == '\\n':
+            out.append('\\\\n')
+        elif c == '\\t':
+            out.append('\\\\t')
+        elif c == '\\r':
+            out.append('\\\\r')
+        elif 0xDC80 <= value <= 0xDCFF:
+            out.append('\\\\x%02x' % (value - 0xDC00))
+        elif value < 0x20:
+            out.append('\\\\x%02x' % value)
+        else:
+            out.append(c)
+    return ''.join(out)
 
 
 def lit_bytes(x):
@@ -100,7 +114,7 @@ def lit_bytes(x):
     body = x[2:-1] if wide else x[1:-1]
     body = body.replace('\\n', '\n').replace('\\t', '\t').replace('\\r', '\r')
     try:
-        return body.encode('utf-16-le' if wide else 'latin1')
+        return body.encode('utf-16-le' if wide else 'utf-8', 'surrogateescape')
     except UnicodeEncodeError:
         return None
 
@@ -145,11 +159,9 @@ def cstring(read, isimm, back=True):
         return '""' if isimm and read(-1, 1) == b'\0' else None
     if not printable(s) or not (any(0x20 <= c < 0x7f for c in s) or (all(c in (9, 10, 13) for c in s) and (isimm or read(start - 1, 1) == b'\0'))):
         return None
-    if sum(1 for c in s if c >= 0x80) * 2 > len(s):
-        return None
     if any(c < 0x20 and c not in (9, 10, 13) for c in s) and sum(1 for c in s if 0x41 <= (c | 0x20) - 0x20 <= 0x5a) < 4:
         return None                                   # glyph bytes only inside text: not three bytes of a vtable
-    return '"%s"' % esc(s.decode('latin1'))
+    return '"%s"' % esc(s.decode('utf-8', 'surrogateescape'))
 
 
 def mem_op(ins):
@@ -472,7 +484,7 @@ class Ctx:
                         else:
                             data = rd(0, 4096)
                             s = data[:data.find(b'\0')] if b'\0' in data else data
-                            tok = ('s', '"%s"' % esc(s.decode('latin1')))
+                            tok = ('s', '"%s"' % esc(s.decode('utf-8', 'surrogateescape')))
                 elif name.startswith('$SG'):
                     rd = o.reader(name, 0, True) if name in o.where else None
                     tok = ('s', cstring(rd, True, back=False) or '?') if rd else None

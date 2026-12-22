@@ -29,7 +29,7 @@ static __forceinline void MakeNameFilePath(String& path, const char* baseName)
     path = baseName + suffix + ".txt";
 }
 
-// One line, without leading and trailing white space; a UTF-16 file's lines are converted to the code page.
+// One line, without leading and trailing white space; a UTF-16 file's lines are converted to UTF-8.
 static __forceinline void ReadNameLine(TextFileStream& file, String& line)
 {
     if (file.m_bWide == 1) {
@@ -38,10 +38,7 @@ static __forceinline void ReadNameLine(TextFileStream& file, String& line)
         if (wideLine.m_chars != NULL) {
             int length = wcslen(wideLine.m_chars);
             if (length >= 0) {
-                WideString wideCopy(wideLine.m_chars, length);
-                String converted;
-                converted.Format("%S", wideCopy.m_chars);
-                line.Assign(converted.m_chars, converted.Length());
+                line.AssignWide(wideLine.m_chars, 0, length);
             }
         }
     } else {

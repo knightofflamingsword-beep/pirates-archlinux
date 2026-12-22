@@ -33,7 +33,7 @@ def main():
             return None
         e = pe.d.find(b'\0', f, f + 80)
         b = pe.d[f:e]
-        return b.decode('latin1') if 2 <= len(b) and re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_:<>, ]*', b) else None
+        return b.decode('ascii', 'replace') if 2 <= len(b) and re.fullmatch(rb'[A-Za-z_][A-Za-z0-9_:<>, ]*', b) else None
 
     # push imm32|0 ; push imm32(name) ; mov ecx, imm32 ; call rel32      (push 0 may be "6a 00")
     pat = re.compile(rb'(?:\x68(....)|\x6a\x00)\x68(....)\xb9(....)\xe8(....)', re.S)

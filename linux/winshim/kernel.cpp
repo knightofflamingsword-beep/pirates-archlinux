@@ -6,12 +6,14 @@
 
 #include <ctype.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <wchar.h>
 #if defined(PIRATES_MACOS)
 #include <crt_externs.h>
 #endif
@@ -20,6 +22,7 @@
 #include <vector>
 
 #include "winshim.h"
+#include "../../src/core/Utf8.h"
 
 // ---- Handles
 // A HANDLE is a pointer to one of these. Everything that can be waited on shares one lock and one condition: the
@@ -1643,42 +1646,106 @@ LANGID WINAPI GetUserDefaultLangID(void) {
     return MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
 }
 
-// Text between the game's 8-bit strings (Windows-1252) and 16-bit ones.
-INT WINAPI MultiByteToWideChar(UINT, DWORD, LPCSTR in, INT inLength, LPWSTR out, INT outSize) {
-    int count = inLength < 0 ? (int)strlen(in) + 1 : inLength;
-    if (outSize == 0) {
-        return count;
+// All narrow strings in the Linux runtime are UTF-8. The Win32 code-page argument is ignored.
+UINT WINAPI GetACP() { return CP_UTF8; }
+UINT WINAPI GetOEMCP() { return CP_UTF8; }
+
+static void AppendUtf16(std::vector<WCHAR>* output, uint32_t codePoint) {
+    if (codePoint <= 0xFFFF) {
+        output->push_back(static_cast<WCHAR>(codePoint));
+    } else {
+        codePoint -= 0x10000;
+        output->push_back(static_cast<WCHAR>(0xD800 | (codePoint >> 10)));
+        output->push_back(static_cast<WCHAR>(0xDC00 | (codePoint & 0x3FF)));
     }
-    if (count > outSize) {
-        count = outSize;
-    }
-    for (int i = 0; i < count; ++i) {
-        out[i] = (WCHAR)Windows1251ToWide((unsigned char)in[i]);
-    }
-    return count;
 }
 
-INT WINAPI WideCharToMultiByte(UINT, DWORD, LPCWSTR in, INT inLength, LPSTR out, INT outSize, LPCSTR, LPBOOL used) {
-    int count = 0;
-    if (inLength < 0) {
-        while (in[count] != 0) {
-            ++count;
+INT WINAPI MultiByteToWideChar(UINT, DWORD flags, LPCSTR in, INT inLength, LPWSTR out, INT outSize) {
+    if (in == NULL || inLength == 0 || outSize < 0 ||
+        (out == NULL && outSize != 0)) {
+        return 0;
+    }
+    const size_t length = inLength < 0 ? strlen(in) + 1 : static_cast<size_t>(inLength);
+    std::vector<WCHAR> decoded;
+    decoded.reserve(length);
+    size_t offset = 0;
+    while (offset < length) {
+        const size_t start = offset;
+        uint32_t codePoint = 0;
+        if (!Utf8::DecodeNext(in, length, &offset, &codePoint)) {
+            if ((flags & MB_ERR_INVALID_CHARS) != 0) {
+                return 0;
+            }
+            offset = start + 1;
+            codePoint = 0xFFFD;
         }
-        ++count;
-    } else {
-        count = inLength;
+        AppendUtf16(&decoded, codePoint);
+    }
+    if (decoded.size() > static_cast<size_t>(INT_MAX)) {
+        return 0;
+    }
+    if (outSize == 0) {
+        return static_cast<INT>(decoded.size());
+    }
+    if (static_cast<size_t>(outSize) < decoded.size()) {
+        return 0;
+    }
+    memcpy(out, decoded.data(), decoded.size() * sizeof(WCHAR));
+    return static_cast<INT>(decoded.size());
+}
+
+INT WINAPI WideCharToMultiByte(UINT, DWORD flags, LPCWSTR in, INT inLength, LPSTR out, INT outSize,
+                               LPCSTR, LPBOOL used) {
+    if (in == NULL || inLength == 0 || outSize < 0 ||
+        (out == NULL && outSize != 0)) {
+        return 0;
     }
     if (used != NULL) {
         *used = FALSE;
     }
+    const size_t length = inLength < 0 ? wcslen(in) + 1 : static_cast<size_t>(inLength);
+    std::string encoded;
+    encoded.reserve(length * 3);
+    for (size_t i = 0; i < length; ++i) {
+        uint32_t codePoint = static_cast<uint16_t>(in[i]);
+        if (codePoint >= 0xD800 && codePoint <= 0xDBFF) {
+            if (i + 1 < length) {
+                const uint32_t low = static_cast<uint16_t>(in[i + 1]);
+                if (low >= 0xDC00 && low <= 0xDFFF) {
+                    codePoint = 0x10000 + ((codePoint - 0xD800) << 10) + (low - 0xDC00);
+                    ++i;
+                } else if ((flags & WC_ERR_INVALID_CHARS) != 0) {
+                    return 0;
+                } else {
+                    codePoint = 0xFFFD;
+                }
+            } else if ((flags & WC_ERR_INVALID_CHARS) != 0) {
+                return 0;
+            } else {
+                codePoint = 0xFFFD;
+            }
+        } else if (codePoint >= 0xDC00 && codePoint <= 0xDFFF) {
+            if ((flags & WC_ERR_INVALID_CHARS) != 0) {
+                return 0;
+            }
+            codePoint = 0xFFFD;
+        }
+        char bytes[4];
+        size_t byteCount = 0;
+        if (!Utf8::Encode(codePoint, bytes, &byteCount)) {
+            return 0;
+        }
+        encoded.append(bytes, byteCount);
+    }
+    if (encoded.size() > static_cast<size_t>(INT_MAX)) {
+        return 0;
+    }
     if (outSize == 0) {
-        return count;
+        return static_cast<INT>(encoded.size());
     }
-    if (count > outSize) {
-        count = outSize;
+    if (static_cast<size_t>(outSize) < encoded.size()) {
+        return 0;
     }
-    for (int i = 0; i < count; ++i) {
-        out[i] = WideToWindows1251(in[i]);
-    }
-    return count;
+    memcpy(out, encoded.data(), encoded.size());
+    return static_cast<INT>(encoded.size());
 }

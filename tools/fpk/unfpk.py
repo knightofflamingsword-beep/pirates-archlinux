@@ -57,7 +57,7 @@ def safe_name(name):
     return PurePosixPath(*parts)
 
 
-def read_entries(stream, archive_size, encoding="cp1251"):
+def read_entries(stream, archive_size):
     version, count = struct.unpack("<II", read_exact(stream, 8, "header"))
     if version > MAX_VERSION:
         raise ValueError(f"unsupported FPK version {version}; game supports up to {MAX_VERSION}")
@@ -74,9 +74,9 @@ def read_entries(stream, archive_size, encoding="cp1251"):
         # Match String::Decrypt: byte 1 wraps to 0xff; every other byte is decremented.
         raw_name = bytes(0xFF if b == 1 else (b - 1) & 0xFF for b in encrypted)
         try:
-            name = raw_name.decode(encoding)
+            name = raw_name.decode("utf-8")
         except UnicodeDecodeError as exc:
-            raise ValueError(f"filename is not valid {encoding}: {raw_name!r}") from exc
+            raise ValueError(f"filename is not valid UTF-8: {raw_name!r}") from exc
         safe_name(name)
 
         # The game's AssetIndex reads FILETIME (8 bytes), size (4), and absolute offset (4).
@@ -136,7 +136,6 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Unpack Sid Meier's Pirates! .FPK archives")
     parser.add_argument("paths", nargs="*", type=Path, help="FPK files or an Assets directory")
     parser.add_argument("-o", "--output", type=Path, default=default_output(), help="output directory")
-    parser.add_argument("--encoding", default="cp1251", help="filename encoding (default: cp1251)")
     parser.add_argument("--list", action="store_true", help="list entries without extracting")
     parser.add_argument("--no-overwrite", action="store_true", help="do not replace existing extracted files")
     args = parser.parse_args(argv)
@@ -152,7 +151,7 @@ def main(argv=None):
         for archive in archives:
             print(f"{archive}:")
             with archive.open("rb") as source:
-                entries = read_entries(source, archive.stat().st_size, args.encoding)
+                entries = read_entries(source, archive.stat().st_size)
                 if args.list:
                     for entry in entries:
                         print(f"  {entry.size:>10}  {entry.name}")

@@ -17,8 +17,39 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Run UTF-8 codec regression test
+        run: python tools/localization/test_utf8_codec.py
+      - name: Compile and run C++ UTF-8 codec test
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Isrc tools/localization/test_utf8_codec.cpp -o /tmp/test_utf8_codec
+          /tmp/test_utf8_codec
+      - name: Compile and run Pirateopedia UTF-8 regression test
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -D'__declspec(x)=' -D__forceinline=inline -Isrc tools/localization/test_pedia_utf8.cpp -o /tmp/test_pedia_utf8
+          /tmp/test_pedia_utf8
       - name: Run localization unit tests
         run: python -m unittest discover -s tools/localization -p "test_*.py" -v
+      - name: Run repository utility tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Compile Python tooling
+        run: >-
+          python -m py_compile
+          linux/tools/casefix.py
+          tools/gate/tucheck.py
+          tools/gate/strict.py
+          tools/gamebryo/port.py
+          tools/plan/rtti.py
+          tools/plan/units.py
+          tools/plan/prep.py
+          tools/modern/audit_globals.py
+          tools/fpk/unfpk.py
+          tools/assets/font_hires.py
+          tools/oracle/compare.py
+          tools/oracle/dump.py
+          tools/oracle/dbg.py
+          tools/render_oracle/capture.py
+          tools/pirlib/peimg.py
+          tools/libmatch/match.py
       - name: Validate translation catalogues
         run: >-
           python tools/localization/validate_string_catalog.py
@@ -29,3 +60,18 @@ jobs:
           --font "localization/ru/newfontwithbuttons_150.fnt"
           --font "localization/ru/pirateshand.fnt"
           --font "localization/ru/signupfont_48pt.fnt"
+
+  arch-linux-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install Arch Linux build dependencies
+        run: |
+          pacman -Sy --noconfirm archlinux-keyring
+          pacman -Syu --noconfirm --needed base-devel clang cmake ffmpeg flex bison git glslang ninja pkgconf python sdl3 spirv-headers vulkan-headers vulkan-icd-loader wine perl-json meson autoconf automake libtool
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build native Arch Linux executable
+        run: ./build.sh

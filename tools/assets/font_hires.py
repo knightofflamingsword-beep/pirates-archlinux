@@ -86,7 +86,7 @@ class Fnt:
         return int(round(u * self.width)), int(round(v * self.height)), int(w), int(self.line_height)
 
     def glyph(self, ch):
-        """The glyph the game draws for ch (the narrow character): itself, or '?' (BuildFontText)."""
+        """The glyph the game draws for ch (a Unicode character): itself, or '?' (BuildFontText)."""
         i = self.index.get(ch)
         if i is None:
             i = self.index['?']
@@ -516,11 +516,6 @@ STYLES = [((1.0, 1.0, 1.0), (0.13, 0.20, 0.30)), ((0.24, 0.13, 0.05), (0.85, 0.7
 DIFFICULT = 'gyQ&@ßÆ,;\'"!.…'
 
 
-def cp1252(text):
-    """The game's strings are narrow (cp1252); the .fnt lists those bytes widened one to one."""
-    return ''.join(chr(b) for b in text.encode('cp1252'))
-
-
 def sheet(font):
     from PIL import ImageFont
     spec = FONTS[font]
@@ -536,7 +531,7 @@ def sheet(font):
     for res, factor in (('1440p', 1440 / 768), ('2160p', 2160 / 768), ('768p_size50', 0.5), ('768p', 1.0)):
         blocks = []
         for name, levels in candidates:
-            rows = [render(fnt, levels, cp1252(t), factor, *styles[n % 2]) for n, t in enumerate(SAMPLES)]
+            rows = [render(fnt, levels, t, factor, *styles[n % 2]) for n, t in enumerate(SAMPLES)]
             w = max(r.shape[1] for r in rows)
             block = Image.new('RGB', (w, sum(r.shape[0] for r in rows) + 24), (40, 40, 40))
             ImageDraw.Draw(block).text((4, 2), name, fill=(255, 255, 0), font=label_font)
@@ -557,8 +552,8 @@ def sheet(font):
         # at 100%, narrow enough to be seen unscaled: the first two samples of each candidate
         focus = []
         for name, levels in candidates:
-            a = render(fnt, levels, cp1252(SAMPLES[0]), factor, *styles[0])
-            b = render(fnt, levels, cp1252(SAMPLES[1]), factor, *styles[1])
+            a = render(fnt, levels, SAMPLES[0], factor, *styles[0])
+            b = render(fnt, levels, SAMPLES[1], factor, *styles[1])
             block = Image.new('RGB', (1000, a.shape[0] + b.shape[0] + 18), (40, 40, 40))
             ImageDraw.Draw(block).text((4, 1), name, fill=(255, 255, 0), font=label_font)
             block.paste(to_image(a), (0, 18))
@@ -579,7 +574,7 @@ def sheet(font):
         img = levels[0]
         k = img.shape[1] // fnt.width
         row = []
-        for ch in cp1252(DIFFICULT):
+        for ch in DIFFICULT:
             i = fnt.index.get(ch)
             if i is None:
                 continue

@@ -1,5 +1,7 @@
 #include "ui/FxText.h"
 
+#include "core/Utf8.h"
+
 #include <math.h>
 #include <string.h>
 
@@ -80,18 +82,39 @@ float FxText::GetTextWidth(int count) {
         return MeasureText(m_pText->m_font, m_text.m_chars, false);
     }
     m_text.Unlock();
+    int byteLength = 0;
+    int codePoints = 0;
+    const int textLength = m_text.Length();
+    while (byteLength < textLength && codePoints < count) {
+        size_t offset = static_cast<size_t>(byteLength);
+        uint32_t codePoint = 0;
+        if (!Utf8::DecodeNext(m_text.m_chars, static_cast<size_t>(textLength), &offset, &codePoint)) {
+            offset = static_cast<size_t>(byteLength + 1);
+        }
+        byteLength = static_cast<int>(offset);
+        ++codePoints;
+    }
     String prefix;
-    prefix.Assign(m_text.m_chars, count);
+    prefix.Assign(m_text.m_chars, byteLength);
     return MeasureText(m_pText->m_font, prefix.m_chars, false);
 }
 
 void FxText::SetColor(NiColorA color) {
     m_pText->SetColor(color);
     String visible = m_pText->m_font->VisibleCharacters(m_text.m_chars);
-    for (int i = 0; i < visible.Length(); i++) {
-        if (!IsPrintChar(visible.m_chars[i])) {
-            m_pText->SetQuadColor(i, NiColorA(1.0f, 1.0f, 1.0f, 1.0f));
+    int quad = 0;
+    for (size_t byte = 0; byte < static_cast<size_t>(visible.Length());) {
+        size_t offset = byte;
+        uint32_t codePoint = 0;
+        if (!Utf8::DecodeNext(visible.m_chars, static_cast<size_t>(visible.Length()), &offset, &codePoint)) {
+            codePoint = '?';
+            offset = byte + 1;
         }
+        if (codePoint < 0x20 || (codePoint >= 0x7F && codePoint <= 0x9F)) {
+            m_pText->SetQuadColor(quad, NiColorA(1.0f, 1.0f, 1.0f, 1.0f));
+        }
+        byte = offset;
+        ++quad;
     }
 }
 

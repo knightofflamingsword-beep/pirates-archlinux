@@ -52,7 +52,7 @@ def main():
         e = im.pe.d.find(b'\0', f, f + 400)
         b = im.pe.d[f:e if e >= 0 else f]
         if len(b) >= 2 and all(32 <= c < 127 or c in (9, 10, 13) for c in b):
-            return '"%s"' % b.decode('latin1').replace('\n', '\\n').replace('\r', '\\r')[:160]
+            return '"%s"' % b.decode('ascii', 'replace').replace('\n', '\\n').replace('\r', '\\r')[:160]
         return None
     with open_pirates() as (project, prog):
         from ghidra.app.decompiler import DecompInterface, DecompileOptions

@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from build_overlay import apply_text_ini, apply_timed_text, build_overlay, encode_runtime_text
+from build_overlay import apply_text_ini, apply_timed_text, build_overlay, decode_source, encode_runtime_text
 
 
 class OverlayBuilderTests(unittest.TestCase):
@@ -14,7 +14,7 @@ class OverlayBuilderTests(unittest.TestCase):
         self.assertEqual(used, {"GROUP:0"})
 
     def test_yo_letters_fall_back_to_available_font_glyphs(self):
-        self.assertEqual(encode_runtime_text("Ёжик и ёлка", "test"), "Ежик и елка".encode("cp1251"))
+        self.assertEqual(encode_runtime_text("Ёжик и ёлка", "test"), "Ежик и елка".encode("utf-8"))
 
     def test_text_ini_rejects_source_mismatch(self):
         with self.assertRaisesRegex(ValueError, "source mismatch"):
@@ -29,7 +29,15 @@ class OverlayBuilderTests(unittest.TestCase):
         self.assertIn("1, 2,3,4,Новая надпись\n", result)
         self.assertEqual(used, {"3"})
 
-    def test_build_overlay_writes_cp1251_files(self):
+
+    def test_decode_source_rejects_legacy_single_byte_text(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "legacy.txt"
+            source.write_bytes(b"\x80")
+            with self.assertRaises(UnicodeDecodeError):
+                decode_source(source)
+
+    def test_build_overlay_writes_utf8_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             unpacked = root / "unpacked"
@@ -51,10 +59,10 @@ class OverlayBuilderTests(unittest.TestCase):
             )
             written = build_overlay(unpacked, catalogue, output)
             self.assertEqual(len(written), 2)
-            self.assertIn("Привет".encode("cp1251"), (output / "text.ini").read_bytes())
+            self.assertIn("Привет".encode("utf-8"), (output / "text.ini").read_bytes())
             self.assertEqual(
                 (output / "lang0" / "intro.txt").read_bytes().splitlines()[-1],
-                b"1,2,3,4," + "Здравствуйте".encode("cp1251"),
+                b"1,2,3,4," + "Здравствуйте".encode("utf-8"),
             )
 
 

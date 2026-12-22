@@ -67,8 +67,14 @@ public:
 
     // The glyph of a character, NULL if the font has none.
     FontGlyph* GetGlyph(char c) {
+        return GetGlyph(static_cast<unsigned int>(static_cast<unsigned char>(c)));
+    }
+    // UTF-8 text is decoded to Unicode before looking up the font's UTF-16 glyph table.
+    FontGlyph* GetGlyph(unsigned int codePoint) {
         FontGlyph* glyph = NULL;
-        m_glyphMap->GetAt((unsigned char)c, glyph);
+        if (codePoint <= 0xFFFF && !(codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
+            m_glyphMap->GetAt(static_cast<unsigned short>(codePoint), glyph);
+        }
         return glyph;
     }
     // A <COLOR:r,g,b,a> or <REVERTCOLOR> tag at text[pos]: its length (0 if it is not one). Unless measureOnly,

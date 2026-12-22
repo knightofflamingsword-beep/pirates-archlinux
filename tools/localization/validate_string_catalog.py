@@ -14,9 +14,10 @@ from pathlib import Path
 PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\d*", re.IGNORECASE)
 
 
-def source_hash(source: str, encoding: str = "cp1252") -> int:
+def source_hash_bytes(data: bytes) -> int:
+    """Hash stored original source bytes without decoding or encoding text."""
     value = 0
-    for byte in source.encode(encoding):
+    for byte in data:
         value = (value * 33 + (byte if byte < 0x80 else byte - 0x100)) & 0xFFFFFFFF
     return value
 
@@ -53,9 +54,12 @@ def validate_catalogue(path: Path) -> int:
     for catalogue in paths:
         with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
             reader = csv.DictReader(stream, delimiter="\t")
-            required = {"hash", "source", "translation"}
+            required = {"hash", "source", "translation", "hash_offset"}
             if reader.fieldnames is None or not required.issubset(reader.fieldnames):
-                raise ValueError(f"{catalogue}: catalogue header must contain hash, source and translation columns")
+                raise ValueError(f"{catalogue}: catalogue header must contain hash, source, translation and hash_offset columns")
+            hash_data_path = catalogue.with_name(f"{catalogue.stem}.hashes.bin")
+            hash_data = hash_data_path.read_bytes()
+            expected_offset = 0
             for row in reader:
                 source = row.get("source") or ""
                 translation = row.get("translation") or ""
@@ -66,12 +70,24 @@ def validate_catalogue(path: Path) -> int:
                 if key_hash in seen:
                     raise ValueError(f"{catalogue}:{line}: duplicate hash 0x{key_hash:08X}")
                 seen.add(key_hash)
+                offset_text = (row.get("hash_offset") or "").strip()
                 if source:
-                    encoding = (row.get("source_encoding") or "").strip() or "cp1252"
-                    expected = source_hash(source, encoding)
+                    if not offset_text.isdecimal():
+                        raise ValueError(f"{catalogue}:{line}: source text has no valid hash_offset")
+                    offset = int(offset_text)
+                    if offset != expected_offset:
+                        raise ValueError(f"{catalogue}:{line}: hash_offset is not contiguous")
+                    length = len(source)
+                    if offset + length > len(hash_data):
+                        raise ValueError(f"{catalogue}:{line}: source hash bytes are truncated")
+                    expected = source_hash_bytes(hash_data[offset:offset + length])
                     if expected != key_hash:
-                        raise ValueError(f"{catalogue}:{line}: source hashes to 0x{expected:08X}, not 0x{key_hash:08X}")
+                        raise ValueError(f"{catalogue}:{line}: stored source bytes hash to 0x{expected:08X}, not 0x{key_hash:08X}")
+                    expected_offset += length
+                elif offset_text:
+                    raise ValueError(f"{catalogue}:{line}: hash_offset cannot be present without source text")
 
+                if source:
                     source_placeholders = placeholders(source)
                     translated_placeholders = placeholders(translation)
                     if source_placeholders != translated_placeholders:
@@ -89,12 +105,9 @@ def validate_catalogue(path: Path) -> int:
                 for character, replacement in (("—", "-"), ("–", "-"), ("Ё", "Е"), ("ё", "е")):
                     if character in translation:
                         raise ValueError(f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead")
-                try:
-                    translation.encode("cp1251")
-                except UnicodeEncodeError as error:
-                    character = translation[error.start:error.end]
-                    raise ValueError(f"{catalogue}:{line}: {character!r} is not supported by CP1251") from error
                 count += 1
+            if expected_offset != len(hash_data):
+                raise ValueError(f"{catalogue}: unreferenced bytes remain in {hash_data_path.name}")
     return count
 
 
@@ -115,10 +128,7 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
                 expected[key] = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
 
     raw = runtime_path.read_bytes()
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = raw.decode("cp1251")
+    text = raw.decode("utf-8-sig")
 
     group = ""
     indices: dict[str, int] = {}
@@ -151,7 +161,7 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
 
 
 def read_bitmap_font_glyphs(path: Path) -> set[int]:
-    """Read the CP1251 byte codes supported by a 1C bitmap font."""
+    """Read the Unicode code points supported by a 1C bitmap font."""
     data = path.read_bytes()
     if len(data) < 4:
         raise ValueError(f"{path}: bitmap font is shorter than its glyph-count header")
@@ -191,17 +201,11 @@ def validate_font_coverage(catalogue_paths: list[Path], font_paths: list[Path]) 
                     # Legacy catalogue rows use a final pipe as a runtime marker, not a glyph.
                     if character == "|" and index == len(translation) - 1:
                         continue
-                    try:
-                        encoded = character.encode("cp1251")
-                    except UnicodeEncodeError as error:
-                        raise ValueError(
-                            f"{catalogue}:{reader.line_num}: {character!r} is not supported by CP1251"
-                        ) from error
-                    if len(encoded) != 1 or encoded[0] not in supported:
-                        code = encoded[0] if encoded else ord(character)
+                    code = ord(character)
+                    if code not in supported:
                         raise ValueError(
                             f"{catalogue}:{reader.line_num}: {character!r} "
-                            f"(CP1251 0x{code:02X}) is missing from one or more Russian bitmap fonts"
+                            f"(Unicode U+{code:04X}) is missing from one or more Russian bitmap fonts"
                         )
                 count += 1
     return count

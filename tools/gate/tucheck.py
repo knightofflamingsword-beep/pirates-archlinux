@@ -179,7 +179,7 @@ class Obj:
                 nm = d[so:d.index(b'\0', so)]
             else:
                 nm = raw.rstrip(b'\0')
-            self.syms.append((nm.decode('latin1'), value, sec, typ, cls))
+            self.syms.append((nm.decode('ascii', 'replace'), value, sec, typ, cls))
             for _ in range(naux):
                 self.syms.append(None)
             i += 1 + naux

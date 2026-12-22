@@ -159,14 +159,14 @@ def cmd_diff(args):
         a, b = (open(p, 'rb').read() if os.path.exists(p) else b''), open(w, 'rb').read()
         if a == b:
             continue
-        al, bl = a.decode('latin1').splitlines(True), b.decode('latin1').splitlines(True)
+        al, bl = a.decode('utf-8', 'surrogateescape').splitlines(True), b.decode('utf-8', 'surrogateescape').splitlines(True)
         r = rel.replace('\\', '/')
         out.extend(difflib.unified_diff(al, bl, 'a/' + r if a else '/dev/null', 'b/' + r, n=3))
         if not out[-1].endswith('\n'):
             out[-1] += '\n\\ No newline at end of file\n'
         n += 1
     os.makedirs(os.path.dirname(PATCH), exist_ok=True)
-    with open(PATCH, 'w', encoding='latin1', newline='') as f:
+    with open(PATCH, 'w', encoding='utf-8', errors='surrogateescape', newline='') as f:
         f.write(''.join(out))
     print('%d files differ -> %s' % (n, PATCH))
 
