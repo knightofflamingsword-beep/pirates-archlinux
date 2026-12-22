@@ -11,6 +11,19 @@ from validate_string_catalog import (
     validate_font_coverage,
     validate_runtime_text_ini,
 )
+
+
+ROOT = Path(__file__).resolve().parents[2]
+CATALOGUE_HEADER = ("hash", "source", "translation", "source_encoding")
+MAIN_MENU_SOURCE = (
+    "\n Play Sid Meier's Pirates!\n"
+    " Load A Game\n"
+    " Change Your System Options\n"
+    " Visit The Firaxis Website\n"
+    " Visit The Hall Of Champions\n"
+    " View Credits\n"
+    " Quit\n"
+)
 MAIN_MENU_TRANSLATION = (
     "\n Новая игра\n"
     " Загрузить игру\n"

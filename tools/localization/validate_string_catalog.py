@@ -180,13 +180,13 @@ def validate_font_coverage(catalogue_paths: list[Path], font_paths: list[Path]) 
     count = 0
     for catalogue in paths:
         with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\\t")
+            reader = csv.DictReader(stream, delimiter="\t")
             if reader.fieldnames is None or "translation" not in reader.fieldnames:
                 raise ValueError(f"{catalogue}: missing translation column")
             for row in reader:
                 translation = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
                 for index, character in enumerate(translation):
-                    if character in " \\r\\n\\t":
+                    if character in " \r\n\t":
                         continue
                     # Legacy catalogue rows use a final pipe as a runtime marker, not a glyph.
                     if character == "|" and index == len(translation) - 1:
