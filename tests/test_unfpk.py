@@ -57,7 +57,7 @@ class UnfpkTests(unittest.TestCase):
             self.assertEqual((destination / "Документы" / "я.txt").read_bytes(), b"cyrillic-name")
 
     def test_rejects_non_utf8_archive_filename(self):
-        data = make_archive([(b"\\xff", b"x")])
+        data = make_archive([(b"\xff", b"x")])
         with self.assertRaisesRegex(ValueError, "filename is not valid UTF-8"):
             unfpk.read_entries(io.BytesIO(data), len(data))
 
