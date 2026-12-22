@@ -6,6 +6,7 @@
 
 #include <ctype.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1644,8 +1645,7 @@ LANGID WINAPI GetUserDefaultLangID(void) {
     return MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
 }
 
-// All narrow strings in the Linux runtime are UTF-8. CP_ACP is treated as UTF-8 for compatibility
-// with callers that ask for the process code page; other legacy code-page requests are rejected.
+// All narrow strings in the Linux runtime are UTF-8. The Win32 code-page argument is ignored.
 static void AppendUtf16(std::vector<WCHAR>* output, uint32_t codePoint) {
     if (codePoint <= 0xFFFF) {
         output->push_back(static_cast<WCHAR>(codePoint));
@@ -1656,11 +1656,8 @@ static void AppendUtf16(std::vector<WCHAR>* output, uint32_t codePoint) {
     }
 }
 
-UINT WINAPI GetACP() { return CP_UTF8; }
-UINT WINAPI GetOEMCP() { return CP_UTF8; }
-
-INT WINAPI MultiByteToWideChar(UINT codePage, DWORD flags, LPCSTR in, INT inLength, LPWSTR out, INT outSize) {
-    if ((codePage != CP_ACP && codePage != CP_UTF8) || in == NULL || inLength == 0 || outSize < 0 ||
+INT WINAPI MultiByteToWideChar(UINT, DWORD flags, LPCSTR in, INT inLength, LPWSTR out, INT outSize) {
+    if (in == NULL || inLength == 0 || outSize < 0 ||
         (out == NULL && outSize != 0)) {
         return 0;
     }
@@ -1693,9 +1690,9 @@ INT WINAPI MultiByteToWideChar(UINT codePage, DWORD flags, LPCSTR in, INT inLeng
     return static_cast<INT>(decoded.size());
 }
 
-INT WINAPI WideCharToMultiByte(UINT codePage, DWORD flags, LPCWSTR in, INT inLength, LPSTR out, INT outSize,
+INT WINAPI WideCharToMultiByte(UINT, DWORD flags, LPCWSTR in, INT inLength, LPSTR out, INT outSize,
                                LPCSTR, LPBOOL used) {
-    if ((codePage != CP_ACP && codePage != CP_UTF8) || in == NULL || inLength == 0 || outSize < 0 ||
+    if (in == NULL || inLength == 0 || outSize < 0 ||
         (out == NULL && outSize != 0)) {
         return 0;
     }
