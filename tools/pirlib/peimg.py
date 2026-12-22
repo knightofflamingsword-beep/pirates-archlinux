@@ -26,7 +26,7 @@ class PE:
         so = e + 24 + self.optsz
         self.secs = []
         for i in range(self.nsec):
-            n = d[so:so+8].rstrip(b'\0').decode('latin1')
+            n = d[so:so+8].rstrip(b'\0').decode('ascii', 'replace')
             vs, va, rs, rp = struct.unpack_from('<IIII', d, so + 8)
             ch, = struct.unpack_from('<I', d, so + 36)
             self.secs.append(Sec(n, va, vs, rp, rs, ch))
@@ -102,4 +102,4 @@ class PE:
     def cstr(self, rva):
         f = self.r2f(rva)
         end = self.d.index(b'\0', f)
-        return self.d[f:end].decode('latin1')
+        return self.d[f:end].decode('ascii', 'replace')
