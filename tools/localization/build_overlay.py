@@ -44,7 +44,7 @@ def read_catalogue(path: Path) -> dict[str, dict[str, tuple[str, str]]]:
 
 
 def decode_source(path: Path) -> str:
-    """Read GOG text: UTF-8 BOM files as UTF-8, otherwise Windows-1252."""
+    """Read extracted source text as UTF-8, accepting an optional UTF-8 BOM."""
     data = path.read_bytes()
     if data.startswith(b"\xef\xbb\xbf"):
         return data.decode("utf-8-sig")
