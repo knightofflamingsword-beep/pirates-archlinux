@@ -304,8 +304,8 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
 
     def test_repository_has_no_legacy_code_page_dependencies(self):
         forbidden = re.compile(
-            r"\\bcp[0-9]{3,5}\\b|\\bwindows[-_]?[0-9]{3,5}\\b|"
-            r"\\biso[-_]8859[-_][0-9]+\\b|\\blatin[-_]?1\\b|"
+            r"\bcp[0-9]{3,5}\b|\bwindows[-_]?[0-9]{3,5}\b|"
+            r"\biso[-_]8859[-_][0-9]+\b|\blatin[-_]?1\b|"
             + re.escape("source" + "_" + "encoding")
             + "|"
             + re.escape("iconv" + "_" + "open"),
