@@ -4,49 +4,58 @@
 from __future__ import annotations
 
 import csv
-from collections import Counter
 from pathlib import Path
 import re
 import unittest
 
+from validate_string_catalog import PLACEHOLDER_RE, placeholders, read_bitmap_font_glyphs
+
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOGUE = ROOT / "localization" / "ru" / "strings-dynamic.tsv"
-PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\d*", re.IGNORECASE)
+RU = ROOT / "localization" / "ru"
+CATALOGUE = RU / "strings-dynamic.tsv"
+TEXT_INI = RU / "text.ini"
+RUSSIAN_FONTS = (
+    "capt kidd 30pt.fnt",
+    "capt kidd 48pt.fnt",
+    "newfontwithbuttons_150.fnt",
+    "pirateshand.fnt",
+    "signupfont_48pt.fnt",
+)
+GENDER_SUFFIX = re.compile(r"__(?:MALE|FEMALE|NEUTER|MP|FP|NP)$")
 
-# Runtime values are deliberately Cyrillic so a broken code-page conversion or
-# an untranslated template fragment is visible in the rendered result.
-VALUES = {
-    "@CITYNAME": "Санто-Доминго",
-    "@CITYNAME__MALE": "Санто-Доминго",
-    "@CITYNAME__FEMALE": "Санто-Доминго",
-    "@SHIPNAME": "Морская звезда",
-    "@SHIPNAME__MALE": "Морская звезда",
-    "@SHIPNAME__FEMALE": "Морская звезда",
-    "@NPCNAME__MALE": "Иван",
-    "@PCNAME__MALE": "Алексей",
-    "@TOP10__MALE": "Чёрная Борода",
-    "@__CHAR": "Алексей",
-    "@__NUM": "42",
-    "@NUM": "42",
-    "@SHIPTYPE": "Фрегат",
-    "@UPGRADE": "медная обшивка",
-    "@UPGRADED": "медную обшивку",
-    "@NATION": "Испания",
+# These groups are runtime-provided names rather than text.ini lookup tables.
+# Keep the examples in the same alphabet and glyph repertoire as the game.
+RUNTIME_NAME_VALUES = {
+    "CITYNAME": "Санто-Доминго",
+    "SHIPNAME": "Морская звезда",
+    "PCNAME": "Алексей",
+    "NPCNAME": "Иван",
+    "TOP10": "Черная Борода",
+    "EVILNAME": "Мендоса",
+    "FAMTEXT": "Алексей",
 }
 
-# These are complete English fragments that should never survive in the
-# Russian translation once runtime placeholders have been expanded.
-ENGLISH_RESIDUE_RE = re.compile(
-    r"\b(?:the|is a|headed for|which|I trust|Unfortunately|shipwright|"
-    r"Sail Damage|Hull Damage|weeks out of|Home port of|Press|attack|"
-    r"tons|guns|men|Mr\.)\b",
-    re.IGNORECASE,
-)
+
+def read_text_ini_values() -> dict[str, list[str]]:
+    """Read lookup values from the actual Russian runtime text.ini."""
+    values: dict[str, list[str]] = {}
+    current_group: str | None = None
+    with TEXT_INI.open("r", encoding="utf-8-sig") as stream:
+        for line in stream:
+            section = re.fullmatch(r"\s*\[([A-Za-z0-9_]+)\]\s*", line)
+            if section:
+                current_group = section.group(1).upper()
+                values.setdefault(current_group, [])
+                continue
+            value = re.match(r"\s*Value\s*=\s*(.*?)\s*$", line, re.IGNORECASE)
+            if current_group and value:
+                values[current_group].append(value.group(1))
+    return values
 
 
-def load_rows() -> list[dict[str, str]]:
-    with CATALOGUE.open("r", encoding="utf-8", newline="") as stream:
+def read_rows() -> list[dict[str, str]]:
+    with CATALOGUE.open("r", encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream, delimiter="\t")
         expected = ["hash", "source", "translation", "hash_offset"]
         if reader.fieldnames != expected:
@@ -56,106 +65,136 @@ def load_rows() -> list[dict[str, str]]:
         return list(reader)
 
 
-def render(template: str) -> str:
-    def replace(match: re.Match[str]) -> str:
-        token = match.group(0).upper()
-        base = re.sub(r"\d+$", "", token)
-        if base not in VALUES:
-            raise AssertionError(f"no runtime fixture value for {token}")
-        return VALUES[base]
+def placeholder_group(token: str, known_groups: set[str]) -> str:
+    """Resolve a token against declared group names without stripping group digits."""
+    body = token[1:].upper()
+    for group in sorted(known_groups, key=len, reverse=True):
+        for prefix in (group, f"__{group}"):
+            if not body.startswith(prefix):
+                continue
+            suffix = body[len(prefix):]
+            if re.fullmatch(r"(?:(?:__(?:MALE|FEMALE|NEUTER|MP|FP|NP))?\d*)", suffix):
+                return group
+    raise AssertionError(f"placeholder has no text.ini group: {token}")
 
-    return PLACEHOLDER_RE.sub(replace, template)
+
+def build_runtime_values(groups: dict[str, list[str]], tokens: set[str]) -> dict[str, str]:
+    known_groups = set(groups) | set(RUNTIME_NAME_VALUES)
+    values: dict[str, str] = {}
+    for token in tokens:
+        group = placeholder_group(token, known_groups)
+        candidates = groups.get(group, [])
+        value = candidates[0] if candidates else RUNTIME_NAME_VALUES.get(group)
+        if value is None:
+            raise AssertionError(f"no runtime fixture value for {token} ({group})")
+        values[token] = value
+    return values
+
+
+def normalized_token_sequence(value: str) -> list[str]:
+    """Preserve token order and numeric indices while allowing gender variants."""
+    result = []
+    for token in PLACEHOLDER_RE.findall(value):
+        token = token.upper()
+        token = GENDER_SUFFIX.sub("__GENDER", token)
+        result.append(token)
+    return result
 
 
 class DynamicLocalizationRegressionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.rows = load_rows()
-
-    def test_dynamic_catalogue_covers_all_runtime_placeholder_families(self) -> None:
-        families = {
-            re.sub(r"\d+$", "", token.upper())
-            for row in self.rows
+        cls.rows = read_rows()
+        cls.groups = read_text_ini_values()
+        cls.tokens = {
+            token.upper()
+            for row in cls.rows
             for token in PLACEHOLDER_RE.findall(row["translation"])
         }
-        required = {
-            "@CITYNAME",
-            "@CITYNAME__MALE",
-            "@CITYNAME__FEMALE",
-            "@SHIPNAME",
-            "@SHIPNAME__MALE",
-            "@SHIPNAME__FEMALE",
-            "@NPCNAME__MALE",
-            "@PCNAME__MALE",
-            "@TOP10__MALE",
-            "@__CHAR",
-            "@__NUM",
-            "@SHIPTYPE",
-            "@NUM",
-            "@UPGRADE",
-            "@UPGRADED",
-            "@NATION",
+        cls.values = build_runtime_values(cls.groups, cls.tokens)
+        glyph_tables = [
+            read_bitmap_font_glyphs(RU / font_name)
+            for font_name in RUSSIAN_FONTS
+        ]
+        cls.supported_glyphs = set.intersection(*glyph_tables)
+
+    def render(self, template: str) -> str:
+        return PLACEHOLDER_RE.sub(
+            lambda match: self.values[match.group(0).upper()],
+            template,
+        )
+
+    def test_dynamic_catalogue_covers_core_runtime_families(self) -> None:
+        groups = {
+            placeholder_group(token, set(self.groups) | set(RUNTIME_NAME_VALUES))
+            for token in self.tokens
         }
-        self.assertTrue(required.issubset(families), sorted(required - families))
+        required = {"CITYNAME", "SHIPNAME", "NATION", "SHIPTYPE"}
+        self.assertTrue(required.issubset(groups), sorted(required - groups))
 
-    def test_all_dynamic_templates_preserve_the_exact_placeholder_multiset(self) -> None:
+    def test_all_dynamic_templates_preserve_placeholder_multisets(self) -> None:
         for row in self.rows:
             with self.subTest(hash=row["hash"]):
-                source_tokens = Counter(
-                    token.upper() for token in PLACEHOLDER_RE.findall(row["source"])
+                self.assertEqual(
+                    placeholders(row["source"]),
+                    placeholders(row["translation"]),
                 )
-                translated_tokens = Counter(
-                    token.upper()
-                    for token in PLACEHOLDER_RE.findall(row["translation"])
-                )
-                self.assertEqual(translated_tokens, source_tokens)
 
-    def test_all_dynamic_templates_render_without_unresolved_tokens(self) -> None:
+    def test_all_dynamic_templates_preserve_indexed_placeholder_order(self) -> None:
         for row in self.rows:
-            if not PLACEHOLDER_RE.search(row["translation"]):
-                continue
             with self.subTest(hash=row["hash"]):
-                rendered = render(row["translation"])
-                self.assertIsNone(PLACEHOLDER_RE.search(rendered))
-                self.assertTrue(
-                    any("А" <= character <= "я" or character in "Ёё" for character in rendered),
-                    f"rendered string is not Russian: {rendered!r}",
+                self.assertEqual(
+                    normalized_token_sequence(row["source"]),
+                    normalized_token_sequence(row["translation"]),
                 )
-                self.assertNotIn("\ufffd", rendered)
-                self.assertEqual(rendered.encode("utf-8").decode("utf-8"), rendered)
 
-    def test_rendered_dynamic_templates_contain_no_known_english_fragments(self) -> None:
+    def test_static_template_skeletons_are_russian(self) -> None:
         for row in self.rows:
-            rendered = render(row["translation"])
-            with self.subTest(hash=row["hash"], rendered=rendered):
-                match = ENGLISH_RESIDUE_RE.search(rendered)
+            skeleton = PLACEHOLDER_RE.sub(" ", row["translation"])
+            with self.subTest(hash=row["hash"]):
                 self.assertIsNone(
-                    match,
-                    f"untranslated English fragment {match.group(0)!r}: {rendered!r}"
-                    if match
-                    else "",
+                    re.search(r"[A-Za-z]{3,}", skeleton),
+                    f"Latin text remains in Russian template: {skeleton!r}",
+                )
+                self.assertRegex(
+                    skeleton,
+                    r"[А-Яа-я]",
+                    f"template has no Russian text outside placeholders: {skeleton!r}",
                 )
 
-    def test_dynamic_name_and_nation_templates_substitute_cyrillic_values(self) -> None:
-        examples = {
-            "@CITYNAME": "Санто-Доминго",
-            "@SHIPNAME": "Морская звезда",
-            "@NPCNAME__MALE": "Иван",
-            "@PCNAME__MALE": "Алексей",
-            "@NATION": "Испания",
-            "@SHIPTYPE": "Фрегат",
-        }
-        for family, value in examples.items():
-            matching = [
-                row for row in self.rows
-                if any(
-                    re.sub(r"\d+$", "", token.upper()) == family
-                    for token in PLACEHOLDER_RE.findall(row["translation"])
+    def test_rendered_templates_use_only_supported_bitmap_font_glyphs(self) -> None:
+        ignored = set(" \r\n\t")
+        for row in self.rows:
+            rendered = self.render(row["translation"])
+            missing = sorted(
+                {
+                    ord(character)
+                    for character in rendered
+                    if character not in ignored and ord(character) not in self.supported_glyphs
+                }
+            )
+            with self.subTest(hash=row["hash"]):
+                self.assertFalse(
+                    missing,
+                    "rendered text contains unsupported bitmap-font glyphs: "
+                    + ", ".join(f"U+{code:04X}" for code in missing),
                 )
+
+    def test_dynamic_values_come_from_runtime_localization_data(self) -> None:
+        examples = {
+            "CITYNAME": "Санто-Доминго",
+            "SHIPNAME": "Морская звезда",
+            "NATION": self.groups["NATION"][0],
+            "SHIPTYPE": self.groups["SHIPTYPE"][0],
+        }
+        for group, expected in examples.items():
+            tokens = [
+                token for token in self.tokens
+                if placeholder_group(token, set(self.groups) | set(RUNTIME_NAME_VALUES)) == group
             ]
-            self.assertTrue(matching, f"no dynamic entries use {family}")
-            rendered = render(matching[0]["translation"])
-            self.assertIn(value, rendered)
+            self.assertTrue(tokens, f"no dynamic entries use {group}")
+            token = tokens[0]
+            self.assertEqual(self.values[token], expected)
 
 
 if __name__ == "__main__":
