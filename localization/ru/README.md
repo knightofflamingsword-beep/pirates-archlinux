@@ -28,12 +28,14 @@ file is generated or required.
 
 The columns are:
 
-- `hash`: the original 32-bit game hash in hexadecimal.
+- `hash`: the 32-bit lookup hash in hexadecimal.
+- `hash_algorithm`: `utf8-unsigned` for hashes calculated by the current runtime over unsigned UTF-8 bytes,
+  or `legacy-signed` for imported rows whose original source phrase is unavailable.
 - `source`: the original phrase when it is known; blank for imported 1C entries that only preserve a hash.
 - `translation`: the Russian translation, edited as normal UTF-8 text.
-- `hash_offset`: byte offset into the adjacent `strings.hashes.bin` or `strings-dynamic.hashes.bin` file containing
-  the exact original source bytes used for the historical ID. The validator hashes these bytes directly without
-  decoding or encoding source text.
+- `hash_offset`: byte offset into the adjacent `strings.hashes.bin` or `strings-dynamic.hashes.bin` file.
+  The sidecars contain the exact UTF-8 bytes of each known source phrase, in catalogue order. The validator
+  compares those bytes directly and recomputes the unsigned-byte hash used by `Utf8::Hash`.
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
@@ -46,6 +48,10 @@ python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
 The runtime validates and loads UTF-8 translations directly; it does not convert them to a legacy single-byte encoding.
+For the 12,852 imported static rows whose source phrase is absent, the old hash is retained and tagged
+`legacy-signed`; the runtime checks that compatibility map only after the new UTF-8 hash misses. Those opaque
+keys cannot be independently recomputed or proven equivalent to UTF-8 until their original source phrases are
+recovered. The dynamic catalogue has source text for every row and uses only `utf8-unsigned`.
 When a source phrase is present, validation also checks that its translation preserves every runtime placeholder,
 including the token name, gender/number suffix and occurrence count.
 The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects catalogue characters that are missing from the shared font glyph set.

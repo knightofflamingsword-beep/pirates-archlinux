@@ -555,9 +555,13 @@ void TextFormatter::Translate(String** in, String** out) {
         SwapTexts(in, out);
         return;
     }
-    const unsigned int hash = Utf8::Hash((*out)->m_chars, strlen((*out)->m_chars));
+    const size_t length = strlen((*out)->m_chars);
+    const unsigned int hash = Utf8::Hash((*out)->m_chars, length);
     if (!g_pStringTable->Lookup(hash, *in)) {
-        **in = **out;
+        const unsigned int legacyHash = Utf8::HashLegacySigned((*out)->m_chars, length);
+        if (!g_pStringTable->LookupLegacy(legacyHash, *in)) {
+            **in = **out;
+        }
     }
 }
 
