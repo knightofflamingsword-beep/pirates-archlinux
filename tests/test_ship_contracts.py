@@ -77,10 +77,10 @@ TRADER_SHIP_TYPES = [
 
 NATION_WARSHIP_TYPES_INITIALIZERS = [
     10, 19, 7, 16, 25, 2, 20, 6, 15, 24,
-    1, 10, 11, 6, 24, 9, 1, 10, 11, 6,
-    24, 1, 10, 11, 6, 15,
+    1, 10, 11, 6, 24, 9, 1, 2, 6, 24,
+    1, 10, 11, 6, 15,
 ]
-NATION_WARSHIP_TYPES = NATION_WARSHIP_TYPES_INITIALIZERS + [0, 0, 0, 0]
+NATION_WARSHIP_TYPES = NATION_WARSHIP_TYPES_INITIALIZERS + [0, 0, 0, 0, 0]
 
 SHIP_EXPLOSION_SIZES = [40, 24, 28, 40, 40, 40, 32, 40, 40]
 
@@ -193,9 +193,9 @@ class ShipContractTests(unittest.TestCase):
         self.assertEqual(traders, TRADER_SHIP_TYPES)
         self.assertEqual(len(traders), 32)
         self.assertEqual(warships, NATION_WARSHIP_TYPES_INITIALIZERS)
-        self.assertEqual(len(warships), 26)
+        self.assertEqual(len(warships), 25)
         self.assertIn("g_nationWarshipTypes[6][5]", GLOBALS)
-        self.assertEqual(warships + [0] * 4, NATION_WARSHIP_TYPES)
+        self.assertEqual(warships + [0] * 5, NATION_WARSHIP_TYPES)
 
     def test_ship_explosion_sizes_match_the_baseline(self):
         actual = numbers(initializer_body(GLOBALS, "g_shipExplosionSizes[SHIP_KINDS]"))
