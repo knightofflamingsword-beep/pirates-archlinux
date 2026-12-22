@@ -303,7 +303,7 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
                 self.assertGreater(len(entries), 0)
 
     def test_repository_has_no_legacy_code_page_dependencies(self):
-        forbidden_terms = ("cp" + "1251", "cp" + "1252", "windows-" + "1251", "windows-" + "1252", "source" + "_" + "encoding", "iconv" + "_" + "open")
+        forbidden_terms = ("cp" + "1251", "cp" + "1252", "windows-" + "1251", "windows-" + "1252", "source" + "_" + "encoding", "iconv" + "_" + "open", "Windows" + "1251", "Windows" + "1252")
         forbidden = re.compile("|".join(re.escape(term) for term in forbidden_terms), re.IGNORECASE)
         text_suffixes = {".c", ".cc", ".cpp", ".h", ".hpp", ".py", ".md", ".txt", ".ini", ".yml", ".yaml", ".sh", ".cmake", ".tsv"}
         roots = (ROOT / "src", ROOT / "linux", ROOT / "tools", ROOT / "localization" / "ru", ROOT / ".github")
