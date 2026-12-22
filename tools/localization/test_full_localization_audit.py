@@ -314,19 +314,20 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
         text_suffixes = {".c", ".cc", ".cpp", ".h", ".hpp", ".py", ".md", ".txt", ".ini", ".yml", ".yaml", ".sh", ".cmake", ".tsv", ".json", ".toml", ".xml", ".props", ".targets", ".sln", ".vcxproj"}
         roots = (ROOT / "src", ROOT / "linux", ROOT / "milessrc", ROOT / "tests", ROOT / "tools", ROOT / "docs", ROOT / "localization", ROOT / ".github")
         offenders = []
+        candidates = [path for path in ROOT.iterdir() if path.is_file()]
         for root in roots:
-            if not root.exists():
+            if root.exists():
+                candidates.extend(root.rglob("*"))
+        for path in candidates:
+            if not path.is_file() or path.suffix.lower() not in text_suffixes:
                 continue
-            for path in root.rglob("*"):
-                if not path.is_file() or path.suffix.lower() not in text_suffixes:
-                    continue
-                try:
-                    text = path.read_text(encoding="utf-8-sig")
-                except UnicodeDecodeError:
-                    continue
-                for line_number, line in enumerate(text.splitlines(), start=1):
-                    if forbidden.search(line):
-                        offenders.append(f"{path.relative_to(ROOT)}:{line_number}: {line.strip()}")
+            try:
+                text = path.read_text(encoding="utf-8-sig")
+            except UnicodeDecodeError:
+                continue
+            for line_number, line in enumerate(text.splitlines(), start=1):
+                if forbidden.search(line):
+                    offenders.append(f"{path.relative_to(ROOT)}:{line_number}: {line.strip()}")
         self.assertEqual(offenders, [], "legacy code-page dependency found:\\n" + "\\n".join(offenders))
 
     def test_all_required_localization_resources_exist_and_are_nonempty(self):
