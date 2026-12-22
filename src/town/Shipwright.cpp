@@ -504,10 +504,10 @@ void Shipwright::Run()
         g_textFormatter.SetText("Gold: @NUM", g_player.stock[GT_Gold]);
         DrawHudText(NULL, g_strBuffer, ShipwrightLeft() + 56, ShipwrightBottom() - 84, 65, s_shipwrightTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
-        DrawSceneModelScaled(spShipIcon, ShipwrightLeft() + 40, ShipwrightBottom() - 58, 35.0f);
+        DrawSceneModelScaled(spShipIcon, ShipwrightLeft() + 40, ShipwrightBottom() - 22, 35.0f);
         g_textFormatter.SetText("Space in hold: @NUM tons", space);
         WordWrap(30, 0);
-        DrawHudText(NULL, g_strBuffer, ShipwrightLeft() + 56, ShipwrightBottom() - 66, 65, s_shipwrightTextColour,
+        DrawHudText(NULL, g_strBuffer, ShipwrightLeft() + 56, ShipwrightBottom() - 30, 65, s_shipwrightTextColour,
                     HUD_ALIGN_LEFT, -1, 0);
 
         // The ship's upgrades, one under the other.
@@ -591,10 +591,23 @@ void Shipwright::Run()
             }
         } else {
             m_buttons[SA_Upgrade]->SetAppCulled(false);
-            g_textFormatter.SetText("Upgrade: @UPGRADE\n@NUM gold", m_upgrade, upgradeCost);
-            WordWrap(35, 0);
             g_hudTextSize = 60;
-            int width = (int)MeasureTextScaled(NULL, g_strBuffer);
+            const int upgradeX = ShipwrightLeft() + 74;
+            const int upgradeY = ShipwrightTop() + 186;
+            g_textFormatter.SetText("Upgrade:");
+            int labelWidth = (int)MeasureTextScaled(NULL, g_strBuffer);
+            DrawHudText(NULL, g_strBuffer, upgradeX, upgradeY, 60, s_shipwrightTextColour, HUD_ALIGN_LEFT, -1, 0);
+            g_textFormatter.SetText("@UPGRADE", m_upgrade);
+            int nameWidth = (int)MeasureTextScaled(NULL, g_strBuffer);
+            DrawHudText(NULL, g_strBuffer, upgradeX + labelWidth + 4, upgradeY, 60, s_shipwrightTextColour,
+                        HUD_ALIGN_LEFT, -1, 0);
+            g_textFormatter.SetText("@NUM gold", upgradeCost);
+            int priceWidth = (int)MeasureTextScaled(NULL, g_strBuffer);
+            DrawHudText(NULL, g_strBuffer, upgradeX, upgradeY + 18, 60, s_shipwrightTextColour, HUD_ALIGN_LEFT, -1, 0);
+            int width = labelWidth + 4 + nameWidth;
+            if (priceWidth > width) {
+                width = priceWidth;
+            }
             if (m_selected == SA_Upgrade) {
                 g_hudModelCount += s_shipwrightBarDepth;
                 g_bHudDepthReversed = true;
@@ -603,8 +616,6 @@ void Shipwright::Run()
                 g_hudModelCount -= s_shipwrightBarDepth;
                 g_bHudDepthReversed = false;
             }
-            DrawHudText(NULL, g_strBuffer, ShipwrightLeft() + 74, ShipwrightTop() + 186, 60, s_shipwrightTextColour,
-                        HUD_ALIGN_LEFT, -1, 0);
             AddClickRegion(SA_Upgrade, ShipwrightLeft() + 24, ShipwrightTop() + 178, ShipwrightLeft() + 72 + width,
                            ShipwrightTop() + 220);
         }
