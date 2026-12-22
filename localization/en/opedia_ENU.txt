@@ -1,0 +1,2398 @@
+﻿;Pirateopedia
+;filename, viewport_x, viewport_y, offset_x, offset_y, scale, x_rot, y_rot, z_rot, animation code
+
+
+;Begin easter eggs
+
+%Dread Pirate Chris%
+#pedia_bonus3.dds, 0, 0, 256, 256, 75
+Feared by man and beast alike, little is known about the Dread Pirate Chris.  If you should encounter him on the open seas, the best course of action would be to surrender your fleet stores of hot dogs and reverse course as fast as possible.  Of course, no one who has crossed him has ever lived long enough to execute such a plan, but we had to take a shot.
+
+%Frank the Green Monkey%
+#pedia_bonus.dds, 0, 0, 256, 256, 75
+As the unofficial company mascot, Frank can often be seen lounging around the Firaxis offices, and is sadly the brunt of more than his share of juvenile pranks.  Thankfully, Frank's sunny disposition never changes.  Frank's exact species is unknown, as no one has ever been able to determine which family of monkey a large, potbellied, fluorescent green simian would belong to.
+
+%Dead Money%
+#pedia_bonus2.dds, 0, 0, 256, 256, 75
+Sometimes even the most ridiculously bad cards can be winners.
+
+%The Sprinkler%
+#pedia_bonus4.dds, 0, 0, 256, 256, 75
+You really had to be there to witness the awesome dance mastery that was on display.
+
+%There Are No Easter Eggs%
+#pedia_bonus5.dds, 0, 0, 256, 256, 75
+Just stop looking.  Give up your futile search.  I can't believe you'd look for easter eggs in a place like this.  You won't find any here, no sir.
+
+Even if there were, I certainly wouldn't tell you where they were.  Not that I'm saying there are any, mind you, because there aren't.
+
+
+;Begin Diagrams
+
+%Points of Sailing
+#pedia_diagram_wind.dds, 0, 0, 1024, 512, 75
+
+;Begin Port Text List
+
+%%Ports
+
+%Antigua
+#pedia_city_antigua.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Antigua>21 degrees N, 62 degrees W</L>
+
+Description: Colonized in the 1640s, this island is a small, pleasant backwater with a classic plantation economy. In the eighteenth century it will become one of the two great British Royal Navy bases in the Caribbean. 
+
+Trade Notes: Antigua often has <L:goods>goods</L> for sale at reasonable prices.
+
+%Map to Antigua%
+#pedia_city_antigua_map.dds, 0, 0, 1024, 512, 75
+
+
+%Barbados
+#pedia_city_barbados.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Barbados>18 degrees N, 59 degrees W</L>
+
+Description: Founded in the 1620s, Barbados is the first major English colony in the Caribbean. Barbados is the economic capital of the Caribbee Islands (Lesser Antilles) throughout the middle and later parts of the seventeenth century. 
+
+Trade Notes: Caribbean traders will often find an excellent market for <L:spice>spice</L> here.
+
+%Map to Barbados%
+#pedia_city_barbados_map.dds, 0, 0, 1024, 512, 75
+
+%Campeche
+#pedia_city_campeche.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Campeche>23 degrees N, 90 degrees W</L>
+
+Description: A well-established "old" Spanish city with aristocratic tastes, Campeche is an important port serving the inland provinces of southern New Spain and Yucatan. 
+
+Trade Notes: <L:sugar>Sugar</L> often fetches a good price here<L:dread pirate chris>.</L>
+
+%Map to Campeche%
+#pedia_city_campeche_map.dds, 0, 0, 1024, 512, 75
+
+%Caracas
+#pedia_city_caracas.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Caracas>16 degrees N, 66 degrees W</L>
+
+Description: This city rises to prominence at the end of the sixteenth century. It is the main port for inland farms and plantations in the province of Caracos, and home of many rich Spanish families with expensive tastes. 
+
+Trade Notes: <L:sugar>Sugar</L> is often quite plentiful here.
+
+%Map to Caracas%
+#pedia_city_caracas_map.dds, 0, 0, 1024, 512, 75
+
+%Cartagena
+#pedia_city_cartagena.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Cartagena>16 degrees N, 75 degrees W</L>
+
+Description: This is the largest port city on the Spanish Main, protected by a supposedly impregnable fortress. The Treasure Fleet winters here before its return voyage via <L:Havana>Havana</L> and the Florida Channel. Cartagena has a powerful garrison of troops and a thriving economy with little need for illegal trade.
+
+Trade Notes: The <L:merchant>merchants</L> of Cartagena usually will deal only with reputable Spanish traders. Smuggling is not tolerated here.
+
+%Map to Cartagena%
+#pedia_city_cartagena_map.dds, 0, 0, 1024, 512, 75
+
+%Coro
+#pedia_city_coro.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Coro>17 degrees N, 70 degrees W</L>
+
+Description: This small city on the east side of the Gulf of Venezuela thrives in the sixteenth century, but later on is overshadowed by the new ports to the east. 
+
+Trade Notes: Coro often has <L:goods>goods</L> for sale. 
+
+%Map to Coro%
+#pedia_city_coro_map.dds, 0, 0, 1024, 512, 75
+
+%Cumana
+#pedia_city_cumana.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Cumana>16 degrees N, 64 degrees W</L>
+
+Description: With a strong fortress and good harbor, Cumana forms the eastern anchor of the Spanish Main. 
+
+Trade Notes: As the main port city for the province of New Andalusia, Cumana is often in need of goods. Despite its size and power, Cumana has been known to allow smuggling from time to time.
+
+%Map to Cumana%
+#pedia_city_cumana_map.dds, 0, 0, 1024, 512, 75
+
+%Curacao
+#pedia_city_curacao.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:netherlands>Dutch</L>
+Location: <L:Map to Curacao>17 degrees N, 69 degrees W</L>
+
+Description: Despite rigorous attempts by the <L:spain>Spanish</L> government to suppress or destroy this Dutch island town, Curacao is one of the great free ports of the Caribbean. Dutch <L:merchant>merchants</L> bring smuggled Spanish produce here, which they exchange for European products to be smuggled back to the Spanish.
+
+Trade Notes:  The wealthy merchants of Curacao are usually looking for <L:spice>spices</L> and <L:sugar>sugar</L> to transport back to Europe.
+
+%Map to Curacao%
+#pedia_city_curacao_map.dds, 0, 0, 1024, 512, 75
+
+%Eleuthera
+#pedia_city_eleuthera.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Eleuthera>26 degrees N, 76 degrees W</L>
+
+Description: Starting its existence as a primitive anchorage for <L:Privateer>privateers</L>, Eleuthera eventually becomes an English colony. Even then it never really thrives, remaining a backwater haven for <L:pirate>pirates</L>, privateers and other riff-raff.
+
+Trade Notes: Eleutheran <L:merchant>merchants</L> are always in the market for <L:luxuries>luxuries</L>, though they sometimes don't have much cash on hand to make the purchase.
+
+%Map to Eleuthera%
+#pedia_city_eleuthera_map.dds, 0, 0, 1024, 512, 75
+
+%Florida Keys
+#pedia_city_floridakeys.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Florida Keys>26 degrees N, 81 degrees W</L>
+
+Description: This port represents the many primitive transitory anchorages to be found among this chain of tiny islands and reefs. No permanent colonies are found here - it is far too close to powerful <L:spain>Spanish</L> <L:havana>Havana</L>. 
+
+Trade Notes: The local <L:merchant>merchants</L> are usually penniless and have little to sell<L:frank the green monkey>.</L>
+
+%Map to Florida Keys%
+#pedia_city_floridakeys_map.dds, 0, 0, 1024, 512, 75
+
+%Gibraltar
+#pedia_city_gibraltar.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Gibraltar>15 degrees N, 71 degrees W</L>
+
+Description: Gibraltar is a modest-sized port serving the inland farms and plantations of Caracos province. Repeatedly pillaged by <L:france>French</L> and <L:england>English</L> <L:pirate>pirates</L>, the city is virtually destroyed by the 1680s.
+
+Trade Notes: Gibraltar <L:merchant>merchants</L> usually offer moderate prices for <L:luxuries>luxuries</L>. They often have plenty of <L:food>food</L> for sale at average prices.
+
+%Map to Gibraltar%
+#pedia_city_gibraltar_map.dds, 0, 0, 1024, 512, 75
+
+%Gran Granada
+#pedia_city_grangranada.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Gran Granada>17 degrees N, 86 degrees W</L>
+
+Description: Situated on the shores of Lake Nicaragua, this is the largest and wealthiest city of the Honduran provinces. 
+
+Trade Notes: The <L:merchant>merchants</L> usually will deal only with reputable Spanish traders. 
+
+%Map to Gran Granada%
+#pedia_city_grangranada_map.dds, 0, 0, 1024, 512, 75
+
+%Grand Bahama
+#pedia_city_grandbahama.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Grand Bahama>28 degrees N, 79 degrees W</L>
+
+Description: This primitive port in the northern Bahamas begins its existence as a <L:Privateer>privateering</L> anchorage. It does not become an English colony until the very end of the era. 
+
+Trade Notes: <L:food>Food</L> sometimes is available here. Typically the local <L:merchant>merchants</L> have no money to purchase anything.
+
+%Map to Grand Bahama%
+#pedia_city_grandbahama_map.dds, 0, 0, 1024, 512, 75
+
+%Guadeloupe
+#pedia_city_guadeloupe.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Guadeloupe>20 degrees N, 61 degrees W</L>
+
+Description: Colonized by the French, by the 1640s Guadeloupe becomes an economically viable port. Guadeloupe and its sister city <L:martinique>Martinique</L> rapidly become the cornerstones of French power in the eastern Caribbean. The French government greatly strengthens the city's fortress and garrison in the 1660s.
+
+Trade Notes: <L:merchant>Merchants</L> in this modest port are often looking to purchase <L:goods>goods</L>.
+
+%Map to Guadeloupe%
+#pedia_city_guadeloupe_map.dds, 0, 0, 1024, 512, 75
+
+%Havana
+#pedia_city_havana.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Havana>25 degrees N, 82 degrees W</L>
+
+Description: One of the old cities of Cuba, Havana provides protection for the Treasure Fleet as it prepares for the dangerous journey up the Florida coast, across the Atlantic and back to Spain. Havana is a rich town, very heavily garrisoned and fortified. Prices are extremely high, and all mercantile activity is done in strict accordance to Spanish law. 
+
+Trade Notes: Smuggling is not tolerated here at all.
+
+%Map to Havana%
+#pedia_city_havana_map.dds, 0, 0, 1024, 512, 75
+
+%Leogane
+#pedia_city_leogane.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Leogane>22 degrees N, 73 degrees W</L>
+
+Description: One of the new French buccaneer ports of the 1660s, Leogane serves the unofficial but rapidly-growing French presence in western Hispaniola. 
+
+Trade Notes: Local <L:merchant>merchants</L> don't have much to sell, and they're usually too poor to buy anything, either.
+
+%Map to Leogane%
+#pedia_city_leogane_map.dds, 0, 0, 1024, 512, 75
+
+%Maracaibo
+#pedia_city_maracaibo.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Maracaibo>16 degrees N, 72 degrees W</L>
+
+Description: This is the chief port on the Gulf of Venezuela. Maracaibo sits at the neck of Lake Maracaibo. It has more than its share of aristocratic families with expensive tastes in European luxury goods.
+
+Trade Notes: There's usually a good market for <L:luxuries>luxuries</L> here - if the local <L:merchant>merchants</L> will deign to trade with you<L:dead money>.</L>
+
+%Map to Maracaibo%
+#pedia_city_maracaibo_map.dds, 0, 0, 1024, 512, 75
+
+%Margarita
+#pedia_city_margarita.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Margarita>17 degrees N, 63 degrees W</L>
+
+Description: In the early part of the sixteenth century Margarita was one of the richest pearl fisheries in the world. However by the seventeenth century the pearl beds are depleted and Margarita has since sunk into poverty and decline. 
+
+Trade Notes: This town is too small and too poor to hold much interest for a trader.
+
+%Map to Margarita%
+#pedia_city_margarita_map.dds, 0, 0, 1024, 512, 75
+
+%Martinique
+#pedia_city_martinique.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Martinique>19 degrees N, 61 degrees W</L>
+
+Description: Though first colonized somewhat earlier, this French port becomes economically viable in the 1640s. Martinique and its sister city, <L:guadeloupe>Guadeloupe</L>, are cornerstones of French power in the eastern Caribbean. The French government greatly strengthens both cities' fortresses and garrisons in the 1660s.
+
+Trade Notes: <L:merchant>Merchants</L> from this town often have a lot of <L:sugar>sugar</L> for sale.
+
+%Map to Martinique%
+#pedia_city_martinique_map.dds, 0, 0, 1024, 512, 75
+
+%Montserrat
+#pedia_city_montserrat.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Montserrat>21 degrees N, 62 degrees W</L>
+
+Description: Founded around 1640, this English colony consists primarily of small plantations run by "gentlemen farmers" (the non-inheriting second and third sons of the English nobility). There is nothing much of note here.
+
+Trade Notes: When available, <L:food>food</L> is usually pretty inexpensive here.
+
+%Map to Montserrat%
+#pedia_city_montserrat_map.dds, 0, 0, 1024, 512, 75
+
+%Nassau
+#pedia_city_nassau.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Nassau>26 degrees N, 77 degrees W</L>
+
+Description: This Bahaman island port appears in the mid-sixteenth century as a <L:pirate haven>pirate haven</L>. It is eventually captured by the English, and in the 1680s is designated a formal English colony. English attempts to civilize the place are less than successful, however, and the port remains a loud, squalid place full of evil men. 
+
+Trade Notes: Nassau is too poor and too small to be of much interest.
+
+%Map to Nassau%
+#pedia_city_nassau_map.dds, 0, 0, 1024, 512, 75
+
+%Nevis
+#pedia_city_nevis.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Nevis>21 degrees N, 63 degrees W</L>
+
+Description: This pleasant island and its nearby neighbor, <L:st. kitts>St. Kitts</L>, are both colonized during the 1620s. While St. Kitts eventually becomes a port of some importance, Nevis remains an agricultural backwater.
+
+Trade Notes: <L:food>Food</L> is often plentiful here. 
+
+%Map to Nevis%
+#pedia_city_nevis_map.dds, 0, 0, 1024, 512, 75
+
+%Nombre de Dios
+#pedia_city_nombrededios.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Nombre de Dios>15 degrees N, 79 degrees W</L>
+
+Description: This town serves as the Caribbean port for <L:panama>Panama</L> and Peru throughout the sixteenth century. However, Nombre de Dios is sited in an unhealthy swamp, is almost impossible to fortify, and is plundered mercilessly by English sea hawks. By century's end the unfortunate city is finally abandoned in favor of a new and far healthier and defensible port, <L:puerto bello>Puerto Bello</L>.
+
+Trade Notes: <L:merchant>Merchants</L> here will usually trade only with reputable Spanish sailors. 
+
+%Map to Nombre de Dios%
+#pedia_city_nombrededios_map.dds, 0, 0, 1024, 512, 75
+
+%Panama
+#pedia_city_panama.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Panama>15 degrees N, 80 degrees W</L>
+
+Description: Panama is a large, rich trade city on the Pacific Ocean and a crucially important link in the Spanish trade empire. All silver and goods from western South America travel up the coast to Panama, and are then carried by mule train over to a Caribbean port (<L:nombre de dios>Nombre de Dios</L> in the sixteenth century, <L:puerto bello>Puerto Bello</L> in the seventeenth). This very wealthy city is periodically attacked by French and English <L:pirate>pirates</L> and <L:privateer>privateers</L>, occasionally with great success.
+
+Trade Notes: Panama is very highly regulated. Its <L:merchant>merchants</L> will trade only with reputable Spanish sailors.
+
+%Map to Panama%
+#pedia_city_Panama_map.dds, 0, 0, 1024, 512, 75
+
+%Petit-Goave
+#pedia_city_petitgoave.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Petit-Goave>22 degrees N, 73 degrees W</L>
+
+Description: Originally settled by buccaneers and French Huguenots, by 1620 Petit Goave has become an important trading post in Western Hispaniola. As the port becomes wealthier, planters and plantation lords begin to push out the buccaneers, and by the seventeenth century the rude frontier settlement has become a civilized colonial <L:port>port</L>.
+
+Trade Notes: <L:merchant>Merchants</L> in this town often offer competitive prices for <L:goods>goods</L>.
+
+%Map to Petit-Goave%
+#pedia_city_petitgoave_map.dds, 0, 0, 1024, 512, 75
+
+%Port-de-Paix
+#pedia_city_portdepaix.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:france>French</L>
+Location: <L:Map to Port-de-Paix>23 degrees N, 73 degrees W</L>
+
+Description: This later French Huguenot settlement becomes a significant port in the 1660s, and by the 1680s Port-de-Paix is the informal capital of the French colonies in Western Hispaniola. 
+
+Trade Notes: <L:merchant>Merchants</L> in this prosperous town are often in the market for <L:goods>goods</L>. 
+
+%Map to Port-de-Paix%
+#pedia_city_portdepaix_map.dds, 0, 0, 1024, 512, 75
+
+%Port Royale
+#pedia_city_portroyale.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to Port Royale>21 degrees N, 77 degrees W</L>
+
+Description: By 1660, just five years after the English capture Jamaica from Spain, Port Royale has become a booming buccaneer town, and it quickly gains the reputation of being one of the most corrupt and debauched places in the entire Caribbean. Port Royale is almost totally wiped out by earthquake at the end of the century: most everybody believes it is an act of Divine Justice.
+
+Trade Notes: Port Royale is a haven for English <L:merchant>merchants</L> smuggling to and from the Spanish Main. Quantities and prices of all trade items can fluctuate dramatically.
+
+%Map to Port Royale%
+#pedia_city_portroyale_map.dds, 0, 0, 1024, 512, 75
+
+%Puerto Cabello
+#pedia_city_puertocabello.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Puerto Cabello>16 degrees N, 68 degrees W</L>
+
+Description: This secondary port along the Spanish Main is a city of note through the 1620s. However <L:caracas>Caracas</L> and the new Dutch port at <L:curacao>Curacao</L> take most of its business as the century progresses.
+
+Trade Notes: There is little of interest to a trader in this small and poor city.
+
+%Map to Puerto Cabello%
+#pedia_city_puertocabello_map.dds, 0, 0, 1024, 512, 75
+
+%Puerto Principe
+#pedia_city_puertoprincipe.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Puerto Principe>24 degrees N, 78 degrees W</L>
+
+Description: This was one of the first cities founded on Cuba. Located deep inland, Puerto Principe is a wealthy city surrounded by cattle ranches. It suffers from occasional <L:natives>Indian</L> and <L:pirate>buccaneer</L> attacks.
+
+Trade Notes: <L:luxuries>Luxuries</L> and <L:goods>goods</L> often find a ready market in this inland town.
+
+%Map to Puerto Principe%
+#pedia_city_puertoprincipe_map.dds, 0, 0, 1024, 512, 75
+
+%Puerto Bello
+#pedia_city_puertobello.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Puerto Bello>15 degrees N, 80 degrees W</L>
+
+Description: By 1600 this city has replaced pestilential <L:nombre de dios>Nombre de Dios</L> as home of the Viceroyalty of Peru and as the Caribbean terminus for Panama. Each year, when the Treasure Fleet arrives to pick up the Peruvian silver, Puerto Bello becomes a rich boom town. Weeks later, when the fleet departs for <L:cartagena>Cartagena</L>, this town lapses into malarial somnolence once more. 
+
+Trade Notes: <L:merchant>Merchants</L> in this important Spanish city are often reluctant to trade with foreigners. 
+
+%Map to Puerto Bello%
+#pedia_city_puertobello_map.dds, 0, 0, 1024, 512, 75
+
+%Rio de la Hacha
+#pedia_city_riodelahacha.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Rio de la Hacha>17 degrees N, 73 degrees W</L>
+
+Description: This is one of the two major ports serving the Colombian highlands (<L:santa marta>Santa Marta</L> is the other). 
+
+Trade Notes: Rio de la Hacha often has <L:spice>spice</L> and <L:sugar>sugar</L> available in quantity.
+
+%Map to Rio de la Hacha%
+#pedia_city_riodelahacha_map.dds, 0, 0, 1024, 512, 75
+
+%San Juan
+#pedia_city_sanjuan.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to San Juan>22 degrees N, 66 degrees W</L>
+
+Description: This is the great port city of Puerto Rico, and one of the most powerfully fortified of all cities in Spanish America. San Juan was settled early and it remains a bastion of old Spanish aristocracy. Ultimately it becomes a base for Costa Guarda raids on the Caribees. 
+
+Trade Notes: Prices for all goods except <L:food>food</L> are high, and most times Spanish law is vigorously enforced<L:the sprinkler>.</L>
+
+%Map to San Juan%
+#pedia_city_sanjuan_map.dds, 0, 0, 1024, 512, 75
+
+%Santa Catalina
+#pedia_city_santacatalina.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Santa Catalina>18 degrees N, 82 degrees W</L>
+
+Description: When Spaniards take Providence Island from the <L:england>English</L> in the 1640s, they rename it Santa Catalina. Though they do not bother to colonize the isolated rock, the Spanish maintain a garrison on Santa Catalina to prevent it from falling into English hands once more.
+
+Trade Notes:  There's little to buy or sell at this garrison town.
+
+%Map to Santa Catalina%
+#pedia_city_santacatalina_map.dds, 0, 0, 1024, 512, 75
+
+%Santo Domingo
+#pedia_city_santodomingo.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Santo Domingo>22 degrees N, 70 degrees W</L>
+
+Description: This is the great capital city of Hispaniola, one of the largest and oldest settlements in the entire American Empire of Spain. In the seventeenth century its power and importance are fading, but the Spanish aristocrats and ranchers in the city remain vigorous enough to defeat a major <L:england>English</L> invasion in 1655. (The disappointed English invade and conquer Jamaica instead.)
+
+Trade Notes: This moderately-wealthy town often will pay good prices for <L:luxuries>luxuries</L>.
+
+%Map to Santo Domingo%
+#pedia_city_santodomingo_map.dds, 0, 0, 1024, 512, 75
+
+%Santa Marta
+#pedia_city_santamarta.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Santa Marta>17 degrees N, 74 degrees W</L>
+
+Description: Santa Marta and <L:rio de la hacha>Rio de la Hacha</L> are the principal ports serving the Colombian highlands. 
+
+Trade Notes: Large farmsteads nearby mean this city often has low <L:food>food</L> prices. 
+
+%Map to Santa Marta%
+#pedia_city_santamarta_map.dds, 0, 0, 1024, 512, 75
+
+%Santiago
+#pedia_city_santiago.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Santiago>23 degrees N, 76 degrees W</L>
+
+Description: Santiago is the original capital city of Cuba, and it remains a large, strong city until very late in the era. 
+
+Trade Notes: Like all the great Spanish cities, prices are high and Spanish trade law is vigorously enforced. 
+
+%Map to Santiago%
+#pedia_city_santiago_map.dds, 0, 0, 1024, 512, 75
+
+%St. Augustine
+#pedia_city_staugustine.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to St. Augustine>30 degrees N, 81 degrees W</L>
+
+Description: Originally a <L:france>French</L> colony, in 1565 Spain captures St. Augustine, massacring the Frenchmen and establishing their own fortress and garrison in its place. Though the city is repeatedly attacked and pillaged by <L:england>British</L> <L:pirate>pirates</L> and <L:privateer>privateers</L>, Spain retains control of St. Augustine until well into the eighteenth century.
+
+Trade Notes: There's usually little for sale here, and the locals are too poor to buy much, either.
+
+%Map to St. Augustine%
+#pedia_city_staugustine_map.dds, 0, 0, 1024, 512, 75
+
+%St. Eustatius
+#pedia_city_steustatius.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:netherlands>Dutch</L>
+Location: <L:Map to St. Eustatius>21 degrees N, 63 degrees W</L>
+
+Description: Settled in the 1640s by the Dutch, this island becomes one of the great free trade ports in the <L:There Are No Easter Eggs>Easter</L>n Caribbean. Unfortunately, the Dutch do not garrison or fortify St. Eustatius sufficiently, and it is repeatedly attacked by its greedy <L:france>French</L> and <L:england>English</L> neighbors. The unending political and military turmoil badly damage the port's economy. 
+
+Trade Notes:  <L:merchant>Merchants</L> of St. Eustatius usually offer high prices for <L:goods>goods</L> and <L:luxuries>luxuries</L>.
+
+%Map to St. Eustatius%
+#pedia_city_steustatius_map.dds, 0, 0, 1024, 512, 75
+
+%St. Kitts
+#pedia_city_stkitts.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:england>English</L>
+Location: <L:Map to St. Kitts>21 degrees N, 63 degrees W</L>
+
+Description: This settlement is first colonized in the 1620s by <L:france>Frenchmen</L> and Englishmen. The French rule the colony in the early days, and the port is known as "St. Christophe." Eventually the English gain dominance and anglicize the settlement's name to "St. Kitts." Trade expands greatly, and the port thrives under English rule.
+
+Trade Notes: <L:spice>Spice</L> often fetches a good price in St. Kitts.
+
+%Map to St. Kitts%
+#pedia_city_stkitts_map.dds, 0, 0, 1024, 512, 75
+
+%St. Martin
+#pedia_city_stmartin.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:netherlands>Dutch</L>
+Location: <L:Map to St. Martin>22 degrees N, 63 degrees W</L>
+
+Description: This island is colonized by the Dutch in the 1640s. It remains a quiet, peaceful plantation island for the remainder of the seventeenth century. 
+
+Trade Notes: <L:sugar>Sugar</L> is often plentiful at this port.
+
+%Map to St. Martin%
+#pedia_city_stmartin_map.dds, 0, 0, 1024, 512, 75
+
+%Tortuga
+#pedia_city_tortuga.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:pirate>Buccaneer</L>/<L:france>French</L>
+Location: <L:Map to Tortuga>23 degrees N, 73 degrees W</L>
+
+Description: First settled in the 1620s by French buccaneers and Huguenots, Tortuga rapidly becomes a haven for <L:pirate>pirates</L> and <L:privateer>privateers</L> preying on the heavily-trafficked Windward Passage. The settlement is blessed with extremely strong natural and man-made defenses, and despite repeated <L:spain>Spanish</L> attack it continues to grow and prosper throughout the 1650s and 1660s. Though nominally under French control, Tortuga remains a buccaneer town, with all of the drunkenness, debauchery, corruption and naughtiness that title suggests. 
+
+Trade Notes: Prices and quantities for trade items fluctuate wildly here. 
+
+%Map to Tortuga%
+#pedia_city_tortuga_map.dds, 0, 0, 1024, 512, 75
+
+%Trinidad
+#pedia_city_trinidad.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Trinidad>16 degrees N, 61 degrees W</L>
+
+Description: Though a Spanish possession, Trinidad is virtually ignored by Spain and for much of the century remains a small, isolated colony on the verge of extinction. Trinidad enjoys brief notoriety (and wealth) as a haven for smugglers in the early 1600s.
+
+Trade Notes: Prices and quantities of most trade goods are quite low in this poor, backwater town.
+
+%Map to Trinidad%
+#pedia_city_trinidad_map.dds, 0, 0, 1024, 512, 75
+
+%Vera Cruz
+#pedia_city_veracruz.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Vera Cruz>23 degrees N, 96 degrees W</L>
+
+Description: This sleepy and unhealthy city is the main port for the great inland Viceroyalty of New Spain (Mexico). Once a year, when the Treasure Fleet arrives, Vera Cruz becomes a rich boom town. 
+
+Trade Notes: This isolated town often offers fair prices for <L:luxuries>luxuries</L> and <L:goods>goods</L>. However, a non-Spaniard may have difficulty finding anyone willing to trade with him.
+
+%Map to Vera Cruz%
+#pedia_city_veracruz_map.dds, 0, 0, 1024, 512, 75
+
+%Villa Hermosa
+#pedia_city_villahermosa.dds, 0, 0, 256, 256, 75
+Original Nationality: <L:spain>Spanish</L>
+Location: <L:Map to Villa Hermosa>22 degrees N, 93 degrees W</L>
+
+Description: This inland city is the capital of Tobasco province, a wealthy region of New Spain (Mexico).
+
+Trade Notes: <L:food>Food</L> is often plentiful and reasonably-priced here.
+
+%Map to Villa Hermosa%
+#pedia_city_villahermosa_map.dds, 0, 0, 1024, 512, 75
+
+;End Port Text List
+
+;Begin Ship Enhancements List
+
+%%Ship Upgrades
+
+%Ship Enhancements
+#pedia_shipupgrades.dds, 0, 0, 256, 256, 75
+The smartest <L:captain>captains</L> will take any advantage they can get when it comes to <L:ship combat>ship battles</L>, and frequently invest in upgrades and enhancements to their combat vessels.  Ships can be fitted with enhancements at <L:shipwright>shipwrights</L> in ports across the Caribbean.  <L:bartender>Bartenders</L> often know where to find specific upgrades.
+
+<C:Blue>Ammunition:</C>
+      * <L:Chain Shot>Chain shot</L>
+      * <L:Grape Shot>Grape shot</L>
+
+<C:Blue>Ship upgrades:</C>
+      * <L:Bronze Cannon>Bronze cannon</L>
+      * <L:Copper Plating>Copper plating</L>
+      * <L:Cotton Sails>Cotton sails</L>
+      * <L:Fine-Grain Powder>Fine-Grain powder</L>
+      * <L:Iron Scantlings>Iron scantlings</L>
+      * <L:Triple Hammocks>Triple hammocks</L>
+
+
+%Copper Plating
+#pedia_copperplating.dds, 0, 0, 256, 256, 75
+This ship enhancement allows a vessel to turn more quickly.
+
+%Cotton Sails
+#pedia_cottonsails.dds, 0, 0, 256, 256, 75
+This ship enhancement allows a vessel to sail faster.
+
+%Triple Hammocks
+#pedia_triplehammocks.dds, 0, 0, 256, 256, 75
+This ship enhancement allows a vessel to carry more <L:crew>crew</L>.
+
+%Iron Scantlings
+#pedia_ironscantlings.dds, 0, 0, 256, 256, 75
+This ship enhancement allows a vessel to resist <L:hull>hull</L> damage.
+
+%Chain Shot
+#pedia_chainshot.dds, 0, 0, 256, 256, 75
+This <L:cannon>cannon</L> ammunition-type is designed to cause damage to enemy sails. It has shorter range than standard <L:round shot>round shot</L>. 
+
+%Grape Shot
+#pedia_grapeshot.dds, 0, 0, 256, 256, 75
+This <L:cannon>cannon</L> ammunition-type is designed to knock out enemy <L:crew>crew</L>. It has shorter range than standard <L:round shot>round shot</L>.
+
+%Round Shot
+#pedia_roundshot.dds, 0, 0, 256, 256, 75
+This is the standard <L:cannon>cannon</L> ammunition type. It is designed to damage the enemy's <L:hull>hull</L>.
+
+%Fine-Grain Powder
+#pedia_finegrainpowder.dds, 0, 0, 256, 256, 75
+This is high-quality black powder. It causes cannon-balls to travel farther than those fired with standard black powder.
+
+%Bronze Cannon
+#pedia_bronzecannon.dds, 0, 0, 256, 256, 75
+These cannon shoot more accurately than do standard iron cannon. 
+
+;End Ship Enhancements List
+
+;begin Crew Specialists list
+
+%%Specialists
+
+
+%Specialists
+#pedia_specialists.dds, 0, 0, 256, 256, 75
+Specialists are valuable members of your <L:crew>crew</L> with special abilities that make your job as <L:captain>captain</L> easier.  Due to their specialized skills, they are in constant demand and as a result, can only be <L:Recruiting>recruited</L> through attrition.  When you emerge victorious from a <L:ship combat>ship battle</L> or <L:duel>duel</L> for control of an enemy ship, you may discover that the newly-captured vessel has a specialist.  When you're lucky enough to encounter one of these specialists, they are quickly persuaded to join your crew.
+
+You can only have one of each specialist, and once they've joined your crew, they typically serve you faithfully until you retire, unless you are <L:marooned>marooned</L>, in which case they may accept offers to work on other ships.
+
+      * <L:Carpenter>Carpenter</L>
+      * <L:Cook>Cook</L>
+      * <L:Cooper>Cooper</L>
+      * <L:Gunner>Gunner</L>
+      * <L:Navigator>Navigator</L>
+      * <L:Sailmaker>Sailmaker</L>
+      * <L:Surgeon>Surgeon</L>
+      * <L:Quartermaster>Quartermaster</L>
+
+
+
+%Carpenter
+#carpenter.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+A carpenter is a <L:crew>crew</L> specialist who can make <L:hull>hull</L> repairs while the fleet is still at sea. When shot "between wind and water," as the saying goes, a competent carpenter can make the difference between life and death for a ship.
+
+%Sailmaker
+#sailmaker.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+A sailmaker is a <L:crew>crew</L> specialist who can make sail repairs while the fleet is still at sea. This is particularly useful when the fleet is being chased by a large portion of the Spanish navy, for example.
+
+%Cooper
+#cooper.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+A cooper is a <L:crew>crew</L> specialist who preserves the ship's food in sturdy barrels. This reduces spoilage and allows the crew to travel farther on less food.
+
+%Gunner
+#gunner.kfm,195,300, -100, 115, 0, 27000, -1, 0, -35, 60
+A ship's gunner trains the <L:crew>crew</L> to fire broadsides more rapidly. A very competent gunner can nearly double a ship's rate of fire. 
+
+%Surgeon
+#surgeon.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+A ship's surgeon can heal <L:crew>crewmen</L> wounded in battle.  Ships lacking a surgeon must rely on the ship's carpenter or butcher to take care of injured sailors. 
+
+%Navigator
+#navigator.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+A navigator helps the <L:captain>captain</L> chart courses more effectively, increasing the overall speed of the fleet. 
+
+%Quartermaster
+#quartermaster.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+The ship's quartermaster enforces discipline at sea. A well-disciplined <L:crew>crew</L> is less likely to desert or mutiny. 
+
+%Cook
+#cook.kfm,195,300, -100, 129, 0, 27000, -1, 0, -35, 60
+The ship's cook prepares tasty meals at sea. This helps keep up the <L:crew>crew's</L> morale.
+
+;end crew specialists list
+
+
+
+;Begin Ship List
+
+%%Ships
+
+%War Canoe
+#tartane.kfm,195,175, -10, 44, 0, 2000,0,0,-270, 0
+                         <C:BLUE>Size:</C>   Small
+       <C:BLUE>Turning Radius:</C>   Very Tight
+           <C:BLUE>Classification:</C>   Merchant
+       <C:BLUE>Maximum Crew:</C>   50
+       <C:BLUE>Maximum Guns:</C>   8
+      <C:BLUE>Maximum Cargo:</C>   20
+                       <C:BLUE>Speed:</C>   Very Fast
+<C:BLUE>Best Point of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+
+
+The <L:natives>native</L> peoples of the Caribbean go to war in these heavy canoes. Equipped with a mast, the war canoe carries a single fore-and-aft rigged sail. The native canoe also is equipped with oars, allowing it to move directly into the wind. The war canoe is very fast, very maneuverable, and possesses a shallow draft that permits sailing in shoal waters. 
+
+The War Canoe is a smaller variant of the <L:pinnace>Pinnace</L>.  The <L:mail runner>Mail Runner</L> is the largest Pinnace-class vessel.
+
+%Pinnace
+#tartane.kfm,195,175, -10, 44, 0, 2000,0,0,-270, 0
+                         <C:BLUE>Size:</C>   Small
+       <C:BLUE>Turning Radius:</C>   Very Tight
+           <C:BLUE>Classification:</C>   Merchant
+       <C:BLUE>Maximum Crew:</C>   60
+       <C:BLUE>Maximum Guns:</C>   10
+      <C:BLUE>Maximum Cargo:</C>   25
+                       <C:BLUE>Speed:</C>   Very Fast
+<C:BLUE>Best Point of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+
+
+Until the advent of the <L:sloop>sloop</L>, pinnaces were the primary small craft of the Caribbean. Like the sloop, the pinnace is very fast, very maneuverable, and has a shallow draft that permits sailing in shoal waters. The fore-and-aft rigged pinnace carries oars, allowing it to move directly into the wind.
+
+Pinnaces have made extremely successful <L:pirate>pirate</L> craft in the Caribbean. Though small in size and unable to stand much pounding in battle, the pinnace's speed and maneuverability (particularly in light winds) allows it to sail rings around stronger opponents, and its shallow draft lets it sail into places where larger ships dare not follow.
+
+<L:war canoe>War Canoes</L> are smaller versions of the pinnace, and <L:mail runner>Mail Runners</L> are somewhat larger variants.
+
+%Mail Runner
+#tartane.kfm,195,175, -10, 44, 0, 2000,0,0,-270, 0
+                         <C:BLUE>Size:</C>   Small
+       <C:BLUE>Turning Radius:</C>   Very Tight
+           <C:BLUE>Classification:</C>   Warship
+       <C:BLUE>Maximum Crew:</C>   80
+       <C:BLUE>Maximum Guns:</C>   12
+      <C:BLUE>Maximum Cargo:</C>   30
+                       <C:BLUE>Speed:</C>   Very Fast
+<C:BLUE>Best Point of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+
+
+Mail runners are small, fast and maneuverable ships, built along the same general lines as the <L:pinnace>pinnace</L>, but larger and better-armed. Like the pinnace, the mail runner has a shallow draft, permitting it to operate safely in shoal waters. The fore-and-aft rigged mail runner carries oars, allowing it to move directly into the wind.
+
+Mail runners can be very credible <L:pirate>pirate</L> vessels in the right hands. They are often employed as pirate hunters.
+
+<L:War Canoe>War Canoes</L> and <L:pinnace>Pinnaces</L> are smaller cousins of the Mail Runner.
+
+%Sloop
+#sloop1.kfm,225,195, 0, 56, 0, 1650,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Small
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   75
+        <C:BLUE>Maximum Guns:</C>   12
+       <C:BLUE>Maximum Cargo:</C>   40
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+The sloop is a Dutch designed small, fore-and-aft-rigged vessel equipped with one or two square sails before the mast. This vessel becomes very popular in the Caribbean during the 1630s and 1640s. It is extremely fast and exceptionally maneuverable - better than almost any other ship in light winds. (In strong winds, though, a sloop can be considerably slower than a larger ship.) Under oars the sloop can move directly into the wind. A sloop has a shallow draft, allowing it to sail over shoals with no risk. 
+
+Despite its modest size and cargo capacity, the sloop's maneuverability is so great that many buccaneers prefer it to larger, more powerful craft. Indeed, the English Royal Navy has built a number of sloops for its own use as <L:pirate>pirate</L> hunters.
+
+The <L:sloop of war>Sloop of war</L> and <L:royal sloop>Royal sloop</L> are larger variations of this vessel. 
+
+%Sloop of War
+#sloop1.kfm,225,195, 0, 56, 0, 1650,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Small
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   100
+        <C:BLUE>Maximum Guns:</C>   16
+       <C:BLUE>Maximum Cargo:</C>   50
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+The sloop of war is a <L:dutch>Dutch</L> designed fore-and-aft-rigged vessel equipped with one or two square sails before the mast. Essentially a slightly larger version of the <L:sloop>sloop</L>, the sloop of war is extremely fast and exceptionally maneuverable - better than almost any other ship in light winds. Under oars it can move directly into the wind. A sloop of war has a shallow draft, allowing it to sail over shoals with no risk. 
+
+Like its smaller cousin the sloop, the sloop of war makes an excellent <L:pirate>pirate</L> vessel. Many Royal navies deploy these vessels as escort ships and pirate hunters. 
+
+The Sloop of War is the middle ship in the sloop class.  The <L:sloop>Sloop</L> is the smaller variant, and the "<L:royal sloop>Royal Sloop</L>" is the larger vessel.
+
+%Royal Sloop
+#sloop1.kfm,225,195, 0, 56, 0, 1650,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Small
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   125
+        <C:BLUE>Maximum Guns:</C>   20
+       <C:BLUE>Maximum Cargo:</C>   60
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+This is a larger and tougher version of the <L:sloop>Sloop</L> and the <L:sloop of war>Sloop Of War</L>. Like its smaller cousins, the Royal Sloop is fast and maneuverable, particularly in light winds. It too is equipped with oars, allowing some movement directly into the wind. The Royal Sloop is a military upgrade of the standard sloop design. It is significantly larger and carries a heavier weight of broadside. The Royal Sloop makes an extremely powerful light <L:pirate>pirate</L> vessel. However, Royal sloops are produced only for military use: if a pirate wants one he'll have to take it from some navy.
+
+The Royal Sloop is the largest ship type in the sloop class.  The <L:sloop>Sloop</L> is the smallest variant, and the <L:sloop of war>Sloop of War</L> is the medium-sized vessel.
+
+%Brigantine
+#ship_brigantine.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Medium
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   125
+        <C:BLUE>Maximum Guns:</C>   20
+       <C:BLUE>Maximum Cargo:</C>   60
+                        <C:BLUE>Speed:</C>   Medium
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running into the Wind</L>
+
+
+The Brigantine is a two-masted vessel sporting a fore-and-aft mainsail and square-rigged foremast. The Brigantine possesses some unique sailing qualities, and a skilled master can maneuver her with great ease and elegance. Brigantines are employed as merchant vessels and as warships.
+
+The Brigantine is very similar in design to the larger <L:brig>Brig</L> and <L:brig of war>Brig of War</L>.
+
+%Brig
+#ship_brigantine.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Medium
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   150
+        <C:BLUE>Maximum Guns:</C>   24
+       <C:BLUE>Maximum Cargo:</C>   70
+                        <C:BLUE>Speed:</C>   Medium
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running into the Wind</L>
+
+
+The Brig is a two-masted vessel sporting a fore-and-aft mainsail and square-rigged foremast. The Brig possesses some unique sailing qualities, and a skilled master can maneuver her with great ease and elegance. Brigs are employed both as merchant vessels and warships.
+
+The Brig is a medium-sized ship with fairly potent gun and <L:crew>crew</L> capacity. They "have teeth," as the expression goes. <L:pirate>Pirates</L> have made many successful cruises in captured Brigs.
+
+The Brig is closely related to the smaller <L:brigantine>Brigantine</L> and to the larger <L:brig of war>Brig of War</L>.
+
+%Brig of War
+#ship_brigantine.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Medium
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   200
+        <C:BLUE>Maximum Guns:</C>   32
+       <C:BLUE>Maximum Cargo:</C>   80
+                        <C:BLUE>Speed:</C>   Medium
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running into the Wind</L>
+
+
+The Brig of War is a two-masted vessel sporting a fore-and-aft mainsail and square-rigged foremast. This rig gives the Brig of War unique sailing qualities, and a skilled master can maneuver her with great ease and elegance. 
+
+Brigs of War are fairly rare in the Caribbean. When they appear, they are employed almost exclusively as warships and <L:pirate>pirate</L> hunters. In that capacity they are tough nuts to crack. A pirate strong enough to capture a brig of war would be a very powerful opponent indeed.
+
+The Brig of War is the largest ship in its class, which also includes the <L:brig>Brig</L> and the <L:brigantine>Brigantine</L>.
+
+%Coastal Barque
+#barque.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   75
+        <C:BLUE>Maximum Guns:</C>   12
+       <C:BLUE>Maximum Cargo:</C>   60
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+Coastal Barques are shallow-draft three-masted ships with one or more of the masts being fore-and-aft rigged. The fore-and-aft <L:rigging>rigging</L> makes these ships fast when sailing close-hauled, but slow when sailing large. Some smaller Barques carry oars, allowing them to row straight into the wind. 
+
+Being both slow and lightly-armed, Coastal Barques do not make effective warships. They are not the first choice of <L:pirate>pirates</L> or pirate hunters.
+
+The coastal barque is the smallest ship in its class, which also includes the <L:barque>barque</L> and the larger <L:ocean barque>ocean barque</L>.
+
+%Barque
+#barque.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   100
+        <C:BLUE>Maximum Guns:</C>   16
+       <C:BLUE>Maximum Cargo:</C>   70
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+Barques are shallow-draft three-masted ships with one or more of the masts being fore-and-aft rigged. The fore-and-aft <L:rigging>rigging</L> makes these ships fast when sailing close-hauled, but slow when sailing large.
+
+The standard Barque design has been around for a very long time, and is extremely popular in the tranquil waters of the Mediterranean and Caribbean. They are not good vessels in rough seas, and few dare to take them out into the stormy North Atlantic. 
+
+Barques are larger than <L:coastal barque>Coastal Barques</L> but smaller than <L:ocean barque>Ocean Barques</L>. They are slightly more powerful than the Coastal Barques, but are still not very popular as military or <L:pirate>pirate</L> vessels.
+
+%Ocean Barque
+#barque.kfm,225,195, -10, 57, 0, 1300,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Tight
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   125
+        <C:BLUE>Maximum Guns:</C>   16
+       <C:BLUE>Maximum Cargo:</C>   80
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Broad Reach</L>
+
+
+Barques are medium-sized three-masted ships. These fore-and-aft-rigged vessels are somewhat larger and more seaworthy than their cousins, making them better-suited for the dangerous Atlantic crossing. 
+
+Though fairly maneuverable, Ocean Barques are neither particularly fast nor powerful. They do not appear in any royal navies, and few <L:pirate>pirates</L> willingly set sail in them.
+
+The Ocean Barque is the largest ship in its class, which includes the medium-sized <L:barque>Barque</L> and the smaller <L:coastal barque>Coastal Barque</L>.
+
+%Fluyt
+#fluyt.kfm,225,195, -10, 55, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   50
+        <C:BLUE>Maximum Guns:</C>   8
+       <C:BLUE>Maximum Cargo:</C>   80
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Fluyts were invented by the <L:netherlands>Dutch</L> around 1600, then widely copied throughout northern Europe. Fluyts are cargo vessels specially designed to be cheap to operate and able to get in and out of poor anchorages. The Fluyt can be sailed with a tiny <L:crew>crew</L> (12 to 15 men is not uncommon). 
+
+Despite its large cargo capacity, the Fluyt possesses a draft so shallow that it can enter rivers, coves and small harbors inaccessible to larger craft. 
+
+These slow and unmaneuverable vessels make poor warships and horrible <L:pirate>pirate</L> vessels (although lucrative pirate prey).
+
+The <L:large fluyt>Large Fluyt</L> and <L:west indiaman>West Indiaman</L> are bigger versions of this ship.
+
+%Large Fluyt
+#fluyt.kfm,225,195, -10, 55, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   75
+        <C:BLUE>Maximum Guns:</C>   12
+       <C:BLUE>Maximum Cargo:</C>   100
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Large Fluyts were invented by the <L:netherlands>Dutch</L> around 1600, then widely copied throughout northern Europe. These cargo vessels are specifically designed for cheap operations and to be able to get in and out of poor anchorages. The Large Fluyt can be sailed with a small <L:crew>crew</L>.
+
+Although it is somewhat better armed than its smaller cousin the <L:fluyt>Fluyt</L>, the Large Fluyt remains terribly slow and unmaneuverable. It too is entirely ill-equipped to be used as a warship or <L:pirate>pirate</L> vessel.
+
+The Large Fluyt is similar in design to the <L:west indiaman>West Indiaman</L> ship.
+
+%West Indiaman
+#fluyt.kfm,225,195, -10, 55, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Medium
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   100
+        <C:BLUE>Maximum Guns:</C>   16
+       <C:BLUE>Maximum Cargo:</C>   120
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+The West Indiaman is a variation of the <L:large fluyt>Large Fluyt</L>, designed specifically to survive the long and dangerous oceanic journeys to and from the Old World. The ships are particularly seaworthy, yet can be handled by a small (and thus inexpensive) <L:crew>crew</L>. 
+
+Like the <L:fluyt>Fluyt</L> and <L:large fluyt>Large Fluyt</L>, West Indiamen are very slow and very unwieldy ships, lightly armed and entirely ill-suited for use as <L:pirate>pirate</L> or military craft. 
+
+%Merchantman
+#ship_merman.kfm,225,195, -30, 60, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   125
+        <C:BLUE>Maximum Guns:</C>   16
+       <C:BLUE>Maximum Cargo:</C>   100
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Square-rigged Merchantmen are well-designed and seaworthy vessels. They have large cargo capacity, can carry numerous guns, and have plenty of room for <L:crew>crew</L> and passengers. Furthermore, they can be sailed with a smallish crew to save money. 
+
+Often not carrying enough crew to man all guns, most Merchantmen are extremely disinclined to fight: when facing <L:pirate>pirates</L> they almost always seek to run away. Beware, however: some Merchantmen have been converted to pirate ships, with stronger armament and sailed by a ferocious crew of cutthroats. These ships are extremely dangerous. 
+
+The <L:large merchantman>Large Merchantman</L> and <L:east indiaman>East Indiaman</L> are larger variations of this design.
+
+%Large Merchantman
+#ship_merman.kfm,225,195, -30, 60, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   125
+        <C:BLUE>Maximum Guns:</C>   20
+       <C:BLUE>Maximum Cargo:</C>   120
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Large Merchantmen are ocean-going vessels. They have large cargo capacity, can carry numerous guns, and have plenty of room for <L:crew>crew</L> and passengers. Furthermore, they can be sailed with a smallish crew to save money. 
+
+The Large Merchantman's <L:hull>hull</L> structure allows the vessel to carry significant cargo and fairly heavy firepower. Though designed primarily as cargo ships, Large Merchantmen have been converted into <L:privateer>privateer</L> or military vessels with great success.
+
+The <L:merchantman>Merchantman</L> and <L:east indiaman>East Indiaman</L> are variations of this design.
+
+%East Indiaman
+#ship_merman.kfm,225,195, -30, 60, 0, 1250,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   150
+        <C:BLUE>Maximum Guns:</C>   20
+       <C:BLUE>Maximum Cargo:</C>   140
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Beam Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+These large, square-rigged vessels are well-adapted to "blue-water" sailing (crossing the oceans of the world). Though relatively slow and unmaneuverable, they carry enormous amounts of cargo and may be manned by a very small <L:crew>crew</L>.
+
+East Indiamen can deploy large numbers of cannon, especially when they are carrying very valuable cargo. Royal navies have been known to provide military-training for the crew of these ships, making them dangerous opponents.
+
+<L:merchantman>Merchantmen</L> and <L:large merchantman>Large Merchantmen</L> are smaller but similar in design to East Indiamen.
+
+%Frigate
+#frigate.kfm,225,195, -10, 46, 0, 1000,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   200
+        <C:BLUE>Maximum Guns:</C>   32
+       <C:BLUE>Maximum Cargo:</C>   80
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Square-rigged frigates are excellent ships of war, fairly handy to maneuver and faster than most square-rigged ships when close-hauled. A Frigate is extraordinarily useful for patrols and independent cruises. Almost all Frigates are built for the Crown as naval warships. With their well-drilled and professional <L:crew>crews</L>, Frigates are dangerous opponents at any time. Most <L:pirate>pirates</L> and <L:buccaneer units>buccaneers</L> disappear over the horizon whenever one approaches. 
+
+Capturing a Frigate is an extraordinary coup for any pirate, as is capturing one of its larger cousins, the <L:large frigate>Large Frigate</L> or <L:ship of the line>Ship of the Line</L>.
+
+%Large Frigate
+#frigate.kfm,225,195, -10, 46, 0, 1000,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   250
+        <C:BLUE>Maximum Guns:</C>   40
+       <C:BLUE>Maximum Cargo:</C>   90
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+These square-rigged vessels are excellent ships of war, fairly handy to maneuver and faster than most square-rigged ships when close-hauled. They are equipped with a large number of cannon and <L:crew>crewed</L> by excellent sailors. In general large frigates are too valuable to be assigned to standard patrol duty or to <L:pirate>pirate</L> hunting. If a Large Frigate is in the area, chances are that it has some kind of very important mission. 
+
+It is nearly impossible for a pirate to capture a Large Frigate, but anyone who did so would quickly become famous throughout the Caribbean. 
+
+The Large Frigate is similar in design to the <L:frigate>Frigate</L>. The <L:ship of the line>Ship of the Line</L> is a much larger version of this vessel.
+
+%Ship of the Line
+#frigate.kfm,225,195, -10, 46, 0, 1000,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   300
+        <C:BLUE>Maximum Guns:</C>   48
+       <C:BLUE>Maximum Cargo:</C>   100
+                        <C:BLUE>Speed:</C>   Fast
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Ships of the Line are extremely powerful warships. Equipped with large, powerful <L:hull>hulls</L>, room to mount many cannon, and usually carrying more than enough <L:crew>crew</L> to man them all, Ships of the Line are more than a match for any other ship afloat. These square-rigged ships are extremely expensive to build and man, and only national governments have the wherewithal to afford them. Private ownership of a Ship of the Line is unheard of.
+
+These powerful ships will rarely make an appearance in the Caribbean, but when they do, sensible buccaneers steer clear. If a crafty <L:pirate>pirate</L> somehow manages to acquire a Ship of the Line, he can expect that the nation he stole it from will spare no expense in getting it back - by whatever means necessary.
+
+The <L:frigate>Frigate</L> and <L:large frigate>Large Frigate</L> are smaller vessels, but similar in design to the Ship of the Line.
+
+%Fast Galleon
+#FastGalleon.kfm,225,195, -10, 35, 0, 900,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   160
+        <C:BLUE>Maximum Guns:</C>   24
+       <C:BLUE>Maximum Cargo:</C>   80
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+This is a revision of the basic galleon ship design, featuring reduced upper-works and an updated sail plan, resulting in a somewhat smaller vessel that is faster in light winds and considerably more maneuverable than the original model. 
+
+Despite these changes the fast galleon still suffers the disadvantages of all galleon-types: poor speed when close-hauled. Still, a Fast Galleon in the hands of a competent and determined <L:captain>captain</L> can be very dangerous indeed.
+
+Other related ships include the <L:war galleon>War Galleon</L> and <L:flag galleon>Flag Galleon</L>.
+
+%War Galleon
+#FastGalleon.kfm,225,195, -10, 35, 0, 900,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   200
+        <C:BLUE>Maximum Guns:</C>   32
+       <C:BLUE>Maximum Cargo:</C>   90
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+War Galleons are quite similar in design to their cousins, the <L:fast galleon>Fast Galleons</L>. However, these vessels have been modified to carry more guns and <L:crew>crewmen</L>. Most War Galleons are military vessels, and their crews and officers well-trained in the art of war.
+
+War Galleons are almost solely used by the <L:spain>Spanish</L>. In general, the commanders seek to bring their ships alongside the enemy, give him one thundering broadside, then board him in the smoke. 
+
+The <L:fast galleon>Fast Galleon</L> and <L:flag galleon>Flag Galleon</L> are similarly-designed vessels.
+
+%Flag Galleon
+#FastGalleon.kfm,225,195, -10, 35, 0, 900,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Wide
+            <C:BLUE>Classification:</C>   Warship
+        <C:BLUE>Maximum Crew:</C>   250
+        <C:BLUE>Maximum Guns:</C>   40
+       <C:BLUE>Maximum Cargo:</C>   100
+                        <C:BLUE>Speed:</C>   Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Broad Reach</L>
+                                     <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+These are the most powerful warships in the <L:spain>Spanish</L> fleet. Featuring highly-trained and motivated <L:crew>crew</L> and heavy armaments, Flag Galleons are a match for any other vessel afloat (excepting possibly the mighty <L:ship of the line>Ship of the Line</L>). Flag Galleons are often employed as escorts for the treasure fleet. When not thus occupied they lead attacks against enemy cities and ships throughout the Caribbean. 
+
+Like their smaller cousins the <L:war galleon>War Galleons</L>, Flag Galleons are not designed to exchange long-range cannon-fire with their opponents. They are equipped with huge and well-trained crew, and the commanders are taught to range alongside the enemy, give them one terrible broadside, then board them in the confusion and smoke. 
+
+The <L:war galleon>War Galleon</L> and <L:fast galleon>Fast Galleon</L> are smaller and lighter versions of the same general design.
+
+%Trade Galleon
+#treasure_galleon.kfm,225,195, 0, 50, 0, 850,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   100
+        <C:BLUE>Maximum Guns:</C>   20
+       <C:BLUE>Maximum Cargo:</C>   120
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+Trade Galleons are large merchant vessels used extensively by the <L:spain>Spanish</L> in the Caribbean. These ships are designed for stability and reliability and are well-suited for the long and dangerous voyages across the North Atlantic Ocean. However, seaworthiness has been achieved at the expense of maneuverability: galleons are slow to turn and especially slow when sailing close-hauled. Tacking into the wind is very difficult for this type of ship. 
+
+Though these vessels can carry a large number of <L:cannon>cannon</L> and <L:crew>crew</L>, their poor agility makes them vulnerable to attack by a fast and maneuverable opponent - as long as the opponent manages to keep out of the way of the galleon's broadsides.
+
+The basic galleon design has been modified extensively over time, and there are a number of common variations, including the <L:royal galleon>Royal Galleon</L> and <L:treasure galleon>Treasure Galleon</L>.
+
+%Royal Galleon
+#treasure_galleon.kfm,225,195, 0, 50, 0, 850,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   150
+        <C:BLUE>Maximum Guns:</C>   32
+       <C:BLUE>Maximum Cargo:</C>   130
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+Able to carry 50 additional <L:crew>crew</L> and 12 extra cannon, the square-rigged Royal Galleon is a larger and much more powerful version of the <L:trade galleon>Trade Galleon</L>. However, like its smaller cousin, the Royal Galleon is designed primarily for stability and reliability, and it does not make a particularly effective warship. But when properly manned and armed, the Royal Galleon can prove to be a surprisingly tough opponent. 
+
+Still, the <L:spain>Spanish</L> government often sends military escorts with Royal Galleons when they are carrying valuable cargo.
+
+The <L:trade galleon>Trade Galleon</L> and <L:treasure galleon>Treasure Galleon</L> are built along similar lines to this vessel.
+
+%Treasure Galleon
+#treasure_galleon.kfm,225,195, 0, 50, 0, 850,0,0,-270, 0
+                          <C:BLUE>Size:</C>   Large
+        <C:BLUE>Turning Radius:</C>   Very Wide
+            <C:BLUE>Classification:</C>   Merchant
+        <C:BLUE>Maximum Crew:</C>   200
+        <C:BLUE>Maximum Guns:</C>   40
+       <C:BLUE>Maximum Cargo:</C>   140
+                        <C:BLUE>Speed:</C>   Very Slow
+<C:BLUE>Best Points of Sailing:</C>   <L:points of sailing>Running Broad Reach</L>
+                                     <L:points of sailing>Running Before the Wind</L>
+
+
+Treasure Galleons are large merchant vessels, virtually the largest to appear in the Caribbean.  Often used by the <L:spain>Spanish</L> to carry silver and <L:gold>gold</L> from the Caribbean to the Old World, Treasure Galleons are the most sought-after prizes on all the world's seas. To defend themselves the ships usually boast a large and well-trained <L:crew>crew</L> along with plenty of <L:cannon>cannon</L>. Even so, each of these ships can carry a significant portion of the Spanish government's yearly budget, and as such they rarely leave port without an escort of powerful warships. 
+
+Capturing a well-armed and escorted Treasure Galleon is difficult for any but the most cunning and powerful warrior. 
+
+The <L:royal galleon>Royal</L> and <L:trade galleon>Trade Galleons</L> are of similar design to the Treasure Galleon.
+
+;end ship list
+
+;begin Personal Items List
+
+%%Personal Items
+
+%Special Items
+#pedia_specialitems.dds, 0, 0, 256, 256, 75
+During your travels, you will occasionally happen across special items which can aid you in various ways.  Special items can often be purchased from the <L:mysterious traveler>mysterious travelers</L> who inhabit the taverns of the Caribbean.  Another way to acquire special items is by charming <L:daughter (governor's)>Governor's daughters</L>.
+
+There are seventeen categories of special items. Each category has a basic special item and an improved version. Improved items are better than basic items. You can only have one item from a category; if you possess a basic item and then acquire the improved version, the basic item goes away. 
+
+Depending upon the difficulty of the game, you may lose one or more special items when you are <L:prison>captured</L> or <L:marooned>marooned</L>, or when you <L:divide the plunder>divide the plunder</L>.
+
+You can check the Personal Status screen to find out which items you own. 
+
+<C:Blue>Swords:</C> these improve your <L:duel>dueling</L> skills.
+      <L:balanced swords>Balanced Swords</L>
+      <L:perfectly balanced swords>Perfectly Balanced Swords</L>
+
+<C:Blue>Pistols:</C> these give you an advantage before dueling an opponent.
+      <L:One-Shot Pistol>One-Shot Pistol</L>
+      <L:Brace of Pistols>Brace of Pistols</L>
+
+<C:Blue>Armor:</C> these reduce the damage you take in duels.
+      <L:Leather Vest>Leather Vest</L>
+      <L:Metal Cuirass>Metal Cuirass</L>
+
+<C:Blue>Fencing Shirts:</C> these increase your dueling speed.
+      <L:Fencing Shirt (Puffy)>Puffy Fencing Shirt</L>
+      <L:Silk Fencing Shirt>Silk Fencing Shirt</L>
+
+<C:Blue>Spyglasses:</C> these increase your visibility on the open sea.
+      <L:Quality Spyglass>Quality Spyglass</L>
+      <L:Fine Telescope>Fine Telescope</L>
+
+<C:Blue>Rutters:</C> these navigation books reveal the location of hidden <L:settlement>settlements</L>.
+      <L:Dutch Rutter>Dutch Rutter</L>
+      <L:Spanish Rutter>Spanish Rutter</L>
+
+<C:Blue>Weather Instruments:</C> these items aid in navigating <L:black clouds>dangerous storms</L>.
+      <L:Weather Glass>Weather Glass</L>
+      <L:Precision Barometer>Precision Barometer</L>
+
+<C:Blue>Musical Instruments:</C> these items improve morale on long journeys.
+      <L:Three-Stringed Fiddle>Three-Stringed Fiddle</L>
+      <L:Concertina>Concertina</L>
+
+<C:Blue>Disguises:</C> these clever items allow you to trade with unfriendly <L:merchant>merchants</L>.
+      <L:False Mustache>False Mustache</L>
+      <L:Theatrical Disguise>Theatrical Disguise</L>
+
+<C:Blue>Medicines:</C> these items can cure your wounds, extending your pirating career.
+      <L:Medicinal Herbs>Medicinal Herbs</L>
+      <L:Incan Mystic Salve>Incan Mystic Salve</L>
+
+<C:Blue>Native Artifacts:</C> these scary items will impress the <L:natives>native</L> chiefs.
+      <L:Shrunken Head>Shrunken Head</L>
+      <L:Carved Shaman Stick>Carved Shaman Stick</L>
+
+<C:Blue>Religious Items:</C> these artifacts will help you curry favor with the <L:jesuits>Jesuit</L> priests.
+      <L:Golden Cross>Golden Cross</L>
+      <L:Sacred Relic>Sacred Relic</L>
+
+<C:Blue>Jewelry:</C> these pretty trinkets will help you capture the heart of <L:daughter (governor's)>Governor's daughters</L>.
+      <L:Ruby Ring>Ruby Ring</L>
+      <L:Diamond Necklace>Diamond Necklace</L>
+
+<C:Blue>Dancing Shoes:</C> these will improve your footwork on the <L:dancing>dance</L> floor.
+      <L:Calfskin Boots>Calfskin Boots</L>
+      <L:Dancing Slippers>Dancing Slippers</L>
+
+<C:Blue>Stylish Headgear:</C>: these examples of couture will get you invited to <L:dancing>Governor's Balls</L>.
+      <L:French Chapeau>French Chapeau</L>
+      <L:Ostrich Feather Hat>Ostrich Feather Hat</L>
+
+<C:Blue>Lockpicking Items:</C> these roguish tools will help you escape from <L:prison>prison</L> more quickly.
+      <L:Lockpicking Kit>Lockpicking Kit</L>
+      <L:Skeleton Key>Skeleton Key</L>
+
+<C:Blue>Signaling Devices:</C> these devices will help you when you've been <L:marooned>marooned</L>.
+      <L:Signaling Mirror>Signaling Mirror</L>
+      <L:Signal Flare>Signal Flare</L>
+
+%Balanced Swords
+#pedia_inventory_BalancedSword.dds, 0, 0, 256, 256, 75
+These master-crafted weapons attack with lightning speed!
+
+Related Item: The <L:Perfectly Balanced Swords>Perfectly Balanced Swords</L> are even better weapons.
+
+%One-Shot Pistol
+#pedia_inventory_OneShotPistol.dds, 0, 0, 256, 256, 75
+This new-fangled weapon is useful during close combat.
+
+Related Item: A <L:brace of pistols>Brace of Pistols</L> is more deadly. 
+
+%Leather Vest
+#pedia_inventory_LeatherVest.dds, 0, 0, 256, 256, 75
+This rugged garment provides some protection during sword fighting.
+
+Related Item: The <L:metal cuirass>Metal Cuirass</L> provides better protection.
+
+%Fencing Shirt (puffy)
+#pedia_inventory_FencingShirt_puffy.dds, 0, 0, 256, 256, 75
+This loose-fitting shirt allows you to make quicker dueling moves.
+
+Related Item: A <L:silk fencing shirt>Silk Fencing Shirt</L> is lighter and quicker.
+
+%Quality Spyglass
+#pedia_inventory_qualitySpyGlass.dds, 0, 0, 256, 256, 75
+This fine instrument improves visibility on the high seas.
+
+Related Item: The <L:fine telescope>Fine Telescope</L> has better range.
+
+%Dutch Rutter
+#pedia_inventory_DutchRutter.dds, 0, 0, 256, 256, 75
+A "rutter" is a navigation book. This Dutch Rutter reveals the location of some hidden settlements.
+
+Related Item: The <L:spanish rutter>Spanish Rutter</L> is more detailed.
+
+%Weather Glass
+#pedia_inventory_WeatherGlass.dds, 0, 0, 256, 256, 75
+This instrument aids sailing near storms and hurricanes.
+
+Related Item: A <L:precision barometer>Precision Barometer</L> will give more accurate results.
+
+%Three-Stringed Fiddle
+#pedia_inventory_3StringFiddle.dds, 0, 0, 256, 256, 75
+This primitive instrument improves <L:crew>crew</L> morale on long voyages.
+
+Related Item: The <L:concertina>Concertina</L> has a stronger effect.
+
+%False Mustache
+#pedia_inventory_FalseMustache.dds, 0, 0, 256, 256, 75
+This will help you to trade with <L:merchant>merchants</L> in enemy cities.
+
+Related Item: The <L:theatrical disguise>Theatrical Disguise</L> will fool all but the most observant.
+
+%Medicinal Herbs
+#pedia_inventory_MedicinalHerbs.dds, 0, 0, 256, 256, 75
+This will help to heal your wounds.
+
+Related Item: The <L:incan mystic salve>Incan Mystic Salve</L> has been known to work miracles!
+
+%Shrunken Head
+#pedia_inventory_ShrunkenHead.dds, 0, 0, 256, 256, 75
+This will impress the <L:natives>native</L> Indian leaders.
+
+Related Item: The <L:carved shaman stick>Carved Shaman Stick</L> is even more impressive (and less disgustin', by the powers!).
+
+%Golden Cross
+#pedia_inventory_GoldenCross.dds, 0, 0, 256, 256, 75
+This will improve relations with <L:jesuits>Jesuit</L> missionaries.
+
+Related Item: Priests are really impressed by <L:sacred relic>Sacred Relics</L>!
+
+%Ruby Ring
+#pedia_inventory_RubyRing.dds, 0, 0, 256, 256, 75
+This will help win the heart of a <L:daughter (governor's)>Governor's Daughter</L>.
+
+Related Item: A <L:diamond necklace>Diamond Necklace</L> is a girl's best friend!
+
+%Calfskin Boots
+#pedia_inventory_CalfSkinBoots.dds, 0, 0, 256, 256, 75
+These will improve your <L:dancing>dancing</L>.
+
+Related Item: <L:dancing slippers>Dancing Slippers</L> can make even the most lubberly of sailors into a light-footed Casanova!
+
+%French Chapeau
+#pedia_inventory_FrenchChapeau.dds, 0, 0, 256, 256, 75
+This classy garment guarantees an invitation to a regular Ball.
+
+Related Item: Caribbean ladies go wild for <L:ostrich feather hat>Ostrich Feather Hats</L>.
+
+%Lockpicking Kit
+#pedia_inventory_LockpickingKit.dds, 0, 0, 256, 256, 75
+This will help you escape from captivity.
+
+Related Item: The <L:skeleton key>Skeleton Key</L> is yet more effective.
+
+%Signaling Mirror
+#pedia_inventory_SignalingMirror.dds, 0, 0, 256, 256, 75
+This will signal passing ships when you are <L:marooned>marooned</L> on a desert island.
+
+Related Item: A <L:signal flare>Signal Flare</L> can be seen even at night. 
+
+%Perfectly Balanced Swords
+#pedia_inventory_PerfectlyBalancedRapier.dds, 0, 0, 256, 256, 75
+These are the lightest and fastest swords available. 
+
+Related Item: The <L:balanced swords>Balanced Swords</L> are inferior to these weapons, but still superior to common swords.
+
+%Brace of Pistols
+#pedia_inventory_BraceOfPistols.dds, 0, 0, 256, 256, 75
+Two or more pistols fired at close range can really ruin the day of your dueling opponent!
+
+Related Item: A single <L:one-shot pistol>One-Shot Pistol</L> is less effective, but can still make a big impression.
+
+%Metal Cuirass
+#pedia_inventory_MetalCuraiss.dds, 0, 0, 256, 256, 75
+This chest armor may blunt even the most cunning sword-thrust.
+
+Related Item: <L:leather vest>The Leather Vest</L> is less effective, but a far sight better than no protection at all.
+
+%Silk Fencing Shirt
+#pedia_inventory_SilkFencingShirt.dds, 0, 0, 256, 256, 75
+A tight-fitting cotton shirt can slow a fencer down with very unfortunate consequences. The Silk Fencing Shirt is so light it's like wearing nothing at all.
+
+Related Item: The <L:fencing shirt (puffy)>Puffy Fencing Shirt</L> is heavier than this silk one, but better than the average coarse-woven cotton or wool upper garment.
+
+%Fine Telescope
+#pedia_inventory_FineTelescope.dds, 0, 0, 256, 256, 75
+This precision instrument allows you to see your enemies a long way away - hopefully long before they see you.
+
+Related Item: The <L:quality spyglass>Quality Spyglass</L> has shorter range, but is still superior to the standard spyglass carried by most <L:captain>captains</L>.
+
+%Spanish Rutter
+#pedia_inventory_SpanishRutter.dds, 0, 0, 256, 256, 75
+"Rutters" are jealously guarded navigational records. The Spanish Rutter reveals the location of many hidden settlements.
+
+Related Item: The "<L:dutch rutter>Dutch Rutter</L>" is less detailed than this one.
+
+%Precision Barometer
+#pedia_inventory_PrecisionBarometer.dds, 0, 0, 256, 256, 75
+This delicate instrument allows you to skirt the edges of dangerous storms without risking much harm.
+
+Related Item: The <L:weather glass>Weather Glass</L> is less accurate, thus making skirting storms somewhat more dangerous.
+
+%Concertina
+#pedia_inventory_Concertina.dds, 0, 0, 256, 256, 75
+This is an early relative of the accordion. A <L:crew>crew</L> will retain morale on very long voyages if kept entertained by concertina music.
+
+Related Item: A <L:three-stringed fiddle>Three-Stringed Fiddle</L> does the same job, but not quite as effectively.
+
+%Theatrical Disguise
+#pedia_inventory_TheatricalDisguise.dds, 0, 0, 256, 256, 75
+Put on a false beard, a fake nose, a couple of warts and a different-colored wig, and you'll be able to trade with even the most suspicious <L:merchant>merchant</L>!
+
+Related Item: A <L:false mustache>False Mustache</L> is a less effective disguise.
+
+%Incan Mystic Salve
+#pedia_inventory_IncanMysticSalve.dds, 0, 0, 256, 256, 75
+No one knows precisely how the Incan shamans produce this smelly goop, but it can heal all but the most injured of men.
+
+Related Item: <L:medicinal herbs>Medicinal Herbs</L> also heal injuries, but less effectively than the Mystic Salve.
+
+%Carved Shaman Stick
+#pedia_inventory_ShamanStick.dds, 0, 0, 256, 256, 75
+This intricately-carved and jewel-encrusted Shaman Stick will really impress the <L:natives>Indian</L> leaders.
+
+Related Item: A <L:shrunken head>Shrunken Head</L> is not quite as impressive, but still pretty cool.
+
+%Sacred Relic
+#pedia_inventory_SacredRelic.dds, 0, 0, 256, 256, 75
+This is a religious artifact of some significance - a piece of the True Cross, perhaps, or the finger-bone of St. Anthony of Padua (who is the patron saint protecting against shipwrecks). <L:jesuits>Jesuits</L> are especially friendly to men who carry sacred relics.
+
+Related Item: A <L:golden cross>Golden Cross</L> works wonders with Jesuits, too, but is not quite as impressive.
+
+%Diamond Necklace
+#pedia_inventory_DiamondNecklace.dds, 0, 0, 256, 256, 75
+This will win the heart of even the most haughty of <L:daughter (governor's)>governors' daughters</L>.
+
+Related Item: A <L:ruby ring>Ruby Ring</L> is almost as impressive.
+
+%Dancing Slippers
+#pedia_inventory_DancingSlippers.dds, 0, 0, 256, 256, 75
+Dancing Slippers really improve one's footwork on the ballroom floor.
+
+Related Item: <L:calfskin boots>Calfskin Boots</L> are not as efficacious as Dancing Slippers, but still a far sight better than standard naval boots, by the powers!
+
+%Ostrich Feather Hat
+#pedia_inventory_OstrichFeatherHat.dds, 0, 0, 256, 256, 75
+Ostrich Feathers are all the rage these days: wearing one in your hat will guarantee you an invitation to even the most exclusive balls.
+
+Related Item: The <L:french chapeau>French Chapeau</L> is almost as stylish.
+
+%Skeleton Key
+#pedia_inventory_SkeletonKey.dds, 0, 0, 256, 256, 75
+A skeleton key allows you to escape from virtually any <L:prison>prison</L>.
+
+Related Item: The <L:lockpicking kit>Lockpicking Kit</L> is nearly as useful, but can require much more time to use.
+
+%Signal Flare
+#pedia_inventory_SignalFlare.dds, 0, 0, 256, 256, 75
+This will signal passing ships at very long range when you are <L:marooned>marooned</L> on a desert island.
+
+Related Item: The <L:signaling mirror>Signaling Mirror</L> has shorter range.
+;end Personal Items 
+
+;Pirates in Top Ten List
+
+%%Famous Pirates
+
+;#power_blue.NIF,200,200
+;#XIntro1.dds, 100, 100, 150, 200
+
+%Blackbeard
+#blackbeard.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Born Edward Drummond in <L:England>England</L> in 1680, the <L:pirate>pirate</L> known as "Blackbeard" learned his trade as an English <L:privateer>privateer</L> during the War of Spanish Succession. When that war ended in 1714 he drifted into outright piracy, operating up and down the North American East Coast, attacking English shipping and anything else that came within his grasp.
+
+Blackbeard operated under the pseudonym of "Edward Teach." His nickname came from the beard that he let grow to cover almost his entire face. In combat, he stuck burning slowmatch (a slow-burning fuse used to fire cannon) under his hat; with his face wreathed in smoke and flame, he was said to resemble a fiend from hell.
+
+Legends about Blackbeard's ferocity abound. Once, while he and his navigator were peacefully drinking in Blackbeard's cabin, the pirate pulled out a <L:one-shot pistol>pistol</L> and shot the man in the knee without warning. When asked why he had crippled the navigator, Teach replied that if he did not now and again kill one of them, his <L:crew>crew</L> would forget who he was.
+
+Blackbeard met his end in the fall of 1718 in the narrow channels of Ocracoke Inlet, where he had stopped to refit his vessel. There he and nineteen men were discovered by a superior English force of two <L:sloop>sloops</L> carrying 60 men. Blackbeard and his men fought fiercely despite the odds. His first broadside blasted one sloop right out of the battle, and his second almost cleared the deck of the remaining sloop. Blackbeard then rammed the second sloop and led his men to the attack, where he found himself facing Lieutenant Robert Maynard, the commander of the vessel.
+
+Maynard and Blackbeard both had pistols, which they fired at nearly point-blank range. Blackbeard's shot missed the Lieutenant, while Maynard's hit Blackbeard in the body. But Blackbeard didn't fall. Instead he took a swing at Maynard with his cutlass, shattering the astonished Englishman's sword with one mighty blow.
+
+But before Blackbeard could finish the helpless Maynard, another British sailor attacked him from the side, slashing his throat so badly that blood gushed everywhere. Still Blackbeard fought on, but soon he was surrounded by English sailors, and they hacked and cut at Blackbeard until he finally toppled over, dead. Seeing their leader fall, the remaining pirates also surrendered.
+
+The short battle had been remarkably bloody and savage. Of the nineteen pirates, ten were dead and the surviving nine were all wounded. Of Maynard's <L:crew>crew</L> of 35, ten were killed and 24 wounded. Maynard examined Blackbeard's body and found that he had taken five bullet wounds and twenty cutlass blows before finally succumbing to death.
+
+
+%William Kidd
+#william_kidd.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Captain Kidd's story serves as a cautionary tale, warning of the dangers of <L:privateer>privateering</L>, and of the blurry line between that occupation and outright piracy.
+
+In December, 1695, a privateering vessel named the Adventure Galley was launched at Deptford, <L:England>England</L>, on the Thames River. The ship was to sail around Africa and destroy pirates operating in the Red Sea and to harass <L:France>French</L> shipping there. She was commanded by William Kidd, an experienced <L:captain>captain</L> and privateer.
+
+The Galley's maiden voyage was beset by ill luck and delay. Upon departure Kidd promptly lost almost half of his <L:crew>crew</L> to the English navy's press gangs and was forced to make up the missing men by <L:Recruiting>recruiting</L> the dregs and scum of New York harbor.  It took five long months for Kidd to make the voyage around Africa, and on arrival he immediately lost another fifty men to a tropical disease. 
+
+By the time he reached the Red Sea the surviving crewmen were almost in open mutiny and Kidd was ready to resort to almost any means to keep them in line. Unfortunately, most of the French shipping had been driven out of the area, and all Kidd encountered were neutral vessels. But Kidd was desperate, probably fearing for his life, and he attacked and captured a number of neutrals, believing (or hoping) that ambiguities in their ownership and papers made them legitimate prizes.
+
+On January 30th of 1698, Kidd encountered the Quedah Merchant. Owned by Armenians and flying under false French colors, the Merchant was one of the richest prizes ever taken at sea. Kidd was enormously pleased with his good fortune - until he discovered that the Merchant had an English captain, which made his attack an act of outright piracy. In horror, Kidd ordered that the ship be freed, but his <L:crew>crew</L> angrily refused. Instead, they sailed the ships to the African island of Madagascar and divided the plunder (surprisingly, they gave Kidd a full privateer captain's portion of 40 shares). Then all but a handful of men deserted Kidd for another pirate in the area. 
+
+Convinced that he was an innocent victim of the actions of his mutinous crew, Kidd took the remainder of his men back to New England, where he hid some of his treasure before reporting to the local authorities. The authorities made Kidd reveal where he had hidden the treasure, then shipped him back to England in irons. 
+
+After rotting in <L:prison>prison</L> for a year, Kidd was put on trial. He was quickly found guilty of piracy and sentenced to be hanged. 
+
+Even then his bad luck didn't desert him: the rope broke and it took his executioners two tries to kill him.
+
+(Incidentally, this is the only known instance of a pirate burying any substantial amount of treasure. Most everybody else spent their loot as quickly as they got it.)
+
+%Jean Lafitte
+#jean_lafitte.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Jean Lafitte was born sometime around 1778. He and his older brother, Pierre, went to sea at an early age; somewhere off the west coast of Africa the two quarreled with their <L:captain>captain</L>, and began new careers as <L:privateer>privateers</L>. An extremely brave, skilled, dashingly-handsome and personable young man, Jean Lafitte quickly earned himself a captaincy. After a good run in the Indian Ocean, the Lafittes moved on to the Caribbean, where they established a base of operations on Grand Terre, an island in the mouth of the Mississippi. Lafitte ran a tidy little criminal empire in the Louisiana bayous. His men ranged far and wide over the Caribbean while he and his brother fenced much of the loot in New Orleans, where they became something akin to folk heroes. 
+
+When the US took possession of New Orleans, the new Governor tried to have the rogues arrested, but without success. With intimate knowledge of the swamps and bayous of Louisiana - as well as the enthusiastic support of the locals of New Orleans - the Lafittes were virtually untouchable. 
+
+In 1812 the US declared war on <L:England>England</L>. An admirer of the United States, Jean Lafitte offered his services to the US Governor in return for full amnesty for him and his men, but the Governor declined the offer. When the British invasion was imminent, the Governor launched a surprise attack against Grand Terre, driving Lafitte and his men into the dismal swamps. 
+
+Lafitte's men wanted to join the British to exact revenge against the Americans, but Lafitte stood firm. Staking his freedom and his life on one last throw of the dice, Lafitte decided to meet in person with General Andrew Jackson, the newly-arrived commander of New Orleans' defense. 
+
+A former Tennessee lawyer and politician, "Old Hickory" was known as a brilliant soldier and an honest, straightforward man. Much to everyone's surprise the general and the pirate got along famously, and Jackson quickly accepted Lafitte's offer. 
+
+The events of the Battle of New Orleans are well-known. Lafitte and his men acted as guides for the US forces, allowing them to launch surprise attacks against the approaching British, delaying their advance until the American defenses were in place below the city. In the final battle Lafitte led an independent force of sharpshooters against a regiment attempting to outflank the American position, while his other men worked the American artillery, earning Jackson's admiration for their coolness under fire. The American position was unassailable, and the British Army was driven back with heavy losses, securing New Orleans for the United States.  General Jackson was true to his word, and Lafitte and his men received full pardons. 
+
+%Stede Bonnet
+#stede_bonnet.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Famous in history as "the gentleman <L:pirate>pirate</L>," Stede Bonnet might more accurately be called, "the dumb pirate," or "the inept pirate," or "the cowardly pirate." Stede Bonnet is primarily remembered for two things: first, for being a snappy dresser, and second, for having no sense whatsoever.
+
+Bonnet lived on the island of <L:Barbados>Barbados</L>, where he owned a large estate. With apparently no warning, in 1717 the young man purchased a 10-gun <L:sloop>sloop</L>, named her Revenge, and sailed off to be a pirate. No one is sure exactly why he did this - the best guess is that he turned to piracy to get away from his shrewish wife.
+
+Once at sea Bonnet made his way up the coast of North America. His relations with his <L:crew>crew</L> quickly deteriorated as they discovered that he had no knowledge of the sea at all. In March of 1718 the Revenge fell in with the Queen Anne's Revenge, commanded by the pirate <L:blackbeard>Blackbeard</L>. 
+
+It didn't take Blackbeard long to determine the true measure of his compatriot, and he politely insisted that Bonnet remain aboard his own ship as a "valued guest," assigning one of his own lieutenants to command Bonnet's vessel in his absence. Blackbeard was so polite and deferential that it took Bonnet quite some time to realize he had been deposed. After cruising up and down the coast for a while, things began to get a little hot for the pirates, and both decided to accept a pirate amnesty being offered by the British. 
+
+Back in command of his own ship, the "reformed" Bonnet then headed out to sea, where within a few short weeks he was once again attacking British shipping. Eventually two British Navy sloops caught up with him in Cape Fear River. After a nasty river battle Bonnet and his <L:crew>crew</L> were captured and taken in chains to Charles Town. There, after a failed escape attempt, Bonnet stood trial and was sentenced to death.
+
+Bonnet did not go to his doom with dignity. When he learned of his sentence, Bonnet said to the judge, "Cut off my arms and cut off my legs so that I may sit and read from the scriptures and, please sir, I will for ever sing praises to our Lord. But, whatever you do, please don't hang me!" 
+
+The ladies present at court were much moved by the handsome young man's pleas - the judge wasn't. Bonnet was hanged on December 10, 1718. Bonnet's body was buried secretly in the marshes outside of town. Local legend says that Bonnet requested that his bones be hidden because he feared that his wife would seek vengeance on his body after his death.
+
+%L'Olonnais
+#lolonnais.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Born in Olonne, <L:France>France</L>, Jean David Nau arrived in the Caribbean during the 1650s as an indentured servant. By 1660 his indenture was over, and he turned to the potentially more lucrative career of piracy. By 1668 he was dead. In his brief career L'Olonnais would prove himself to be one of the bravest and most cunning <L:pirate>pirates</L> who ever sailed the seas. He would also prove himself to be one of the most brutal and evil men who ever lived.
+
+Stories of L'Olonnais' outrageous cruelty abound. On one occasion he was interrogating prisoners, seeking a safe way past a fortification. When the terrified men said that they didn't know of any such route, he cut the heart out of one prisoner and "began to bite and gnaw it with his teeth, like a ravenous wolf, saying to the rest: 'I will serve you all alike, if you show me not another way.'" 
+
+On another voyage L'Olonnais captured a <L:Spain>Spanish</L> ship carrying 50 soldiers sent out to capture him. L'Olonnais promptly killed all of the prisoners except one, who he sent to Havana with the message, "I shall never henceforward give quarter to any Spaniard whatsoever."
+
+During one famous cruise, L'Olonnais amassed around 600 pirates and took them into the Gulf of Venezuela, where he sacked the city of <L:maracaibo>Maracaibo</L>, sacked the city of <L:gibraltar>Gibraltar</L>, and then sacked Maracaibo again on his way home to <L:Tortuga>Tortuga</L>. In the course of two short months L'Olonnais took treasure and cargo valued in excess of 600,000 pieces of eight.
+
+L'Olonnais was received as a hero in Tortuga, and when he announced that he was going on another expedition, this time to Venezuela, he received over 700 volunteers. The voyage began well and the pirates captured the city of <L:Puerto Cabello>Puerto Cabello</L> and, after a hard fight, the nearby town of San Pedro. Satisfied with their takings thus far, many of the pirates decided to return to Tortuga to spend their loot, while L'Olonnais continued on with a smaller force of around 300. 
+
+Some time later, his ship went hard aground on a sandbar. Unable to dislodge the vessel, L'Olonnais built a smaller boat from the wreckage and with about half of his men sailed to the coast of <L:Cartagena>Cartagena</L>, looking for canoes and other boats to carry the remaining <L:crew>crewmen</L>.
+
+But at last his luck ran out. Once ashore L'Olonnais and his men were repeatedly attacked by both Spaniards and natives, and the pirates were eventually overwhelmed and massacred by a party of Darien Indians. Alexandre Oliver Exquemelin, author of "The Buccaneers of America," describes L'Olonnais' ending thusly: "[T]he Indians within a few days after his arrival took him prisoner and tore him in pieces alive, throwing his body limb by limb into the fire, and his ashes into the air; to the intent no trace nor memory might remain of such an infamous, inhuman creature."
+
+%Henry Morgan
+#henry_morgan.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Without a doubt, Henry Morgan was the greatest <L:England>English</L> <L:privateer>privateer</L> in the seventeenth century.  A bold, ruthless and daring man, Morgan fought England's enemies for over thirty years - and made himself a very wealthy man in the process. 
+
+In 1655, at the age of twenty, Morgan volunteered to join an English expedition against the Spanish Caribbean city of <L:Santo Domingo>Santo Domingo</L>. When that assault failed, the expedition attacked and captured the island of Jamaica, which was virtually undefended at the time. 
+
+In 1663, Morgan began leading independent raids against the Spanish from the new English base of Port Royal, Jamaica. Bearing an English <L:letters of marque>Letter of Marque</L>, Morgan and 200 men set sail for the Yucatan, where they hid their vessels, marched 150 miles through jungle and sacked the town of <L:Villa Hermosa>Villa Hermosa</L>. The force then proceeded to Honduras, where they captured the inland city of <L:Gran Granada>Gran Granada</L>. 
+
+Morgan returned to <L:Port Royale>Port Royal</L> in triumph, an extremely wealthy and popular man. In 1666 he was made Colonel of the Port Royal militia and was made "Admiral" by the Bretheren of the Coast. Over the next several years Morgan and his men were to sack <L:Puerto Principe>Puerto Principe</L>, <L:Puerto Bello>Puerto Bello</L>, <L:Maracaibo>Maracaibo</L> and <L:Cartagena>Cartagena</L>, an incredible list of successes. 
+
+In 1670, Morgan launched an attack against Panama, the greatest Spanish city of all. After capturing the fort guarding the Charges River (which leads inland towards Panama), Morgan and 1600 privateers boarded canoes and headed up the river. After a nightmarish trip of almost a week through pestilential swamp and heavy jungle, the exhausted and starving buccaneers reached Panama.
+
+The enemy awaited them on the far side of a clearing. Consisting of 1,700 infantry and a couple of hundred cavalrymen, the force was at least the equal of Morgan's. Disliking the idea of sending his weakened men in a frontal assault across open ground, Morgan dispatched 300 men to sneak through the forest and hit the enemy in the flank. When the surprised enemy turned to face this new threat, Morgan and the remaining men would come in and finish them.
+
+Then the defenders made an incredible blunder. Ignoring orders to hold their ground, the Spanish cavalry began to charge Morgan's position. Caught up in the excitement, the untrained infantry followed. Once the enemy was in the open, Morgan's men opened fire while his flanking party attacked the enemy from behind, sending the Spanish army reeling back in confusion.  The enemy broken, Morgan and his men marched into Panama. 
+
+Morgan's sack of Panama was a grievous blow to Spanish pride and power in the Caribbean. He was knighted and made Lieutenant Governor of Jamaica. 
+
+Though an able administrator, Morgan was unsuited for the life of a bureaucrat. He spent his nights roistering with his buccaneer comrades in the Port Royal taverns, and by 1683 he was removed from Jamaica's governing council for his "passions and irregularities." 
+
+The unrepentant Morgan died in his bed, five years later. He was killed by dropsy, an ailment caused by gross overindulgence in food and drink - probably just how the old rascal wanted to go.
+
+%Roc Brasiliano
+#roc_brasiliano.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Rock Brasiliano (a.k.a., "Roche Brasiliano") was one of the more successful Dutch <L:pirate>pirates</L> in the Caribbean. Little is known of Rock's early life, except that he was born in Groningen, <L:netherlands>The Netherlands</L>, and at an early age relocated to a Dutch settlement in Brazil. The Portuguese captured the colony sometime in 1650-55, at which point the young man relocated to Jamaica, where he joined the local buccaneers as a common sailor. 
+
+A brave man and a fine sailor, Brasiliano was popular with his fellow pirates, where he earned the nickname "Rock of Brasiliano" (his real name has been lost to history). In a short time he was elected <L:captain>captain</L> of his own vessel, a barque stolen from other pirates. 
+
+Brasiliano liked to cruise the rich waters off of <L:Campeche>Campeche</L>, picking off treasure ships sailing from New Spain (Mexico) to <L:havana>Havana</L> or Europe. Between voyages Brasiliano would return to <L:Port Royale>Port Royal</L>, Jamaica to rest, refit and <L:Recruiting>recruit</L>, and he quickly gained a reputation as one of the most dangerous men in that dangerous city. Rock would get roaring drunk and roam the city, waving his cutlass and attacking passers-by as the whim took him. He was equally brutal at sea, where he badly mistreated prisoners - particularly <L:Spain>Spanish</L> prisoners - torturing and killing them with or without justification.
+
+At one point Brasiliano was captured and <L:prison>imprisoned</L> in the Campeche dungeons. The city had suffered much pain and hardship at his hands, and the Governor decreed that Brasiliano would hang. But Brasiliano was too clever for him. Somehow acquiring pen and paper, Brasiliano forged a letter, which he got smuggled out of the dungeon and delivered to the Governor of Campeche. The letter purported to come from a group of buccaneers cruising outside of the city; it stated that if the Governor harmed Brasiliano they would have no mercy on the city, its shipping, or its people. As the city had previously almost fallen into buccaneer hands, the Governor took this threat very seriously indeed. 
+
+Looking for some way to save face (while keeping his own skin intact), the Governor had Brasiliano brought before him. He told Rock that he would send him back to Spain if he would swear to give up piracy forever: if not, the villain would be hanged immediately. Rock readily gave his solemn oath, and the governor put him on the first ship heading to Europe.  Predictably, once in Spain, Brasiliano took passage back to Jamaica, where he quickly resumed his piratical cruises.
+
+Not much else is known of Brasiliano's career - or his end. No one ever reported capturing or killing him; it is possible that, his blood-hatred of Spain slaked, Rock retired to live out his days in anonymity in some quiet corner of the world. It is more likely, however, that his vessel was lost at sea with all hands.
+
+%Jack Rackham
+#jack_rackham.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+Rackham began his meteoric career in 1717, when he convinced his fellow <L:pirate>pirates</L> to depose their <L:captain>captain</L>, Charles Vane, for cowardice and appoint him as their new leader. Within just three short years he would gain notoriety both for his piratical exploits and for his choice of Lieutenants.
+
+Known as "Calico Jack" for his bright clothing, Rackham cut a dashing figure in the pirate havens of the Caribbean. In New Providence, Bahamas, he won the heart of Anne Bonny, a wild and tempestuous young woman who he dressed as a man and smuggled aboard his ship. Soon afterwards he discovered that yet another woman was aboard his ship, one Mary Read, also disguised as a man. By all accounts the two women were as fierce - or fiercer - than any man aboard his ship, and the women became his trusted lieutenants.
+
+Over the next several years Rackham played merry hell among the shipping in the Caribbean. He primarily subsisted on fishing vessels and lightly-armed merchanters, but he'd take on larger and more powerful targets when necessary. 
+
+Rackham's piratical career came to an abrupt end in 1720, when an English warship engaged him in a night battle. The two women fought like heroes but most of the male pirates - Rackham included - were dead drunk, and they surrendered without putting up much of a fight. 
+
+Put in irons and taken to Jamaica to stand trial, on November 28, 1720, Calico Jack and his <L:crew>crew</L> were found guilty and sentenced to death. "Pleading their bellies," the pregnant Bonny and Read had their sentences commuted until they bore their children, but there was no reprieve for Rackham. 
+
+According to legend, as he went to his death the unforgiving Anne Bonny told him, "Had you fought like a man, you need not have been hanged like a dog." 
+
+
+%Bartholomew Roberts
+#bart_roberts.kfm, 195 ,300, 0, 86, 0, 34000, 0, 0, 45, 0
+On June 15, 1719, in the English trading station of Anamaboe on the Guinea coast of Africa, <L:pirate>pirates</L> under the command of Howell Davis captured a <L:netherlands>Dutch</L> slaving vessel named the Princess. Several merchant seamen were forced to join the pirates as crew, including the Princess's third mate, Bartholomew Roberts. 
+
+Roberts was a fine sailor and natural leader, and when Davis was killed several months later, the men elected him <L:captain>captain</L>. In a very short time Roberts was to prove himself one of the greatest pirates who ever lived.
+
+Somewhat of a dandy, Roberts dressed in a rich crimson damask waistcoat and breeches, wore a red feather in his hat and a large <L:golden cross>gold cross</L> around his neck. He carried two <L:brace of pistols>braces of pistols</L> on a silk sash and a heavy sword at his side. He drank great quantities of tea and disliked alcohol aboard his vessels. 
+
+Upon assuming command, Roberts sailed south along the coast of Africa, picking up several prizes. Then he took the ship to Brazil, where they captured the richest prize out of a fleet of 42 merchants awaiting military escorts. 
+
+Then the pirates turned north to Newfoundland, where Roberts captured 22 merchants and 150 fishing ships in harbor without firing a shot. He then headed south once again, capturing half a dozen <L:France>French</L> prizes off the Newfoundland banks and several <L:England>English</L> ships off of New England. 
+
+Roberts then entered the Caribbean. Basing himself off of St. Lucia, he launched upon a campaign of such brilliance and ferocity that he single-handedly brought trade in the Caribbean to a standstill. Among other exploits, he sailed boldly into <L:St. Kitts>St. Kitts</L> and ravaged a number of English merchantmen at <L:anchor>anchor</L> there. Later on, he seized, burned, or sank fifteen French and English vessels in a three-day period. The local authorities were helpless, and the naval forces in the area refused to challenge him.
+
+By spring of 1721 there was no shipping left in the Caribbean to capture, and Roberts set sail for Africa. The pirates spent several months rampaging up and down the coast, until at last the British 50-gun HMS Swallow found them at anchor. 
+
+For a time the pirates mistook the approaching vessel for a <L:merchantman>merchantman</L>, and it wasn't until the warship was quite near that Roberts realized what he was facing. Roberts did not savor an encounter with the more powerful vessel, and he planned to flee as fast as his sails could bear him. But before he left he wanted to give his attacker one parting shot, perhaps hoping that his fire would damage his enemy's sails or otherwise slow the pursuit, so he gave orders to close with the approaching ship. In the event, the Swallow's cannon-fire proved the more deadly: her first broadside tore Robert's throat out and he died almost immediately. 
+
+During his four-year career, Roberts pillaged, captured or sank over 400 ships and took untold millions in treasure. He rampaged across the entire Atlantic, from Brazil in the south to Newfoundland in the north, from the Caribbean in the west to Africa in the east. His death brought profound relief to merchants and naval officers on four continents. 
+
+;end Top Ten Pirates List
+;Begin Nations text
+
+%%Nations
+
+%Spain
+#gov_s1_govm.kfm,195,300, 20, 49, 0, 34000, 0, 0, 0, 1020
+In the seventeenth century, Spain is the most powerful nation in Europe. Her strong navy and expansionist policies have gained her many valuable overseas properties, especially those known collectively as the "Spanish Main." Though mighty, Spain never quite manages to conquer the upstart nations of <L:france>France</L> and <L:england>England</L>, and the subject state of <L:netherlands>Holland</L> is waging a successful rebellion against her (with the help of the perfidious English). 
+
+Spain views the Caribbean as the sole property of the Spanish Crown, and she vigorously guards her possessions against interference by the other powers. However, the Spanish navy is badly over-extended and is unable to keep France, England, and lately, Holland, from setting up colonies in the Caribbean - or indeed from attacking and pillaging Spanish colonies and settlements on the Spanish Main. 
+
+The Spanish government is corrupt, inefficient and chronically underfunded. Spain relies heavily on the influx of silver and <L:gold>gold</L> from the New World to keep solvent. The loss of even a few ships from the annual Treasure Fleet may drive the country into bankruptcy.
+
+Philip IV is the ruler of Spain from 1621 to 1665. A Hapsburg (one of the most powerful families of Europe), Philip is an intelligent but lazy king, and his court is famously corrupt and wicked. Philip's son Baltasar dies of debauchery; his other son Carlos II is feeble-minded. Carlos II inherits the throne upon Philip's death, his mother Mariana of Austria acting as his regent.
+
+%England
+#gov_e1_govm.kfm,195,300, 20,49, 0, 34000, 0, 0, 0, 1020
+As the seventeenth century opens, England is a growing European power. Ruled by the cunning and devious Elizabeth I (1533-1603), England has avoided conquest by powerful <L:Spain>Spain</L>. After the destruction of the Spanish Armada in 1588, England sets a greedy eye on Spain's overseas possessions. 
+
+As England's naval might grows, she seeks to extend her influence into the New World. Though much of her efforts are concentrated upon the American Colonies, she has several important possessions in the Caribbean - particularly <L:Barbados>Barbados</L>, <L:St. Kitts>St. Kitts</L>, and <L:Port Royale>Port Royale</L>. From here England can harass the beleaguered Spanish possessions on the Spanish Main as well as counter the growing <L:France>French</L> and <L:Netherlands>Dutch</L> incursions into the area.
+
+After Queen Elizabeth's death in 1603, England is ruled by James 1 (1603-1625) and then Charles I (1625-1649) of the Scottish house of Stuart. Their reigns are marked by sporadic but deadly religious conflict between Catholic and Protestant, as well as by an increasing division between monarch and nobility. By 1642 England is in full civil war, and in 1649 Charles I is executed by the Parliamentary forces under Oliver Cromwell. An active and vigorous ruler, Cromwell increases England's military might and attempts to implement serious religious and political reform on the badly divided country.
+
+Ten years later Cromwell dies and the Stuarts return to the English throne. Much of the rest of the century is spent in internal conflict as well as external wars with all of her neighbors. Despite the turmoil England steadily grows her overseas empire, gaining power in the Americas, Africa, the Indian subcontinent, and the Mediterranean and Far East. However, Spain, France and Holland remain strong competitors in the Caribbean.
+
+%France
+#gov_f_govm.kfm,195,300, 0, 29, 0, 39000, 0, 2, 0, 1020
+The seventeenth century sees the emergence of France as a strong and powerful nation-state. Sandwiched between mighty Hapsburg-ruled <L:spain>Spain</L> to the south and other Hapsburg possessions to the north, France must play a careful game of diplomacy, war and treachery to survive. Fortunately the French Kings are served by a series of extremely able and cunning ministers, including the infamous Cardinals Richelieu and Mazarin. 
+
+In the first half of the century France's lazy monarchs are for the most part content to leave the running of their country to their ministers. Upon Mazarin's death in 1661, however, King Louis the XIV begins to exert his own strong influence over his country. Known as the "Sun King" for the brilliance of his court, Louis XIV tames the aristocracy, increases the power of the central government, overhauls the French economy and greatly expands the military. 
+
+This last action turns out to be quite useful, because Louis's greed for conquest leads France into war against just about everybody in Europe. At various times France fights against the Holy Roman Empire, the German states, Spain, Sweden, the <L:Netherlands>Dutch Netherlands</L>, Savoy, Austria, and Portugal. Most of these wars are indecisive, but by the end of the century France has established herself as the great land power in Europe.
+
+Like so much of Europe in this era, France is badly divided between Catholic and Protestant - or "Huguenots," as they are known in France. The Huguenots are heavily persecuted by the likes of the Catholic Cardinal Richelieu, causing many of them to leave France and seek new lives in the New World. Thus securing colonies for immigration becomes a dominant theme in France's New World strategy.
+
+%Netherlands
+#gov_d_govm.kfm,195,300, 10, 49, 0, 39000, 0, 0, 0, 1020
+Comprised of Holland and various other duchies, provinces and independent cities in the "Low Countries," the Netherlands comes into existence in the late fifteenth century. At times the possession of various powerful European families, by the middle of the sixteenth century the Netherlands is owned by the Hapsburgs of <L:Spain>Spain</L>. 
+
+During the sixteenth century Calvinism sweeps across the Netherlands, to the outrage of the vigorously Catholic Spanish crown, who employ the Spanish Inquisition to destroy this "heresy." By the latter half of the century the Netherlands is in full revolt against Spain. The bloody revolution continues for years. The Netherlands finally achieves independence at the end of the Thirty Years War (1618-1648). 
+
+Commonly referred to as "Dutch", a reference to their language, the Netherlands generally has little interest in colonial empire. They do not wish to conquer and settle foreign lands; instead, they seek to buy and sell goods from the people already there. Dutch <L:merchant>merchants</L> regularly flout <L:Spain>Spanish</L>, <L:France>French</L> and <L:England>English</L> protectionist laws to trade directly with their overseas possessions - much to those countries' great annoyance.
+
+Though not a great land power, the Netherlands possesses a formidable navy to protect its extensive merchant fleet. As the century passes this tends to bring the country into conflict with England, who seeks to become the dominant naval power in the world. While often disagreeing over naval and maritime issues, however, England and the Netherlands are firmly united in their desire to keep Spain or France from achieving total dominance in Europe.  
+
+%Jesuits
+#mission_abbott.kfm,195,300, 0, 112, 0, 32500, -3, -1, 25, 101
+A "Jesuit" is a member of the Roman Catholic monastic "Society of Jesus." During the sixteenth century, the Jesuits are extremely active as missionaries in the New World. While some Jesuits are brutal zealots, finding as much satisfaction in burning a heretic as in converting him, many are quite sincere in their concern for the natives' spiritual and physical health and wellbeing.
+
+Jesuit priests are not easily swayed from their convictions, but more than one friar has been moved to action at the sight of a <L:golden cross>Golden Cross</L>, and those who possess a <L:sacred relic>Sacred Relic</L> can persuade even the most pious of priests.
+
+
+%Natives
+#nat_village_chief.kfm,195,300, 10,100,0, 32000, 0, 0, 26, 51
+Commonly referred to as "Indians", Native villages still dot the coastlines of the region.  Descendants of the <L:Olmec>Olmec</L>, <L:Maya>Mayans</L>, <L:Aztec>Aztecs</L>, and <L:Inca>Inca</L>, these small tribes are often peaceful traders, but many continue to wage war on the European settlers.  
+
+Native chiefs can be persuaded to help your cause if you have a <L:shrunken head>Shrunken Head</L> or <L:carved shaman stick>shaman stick</L>.  Legend holds that some tribal leaders even know the location of a <L:lost city>lost city</L> of gold!
+
+%Dutch
+"Dutch" refers to the people or culture of the <L:Netherlands>Netherlands</L>. Also, the name of the language of the Netherlands.
+
+%Holland
+The largest province in the <L:Netherlands>Netherlands</L>.
+
+;end nations text
+
+;Begin PC Ranks
+
+%%Rankings
+
+%Promotions
+#pedia_promotions.dds, 0, 0, 256, 256, 75
+When you perform missions for a <L:governor>governor</L>, sink or capture enemy ships, or attack enemy towns, you will curry favor with that nation.  Over time, you will earn promotions for your continued service to the crown.  Rank has its reward; in addition to snappy new attire, you'll find it easier to attract the attention of <L:daughter (governor's)>daughters</L> as you grow in stature.  Finally, each rank affords its holder special privileges in ports of that nationality:
+
+      * <L:Captain>Captain</L>: easier crew <L:Recruiting>recruiting</L>
+      * <L:Major>Major</L>: cheaper ship repairs
+      * <L:Colonel>Colonel</L>: more cooperative <L:merchant>merchants</L>
+      * <L:Admiral>Admiral</L>: cheaper ship <L:Ship Enhancements>upgrades</L>
+      * <L:Baron>Baron</L>: substantially easier crew recruiting
+      * <L:Count>Count</L>: free ship repairs
+      * <L:Marquis>Marquis</L>: substantially more cooperative merchants
+      * <L:Duke>Duke</L>: free ship upgrades
+
+%Captain
+#pedia_rank_captain.dds, 0, 0, 256, 256, 75
+In naval parlance of the day, a captain is the lowest ranking officer who would be given an independent command - that is, who would be assigned a solo mission. (A lieutenant could be put in charge of a vessel, but he would usually operate under the direct supervision of a superior officer.)
+
+In general usage the title of "Captain" is given by courtesy to the commander of any vessel.
+
+Captains also enjoy the privilege of easier <L:Recruiting>recruiting</L> in that country's ports.
+
+%Major
+#pedia_rank_major.dds, 0, 0, 256, 256, 75
+A major is an officer of some importance in an army: of higher rank than a <L:captain>captain</L> but lower than a <L:colonel>colonel</L>. When given to a naval officer, however, the title is more of a financial reward: the new major is to be accorded the pay of that rank but he's not necessarily thought competent to lead soldiers into battle.
+
+Majors enjoy the privilege of cheaper ship repairs in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Colonel
+#pedia_rank_colonel.dds, 0, 0, 256, 256, 75
+Of higher rank than a <L:major>major</L> but lower than a general, a colonel is an officer of importance in an army. When given to a naval officer, however, the title is in the nature of a financial reward: the colonel is to be accorded the pay of a colonel, but he's not necessarily thought competent to lead soldiers into battle.
+
+Colonels enjoy the privilege of better trading with <L:merchant>merchants</L> in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Admiral
+#pedia_rank_admiral.dds, 0, 0, 256, 256, 75
+Also called a "flag officer" or "fleet officer," an admiral is deemed competent to command an entire fleet in battle. This is the highest military rank available to a naval officer.
+
+Admirals enjoy the privilege of cheaper ship <L:Ship Enhancements>upgrades</L> in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Baron
+#pedia_rank_baron.dds, 0, 0, 256, 256, 75
+A nobleman of the lowest rank. A Baron is superior to all commoners, but inferior to <L:count>Counts</L>, <L:marquis>Marquis</L>, and <L:duke>Dukes</L>. The Baron is addressed as "My lord" by his inferiors.
+
+Barons enjoy the privilege of substantially easier <L:Recruiting>recruiting</L> in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Count
+#pedia_rank_count.dds, 0, 0, 256, 256, 75
+A nobleman of the fourth rank, a Count is superior to all commoners and <L:baron>Barons</L>, but inferior to <L:marquis>Marquis</L> and <L:duke>Dukes</L>. A Count is addressed as "My lord" by inferiors.
+
+Counts enjoy the privilege of free ship repairs in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Marquis
+#pedia_rank_marquis.dds, 0, 0, 256, 256, 75
+A nobleman of the third rank, the Marquis is superior to all commoners, <L:baron>Barons</L> and <L:count>Counts</L>, but inferior to <L:duke>Dukes</L>. A Marquis is addressed as "My lord" by inferiors.
+
+Marquis enjoy the privilege of substantially better trading with <L:merchant>merchants</L> in that country's ports in addition to all privileges afforded to lower ranks.
+
+%Duke
+#pedia_rank_duke.dds, 0, 0, 256, 256, 75
+A nobleman of the second rank, the Duke is superior to all commoners, <L:baron>Barons</L>, <L:count>Counts</L> and <L:marquis>Marquis</L>, and inferior only to Kings and Princes. A Duke is addressed as "Your grace" by his inferiors (which includes just about everybody). 
+
+Dukes enjoy the privilege of free ship <L:Ship Enhancements>upgrades</L> in that country's ports in addition to all privileges afforded to lower ranks.
+
+;End PC Ranks
+
+;Begin Trade Item List
+
+%%Trade Items
+
+%Gold
+#pedia_gold.dds, 0, 0, 256, 256, 75
+In the seventeenth century Caribbean, there's none of that lubberly paper money around: coins of gold and silver are the only legitimate units of exchange, by the powers! Each nation issues its own coinage; but the most numerous and popular coins around are the <L:spain>Spanish</L> gold doubloons and silver pieces of eight. 
+
+Incidentally, pieces of eight are large silver coins worth 8 "reals" - the Spanish currency of the day. They are called "pieces of eight" because they are designed to break into eight smaller pieces, each worth a single real.
+
+%Food
+#pedia_food.dds, 0, 0, 256, 256, 75
+There is a large variety of foodstuffs available in the Caribbean - meat, poultry, fish, vegetables and fruits. Food carried as cargo aboard ship is likely to be stuff that can be stored for a long time without spoiling - smoked pork or beef, rice or flour, or dried fruits and vegetables. 
+
+Incidentally, one popular way to keep fruit from going bad is to convert it into wine or brandy.
+
+%Luxuries
+#pedia_luxuries.dds, 0, 0, 256, 256, 75
+"Luxuries" are items which are not required for survival, but make life more pleasant. In the Caribbean, tea from India would be a huge luxury. So would an oil painting, a silk-lined pelisse, or a jar of strawberry preserves. In general, all such luxuries are imported from Europe, as Caribbean cities in this time are too poor to be able to support such unessential industries.
+
+%Goods
+#pedia_goods.dds, 0, 0, 256, 256, 75
+This is short for "manufactured goods." At this point in time most goods in the Caribbean are imported from Europe, though some are beginning to be manufactured in the larger cities. 
+
+Examples of common goods: nails, carpentry tools, glass, leather boots, fish-hooks, lanterns, tea cups, bridles, pistols, pots, pans, and so forth.
+
+%Spice
+#pedia_spices.dds, 0, 0, 256, 256, 75
+In the seventeenth century refrigeration does not exist. Once food is harvested, plucked, fished, or slaughtered, it begins to spoil almost immediately. Spices such as salt, pepper, ginger, and so forth have two important functions: they help to preserve food and retard spoilage and they hide the taste of food that might have begun to spoil already. 
+
+%Sugar
+#pedia_sugar.dds, 0, 0, 256, 256, 75
+During this period, most sugar comes from large sugar cane plantations on islands throughout the Caribbean. The work is hard and brutal; most of the workers are enslaved <L:natives>natives</L> or Africans or indentured or imprisoned white Europeans. In its natural form sugar is pretty bulky and it's difficult to make a profit if one must transport the pure stuff back to Europe.  
+
+Fortunately sugar is fairly easy to convert into a more compact product known as "rum." 
+
+;%Tobacco
+;#pedia_tobacco.dds, 0, 0, 256, 256, 75
+;First introduced to Europe in the last century, by the 1600s tobacco is gaining popularity across the Old World, where it is lauded as a medicinal herb ;which cleans the "superfluous humours of the brain," and is said to cure toothache, falling fingernails, worms, halitosis, lockjaw and even cancer! 
+;
+;At first the Caribbean has a virtual monopoly on tobacco, but by the 1620s England has begun serious cultivation of the plant in the American colonies, ;and soon sugar replaces tobacco as the Caribbean's most important export. 
+
+%Cannon
+#pedia_cannon.dds, 0, 0, 256, 256, 75
+The cannon of the day are large, nasty cast-iron brutes, much given to overturning or exploding and killing their users. Some cannon are designated as "field artillery" and are mounted on large wheels, allowing them to be dragged about by horses, while others are mounted on low carriages with small wheels, far more suitable to the deck of a ship or the narrow confines of a fort.
+
+No matter how they are mounted, all cannon work in the same basic fashion. First, some black powder explosive is loaded into the gun's muzzle and then pushed deep to the back of the gun. This is followed by the missile, which might be a solid cannon ball, or a number of smaller balls, or a bucket of nails, or whatever else is handy. This in turn may be followed by a "wad" of cloth or some other material to keep the missile and powder firmly in place. Finally, more black powder is poured into a "touch-hole" drilled in the rear of the gun.
+
+The cannon is aimed by moving the gun's muzzle to the left or right. The distance and elevation of the shot is adjusted by increasing or decreasing the amount of powder placed in the cannon and by pushing the muzzle of the cannon up or down. 
+
+The cannon is fired by putting a match to the black powder in the touch-hole. This ignites the charge at the back of the gun, which immediately blows the projectile out of the cannon's mouth with great force. 
+
+A competent gunnery <L:crew>crew</L> can load, aim and fire a cannon in less than a minute. Most crews are much slower than this, however, and two to four minutes between shots is considered about average. 
+
+The most common types of cannon ammunition used aboard ships are <L:round shot>round shot</L>, <L:chain shot>chain shot</L>, and <L:grape shot>grape shot</L>. See the individual entries for more details about each.
+
+;End Trade Item List
+; Ship Stats
+
+%%Ship Statistics
+
+%Hull
+The "hull" is the ship's body - the decks, walls, and frames (but excluding the masts, sails, and <L:rigging>rigging</L>). In general, larger ships are sturdier than smaller ones. A ship with hull damage is liable to be slower and less maneuverable; a ship with great enough hull damage will sink. 
+
+<L:round shot>Round shot</L> is the best cannon ammunition for damaging a ship's hull.
+
+%Sail
+"Sails" are canvas sheets hanging from a ship's masts. Ropes (or "<L:rigging>rigging</L>") pull the sails open, allowing them to catch the wind and propel the ship. Sails are generally rectangular or triangular in shape. A ship with damaged sails is slower and less maneuverable; if enough sails are damaged the ship will become immobile. 
+
+<L:chain shot>Chain shot</L> is the best cannon ammunition for damaging a ship's sails.
+
+%Rigging
+"Rigging" refers to the ropes and cables used to hold a ship's sails in place. <L:chain shot>Chain shot</L> cannon ammunition is designed to destroy a ship's rigging and sails, slowing the ship and rendering it unmaneuverable.
+
+%Crew
+#pedia_recruiting.dds, 0, 0, 256, 256, 75
+"Crew" are the men who operate a ship under the command of the ship's officers. The crew raises and lowers the ship's sails, aims and fires the ship's cannon, and boards and captures enemy ships. 
+
+You <L:Recruiting>recruit</L> crew in port taverns across the Caribbean. Generally, poorer ports provide more men willing to join a crew. You can acquire additional crew by rescuing sailors who have fallen overboard during sea battles.
+
+Each ship has a "crew rating" which lists how many crew the vessel can effectively carry into battle. The ship can hold more sailors than that, but the excess men are jammed into the ship's cargo holds and cannot participate in a fight. 
+
+<L:grape shot>Grape shot</L> is the best cannon ammunition for reducing the crew of an enemy ship.
+
+%Raise Sail
+When a ship raises sail it puts on more sail in order to move as rapidly as possible. See "<L:full sails>full sails</L>" for more details.
+
+%Lower Sail
+When a ship lowers sail it decreases the amount of canvas able to catch the wind, which slows the vessel's speed but also makes the sails less vulnerable to enemy fire. See "<L:reefed sails>reefed sails</L>" for more details.
+
+%Reefed Sails
+There are two possible sail configurations: "reefed sails" and "<L:full sails>full sails</L>." 
+
+With reefed sails, the ship's sails are partially furled. This slows the ship's speed, but also decreases the amount of "sail damage" the ship takes in combat. Further, a ship is somewhat more maneuverable when its sails are reefed.
+
+%Full Sails
+There are two possible sail configurations: "<L:reefed sails>reefed sails</L>" and "full sails." 
+
+When under full sails the ship is carrying as much sail as possible. The ship is usually faster than it would be under reefed sails, but it is also more vulnerable to enemy <L:cannon>cannon</L>-fire. 
+
+%Anchor
+The ship's anchor is a large piece of cast-iron with two or more hooks on the end. It is attached to the ship by a cable (heavy rope) or chain. When the <L:crew>crew</L> drops the anchor in shallow water, the anchor's hooks dig into sand or rocks on the ocean floor and stops the ship from moving. The crew "weighs" (pulls up) the anchor when the ship is ready to resume its travels.
+
+To drop anchor, run your flagship into any piece of <L:shoreline>shoreline</L>. The ship will cease moving and a <L:landing party>landing party</L> will emerge on shore near to the anchored vessel. When the landing party returns to the ship the crew automatically weighs anchor and the vessel heads out to sea. 
+
+;end ship stats
+;Nautical Terms
+
+%%Nautical Terms
+
+%Fore
+"Fore" is a naval term meaning toward the bow (or forward end) of a ship.
+
+%Aft
+"Aft" is a naval term meaning toward the stern (or rear end) of a ship.
+
+%Abaft
+"Abaft" is toward the stern, or to the rear of the ship.
+
+%Bow
+The "bow" is the forward end of a ship. (For real lubbers: that's the pointy end.)
+
+%Stern
+The "stern" is the rear end of the ship. 
+
+%Port
+"Port" has two general meanings: it refers to a city or town that is adjacent to the ocean; it also refers to the left side of the ship as one is facing forward.
+
+%Starboard
+"Starboard" is the right-hand side of the ship as one faces forward.
+
+%Windward
+"Windward" is the side or direction from which the wind is blowing. In <L:ship combat>sea battles</L>, this is a position of great tactical strength.
+
+%Leeward
+"Leeward" is the side or direction away from the wind. Early on, sailors learn to spit to leeward, since spitting to windward has immediate unfortunate consequences.
+
+;end nautical terms
+;Townsfolk
+
+%%Townsfolk
+
+%Governor
+#gov_f_govm.kfm,195,300, 0, 29, 0, 39000, 0, 2, 0, 1020
+The Governor is the most important person in a city. The Governor is assigned to his post by his government, and he is generally in charge of the city's defense and commerce. A Governor may be authorized to declare war or offer peace on behalf of the entire nation.
+
+A <L:pirate>pirate</L> would be well-advised to maintain a good relationship with at least a couple of Governors throughout the Caribbean. A Governor can offer a misbehaving pirate "amnesty," and if his country is at war, he might have "<L:letters of marque>letters of marque</L>" available as well (sometimes at a price). Governors occasionally will have missions for <L:privateer>privateers</L> they are on good terms with, and they will reward successful privateers with <L:promotions>promotions</L> and land-grants. 
+
+Most importantly, a Governor may have an unmarried <L:daughter (governor's)>daughter</L> who he will introduce to a pirate that has especially pleased him.
+
+%Daughter (Governor's)
+#daug_beau_thin_face_gov.kfm,195,300, -88, 87, 0, 37500, 0, 0, -21, 2001
+<L:governor>Governors</L>' daughters are the greatest prizes (matrimonially speaking, that is) that a <L:pirate>pirate</L> can hope for. All are attractive, and some are stunningly beautiful. To be found in Governors' mansions, these young ladies are educated in the womanly arts of the day - <L:dancing>dancing</L>, flirting, gathering rumors, and so forth. A smitten daughter may provide her suitor with important information about goings-on the Caribbean and she may occasionally have <L:special items>special items</L> to bestow, as well.
+
+Needless to say, these haughty women are difficult to capture. Governors will not introduce their daughters to just any rogue or rapscallion who wanders on in. In fact, a Governor will usually introduce his daughter only to <L:privateer>privateers</L> who are extremely successful or who have performed important services "for king and country."
+
+Once a privateer has been introduced to a Governor's daughter, he still has to prove himself worthy of her. Some young women may be quite picky, associating only with men of a certain rank and social standing: a pirate of lesser rank will not be able to woo such a woman until he's been sufficiently <L:promotions>promoted</L>. 
+
+Once the privateer has achieved the necessary rank, the young woman will then invite him to dance with her at a "ball." If the pirate can navigate his way around the dance-floor as well as he navigates the high seas, all is well. But if he embarrasses the young woman by being clumsy or awkward, he won't get very far with her.
+
+Even if the pirate proves himself on the dance-floor, there may be still more challenges to come. Some daughters will demand a token of the pirate's affection - a <L:diamond necklace>diamond</L> or <L:ruby ring>ruby</L>, for instance. Some might have other suitors who need to be dispatched. But if he perseveres, the pirate may eventually win the daughter's hand as well as her heart, and he may marry her. Doing so is a huge social triumph, and will catapult the pirate to the very peak of Caribbean high society. 
+
+%Shipwright
+#pedia_shipwright_e.kfm,195,300,20, 112, 0, 31900, 0, 0, 5, 1
+The shipwright purchases captured ships, repairs damaged ships and occasionally might have a ship for sale. In addition, some shipwrights are able to improve a ship's performance by adding cool <L:Ship Enhancements>upgrades</L> to the vessel.
+
+Greedy shipwrights will do business with just about anybody who comes along.
+
+%Merchant
+#merchant_f.kfm,195,300,0, 69, 0, 35400, -13, -3, 28, 0
+The town merchant buys and sells "trade goods" - <L:sugar>sugar</L>, <L:food>food</L>, <L:spice>spice</L>, etc. - as well as <L:cannon>cannon</L>. The prices offered for these goods vary from merchant to merchant and change over time as well.
+
+Many nations have "protectionist" laws limiting who a merchant can legally trade with. For instance <L:spain>Spanish</L> merchants are forbidden to trade with non-Spanish <L:captain>captains</L>, and all merchants are barred from trading with captains who have recently attacked their nation's shipping. However, the Caribbean is very far away from home, and trade rule enforcement can be problematic. In general, merchants in richer towns are more likely to stick to the letter of the law, while merchants in poorer ports may be more willing to bend it a little. Or a lot.
+
+%Bartender
+#pedia_bartender.kfm,195,300,0, 137, 0, 29400, -5, 1, 18, 0
+The bartender can be found in the tavern, serving drinks and gossip in equal amounts. A bartender might know about which <L:shipwright>shipwrights</L> offer the best ship improvements and which <L:daughter (governor's)>governors' daughters</L> are the most beautiful. They also often know the movements of famous or infamous personages throughout the Caribbean. 
+
+Bartenders are garrulous and will speak to just about anybody who comes along. 
+
+%Barmaid
+;#barmaid.kfm,195,300,-2047, 0, -3700, 69300, 8, -3, -251, 5231
+#pedia_barmaid.kfm,195,300,0, 117, 0, 33400, -6, 2, -23, 14
+The barmaid can be found in a tavern. Lonesome sailors love to tell them things, and barmaids often know about upcoming ship movements - which ships have the richest cargo, which have crew <L:specialists>specialists</L> aboard, which are carrying troops or immigrants, and so forth. They also tend to know where the really bad <L:pirate>pirates</L> are hanging out. 
+
+%Mysterious Traveler
+#pedia_mysterious.kfm,195,300,-20, 137, 0, 30900, -4, -1, 65, 0
+A mysterious traveler can often be found sitting in a back room of a tavern. Constantly low on funds, he may offer to sell you part of a treasure map, a <L:special items>special item</L>, or information on a lost relative. The traveler doesn't care who you are or where you come from as long as your money is good.
+
+%Unemployed Sailors
+#pedia_crewman_3a.kfm,195,300,10, 108, 0, 30900, -4, -1, 35, 0
+
+Unemployed sailors may be found sitting in front of the fire in the local taverns. You may be able to convince some of these fellows to join your <L:crew>crew</L>. 
+
+The number of crew available in a tavern depends on several factors: your personal fame and your current crew's morale, and the town's size and economic status (in general, the larger and poorer a town is, the better).
+
+It takes time for more unemployed sailors to appear in a tavern once you have hired the ones currently there.
+
+;end townsfolk
+
+;Piratical terms
+
+%%Pirate Terminology
+
+%Pirate
+#pedia_crewman6a.kfm,195,300,-20, 108, 0, 31900, -4, -1, 27, 0
+In its strictest definition, a "pirate" is anyone who robs at sea or attacks land from the sea without commission from a sovereign nation, and in most places the punishment for this kind of piracy is death. 
+
+In "Sid Meier's Pirates!," however, the term "pirate" is often casually used to refer to the player's character, even if the player's character has performed only legitimate and legal acts of maritime mayhem protected by a "<L:letters of marque>letter of marque</L>". 
+
+Note: A "buccaneer" is special kind of pirate found only in the Caribbean.
+
+You can also view the biographies of these famous pirates:
+
+      * <L:blackbeard>Blackbeard</L>
+      * <L:bartholomew roberts>Bart Roberts</L>
+      * <L:henry morgan>Henry Morgan</L>
+      * <L:jack rackham>Jack Rackham</L>
+      * <L:jean lafitte>Jean LaFitte</L>
+      * <L:L'Olonnais>L'Olonnais</L>
+      * <L:stede bonnet>Stede Bonnet</L>
+      * <L:roc brasiliano>Roc Brasiliano</L>
+      * <L:william kidd>William Kidd</L>
+
+
+%Letters of Marque
+#pedia_letterofmarque.dds, 0, 0, 256, 256, 75
+Officially titled, "Letters of Marque and Reprisal," these papers signify that the holder has been commissioned by the issuing government to attack and loot the shipping of the nation's enemies, changing the bearer's status from "<L:pirate>pirate</L>" to "<L:privateer>privateer</L>."
+
+Letters of Marque are issued by a nation's Governors, who, depending upon the <L:captain>captain's</L> status, may give him the Letter for free or make him pay dearly for it. Once he holds a Letter of Marque, the privateer will be rewarded for attacking that nation's enemies. These rewards take the form of <L:promotions>promotions</L> and the occasional introduction to a <L:daughter (governor's)>Governor's daughter</L>.
+
+Note that a Letter of Marque will not protect the privateer from punishment at the hands of his enemies, should he be captured.
+
+%Privateer
+A "privateer" is a private <L:captain>captain</L> who holds a "<L:letters of marque>Letter of Marque</L>" allowing him to legally attack his nation's enemies. Some privateers prefer to call themselves "private men of war."
+
+%Buried Treasure
+#pedia_buriedtreasure.dds, 0, 0, 256, 256, 75
+Most <L:pirate>pirates</L> do not have any kind of retirement plan. Any treasure they acquire is immediately spent at the nearest port, typically on ale, women, ship repairs, and more ale. Some few, however, attempt to hold on to a portion of their loot, typically by burying it in some inaccessible corner of the Caribbean and creating a cryptic map to show the treasure's location.
+
+Sometimes these maps come into the open market, and a "<L:mysterious traveler>mysterious traveler</L>" may offer to sell you a piece of such a map. Over time you may collect enough pieces to determine the location of the treasure. To dig up buried treasure, <L:landing party>land your ship</L> and move to the location where you think it is hidden. If the treasure is there, your <L:crew>crew</L> will dig it up and you'll instantly become a good deal richer.
+
+But beware: messing about with another pirate's treasure is risky business! The pirate you have robbed will inevitably discover the theft and come looking for you. 
+
+%Davy Jones' Locker
+The bottom of the ocean. Where scurvy <L:lubber>lubbers</L> go when you makes 'em <L:walk the plank>walk the plank</L>, by the powers!
+
+%Walk the Plank
+So ye puts a plank out from the side of the barky, see, and ye blindfolds <L:lubber>lubbers</L> and sends 'em out onto it. If they won't go willingly, ye encourages 'em with the tip of your cutlass, by the powers! Ye keeps encouraging 'em until they falls off and goes to <L:Davy Jones' Locker>Davy Jones' Locker</L>! Ahr!
+
+%Lubber
+A "Lubber" is a big, clumsy seaman. A "land lubber" is anybody who earns his living on land - a grass-combing farmer, for instance. Or a soldier. Or William Shakespeare.
+
+Historical Note: This word is derived from an old Middle English word, "lobur," which means "lazy lout."
+
+%Arg
+A word commonly used by theatrical <L:pirate>pirates</L>.  Quite remarkably flexible, "arg" can mean, "yes," "no," "maybe," "let's keelhaul the lot of 'em," "give me some punch," "I'm very upset," "ouch," or "take your elbow out of my soup, you great ugly landsman." 
+
+%Scurvy
+"Scurvy" is a disease of seamen caused by an extended lack of vitamin C in their diet. Scurvy causes bleeding of the gums, extreme weakness, and eventual death. Scurvy is not common in the Caribbean, where voyages aren't particularly long and where sources of vitamin C are plentiful, but it's still an excellent piratical insult.
+
+;end piratical terms
+
+;Indian nationalities
+
+%%Indian Nationalities
+
+%Inca
+A Native American nation. The Inca Empire stretched along the Andes Mountains of South America. At its height the Empire contained between five and eleven million people and covered about 350,000 square miles of territory. The Incas were conquered and virtually wiped out by the <L:spain>Spanish</L> in the sixteenth century.
+
+%Aztec
+The Aztec Empire was a Native American nation in Central America, famous for its brutal religious ceremonies which often involved the sacrifice of thousands of prisoners of war. At its height the Aztec Empire ruled territory stretching from Central Mexico to Guatemala. The Aztecs were conquered and virtually destroyed by the <L:spain>Spanish</L> in the mid-sixteenth century.
+
+%Maya
+A Native American nation in Central America, the Maya lived in Southern Mexico, Guatemala, Belize, El Salvador, and western Honduras.  The Mayan nation reached its peak development in about 900 AD and then began a long and slow decline. Mayan culture later saw something of a revival in the Yucatan Peninsula - until they were conquered and all but destroyed by the <L:spain>Spanish</L> in the mid-sixteenth century.
+
+%Olmec
+The Olmec were an ancient Native American civilization which flourished in Central America until about 400 BC, when they were gradually subsumed by the young and vigorous <L:maya>Mayan</L> nation.
+
+;end Indian Nationalities
+;Begin Human Habitats
+
+%%Habitats
+
+%City
+#pedia_city_havana.dds, 0, 0, 256, 256, 75
+Cities are the major European settlements in the New World. Their placement is based upon their historical locations, and remains constant from game to game. There are <L:France>French</L>, <L:Dutch>Dutch</L>, <L:England>English</L> and <L:Spain>Spanish</L> cities. They can be large or small, rich or poor. 
+
+In cities you can do the following:
+
+
+      * Talk to the <L:governor>Governor</L>: 
+            Purchase (or be given) <L:letters of marque>Letters of Marque</L> 
+            Get political and military assignments; 
+            Be <L:promotions>promoted</L> for services to the Crown; 
+            Meet the <L:daughter (governor's)>Governor's daughter</L>.
+
+      * Visit the Tavern: 
+            Pick up rumors and gossip; 
+            Purchase maps and other <L:special items>special items</L>
+            <L:recruiting>Recruit crewmen</L>.
+
+      * Trade with the <L:merchant>Merchant</L>: 
+            Buy and sell trade goods, <L:food>food</L>, and <L:cannon>cannon</L>.
+
+      * Consult with the <L:shipwright>Shipwright</L>: 
+            Sell captured ships; 
+            Repair damaged ships; 
+            Purchase <L:Ship Enhancements>upgrades</L> for your vessels. (Note: Inland cities don't have shipwrights.)
+
+      * <L:divide the plunder>Divide the Plunder</L>: Split the loot with your <L:crew>crewmen</L>.
+
+      * Check Status: See how you are doing in the world.
+
+      * Sail Away: Exit the city and return to sea.
+
+%Pirate Haven
+#pedia_piratehaven.dds, 0, 0, 256, 256, 75
+Pirate Havens are small temporary settlements where buccaneers and other <L:pirate>pirates</L> gather.  They tend to spring up near to busy trade routes. Pirate Havens are in different locations from game to game. Sometimes one of the Top Ten Pirates may be found in residence at a haven. 
+
+In a Pirate Haven you can do the following:
+
+      * Talk to the <L:captain>Captain</L>: 
+            Arrange for an attack on a nearby City.
+
+      * Visit the Tavern: 
+            Pick up rumors and gossip; 
+            Purchase maps and other <L:special items>special items</L>
+            <L:recruiting>Recruit crewmen</L>.
+
+      * Trade with the <L:merchant>Merchant</L>: 
+            Buy and sell trade goods, <L:food>food</L>, and <L:cannon>cannon</L>.
+
+      * Consult with the <L:shipwright>Shipwright</L>: 
+            Sell captured ships; 
+            Repair damaged ships; 
+            Purchase <L:Ship Enhancements>upgrades</L> for your vessels. (Note: Inland cities don't have shipwrights.)
+
+      * <L:divide the plunder>Divide the Plunder</L>: Split the loot with your <L:crew>crewmen</L>.
+
+      * Check Status: See how you are doing in the world.
+
+      * Sail Away: Exit the city and return to sea.
+
+%Mission
+#pedia_mission.dds, 0, 0, 256, 256, 75
+Missions are small temporary settlements where <L:Jesuits>Jesuit</L> priests try to convert the natives to Christianity. Missions are usually quite poor. Missions appear in different locations from game to game.
+
+In a Mission you can do the following:
+
+      * Talk to the Abbot: 
+            He may be able to intercede on your behalf with a local <L:governor>Governor</L> who is angry with you.
+
+      * Trade with the Abbot: 
+            Buy and sell trade goods and <L:food>food</L>. (Jesuit priests are typically poor.)
+
+      * Check Status: See how you are doing in the world.
+
+      * Sail Away: Exit the city and return to sea.
+
+%Settlement
+#pedia_settlement.dds, 0, 0, 256, 256, 75
+These are small European villages, recently settled and usually on the brink of extinction from starvation, native assault, or disease. Settlements are quite poor. They appear in different locations from game to game.
+
+In a Settlement you can do the following: 
+
+      * Talk to the Mayor: He may have a job for you. 
+
+      * Visit the Tavern: 
+            Pick up rumors and gossip; 
+            Purchase maps and other <L:special items>special items</L>;
+            <L:recruiting>Recruit crewmen</L>.
+
+      * Trade with the <L:merchant>Merchant</L>: 
+            Buy and sell trade goods, <L:food>food</L>, and <L:cannon>cannon</L>.
+            (These merchants are much poorer than the ones found in Cities.)
+
+      * Consult with the <L:shipwright>Shipwright</L>: 
+            Sell captured ships; 
+            Repair damaged ships; 
+            (Note: Inland cities don't have shipwrights.)
+
+      * <L:divide the plunder>Divide the Plunder</L>: Split the loot with your <L:crew>crewmen</L>.
+
+      * Check Status: See how you are doing in the world.
+
+      * Sail Away: Exit the city and return to sea.
+
+%Indian Village
+#pedia_village.dds, 0, 0, 256, 256, 75
+The small <L:natives>Indian</L> Villages are all that remain of the once-mighty empires that dominated these lands. The villagers are usually poor and hungry. Indian Villages appear in different locations from game to game.
+
+In an Indian Village, you may be able to do the following:
+
+      * Talk to the Chief: 
+            He may be willing to attack a nearby city for you.
+
+      * Trade with the Chief: 
+            Buy and sell goods and <L:food>food</L>. (Indian villages are usually quite poor, with little to trade.)
+
+      * Check Status: See how you are doing in the world.
+
+      * Sail Away: Exit the city and return to sea.
+
+%Lost City
+#pedia_lostcity.dds, 0, 0, 256, 256, 75
+These mysterious places exist perhaps only in rumor. Said to be the ruins of ancient <L:natives>Indian</L> cities, lost cities are said to contain riches beyond compare. If Lost Cities do exist, they appear in different locations from game to game.
+
+;end Human Habitats
+;begin Land Battle Terrain
+
+%%Land Terrains
+
+%Trees
+#landbat_trees.nif,195,300, -10, 213, 100, 1200, 391, -8, -548, 0
+In <L:land battles>Land Battles</L>, units can hide in trees. They remain invisible until another unit moves near to them or they move and open fire. <L:cavalry units>Cavalry</L> units do not perform well in trees, but trees provide most other units a defensive bonus.
+
+%Open Terrain
+#pedia_openterrain.dds, 0, 0, 256, 256, 75
+In <L:land battles>Land Battles</L>, units can move quickly through open terrain. Open terrain provides no defensive bonuses. 
+
+%Hills
+#pedia_hills.dds, 0, 0, 256, 256, 75
+In <L:land battles>Land Battles</L>, units on hills gain a defensive bonus when attacked by units attacking up the hill. Units also often gain an offensive bonus when attacking down a hill. 
+
+%Rocks
+#rocks.nif,195,300, -10, 242, 100, 3700, 361, -46, -610, 0
+In <L:land battles>Land Battles</L>, rocky terrain is impassible.
+
+;end Land Battle Terrain
+; begin Ocean Terrain
+
+%%Ocean Terrains
+
+%White Clouds
+#pedia_whiteclouds.dds, 0, 0, 256, 256, 75
+White Clouds show nascent storms, where air movement is particularly strong. Ships will increase their speed as long as they are beneath or near to White Clouds. 
+
+<L:Black Clouds>Black Clouds</L> are stronger and more dangerous than White Clouds.
+
+%Black Clouds
+#pedia_blackclouds.dds, 0, 0, 256, 256, 75
+Black Clouds represent the many dangerous storms which cross the Caribbean, especially during the hurricane season (June through November). A daring <L:captain>captain</L> can take advantage of the strong winds which accompany the storm by sailing along the storm's edge, but he risks serious damage if he gets too close.
+
+<L:White Clouds>White Clouds</L> are weaker but safer cousins of Black Clouds.
+
+%Shoreline
+#pedia_shoreline.dds, 0, 0, 256, 256, 75
+The shoreline is (obviously) where the sea ends and the land begins. If a <L:captain>captain</L> runs into the shoreline, his ship will <L:anchor>anchor</L> and he will embark a <L:landing party>landing party</L>. 
+
+%Landmarks
+#totem.nif,195,300, -20, 104, 0, 6500, 354, 1, -340, 0
+While traversing the Caribbean, a <L:captain>captain</L> may occasionally come across odd rock formations, interesting land features, and old abandoned temples or buildings. Many of these features have names - Skull Rock, Shark Reef, <L:inca>Incan</L> Temple, and so forth. 
+
+It may be useful to pay attention to these landmarks, as they often appear on maps leading to <L:buried treasure>buried treasure</L>!  Landmarks' names and locations will change from game to game.
+
+%Passages
+#pedia_passage.dds, 0, 0, 256, 256, 75
+Early on, European explorers named the waterways between islands. These names are used on maps and in other nautical documents. The most important of the passages appear on the Navigation screen (for example, see the Windward Passage between Hispaniola and Cuba - to the west of <L:tortuga>Tortuga</L>). These are displayed for historical interest and have no effect on play. 
+
+%Reefs
+#reef_anim_STRAIGHT.nif,195,300, -10, 246, 100, 700, 323, 1, -344, 0
+Reefs are dangerous, shallow areas which can damage larger ships.  
+
+; end Ocean Terrain
+;begin Game Terms
+
+%%Game Terminology
+
+%Duel
+#pedia_dueling.dds, 0, 0, 256, 256, 75
+A Duel is a sword fight between you and someone else. Duels most commonly occur as part of a boarding action during a <L:ship combat>ship battle</L>: one ship rams another, and the two <L:crew>crews</L> begin to fight it out hand-to-hand. While this is occurring, you duel the enemy <L:captain>captain</L> - winner take all. Duels may also occur elsewhere - between you and a sweetheart's jealous fiance, for example. Or between you and the villain who kidnapped your relatives so long ago.
+
+See the "Dueling" section of the Pirates! manual for more details.
+
+%Sneaking
+#pedia_sneak.dds, 0, 0, 256, 256, 75
+While <L:pirate>pirates</L> often spend their days practicing rope swings, learning the latest salty <L:arg>lingo</L> and <L:scurvy>insults</L>, and generally being boisterous, there are definitely times when stealth is preferred.  Sneaking into and out of cities are definitely such times.
+
+You will need to sneak into towns you're at war with or those you've angered.  If you're <L:prison>jailed</L>, you'll need to sneak out of town if you hope to minimize the effect of a long jail sentence on your <L:privateer>privateering</L> career.
+
+See the "Sneaking" section of the Pirates! manual for more details.
+
+%Landing Party
+#pedia_landingparty.dds, 0, 0, 256, 256, 75
+A landing party forms when you steer your ship into the <L:shoreline>shoreline</L>. The ship(s) are <L:anchor>anchored</L> and you and your <L:crew>crew</L> disembark, appearing on land near to the anchored vessels. Landing parties are used to reach inland cities and settlements and to search for <L:buried treasure>buried treasure</L>. 
+
+See the "On Land" section of the manual for more details about Landing Parties.
+
+%Land Battles
+#pedia_landbattles.dds, 0, 0, 256, 256, 75
+When your flagship attempts to enter a hostile city, you will be asked if you want to <L:sneaking>Sneak into the City</L>, Attack the City, or Sail Away. If you choose to Attack the City, you will disembark from your ship and lead your crew in a "Land Battle" against the town's defenders.
+
+You have three different kinds of units at your command: 
+      <L:pirate units>Pirates</L>
+      <L:buccaneer units>Buccaneers</L>
+      <L:officer units>Officers</L>.
+
+There are several different types of enemy units you may face during land combat: 
+      <L:infantry units>Infantry</L>
+      <L:guard units>Guards</L>
+      <L:cavalry units>Cavalry</L>
+      <L:bowmen units>Native bowmen</L>
+      <L:axemen units>Native axemen</L>
+
+
+%Dancing
+#pedia_dancing.dds, 0, 0, 256, 256, 75
+Once a <L:daughter (governor's)>Governor's Daughter</L> has begun to be interested in a gentleman, she may ask him to dance with her at a local Ball. If he impresses her with his grace and style at the dance, she will become more interested in him and may reward him with a gift - important information, perhaps, or even a <L:special items>special item</L>. After a number of successful dances she may indeed fall in love with him, and agree to his hand in marriage!
+
+If on the other hand, the fellow stumbles around the dance floor like a Lubber on a heaving ship's deck, the daughter's interest in him will quickly fade. 
+
+To learn more about Dancing, see the Manual. 
+
+%Ship Combat
+#pedia_shipbattles.dds, 0, 0, 256, 256, 75
+Ship combat occurs when you decide to attack a nearby vessel. The combat occurs between your flagship and the enemy vessel (or, if you are fighting a flotilla, the two enemy vessels). 
+
+Once combat begins, the screen zooms in on your position, the enemy vessels visible nearby. You maneuver your ship around on the map, attempting to bring your broadside to bear on the enemy vessel and use your cannon to cripple or sink her, while avoiding the enemy's fire. Or you might try to ram the enemy ship and lead your <L:crew>crew</L> aboard the ship, where you will <L:duel>duel</L> the enemy <L:captain>captain</L>. 
+
+Ship combat ends when one side surrenders or sinks. If you are victorious, you will be able to add the captured vessels to your fleet, along with their treasure and cargo, and any useful men they might be carrying. If your side loses, you may end up in <L:prison>jail</L> or <L:marooned>washed up</L> on some desert island. Combat also ends if the two sides get too far apart and are no longer visible to each other. 
+
+%Recruiting
+#pedia_recruiting.dds, 0, 0, 256, 256, 75
+A <L:pirate>pirate</L> begins a voyage with a certain number of men in his <L:crew>crew</L>. If he wishes to add to his crew (or replace casualties) he can attempt to recruit <L:unemployed sailors>new crewmembers</L>. Recruitment usually takes place at taverns in cities, pirate havens and settlements. The number of men available at a location is determined by the local economic situation and by the recruiting <L:captain>captain's</L> status: the higher his <L:promotions>rank</L> and the more wealth he possesses, the more men he will be able to recruit. 
+
+Note that a captain is also able to add to his crew by rescuing drowning sailors during ship combat. He might find other special recruiting opportunities during the game as well.
+
+%Divide the Plunder
+#pedia_divideplunder.dds, 0, 0, 256, 256, 75
+The Pirate has the option to divide the plunder when he's in any city, settlement, or pirate haven. When he divides the plunder, the Pirate ends the current voyage. All ships except the flagship are sold, as is any cargo. Then the cash is divided between the <L:captain>captain</L> and his <L:crew>crew</L> and <L:specialists>specialists</L>. As Captain, the Pirate gets to keep a larger portion of the loot (the exact amount is determined by the game difficulty), as well as the flagship. 
+
+Most of the Captain's share is put into his savings, where it can't be lost (or spent). The amount of money a Captain has put into savings plays a very important part in determining his final score when he retires (ends the game). 
+
+The size of each crewmember's share will affect the Captain's ability to recruit new crewmembers during his next voyage. 
+
+Once the plunder is divided, the Pirate is asked if he wants to retire (quit the game), continue playing at the present difficulty level, or continue playing at a different difficulty level. If the Pirate retires, his final game score is calculated and you are no longer able to use that character in future games. If the Pirate continues playing, a few months pass while he repairs his ship and recruits a new crew, and then he's off on a new voyage. The same thing occurs if the Pirate decides to continue to play at a different difficulty level, except that the game will now be at the new level.
+
+%Prison
+#pedia_jail.dds, 0, 0, 256, 256, 75
+If you are captured during any attempted <L:duel>boarding action</L> or <L:land battles>city siege</L>, you'll be thrown into jail until you <L:sneaking>escape</L> or are ransomed. Once out of prison you reunite with your surviving <L:crew>crewmen</L> and any ships and treasure they managed to salvage from the catastrophe.
+
+Being jailed takes months off a <L:captain>captain's</L> career, doubly so if he's forced to serve the full sentence.
+
+%Marooned
+#pedia_marooned.dds, 0, 0, 256, 256, 75
+If you have only one ship and it is sunk in battle, you'll probably end up stranded on the nearest island, marooned.  Passing ships will likely find you in due time, though certain <L:special items>special items</L> could increase your chances of being rescued sooner.  
+
+Being marooned takes its toll on a <L:captain>captain's</L> longevity and despite its potential for entertaining stories, is not a recommended activity for aspiring <L:pirate>pirates</L>.
+
+
+;end Game Terms
+;Land Combat Unit Types
+
+%%Land Combat Units
+
+%Pirate Units
+#pedia_landbattle_pirates.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, your pirate units are <L:crew>crewmen</L> armed with cutlasses and boarding axes. Pirates are very good at <L:close combat>close</L> (hand-to-hand) combat but cannot make <L:Ranged Combat>ranged attacks</L>.
+
+%Buccaneer Units
+#pedia_landbattle_buccaneers.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, your buccaneer units are <L:crew>crewmen</L> armed with muskets and are very good at <L:Ranged Combat>ranged attacks</L>. They can fire at enemy units within four spaces but are not good at <L:close combat>close combat</L>.
+
+%Officer Units
+#pedia_landbattle_officers.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, your officers are elite pirates who excel at <L:close combat>close combat</L>, but cannot make <L:Ranged Combat>ranged attacks</L>.
+
+%Infantry Units
+#pedia_landbattle_infantry.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, the enemy may possess infantry units. These are most often local volunteers armed with swords and muskets. Infantry units can engage in both <L:close combat>close</L> and <L:Ranged Combat>ranged attacks</L>; however, they are usually poorly trained, and are not very proficient at either.  Infantry can fire at enemy units within three spaces.
+
+%Guard Units
+#pedia_landbattle_guards.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, the enemy may possess guard units. These are professional soldiers armed with light muskets and swords. Guard units are excellent at <L:close combat>close combat</L> and they can make <L:Ranged Combat>ranged attacks</L> against enemies within 2 spaces.
+
+%Cavalry Units
+#pedia_landbattle_cavalry.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, the enemy may possess cavalry units. These are usually professional horsemen armed with swords and sometimes spears. They are quite powerful when engaged in <L:close combat>close combat</L> - particularly when they "charge" into battle in open terrain. However, cavalry units are unable to engage in <L:Ranged Combat>ranged attacks</L>, and they fight quite poorly against foes in <L:trees>trees</L>.
+
+%Axemen Units
+#pedia_landbattle_nativeaxemen.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, native axemen units may fight for you or your opponent. These fierce native warriors are superior at <L:close combat>close combat</L> but are unable to engage in <L:Ranged Combat>ranged attacks</L>.
+
+%Bowmen Units
+#pedia_landbattle_nativearchers.dds, 0, 0, 256, 256, 75
+In <L:land battles>land battles</L>, native bowmen units may fight for you or your opponent. These native warriors are equipped with bows and arrows and obsidian daggers.  They are fairly good at both <L:Ranged Combat>ranged</L> and <L:close combat>close combat</L>.  Bowmen can target enemies 2 spaces away with their ranged attack.
+
+; end Land Combat Unit Types
+;Land Combat Terms
+
+%%Land Combat Terminology
+
+%Ranged Combat
+In land combat, some units are able to engage in "ranged combat" - that is, they can attack enemy units that are some distance from them. Such units include <L:buccaneer units>buccaneers</L> and <L:bowmen units>native bowmen</L>.
+
+%Close Combat
+In <L:land battles>land combat</L>, "close combat" occurs between two units directly adjacent to one-another. <L:Cavalry units>Cavalry</L> and <L:guard units>guard units</L> are especially adept at close combat, as are <L:axemen units>native Axemen</L>.
+
+%Rout
+In land combat, a unit taking casualties may "rout" - run away from the battle as quickly as possible. Once a unit routs, it is out of play for the remainder of the battle. Routed pirates will rejoin your <L:crew>crew</L> once the battle is over.
+
+%Charge
+In <L:land battles>land combat</L>, <L:cavalry units>cavalry units</L> have the special "charge" ability, which gives the horsemen a bonus when they run into an enemy in <L:open terrain>open terrain</L>. This bonus is not applied against an enemy in <L:trees>trees</L>.
+
+;end Land Combat Terms

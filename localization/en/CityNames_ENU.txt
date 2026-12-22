@@ -1,0 +1,48 @@
+﻿#CITY_NAMES
+Antigua, M
+Barbados, M
+Campeche, M
+Caracas, M
+Cartagena, M
+Coro, M
+Cumana, M
+Curacao, M
+Eleuthera, M
+Florida Keys, M
+Gibraltar, M
+Gran Granada, M
+Grand Bahama, M
+Guadeloupe, M
+Havana, M
+Leogane, M
+Maracaibo, M
+Margarita, M
+Martinique, M
+Montserrat, M
+Nevis, M
+Nassau, M
+Nombre de Dios, M
+Panama, M
+Petit-Goave, M
+Port-de-Paix, M
+Port Royale, M
+Puerto Bello, M
+Puerto Cabello, M
+Puerto Principe, M
+Rio de la Hacha, M
+San Juan, M
+Santa Catalina, M
+Santo Domingo, M
+Santiago, M
+Santa Marta, M
+St. Augustine, M
+St. Eustatius, M
+St. Kitts, M
+St. Martin, M
+Tortuga, M
+Trinidad, M
+Vera Cruz, M
+Villa Hermosa, M
+Florida Chan., M
+Europe, M
+Europe, M

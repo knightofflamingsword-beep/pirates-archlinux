@@ -1,0 +1,91 @@
+﻿;Names must remain in this order
+; NOTE: All names are masculine singular
+#TOP10
+Cap'n Incognito
+Henry Morgan
+Blackbeard
+Captain Kidd
+Jean Lafitte
+Stede Bonnet
+L'Olonnais
+Roc Brasiliano
+Bart Roberts
+Jack Rackham
+#SPANISH_PIRATES
+Montalban
+Delgado
+Vasquez
+La Mancha
+de Silva
+Almagro
+Delado
+Orgonez
+de Loyola
+de Nieva
+Alvarado
+Sanchez
+de Toledo
+Valdez
+Mendoza
+Enriquez
+#ENGLISH_PIRATES
+Fielding
+Moodyford
+Holcroft
+Thatcher
+Culliford
+Roberts
+Alexander
+Gilford
+Rackham
+Howards
+Parks
+Glatsby
+Clinton
+Wilsons
+O^Gilby
+Thornbill
+#FRENCH_PIRATES
+Raynale
+de Coligny
+le Crozat
+Galoise
+Carriere
+Ribault
+le Grand
+Olonais
+Fenelon
+du Tertre
+de Ville
+Roberval
+Desmaret
+de Lavale
+du Clarion
+la Salle
+#DUTCH_PIRATES
+vaan Ryhn
+Ruyters
+Tromper
+de Vranck
+de Graff
+Brugmans
+van Hudde
+Haakles
+der Wee
+van Neck
+de Ginzu
+de Vries
+Huyghen
+de Witt
+Bruegel
+van Rapp
+#EVILNAME
+Colonel Mendoza
+Baron Raymondo
+Marquis Montalban
+#NPCNAME
+Chatterley
+Farthingsworth
+Connery
+Shawshank
+Faulkes

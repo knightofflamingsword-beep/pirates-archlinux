@@ -1,0 +1,148 @@
+﻿#SPANISH VILLAGE NAMES
+Alburquerque Nuevo, M
+Tabara, M
+Bilbao Nuevo, M
+Navarra, M
+Pamplona, M
+Zaragoza Nuevo, M
+Cataluna Del Este, M
+Madrid Nuevo, M
+Pueblo Nuevo, M
+Gibraltar, M
+San Jose, M
+Santa Maria, M
+San Pedro, M
+Esperanza, M
+Felicidad Nuevo, M
+San Carlos, M
+San Francisco, M
+Carmen, M
+Cielo, M
+Minorca Nuevo , M
+#ENGLISH VILLAGE NAMES
+Hartford, M
+Cambridge, M
+Westray, M
+New Aberdeen, M
+Skye, M
+Islay, M
+Durhamtown, M
+Leeds, M
+New Dover, M
+New London, M
+St. Alban, M
+Elizabethtown, M
+Newton, M
+Richard's Land, M
+Charleston, M
+Jamestown, M
+New Hope, M
+St. Mary, M
+Land's End, M
+Maidenhead, M
+#FRENCH VILLAGE NAMES
+Nouveau Paris, M
+Lorient, M
+Le Havre, M
+Nouveau Nantes, M
+Labrit, M
+Versailles, M
+Louisville, M
+St-Mihiel, M
+Alsace, M
+Dijonville, M
+Nouveau Gascony, M
+Corse , M
+Bienfaisant, M
+Nouveau Liberte, M
+Charlesville, M
+Marianna, M
+Lolita, M
+Le Roi, M
+Heureuxville, M
+Desert, M
+#DUTCH VILLAGE NAMES
+Nieuw Holland, M
+Ameland, M
+Nieuw Bedum, M
+Balk, M
+Emmen, M
+Nieuw Hoogeveen, M
+Oldenzaal, M
+Oost Arnhem, M
+Oost Rotterdam, M
+Middelburg, M
+Vrijheidstad, M
+Vredestad, M
+Groenland, M
+Indische Stad, M
+Primitief Land, M
+Handel, M
+Winststad, M
+Rijkdomstad, M
+Bruxelles, M
+Vesting, M
+#PIRATE HAVEN NAMES
+Lost Harbor, M
+Port Freedom, M
+World's End, M
+Mad Dick's Bones, M
+The Fortress, M
+Sydneystown, M
+Tom's Rest, M
+Blacktown, M
+Newgate, M
+Le Gardon, M
+Plage Noire, M
+La Ville Du Traitre, M
+Port Morne, M
+Boucanville, M
+Ville D'Ouragan, M
+Port Sur, M
+Ville De Tresor, M
+Port Cache, M
+La Crique, M
+Liberte, M
+#INDIAN VILLAGE NAMES
+Aztlan, M
+Nahuatl, M
+Tacuba, M
+Texcoco, M
+Oaxaca, M
+Tula, M
+Chichen Itza, M
+Yaxchilan, M
+Bonampak, M
+Iazapa, M
+Uaxactun, M
+Coba, M
+Nalmok, M
+Kiskeya, M
+Hamaika, M
+Luk-Cairi, M
+Komchen, M
+Mayapan, M
+Nakbe, M
+Tikal, M
+#MISSION NAMES
+San Abraham, M
+San Atticus, M
+San Barnabas, M
+Santa Benedicta, M
+Santa Juliana, M
+San Dominic del Val, M
+San Evellius, M
+San Felix, M
+San Giles de Assisi, M
+San Henrio, M
+Santa Isadora, M
+Santa Laura, M
+Santa Matilda, M
+San Nicolas, M
+Santa Nina, M
+Santa Christiana, M
+Santa Oda, M
+Santa Patientia, M
+Santa Rita, M
+San Timon, M
+#END INDIAN VILLAGE NAMES

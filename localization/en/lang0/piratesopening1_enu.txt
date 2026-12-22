@@ -1,0 +1,19 @@
+﻿; Pirates Opening 1 - English (U.S.)
+;start,end,fadein,fadeout,text
+1260,5090,500,500,It began with a celebration. 
+7200,12160,500,500,Indebted for years to the Marquis de la Montalban, 
+13020,17050,500,500,a family’s prosperity was soon to be restored. 
+18010,22000,500,500,Their fleet was due to arrive on the morrow - 
+22110,27060,500,500,- carrying both their hopes and their salvation.
+29140,34210,250,250,But the celebration was\n befouled by an unwelcome guest. 
+37020,41100,250,250,The Marquis himself arrived bearing ill tidings.
+41250,44160,250,250,The fleet had been lost!
+44260,48160,250,250,And the debt had come due!
+49020,52170,250,250,The family’s property was seized - 
+52500,55180,250,250,- and they were pressed into bondage.
+57160,60250,250,250,But one of them would not be a slave!
+70240,75260,500,500,And so it was that the brave\n young scion escaped his family’s fate - 
+76100,80590,500,930,- swearing to save them and one\n day avenge the Marquis’ foul deed.
+83070,86040,500,500,10 years later
+87170,90290,500,500,Now grown to his full measure,  
+92070,98530,500,1060,the young adventurer began his quest\n to find his family and restore their fortune.

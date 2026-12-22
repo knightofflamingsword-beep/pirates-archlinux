@@ -1,0 +1,285 @@
+﻿|100;capt kidd 48pt|~ Firaxis Games ~
+
+
+
+
+
+|100|Designer/Programmer
+Sid Meier
+
+
+
+|75;capt kidd 48pt|Production
+
+
+|100|Producer
+Barry Caudill
+
+|100|Associate Producer
+Dan Magaha
+
+|100|Executive Producer
+Steve Martin
+
+|100|CEO of Firaxis Games
+Jeff Briggs
+
+
+
+|75;capt kidd 48pt|Programming
+
+
+|100|Lead Programmer
+Don Wuenschell
+
+|100|Programmers
+Mike Breitkreutz 
+Theresa Bogar
+David McKibbin
+Rob McLaughlin
+Bart Muzzin
+Casey O’Toole
+Jacob Solomon
+
+|100|Tools Group Manager
+Mike Breitkreutz
+
+|100|Director of Technology
+David Evans
+
+
+
+|75;capt kidd 48pt|Art  
+
+
+|100|Lead Artists
+Jerome Atherholt
+Marc Hudgins
+
+|100|Lead Animator
+Dennis Moellers
+
+|100|Animators
+Steve Chao
+Gregory Cunningham
+Ed Lynch
+
+|100|Additional Animation
+Rob Cloutier
+Alex Kim
+Dorian Newcomb
+
+|100|Lead Character Modeler
+Ryan Murray
+
+|100|Character Modelers
+Alex Kim
+Mark Shahan
+Jon Marro
+Brian Busatti
+Greg Foertsch
+
+|100|Lead Locations Modeler
+Brian Busatti
+
+|100|Locations Modeling
+Greg Foertsch
+Megan Quinn
+Nick Rusko-Berger
+Justin Thomas
+
+|100|Terrain Artist
+Michael Bates
+
+|100|Additional Character Modeling
+Jack Snyder
+
+|100|Ship Modeling
+Michael Bazzell
+
+|100|Ship Animation
+Rob Cloutier
+
+|100|Effects
+Michael Bazzell
+
+|100|Additional Art
+Steve Ogden
+
+|100|Art Interns
+Brandon Blackwell
+Jason Cohen
+Darren Gorthey
+Ben Harris
+Tom Symonds
+
+|100|Sound and Music
+Mark Cromer
+Michael Curran
+
+|100|Additional Music Composition
+Roger Briggs 
+
+|100|Director of Creative Resources
+Mike Gibson
+
+
+
+
+|100|Additional Design
+Jeff Briggs 
+Paul Murphy
+
+|100|Additional Programming
+Barry Caudill
+Dan Magaha
+
+|100|Manual and Piratopedia Writing
+Paul Murphy
+
+|100|QA Manager
+Timothy McCracken
+
+|100|Director of Marketing
+Lindsay Riehl
+
+|100|Marketing and PR
+Kelley Gilmore
+Michael Fetterman
+
+|100|Network Administrator
+Josh Scanlan
+
+|100|Introduction Cinematic
+Digital Steamworks
+
+|100|Giant Green Monkey
+Frank
+
+|100|“Firaxlish” Voices
+Jerome Atherholt
+Anne Kristin Barnes
+Michael Bazzell
+Tiffany Beadenkopff
+Brandon Blackwell
+Greg Coale
+Mark Cromer
+Nathan Cromer
+James Curran
+Michael Curran
+Michael Fetterman
+Mike Gibson
+William Kerfoot
+Tim King
+Dan McGarry
+Rob McLaughlin
+Donna Morlock-Cromer
+Steve Ogden
+David B. Reynolds
+Kathleen Schronce
+Ronald Schronce
+Tom Symonds
+David Smith
+Eloise A. Ullman
+Sharon Zelefsky
+
+|100|Absolute Quality Inc. Testers
+Jason Butterhoff
+Patrick Cullen
+Timothy Lamb
+Jeremiah Sanders
+Dan Gleason
+
+|100|Special Thanks
+Susan Meier
+Donna Milesky
+Jeff Morris
+The Civ IV Team
+Stacey Clement
+Jon Hockaday
+Eduardo Baraf
+Adam Caldwell
+Vince McDonnell
+Patricia-Jean Cody
+Ken Moodie
+...all our families and loved ones
+
+
+
+
+
+|100;capt kidd 48pt|~ 2K Games ~
+
+
+Gabe Abarcar
+Sarah Anderson
+Roozbeh Ashtyani
+Tom Bass
+Jason Bergman
+Ryan Brant
+Dylan Bromley
+James Daly
+Dan Einzig
+Steve Glickstein
+Greg Gobbi
+Christoph Hartmann
+David Ismailer
+Jennifer Kolbe
+Susan Lewis
+Marc Nesbitt
+James Pacquing
+Jon Payne
+Christina Recchio
+Dorian Rehfield
+Jack Scalici
+Matt Schlosberg
+Nan Ten
+Peggy Yu
+Lesley Zinn
+
+
+
+
+|100|Top Pirates Betatesters
+Frank Succardi
+John Swiderski 
+Martin Matthiesen 
+Dale Wiese 
+Michael Konopka 
+Vesselin Gueorguiev 
+Tracie Lingard 
+Anthony Wood 
+Steven Boyd 
+Sergio Brinkhuis 
+Keith Medlin 
+Leslie Strange 
+Doug Pelletier 
+Jeremiah Sewell 
+Dave Brown
+Jason Thompson
+Julia Mattos
+Nicholas Czapla
+Ian Van Harper
+Diane F. Fisli
+Max Gebhardt
+
+
+
+
+Sid Meier's Pirates! © 2004-2005 Firaxis Games, Inc.  All Rights Reserved.   
+Firaxis Games® and Sid Meier's Pirates!®  are Registered Trademarks of Firaxis Games, Inc.   
+Firaxis Games® is a Registered Trademark of Firaxis Games, Inc.
+
+
+Portions of this software are included under license.  ©2005 Numerical Design, LTD.  All rights reserved.
+
+
+Uses Bink Video. Copyright ©1997-2005 by RAD Game Tools, Inc.
+Uses Miles Sound System. Copyright ©1991-2005 by RAD Game Tools, Inc.
+
+
+|100;capt kidd 48pt|Meow!
+
+
+
+

@@ -1,0 +1,11 @@
+﻿; Pirates Opening 2 - English (U.S.)
+;start,end,fadein,fadeout,text
+1210, 7010,250,250,The crossing was fraught with terror and cruelty.
+8010, 13150,250,250,The captain drove the ship and her crew to breaking.
+27290,34000,250,250,Pushed beyond all decency, the crew mutinies!
+67200,73210,500,500,Free and under full sail, the\n ship and its crew at your command -
+74120,80220,500,500,- you make your way into the Caribbean. 
+81250,85050,500,500,A fortune to be had.
+86160,90060,500,500,A family to rescue.
+91070,94170,500,500,Revenge to be served.
+96590,101590,1800,1820,Your destiny awaits you.
