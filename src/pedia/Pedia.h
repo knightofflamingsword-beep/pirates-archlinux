@@ -9,6 +9,7 @@
 #include <NiTMap.h>
 
 #include "core/String.h"
+#include "pedia/PediaUtf8.h"
 #include "core/TextFile.h"
 #include "menu/PauseMenu.h"
 #include "render/SceneModel.h"
@@ -111,7 +112,7 @@ public:
         if (m_bCaseSensitive) {
             return strcmp(key1->m_chars, key2->m_chars) == 0;
         }
-        return _stricmp(key1->m_chars, key2->m_chars) == 0;
+        return PediaUtf8::CompareNoCase(key1->m_chars, key2->m_chars) == 0;
     }
     virtual void SetValue(NiTMapItem<String*, TVAL>* item, String* key, TVAL val) {
         if (m_bCopy) {
