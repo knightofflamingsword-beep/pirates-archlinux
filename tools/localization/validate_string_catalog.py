@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 
-PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\\d*", re.IGNORECASE)
+PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\d*", re.IGNORECASE)
 
 
 def source_hash(source: str, encoding: str = "cp1252") -> int:
