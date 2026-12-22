@@ -24,6 +24,7 @@ jobs:
           python tools/localization/validate_string_catalog.py
           localization/ru/strings.tsv
           --runtime-text-ini localization/ru/text.ini
+          --resource-dir localization/ru
           --font "localization/ru/capt kidd 30pt.fnt"
           --font "localization/ru/capt kidd 48pt.fnt"
           --font "localization/ru/newfontwithbuttons_150.fnt"
