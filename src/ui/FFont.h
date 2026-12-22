@@ -31,7 +31,7 @@ struct FontGlyph {
 };
 typedef char _check_size_FontGlyph[sizeof(FontGlyph) == 24 ? 1 : -1];
 
-typedef NiTMap<unsigned short, FontGlyph*> FontGlyphMap;
+typedef NiTMap<unsigned int, FontGlyph*> FontGlyphMap;
 
 // Hash slots of a font's glyph map.
 const unsigned int FONT_GLYPH_HASH_SIZE = 256;
@@ -66,9 +66,18 @@ public:
     bool IsNamed(const char* name) const;
 
     // The glyph of a character, NULL if the font has none.
-    FontGlyph* GetGlyph(char c) {
+    FontGlyph* GetGlyph(unsigned int codePoint) {
         FontGlyph* glyph = NULL;
-        m_glyphMap->GetAt((unsigned char)c, glyph);
+        m_glyphMap->GetAt(codePoint, glyph);
+        if (glyph == NULL) {
+            // The shipped Russian atlases have no dotted Ё/ё glyphs. Keep UTF-8 text intact and
+            // use the corresponding Е/е artwork until the atlases are updated.
+            if (codePoint == 0x0401) {
+                m_glyphMap->GetAt(0x0415, glyph);
+            } else if (codePoint == 0x0451) {
+                m_glyphMap->GetAt(0x0435, glyph);
+            }
+        }
         return glyph;
     }
     // A <COLOR:r,g,b,a> or <REVERTCOLOR> tag at text[pos]: its length (0 if it is not one). Unless measureOnly,

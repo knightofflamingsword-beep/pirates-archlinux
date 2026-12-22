@@ -1,4 +1,5 @@
 #include "ui/FFont.h"
+#include "core/Utf8.h"
 
 #include <NiMessageBox.h>
 #include <NiNode.h>
@@ -45,12 +46,9 @@ static inline bool IsCharacterIn(int c) {
     return c >= -128 && c < 256;
 }
 
-// The Linux build deliberately keeps LC_CTYPE at "C". In that locale, isprint() does not recognize
-// CP1251 Cyrillic bytes, even though they are ordinary text glyphs in the Russian bitmap fonts. Treat the
-// Russian alphabet as printable so BuildFontText applies the caller's text colour instead of forcing it white.
-static inline bool IsPrintableTextCharacter(char c) {
-    unsigned char value = (unsigned char)c;
-    return isprint(value) != 0 || (g_textFormatter.m_language == LANGUAGE_RUSSIAN && value >= 0xc0);
+// Treat Unicode text characters as printable independently of the process locale.
+static inline bool IsPrintableTextCharacter(unsigned int codePoint) {
+    return codePoint >= 0x20 && !(codePoint >= 0x7F && codePoint <= 0x9F);
 }
 
 // The blending of a font's texts: source alpha over destination (dest: ALPHA_INVSRCALPHA) or added to it (dest:
@@ -67,31 +65,59 @@ static __forceinline void SetFontBlend(NiAlphaPropertyPtr& alpha, NiAlphaPropert
 
 // The characters of the fonts the game makes, in their images' order: the text fonts' (with the accented letters,
 // the typographic marks and the button pictures 0x0e..0x11 and 0x01), and the menu font's.
-static const char s_textFontCharacters[] =
-    "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\xd7]^_`abcdefghijklmnopqrstuvwxyz{}~\\\xdf\xc0\xc1"
-    "\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd8\xd9\xda\xdb\xdc\xdd\xde"
-    "\x9f\xdf\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9"
-    "\xfa\xfb\xfc\xfd\xfe\xff\xbf\xa1\xab\xbb\xb0\x8a\x8c\x8e\x9a\x9c\x9e\x99\xa9\xae\x0e\x0f\x10\x11\x01\x80\xa3\xa2"
-    "\x94\x91\x93\x85\x92";
-static const char s_menuFontCharacters[] =
-    "!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\xd7]^_`abcdefghijklmnopqrstuvwxyz{}~\x0e\x0f\x10\x11"
-    "\x01";
+static const wchar_t s_textFontCharacters[] = {
+    static_cast<wchar_t>(0x0021), static_cast<wchar_t>(0x0022), static_cast<wchar_t>(0x0023), static_cast<wchar_t>(0x0024), static_cast<wchar_t>(0x0025), static_cast<wchar_t>(0x0026), static_cast<wchar_t>(0x0027), static_cast<wchar_t>(0x0028),
+    static_cast<wchar_t>(0x0029), static_cast<wchar_t>(0x002a), static_cast<wchar_t>(0x002b), static_cast<wchar_t>(0x002c), static_cast<wchar_t>(0x002d), static_cast<wchar_t>(0x002e), static_cast<wchar_t>(0x002f), static_cast<wchar_t>(0x0030),
+    static_cast<wchar_t>(0x0031), static_cast<wchar_t>(0x0032), static_cast<wchar_t>(0x0033), static_cast<wchar_t>(0x0034), static_cast<wchar_t>(0x0035), static_cast<wchar_t>(0x0036), static_cast<wchar_t>(0x0037), static_cast<wchar_t>(0x0038),
+    static_cast<wchar_t>(0x0039), static_cast<wchar_t>(0x003a), static_cast<wchar_t>(0x003b), static_cast<wchar_t>(0x003c), static_cast<wchar_t>(0x003d), static_cast<wchar_t>(0x003e), static_cast<wchar_t>(0x003f), static_cast<wchar_t>(0x0040),
+    static_cast<wchar_t>(0x0041), static_cast<wchar_t>(0x0042), static_cast<wchar_t>(0x0043), static_cast<wchar_t>(0x0044), static_cast<wchar_t>(0x0045), static_cast<wchar_t>(0x0046), static_cast<wchar_t>(0x0047), static_cast<wchar_t>(0x0048),
+    static_cast<wchar_t>(0x0049), static_cast<wchar_t>(0x004a), static_cast<wchar_t>(0x004b), static_cast<wchar_t>(0x004c), static_cast<wchar_t>(0x004d), static_cast<wchar_t>(0x004e), static_cast<wchar_t>(0x004f), static_cast<wchar_t>(0x0050),
+    static_cast<wchar_t>(0x0051), static_cast<wchar_t>(0x0052), static_cast<wchar_t>(0x0053), static_cast<wchar_t>(0x0054), static_cast<wchar_t>(0x0055), static_cast<wchar_t>(0x0056), static_cast<wchar_t>(0x0057), static_cast<wchar_t>(0x0058),
+    static_cast<wchar_t>(0x0059), static_cast<wchar_t>(0x005a), static_cast<wchar_t>(0x005b), static_cast<wchar_t>(0x0427), static_cast<wchar_t>(0x005d), static_cast<wchar_t>(0x005e), static_cast<wchar_t>(0x005f), static_cast<wchar_t>(0x0060),
+    static_cast<wchar_t>(0x0061), static_cast<wchar_t>(0x0062), static_cast<wchar_t>(0x0063), static_cast<wchar_t>(0x0064), static_cast<wchar_t>(0x0065), static_cast<wchar_t>(0x0066), static_cast<wchar_t>(0x0067), static_cast<wchar_t>(0x0068),
+    static_cast<wchar_t>(0x0069), static_cast<wchar_t>(0x006a), static_cast<wchar_t>(0x006b), static_cast<wchar_t>(0x006c), static_cast<wchar_t>(0x006d), static_cast<wchar_t>(0x006e), static_cast<wchar_t>(0x006f), static_cast<wchar_t>(0x0070),
+    static_cast<wchar_t>(0x0071), static_cast<wchar_t>(0x0072), static_cast<wchar_t>(0x0073), static_cast<wchar_t>(0x0074), static_cast<wchar_t>(0x0075), static_cast<wchar_t>(0x0076), static_cast<wchar_t>(0x0077), static_cast<wchar_t>(0x0078),
+    static_cast<wchar_t>(0x0079), static_cast<wchar_t>(0x007a), static_cast<wchar_t>(0x007b), static_cast<wchar_t>(0x007d), static_cast<wchar_t>(0x007e), static_cast<wchar_t>(0x005c), static_cast<wchar_t>(0x042f), static_cast<wchar_t>(0x0410),
+    static_cast<wchar_t>(0x0411), static_cast<wchar_t>(0x0412), static_cast<wchar_t>(0x0413), static_cast<wchar_t>(0x0414), static_cast<wchar_t>(0x0415), static_cast<wchar_t>(0x0416), static_cast<wchar_t>(0x0417), static_cast<wchar_t>(0x0418),
+    static_cast<wchar_t>(0x0419), static_cast<wchar_t>(0x041a), static_cast<wchar_t>(0x041b), static_cast<wchar_t>(0x041c), static_cast<wchar_t>(0x041d), static_cast<wchar_t>(0x041e), static_cast<wchar_t>(0x041f), static_cast<wchar_t>(0x0420),
+    static_cast<wchar_t>(0x0421), static_cast<wchar_t>(0x0422), static_cast<wchar_t>(0x0423), static_cast<wchar_t>(0x0424), static_cast<wchar_t>(0x0425), static_cast<wchar_t>(0x0426), static_cast<wchar_t>(0x0428), static_cast<wchar_t>(0x0429),
+    static_cast<wchar_t>(0x042a), static_cast<wchar_t>(0x042b), static_cast<wchar_t>(0x042c), static_cast<wchar_t>(0x042d), static_cast<wchar_t>(0x042e), static_cast<wchar_t>(0x045f), static_cast<wchar_t>(0x042f), static_cast<wchar_t>(0x0430),
+    static_cast<wchar_t>(0x0431), static_cast<wchar_t>(0x0432), static_cast<wchar_t>(0x0433), static_cast<wchar_t>(0x0434), static_cast<wchar_t>(0x0435), static_cast<wchar_t>(0x0436), static_cast<wchar_t>(0x0437), static_cast<wchar_t>(0x0438),
+    static_cast<wchar_t>(0x0439), static_cast<wchar_t>(0x043a), static_cast<wchar_t>(0x043b), static_cast<wchar_t>(0x043c), static_cast<wchar_t>(0x043d), static_cast<wchar_t>(0x043e), static_cast<wchar_t>(0x043f), static_cast<wchar_t>(0x0440),
+    static_cast<wchar_t>(0x0441), static_cast<wchar_t>(0x0442), static_cast<wchar_t>(0x0443), static_cast<wchar_t>(0x0444), static_cast<wchar_t>(0x0445), static_cast<wchar_t>(0x0446), static_cast<wchar_t>(0x0447), static_cast<wchar_t>(0x0448),
+    static_cast<wchar_t>(0x0449), static_cast<wchar_t>(0x044a), static_cast<wchar_t>(0x044b), static_cast<wchar_t>(0x044c), static_cast<wchar_t>(0x044d), static_cast<wchar_t>(0x044e), static_cast<wchar_t>(0x044f), static_cast<wchar_t>(0x0457),
+    static_cast<wchar_t>(0x040e), static_cast<wchar_t>(0x00ab), static_cast<wchar_t>(0x00bb), static_cast<wchar_t>(0x00b0), static_cast<wchar_t>(0x0409), static_cast<wchar_t>(0x040a), static_cast<wchar_t>(0x040b), static_cast<wchar_t>(0x0459),
+    static_cast<wchar_t>(0x045a), static_cast<wchar_t>(0x045b), static_cast<wchar_t>(0x2122), static_cast<wchar_t>(0x00a9), static_cast<wchar_t>(0x00ae), static_cast<wchar_t>(0x000e), static_cast<wchar_t>(0x000f), static_cast<wchar_t>(0x0010),
+    static_cast<wchar_t>(0x0011), static_cast<wchar_t>(0x0001), static_cast<wchar_t>(0x0402), static_cast<wchar_t>(0x0408), static_cast<wchar_t>(0x045e), static_cast<wchar_t>(0x201d), static_cast<wchar_t>(0x2018), static_cast<wchar_t>(0x201c),
+    static_cast<wchar_t>(0x2026), static_cast<wchar_t>(0x2019),
+    0
+};
+static const wchar_t s_menuFontCharacters[] = {
+    static_cast<wchar_t>(0x0021), static_cast<wchar_t>(0x0022), static_cast<wchar_t>(0x0023), static_cast<wchar_t>(0x0024), static_cast<wchar_t>(0x0025), static_cast<wchar_t>(0x0026), static_cast<wchar_t>(0x0027), static_cast<wchar_t>(0x0028),
+    static_cast<wchar_t>(0x0029), static_cast<wchar_t>(0x002a), static_cast<wchar_t>(0x002b), static_cast<wchar_t>(0x002c), static_cast<wchar_t>(0x002d), static_cast<wchar_t>(0x002e), static_cast<wchar_t>(0x002f), static_cast<wchar_t>(0x0030),
+    static_cast<wchar_t>(0x0031), static_cast<wchar_t>(0x0032), static_cast<wchar_t>(0x0033), static_cast<wchar_t>(0x0034), static_cast<wchar_t>(0x0035), static_cast<wchar_t>(0x0036), static_cast<wchar_t>(0x0037), static_cast<wchar_t>(0x0038),
+    static_cast<wchar_t>(0x0039), static_cast<wchar_t>(0x003a), static_cast<wchar_t>(0x003b), static_cast<wchar_t>(0x003c), static_cast<wchar_t>(0x003d), static_cast<wchar_t>(0x003e), static_cast<wchar_t>(0x003f), static_cast<wchar_t>(0x0040),
+    static_cast<wchar_t>(0x0041), static_cast<wchar_t>(0x0042), static_cast<wchar_t>(0x0043), static_cast<wchar_t>(0x0044), static_cast<wchar_t>(0x0045), static_cast<wchar_t>(0x0046), static_cast<wchar_t>(0x0047), static_cast<wchar_t>(0x0048),
+    static_cast<wchar_t>(0x0049), static_cast<wchar_t>(0x004a), static_cast<wchar_t>(0x004b), static_cast<wchar_t>(0x004c), static_cast<wchar_t>(0x004d), static_cast<wchar_t>(0x004e), static_cast<wchar_t>(0x004f), static_cast<wchar_t>(0x0050),
+    static_cast<wchar_t>(0x0051), static_cast<wchar_t>(0x0052), static_cast<wchar_t>(0x0053), static_cast<wchar_t>(0x0054), static_cast<wchar_t>(0x0055), static_cast<wchar_t>(0x0056), static_cast<wchar_t>(0x0057), static_cast<wchar_t>(0x0058),
+    static_cast<wchar_t>(0x0059), static_cast<wchar_t>(0x005a), static_cast<wchar_t>(0x005b), static_cast<wchar_t>(0x0427), static_cast<wchar_t>(0x005d), static_cast<wchar_t>(0x005e), static_cast<wchar_t>(0x005f), static_cast<wchar_t>(0x0060),
+    static_cast<wchar_t>(0x0061), static_cast<wchar_t>(0x0062), static_cast<wchar_t>(0x0063), static_cast<wchar_t>(0x0064), static_cast<wchar_t>(0x0065), static_cast<wchar_t>(0x0066), static_cast<wchar_t>(0x0067), static_cast<wchar_t>(0x0068),
+    static_cast<wchar_t>(0x0069), static_cast<wchar_t>(0x006a), static_cast<wchar_t>(0x006b), static_cast<wchar_t>(0x006c), static_cast<wchar_t>(0x006d), static_cast<wchar_t>(0x006e), static_cast<wchar_t>(0x006f), static_cast<wchar_t>(0x0070),
+    static_cast<wchar_t>(0x0071), static_cast<wchar_t>(0x0072), static_cast<wchar_t>(0x0073), static_cast<wchar_t>(0x0074), static_cast<wchar_t>(0x0075), static_cast<wchar_t>(0x0076), static_cast<wchar_t>(0x0077), static_cast<wchar_t>(0x0078),
+    static_cast<wchar_t>(0x0079), static_cast<wchar_t>(0x007a), static_cast<wchar_t>(0x007b), static_cast<wchar_t>(0x007d), static_cast<wchar_t>(0x007e), static_cast<wchar_t>(0x000e), static_cast<wchar_t>(0x000f), static_cast<wchar_t>(0x0010),
+    static_cast<wchar_t>(0x0011), static_cast<wchar_t>(0x0001),
+    0
+};
 
 void CreateFontFiles() {
     FFont* font = new FFont;
-    String chars;
-    WideString wideChars;
-    chars = s_textFontCharacters;
-    wideChars.AssignNarrow(chars.m_chars, 0, chars.m_chars != NULL ? (int)strlen(chars.m_chars) : 0);
-    font->CreateFromImage("capt kidd 30pt.tga", wideChars.m_chars, true);
-    font->CreateFromImage("NewFontWithButtons_67.tga", wideChars.m_chars, true);
-    font->CreateFromImage("NewFontWithButtons_75.tga", wideChars.m_chars, true);
-    font->CreateFromImage("NewFontWithButtons_100.tga", wideChars.m_chars, true);
-    font->CreateFromImage("NewFontWithButtons_120.tga", wideChars.m_chars, true);
-    font->CreateFromImage("NewFontWithButtons_150.tga", wideChars.m_chars, true);
-    chars = s_menuFontCharacters;
-    wideChars.AssignNarrow(chars.m_chars, 0, chars.m_chars != NULL ? (int)strlen(chars.m_chars) : 0);
-    font->CreateFromImage("PiratesXMenuFontGold3.tga", wideChars.m_chars, true);
+    font->CreateFromImage("capt kidd 30pt.tga", s_textFontCharacters, true);
+    font->CreateFromImage("NewFontWithButtons_67.tga", s_textFontCharacters, true);
+    font->CreateFromImage("NewFontWithButtons_75.tga", s_textFontCharacters, true);
+    font->CreateFromImage("NewFontWithButtons_100.tga", s_textFontCharacters, true);
+    font->CreateFromImage("NewFontWithButtons_120.tga", s_textFontCharacters, true);
+    font->CreateFromImage("NewFontWithButtons_150.tga", s_textFontCharacters, true);
+    font->CreateFromImage("PiratesXMenuFontGold3.tga", s_menuFontCharacters, true);
     delete font;
 }
 
@@ -271,7 +297,7 @@ void FFont::Load(const char* path) {
 
     m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
     for (unsigned int i = 0; i < count; i++) {
-        m_glyphMap->SetAt(chars[i], &m_glyphs[i]);
+        m_glyphMap->SetAt(static_cast<unsigned short>(chars[i]), &m_glyphs[i]);
     }
     m_glyphMap->SetAt(' ', &m_glyphs[count]);
 
@@ -346,8 +372,8 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
         left = 0.5f;
         top = 0.0f;
     }
-    unsigned int length = strlen(text);
-    int horizontal = flags & FTF_LEFT;
+    const size_t length = strlen(text);
+    const int horizontal = flags & FTF_LEFT;
     if (horizontal) {
         x = left;
     } else if (flags & FTF_RIGHT) {
@@ -365,47 +391,48 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
 #endif
     }
     if (out->m_trailingSpaces > 0) {
-#ifdef PIRATES_BUGFIX
-        // the space's glyph, not the glyph of the font's 33rd character
         x += (font->GetGlyph(' ')->width + font->m_spacing) * out->m_trailingSpaces;
-#else
-        x += (font->m_glyphs[' '].width + font->m_spacing) * out->m_trailingSpaces;
-#endif
     }
-    float invWidth = 1.0f / font->m_textureWidth;
-    float invHeight = 1.0f / font->m_textureHeight;
+    const float invWidth = 1.0f / font->m_textureWidth;
+    const float invHeight = 1.0f / font->m_textureHeight;
     out->Reserve(font->CountGlyphs(text), append);
-    for (unsigned int i = 0; i < length; i++) {
+
+    for (size_t i = 0; i < length;) {
         if (text[i] == '<') {
-            i += font->ParseMarkup(text, i, false);
-            if (i >= length) {
-                break;
+            const unsigned int tagLength = font->ParseMarkup(text, static_cast<unsigned int>(i), false);
+            if (tagLength != 0) {
+                i += tagLength;
+                continue;
             }
         }
 #ifdef PIRATES_MODERN
-        // A pad button's tag (ui/PadGlyphs.h), also right after another tag: its glyph's room, drawn by DrawHudText.
         unsigned int padTagLength;
-        int padButton = ParsePadButtonTag(text + i, &padTagLength);
+        const int padButton = ParsePadButtonTag(text + i, &padTagLength);
         if (padButton >= 0) {
             out->m_trailingSpaces = 0;
             x = out->AddPadGlyph(padButton, x);
-            i += padTagLength - 1;
+            i += padTagLength;
             continue;
         }
 #endif
-        char c = text[i];
-        FontGlyph* glyph = font->GetGlyph(c);
-        if (c != ' ' && c != '\n' && glyph == NULL && font->GetGlyph(c) == NULL) {
-            c = '?';
-            glyph = font->GetGlyph(c);
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(text + i, &codePoint, &byteCount)) {
+            codePoint = '?';
+            byteCount = 1;
         }
-        if (c == ' ') {
-            out->m_trailingSpaces++;
-        } else if (c != '\n') {
+        FontGlyph* glyph = font->GetGlyph(codePoint);
+        if (codePoint != ' ' && codePoint != '\n' && glyph == NULL) {
+            codePoint = '?';
+            glyph = font->GetGlyph(codePoint);
+        }
+        if (codePoint == ' ') {
+            ++out->m_trailingSpaces;
+        } else if (codePoint != '\n' && glyph != NULL) {
             out->m_trailingSpaces = 0;
             NiColorA white;
             const NiColorA* glyphColour;
-            if (IsCharacterIn(c) && IsPrintableTextCharacter(c)) {
+            if (IsPrintableTextCharacter(codePoint)) {
                 glyphColour = &font->m_markupColor;
             } else {
                 white = NiColorA(1.0f, 1.0f, 1.0f, 1.0f);
@@ -414,18 +441,19 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
             out->AddQuad(out->m_lineTop - glyph->baseline, x, glyph->width, font->m_lineHeight, glyph->v, glyph->u,
                          invWidth * glyph->width, invHeight * font->m_lineHeight, *glyphColour);
         }
-        if (c == '\n') {
+        if (codePoint == '\n') {
             out->m_lineTop -= font->m_lineHeight;
             if (horizontal) {
                 x = left;
             } else if (flags & FTF_RIGHT) {
-                x = left - MeasureText(font, text + i + 1, true);
+                x = left - MeasureText(font, text + i + byteCount, true);
             } else if (flags & FTF_CENTRED) {
-                x = left - MeasureText(font, text + i + 1, true) * 0.5f;
+                x = left - MeasureText(font, text + i + byteCount, true) * 0.5f;
             }
-        } else {
-            x = glyph->width + font->m_spacing - glyph->overhang + x;
+        } else if (glyph != NULL) {
+            x += glyph->width + font->m_spacing - glyph->overhang;
         }
+        i += byteCount;
     }
     out->UpdateGeometry();
     if (!append) {
@@ -436,25 +464,30 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
 float MeasureText(FFont* font, const char* text, bool firstLineOnly) {
     float widest = 0.0f;
     float width = 0.0f;
-    unsigned int length = strlen(text);
-    for (unsigned int i = 0; i < length; i++) {
+    const size_t length = strlen(text);
+    for (size_t i = 0; i < length;) {
         if (text[i] == '<') {
-            i += font->ParseMarkup(text, i, true);
-            if (i >= length) {
-                break;
+            const unsigned int tagLength = font->ParseMarkup(text, static_cast<unsigned int>(i), true);
+            if (tagLength != 0) {
+                i += tagLength;
+                continue;
             }
         }
 #ifdef PIRATES_MODERN
-        // A pad button's glyph (ui/PadGlyphs.h).
         unsigned int padTagLength;
         if (ParsePadButtonTag(text + i, &padTagLength) >= 0) {
             width += GetPadGlyphAdvance(font);
-            i += padTagLength - 1;
+            i += padTagLength;
             continue;
         }
 #endif
-        char c = text[i];
-        if (c == '\n') {
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(text + i, &codePoint, &byteCount)) {
+            codePoint = '?';
+            byteCount = 1;
+        }
+        if (codePoint == '\n') {
             if (firstLineOnly) {
                 return width;
             }
@@ -463,12 +496,15 @@ float MeasureText(FFont* font, const char* text, bool firstLineOnly) {
             }
             width = 0.0f;
         } else {
-            FontGlyph* glyph = font->GetGlyph(c);
-            if (text[i] != ' ' && text[i] != '\n' && glyph == NULL && font->GetGlyph(text[i]) == NULL) {
+            FontGlyph* glyph = font->GetGlyph(codePoint);
+            if (codePoint != ' ' && glyph == NULL) {
                 glyph = font->GetGlyph('?');
             }
-            width = glyph->width + font->m_spacing - glyph->overhang + width;
+            if (glyph != NULL) {
+                width += glyph->width + font->m_spacing - glyph->overhang;
+            }
         }
+        i += byteCount;
     }
     if (widest < width) {
         widest = width;
@@ -491,68 +527,90 @@ float MeasureTextHeight(const char* text, FFont* font) {
 }
 
 float WrapText(FFont* font, float width, const char* text, char* out) {
+    const size_t length = strlen(text);
+    size_t input = 0;
+    size_t lineStart = 0;
+    size_t visualLineStart = 0;
+    size_t outPosition = 0;
+    size_t lastSpace = static_cast<size_t>(-1);
     float lineWidth = 0.0f;
-    unsigned int length = strlen(text);
-    int outPos = 0;
-    int lineStart = 0;
-    size_t lineLength = 0;
-    unsigned int lastBreak = 0;
     float lines = 0.0f;
-    for (unsigned int i = 0; i < length; i++, lineLength++) {
-        if (text[i] == '<') {
-            unsigned int tagLength = font->ParseMarkup(text, i, true);
-            i += tagLength;
-            lineLength += tagLength;
-            if (i >= length) {
-                break;
+
+    while (input < length) {
+        if (text[input] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(text, static_cast<unsigned int>(input), true);
+            if (tagLength != 0) {
+                input += tagLength;
+                continue;
             }
-        }
-        if (text[i] == '\n') {
-            lineWidth = 0.0f;
-            lines += 1.0f;
-            continue;
         }
 #ifdef PIRATES_MODERN
-        // A pad button's glyph (ui/PadGlyphs.h): its room, then i on the tag's '>', which no line breaks at.
         unsigned int padTagLength;
-        if (ParsePadButtonTag(text + i, &padTagLength) >= 0) {
+        if (ParsePadButtonTag(text + input, &padTagLength) >= 0) {
             lineWidth += GetPadGlyphAdvance(font);
-            i += padTagLength - 1;
-            lineLength += padTagLength - 1;
-        } else
+            input += padTagLength;
+            continue;
+        }
 #endif
-        {
-            FontGlyph* glyph = font->GetGlyph(text[i]);
-            if (text[i] != ' ' && text[i] != '\n' && glyph == NULL && font->GetGlyph(text[i]) == NULL) {
-                glyph = font->GetGlyph('?');
-            }
-            lineWidth = glyph->width + font->m_spacing - glyph->overhang + lineWidth;
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(text + input, &codePoint, &byteCount)) {
+            codePoint = '?';
+            byteCount = 1;
         }
-        if (width < lineWidth) {
-            while (text[i] != ' ') {
-                i--;
-                lineLength--;
-                if (i == 0) {
-                    break;
-                }
-            }
-            if (i == lastBreak) {
-                break;
-            }
-            lastBreak = i;
-            strncpy(out + outPos, text + lineStart, lineLength);
-            lines += 1.0f;
-            lineStart += lineLength;
-            out[outPos + lineLength] = '\n';
-            outPos += lineLength + 1;
-            lineLength = 0;
+
+        if (codePoint == '\n') {
             lineWidth = 0.0f;
-            if (text[lineStart] == ' ') {
-                lineStart++;
-            }
+            lastSpace = static_cast<size_t>(-1);
+            ++lines;
+            input += byteCount;
+            visualLineStart = input;
+            continue;
         }
+
+        if (codePoint == ' ') {
+            lastSpace = input;
+        }
+        FontGlyph* glyph = font->GetGlyph(codePoint);
+        if (codePoint != ' ' && glyph == NULL) {
+            glyph = font->GetGlyph('?');
+        }
+        const float advance = glyph != NULL ? glyph->width + font->m_spacing - glyph->overhang : 0.0f;
+        if (width < lineWidth + advance) {
+            const bool canBreakAtSpace = lastSpace != static_cast<size_t>(-1) && lastSpace >= visualLineStart;
+            size_t breakAt = canBreakAtSpace ? lastSpace : input;
+            if (breakAt <= visualLineStart && breakAt == input) {
+                // A single glyph wider than the line must still make progress.
+                breakAt = input + byteCount;
+            }
+            if (breakAt < lineStart) {
+                breakAt = input;
+            }
+            const size_t segmentLength = breakAt - lineStart;
+            if (segmentLength != 0) {
+                memcpy(out + outPosition, text + lineStart, segmentLength);
+                outPosition += segmentLength;
+            }
+            out[outPosition++] = '\n';
+            ++lines;
+
+            lineStart = canBreakAtSpace ? lastSpace + 1 : breakAt;
+            input = lineStart;
+            visualLineStart = lineStart;
+            lineWidth = 0.0f;
+            lastSpace = static_cast<size_t>(-1);
+            continue;
+        }
+
+        lineWidth += advance;
+        input += byteCount;
     }
-    strcpy(out + outPos, text + lineStart);
+
+    const size_t remaining = length - lineStart;
+    if (remaining != 0) {
+        memcpy(out + outPosition, text + lineStart, remaining);
+    }
+    out[outPosition + remaining] = '\0';
     return font->m_lineHeight * lines;
 }
 
@@ -626,7 +684,7 @@ void FFont::ReadGlyphs(const wchar_t* chars, bool save) {
     m_glyphs = new FontGlyph[count + 1];
     m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
     for (unsigned int i = 0; i < count; i++) {
-        m_glyphMap->SetAt(chars[i], &m_glyphs[i]);
+        m_glyphMap->SetAt(static_cast<unsigned short>(chars[i]), &m_glyphs[i]);
     }
     m_glyphMap->SetAt(' ', &m_glyphs[count]);
     m_spTexture->LoadPixelDataFromFile();
@@ -705,57 +763,68 @@ void FFont::SaveFnt(const char* path, const wchar_t* chars) {
 }
 
 unsigned int FFont::CountGlyphs(const char* text) {
-    unsigned int length = strlen(text);
+    const size_t length = strlen(text);
     unsigned int count = 0;
-    for (unsigned int i = 0; i < length; i++) {
+    for (size_t i = 0; i < length;) {
         if (text[i] == '<') {
-            i += ParseMarkup(text, i, true);
-            if (i >= length) {
-                return count;
+            const unsigned int tagLength = ParseMarkup(text, static_cast<unsigned int>(i), true);
+            if (tagLength != 0) {
+                i += tagLength;
+                continue;
             }
         }
 #ifdef PIRATES_MODERN
-        // A pad button's glyph is not a quad of the text's (ui/PadGlyphs.h).
         unsigned int padTagLength;
         if (ParsePadButtonTag(text + i, &padTagLength) >= 0) {
-            i += padTagLength - 1;
+            i += padTagLength;
             continue;
         }
 #endif
-        if (text[i] != ' ' && text[i] != '\n') {
-            count++;
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(text + i, &codePoint, &byteCount)) {
+            codePoint = '?';
+            byteCount = 1;
         }
+        if (codePoint != ' ' && codePoint != '\n') {
+            ++count;
+        }
+        i += byteCount;
     }
     return count;
 }
 
 String FFont::VisibleCharacters(const char* text) {
     String visible;
-    unsigned int length = strlen(text);
-    for (unsigned int i = 0; i < length; i++) {
+    const size_t length = strlen(text);
+    for (size_t i = 0; i < length;) {
         if (text[i] == '<') {
-            i += ParseMarkup(text, i, true);
-            if (i >= length) {
-                break;
+            const unsigned int tagLength = ParseMarkup(text, static_cast<unsigned int>(i), true);
+            if (tagLength != 0) {
+                i += tagLength;
+                continue;
             }
         }
 #ifdef PIRATES_MODERN
-        // A pad button's glyph is not a character (ui/PadGlyphs.h).
         unsigned int padTagLength;
         if (ParsePadButtonTag(text + i, &padTagLength) >= 0) {
-            i += padTagLength - 1;
+            i += padTagLength;
             continue;
         }
 #endif
-        char c = text[i];
-        if (c != ' ' && c != '\n') {
-            int end = visible.Length();
-            if (end >= 0) {
-                visible.SetLength(end + 1);
-                visible.m_chars[visible.Length()] = 0;
-                visible.m_chars[end] = c;
-            }
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(text + i, &codePoint, &byteCount)) {
+            codePoint = '?';
+            byteCount = 1;
         }
+        if (codePoint != ' ' && codePoint != '\n') {
+            const int end = visible.Length();
+            visible.SetLength(end + static_cast<int>(byteCount));
+            memcpy(visible.m_chars + end, text + i, byteCount);
+            visible.m_chars[visible.Length()] = '\0';
+        }
+        i += byteCount;
     }
     return visible;
 }
