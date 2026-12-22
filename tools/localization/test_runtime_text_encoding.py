@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that checked-in Russian runtime text uses CP1251 and shipped font glyphs."""
+"""Check that every Russian runtime text resource is UTF-8 and font-compatible."""
 
 from pathlib import Path
 import unittest
@@ -29,18 +29,17 @@ RUSSIAN_FONTS = (
 
 
 class RuntimeTextEncodingTests(unittest.TestCase):
-    def test_runtime_text_files_are_cp1251_not_utf8(self):
+    def test_runtime_text_files_are_utf8_without_bom(self):
         for relative_path in RUNTIME_TEXT_FILES:
             with self.subTest(path=relative_path):
                 data = (ROOT / relative_path).read_bytes()
-                self.assertFalse(data.startswith(bytes.fromhex("efbbbf")),
-                                 "runtime files must not have a UTF-8 BOM")
-                with self.assertRaises(UnicodeDecodeError,
-                                       msg=f"{relative_path} appears to be UTF-8"):
-                    data.decode("utf-8")
-                decoded = data.decode("cp1251")
-                self.assertRegex(decoded, r"[А-Яа-я]",
-                                 "expected Russian text in the CP1251 resource")
+                self.assertFalse(
+                    data.startswith(b"\xef\xbb\xbf"),
+                    "runtime files must not have a UTF-8 BOM",
+                )
+                decoded = data.decode("utf-8")
+                self.assertNotIn("\ufffd", decoded)
+                self.assertRegex(decoded, r"[А-Яа-яЁё]", "expected Russian Unicode text")
 
     def test_runtime_text_files_use_glyphs_shared_by_all_russian_fonts(self):
         glyph_tables = [
@@ -48,18 +47,23 @@ class RuntimeTextEncodingTests(unittest.TestCase):
             for relative_path in RUSSIAN_FONTS
         ]
         supported = set.intersection(*glyph_tables)
-        ignored = set(b" \t\r\n")
         for relative_path in RUNTIME_TEXT_FILES:
-            data = (ROOT / relative_path).read_bytes()
-            # Vertical bars in Credits_ENU.txt delimit formatting directives; they are not drawn glyphs.
-            if relative_path.endswith("Credits_ENU.txt"):
-                ignored.add(ord("|"))
-            missing = sorted(set(data) - supported - ignored)
+            text = (ROOT / relative_path).read_bytes().decode("utf-8")
+            missing = set()
+            for character in text:
+                if character in " \t\r\n":
+                    continue
+                # Credits use pipes to delimit formatting directives, not visible glyphs.
+                if relative_path.endswith("Credits_ENU.txt") and character == "|":
+                    continue
+                glyph_character = {"Ё": "Е", "ё": "е"}.get(character, character)
+                if ord(glyph_character) not in supported:
+                    missing.add(character)
             with self.subTest(path=relative_path):
                 self.assertFalse(
                     missing,
-                    f"{relative_path} contains bytes without shared Russian font glyphs: "
-                    + ", ".join(f"0x{value:02X}" for value in missing),
+                    f"{relative_path} contains characters without shared Russian glyphs: "
+                    + ", ".join(sorted(missing)),
                 )
 
 

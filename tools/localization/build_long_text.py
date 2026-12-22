@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Build CP1251 Pirateopedia and credits overlays from the Russian 1C assets."""
+"""Build UTF-8 Pirateopedia and credits overlays from the Russian 1C assets."""
 
 from __future__ import annotations
 
 import argparse
 import sys
-import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -39,32 +38,8 @@ def read_utf8(path: Path) -> str:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode game text as CP1251 and normalize glyphs absent from the 1C fonts."""
-    text = text.replace("Ё", "Е").replace("ё", "е")
-    result: list[str] = []
-    for character in text:
-        try:
-            character.encode("cp1251")
-        except UnicodeEncodeError as error:
-            name = unicodedata.name(character, "")
-            if name.startswith("LATIN "):
-                decomposed = unicodedata.normalize("NFKD", character)
-                base = next(
-                    (item for item in decomposed if item.isascii() and item.isalpha()),
-                    None,
-                )
-                if base is not None:
-                    result.append(base)
-                    continue
-            codepoint = f"U+{ord(character):04X}"
-            raise ValueError(
-                f"{resource}: character {character!r} ({codepoint}) "
-                "cannot be represented by the game's CP1251 text renderer"
-            ) from error
-        result.append(character)
-    return "".join(result).encode("cp1251")
-
-
+    """Encode game text as UTF-8 without transliterating Unicode characters."""
+    return text.encode("utf-8")
 def validate_pedia(text: str) -> None:
     """Check article markers and inline links before writing the encyclopedia."""
     titles = 0

@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import csv
 import re
-import codecs
 import unittest
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from build_long_text import validate_credits, validate_pedia
-from validate_string_catalog import validate_catalogue
+from validate_string_catalog import source_hash, validate_catalogue
 
 ROOT = Path(__file__).resolve().parents[2]
 RU = ROOT / "localization" / "ru"
@@ -21,7 +20,7 @@ TEXT_INI = RU / "text.ini"
 PEDIA = RU / "opedia_ENU.txt"
 CREDITS = RU / "Credits_ENU.txt"
 
-EXPECTED_STRING_COLUMNS = ["hash", "source", "translation", "source_encoding"]
+EXPECTED_STRING_COLUMNS = ["hash", "source", "translation"]
 EXPECTED_CATALOGUE_COLUMNS = ["resource", "key", "source", "translation"]
 ALLOWED_TEXT_TYPES = {
     "__NUM", "__STR", "__CHAR", "__INITIAL", "__VAR", "__GEN", "__PER",
@@ -44,12 +43,12 @@ def read_tsv(path: Path, expected_columns: list[str]) -> list[dict[str, str]]:
 
 def read_text_resource(path: Path) -> str:
     data = path.read_bytes()
-    for encoding in ("utf-8-sig", "cp1251"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            pass
-    raise AssertionError(f"{path.relative_to(ROOT)} is neither UTF-8 nor CP1251 text")
+    if data.startswith(b"\\xef\\xbb\\xbf"):
+        raise AssertionError(f"{path.relative_to(ROOT)} has a UTF-8 BOM")
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise AssertionError(f"{path.relative_to(ROOT)} is not valid UTF-8") from error
 
 
 def parse_text_ini(text: str) -> dict[str, dict[str, object]]:
@@ -135,19 +134,15 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
             "Every expanded dynamic entry must retain its source phrase",
         )
 
-    def test_catalogue_source_encoding_is_declared_for_every_known_source(self):
+    def test_catalogue_source_hashes_use_utf8(self):
         for path in (STRINGS, DYNAMIC):
             for row in read_tsv(path, EXPECTED_STRING_COLUMNS):
                 if row["source"]:
-                    encoding = row["source_encoding"].strip() or "cp1252"
-                    try:
-                        codecs.lookup(encoding)
-                        row["source"].encode(encoding)
-                    except (LookupError, UnicodeEncodeError) as error:
-                        self.fail(
-                            f"{path.name}: invalid source encoding {encoding!r} "
-                            f"for {row['hash']}: {error}"
-                        )
+                    self.assertEqual(
+                        int(row["hash"], 16),
+                        source_hash(row["source"]),
+                        f"{path.name}: source hash mismatch for {row['hash']}",
+                    )
 
     def test_text_ini_groups_have_one_valid_type_and_required_values(self):
         groups = parse_text_ini(read_text_resource(TEXT_INI))

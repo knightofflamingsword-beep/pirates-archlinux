@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build CP1251 name-list overlays from the Russian 1C assets."""
+"""Build UTF-8 name-list overlays from the Russian 1C assets."""
 
 from __future__ import annotations
 
@@ -48,20 +48,11 @@ def structure(text: str, resource: str) -> list[tuple[str, str]]:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode CP1251 text, removing 1C-only markup and normalizing Ё for game fonts."""
+    """Encode Unicode name records as UTF-8 after removing 1C-only markup."""
     # The 1C files mark some title-case fragments as ^U[text]. The game parser
-    # does not understand that markup in name records, so keep only the visible text.
+    # does not understand that markup in name records, so keep only visible text.
     text = re.sub(r"\^U\[([^\]]+)\]", r"\1", text)
-    text = text.replace("Ё", "Е").replace("ё", "е")
-    try:
-        return text.encode("cp1251")
-    except UnicodeEncodeError as error:
-        character = text[error.start:error.end]
-        raise ValueError(
-            f"{resource}: character {character!r} cannot be represented in CP1251"
-        ) from error
-
-
+    return text.encode("utf-8")
 def build_name_lists(gog_unpacked: Path, one_c_source: Path, output: Path) -> list[Path]:
     """Validate the 1C lists against GOG's structure and write game-ready files."""
     written = []
@@ -113,7 +104,7 @@ def main() -> int:
 
     for path in written:
         print(path)
-    print(f"Built {len(written)} Russian name lists in CP1251.")
+    print(f"Built {len(written)} Russian name lists in UTF-8.")
     return 0
 
 

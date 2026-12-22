@@ -10,7 +10,7 @@ from pathlib import Path
 from validate_string_catalog import source_hash, validate_catalogue
 
 
-HEADER = ("hash", "source", "translation", "source_encoding")
+HEADER = ("hash", "source", "translation")
 
 
 def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False) -> None:
@@ -20,20 +20,19 @@ def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False
         writer.writerows(rows)
 
 
-def row(source: str = "", translation: str = "Перевод", encoding: str = "") -> dict[str, str]:
+def row(source: str = "", translation: str = "Перевод") -> dict[str, str]:
     return {
-        "hash": f"{source_hash(source, encoding or 'cp1252'):08X}" if source else "00000001",
+        "hash": f"{source_hash(source):08X}" if source else "00000001",
         "source": source,
         "translation": translation,
-        "source_encoding": encoding,
     }
 
 
 class StringCatalogueValidatorTests(unittest.TestCase):
-    def test_accepts_utf8_bom_and_cp1252_source_hash(self):
+    def test_accepts_utf8_bom_and_utf8_source_hash(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
-            write_catalogue(catalogue, [row("Café", "Кафе", "cp1252")], bom=True)
+            write_catalogue(catalogue, [row("Café", "Кафе")], bom=True)
 
             self.assertEqual(validate_catalogue(catalogue), 1)
 
@@ -58,13 +57,12 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate hash"):
                 validate_catalogue(static)
 
-    def test_rejects_translation_that_cannot_be_encoded_as_cp1251(self):
+    def test_accepts_translation_outside_legacy_code_pages(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
             write_catalogue(catalogue, [row(translation="Текст 🧭")])
 
-            with self.assertRaisesRegex(ValueError, "not supported by CP1251"):
-                validate_catalogue(catalogue)
+            self.assertEqual(validate_catalogue(catalogue), 1)
 
     def test_requires_hash_source_and_translation_columns(self):
         with tempfile.TemporaryDirectory() as temporary:

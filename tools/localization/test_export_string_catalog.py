@@ -9,7 +9,7 @@ from validate_string_catalog import validate_catalogue
 
 
 def make_stbl(entries):
-    encoded = [(key, text.encode("cp1251")) for key, text in entries]
+    encoded = [(key, text.encode("utf-8")) for key, text in entries]
     width = max((len(text) for _, text in encoded), default=0)
     count = len(encoded)
     index = bytearray()
@@ -25,8 +25,8 @@ def make_stbl(entries):
 
 class StringCatalogueTests(unittest.TestCase):
     def test_import_preserves_legacy_hashes_and_curated_source_rows(self):
-        hello_hash = source_hash("Hello", "ascii")
-        legacy_hash = source_hash("Legacy phrase", "ascii")
+        hello_hash = source_hash("Hello")
+        legacy_hash = source_hash("Legacy phrase")
         base = make_stbl([
             (hello_hash, "Старый перевод"),
             (legacy_hash, "Перевод 1С"),
@@ -37,10 +37,10 @@ class StringCatalogueTests(unittest.TestCase):
             catalogue = Path(directory) / "strings.tsv"
             table.write_bytes(base)
             with catalogue.open("w", encoding="utf-8", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=("source", "translation", "source_encoding"),
+                writer = csv.DictWriter(stream, fieldnames=("source", "translation"),
                                         delimiter="\t", lineterminator="\n")
                 writer.writeheader()
-                writer.writerow({"source": "Hello", "translation": "Привет", "source_encoding": "ascii"})
+                writer.writerow({"source": "Hello", "translation": "Привет"})
 
             self.assertEqual(export_catalogue(table, catalogue, expected_count=2), 2)
             with catalogue.open("r", encoding="utf-8", newline="") as stream:
@@ -56,27 +56,25 @@ class StringCatalogueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             catalogue = Path(directory) / "strings.tsv"
             catalogue.write_text(
-                "hash\tsource\ttranslation\tsource_encoding\n"
-                "00000001\tHello\tПривет\tcp1252\n",
+                "hash\tsource\ttranslation\n"
+                "00000001\tHello\tПривет\n",
                 encoding="utf-8",
             )
-            with self.assertRaisesRegex(ValueError, "source hashes to"):
+            with self.assertRaisesRegex(ValueError, "UTF-8 source hashes"):
                 validate_catalogue(catalogue)
 
-    def test_validator_rejects_characters_missing_from_the_russian_bitmap_font(self):
-        for character in ("—", "–", "Ё", "ё"):
-            with self.subTest(character=character), tempfile.TemporaryDirectory() as directory:
-                catalogue = Path(directory) / "strings.tsv"
-                catalogue.write_text(
-                    "hash\tsource\ttranslation\tsource_encoding\n"
-                    f"00000001\t\tТекст {character} символ\t\n",
-                    encoding="utf-8",
-                )
-                with self.assertRaisesRegex(ValueError, "Russian bitmap font"):
-                    validate_catalogue(catalogue)
+    def test_validator_accepts_dotted_yo_and_other_unicode_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            catalogue = Path(directory) / "strings.tsv"
+            catalogue.write_text(
+                "hash\\tsource\\ttranslation\\n"
+                "00000001\\t\\tТекст Ёё Ω 🧭\\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(validate_catalogue(catalogue), 1)
 
     def test_multiline_and_quoted_fields_survive_export(self):
-        source_hash_value = source_hash("first\nsecond", "ascii")
+        source_hash_value = source_hash("first\nsecond")
         base = make_stbl([(source_hash_value, "первая\nвторая")])
         with tempfile.TemporaryDirectory() as directory:
             table = Path(directory) / "table.STR"

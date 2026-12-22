@@ -35,7 +35,7 @@ class NameListBuilderTests(unittest.TestCase):
             (one_c / name).write_text(value, encoding="utf-8-sig")
         return gog, one_c
 
-    def test_builds_four_root_level_cp1251_files_without_bom(self):
+    def test_builds_four_root_level_utf8_files_without_bom(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gog, one_c = self.write_sources(root)
@@ -54,8 +54,8 @@ class NameListBuilderTests(unittest.TestCase):
             )
             data = (output / "CityNames_ENU.txt").read_bytes()
             self.assertFalse(data.startswith(b"\xef\xbb\xbf"))
-            self.assertIn("Антигуа".encode("cp1251"), data)
-            self.assertNotIn("Ё".encode("cp1251"), data)
+            self.assertIn("Антигуа".encode("utf-8"), data)
+            self.assertNotIn("Ё".encode("utf-8"), data)
 
             expected_names = {
                 "Location_Names_ENU.txt": "Альбукерке-Нуэво",
@@ -64,9 +64,9 @@ class NameListBuilderTests(unittest.TestCase):
             }
             for filename, expected in expected_names.items():
                 runtime_data = (output / filename).read_bytes()
-                self.assertIn(expected.encode("cp1251"), runtime_data)
+                self.assertIn(expected.encode("utf-8"), runtime_data)
                 self.assertEqual(
-                    runtime_data.decode("cp1251").encode("cp1251"),
+                    runtime_data.decode("utf-8").encode("utf-8"),
                     runtime_data,
                 )
                 self.assertFalse(runtime_data.startswith(b"\xef\xbb\xbf"))
@@ -84,7 +84,7 @@ class NameListBuilderTests(unittest.TestCase):
 
             self.assertEqual(len(written), 4)
             self.assertIn(
-                "Антигуа, F".encode("cp1251"),
+                "Антигуа, F".encode("utf-8"),
                 (root / "output" / "CityNames_ENU.txt").read_bytes(),
             )
 
@@ -116,15 +116,17 @@ class NameListBuilderTests(unittest.TestCase):
             "citynames_enu.txt",
         )
         self.assertEqual(
-            result.decode("cp1251"),
+            result.decode("utf-8"),
             "Сент-Киттс, M; Пор-де-Пэ, M",
         )
 
-    def test_rejects_characters_outside_cp1251(self):
+    def test_preserves_unicode_characters_outside_legacy_code_pages(self):
         from build_name_lists import encode_runtime_text
 
-        with self.assertRaisesRegex(ValueError, "cannot be represented"):
-            encode_runtime_text("Pirate Ω", "sample.txt")
+        self.assertEqual(
+            encode_runtime_text("Pirate Ω", "sample.txt"),
+            "Pirate Ω".encode("utf-8"),
+        )
 
 
 if __name__ == "__main__":

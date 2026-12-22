@@ -15,9 +15,10 @@ ENTRY_LENGTH = struct.Struct("<I")
 UINT32_MAX = 0xFFFFFFFF
 
 
-def source_hash(source: str, encoding: str = "cp1252") -> int:
+def source_hash(source: str) -> int:
+    """Match the runtime's hash over signed UTF-8 bytes."""
     value = 0
-    for byte in source.encode(encoding):
+    for byte in source.encode("utf-8"):
         value = (value * 33 + (byte if byte < 0x80 else byte - 0x100)) & UINT32_MAX
     return value
 
@@ -79,19 +80,18 @@ def read_catalogue(path: Path) -> list[dict[str, str]]:
                 continue
             if not source:
                 raise ValueError(f"line {reader.line_num}: translation has no source text")
-            encoding = (row.get("source_encoding") or "").strip() or "cp1252"
-            key_hash = source_hash(source, encoding)
+            if "source_encoding" in row:
+                raise ValueError(f"line {reader.line_num}: source_encoding is obsolete; use UTF-8")
+            key_hash = source_hash(source)
             if key_hash in seen:
                 raise ValueError(
                     f"duplicate catalogue hash 0x{key_hash:08X}: {seen[key_hash]!r} and {source!r}"
                 )
-            translation.encode("cp1251")
             seen[key_hash] = source
             rows.append({
                 "hash": f"{key_hash:08X}",
                 "source": source,
                 "translation": translation,
-                "source_encoding": encoding,
             })
         return rows
 
@@ -108,8 +108,7 @@ def export_catalogue(table_path: Path, catalogue_path: Path, expected_count: int
         rows.append({
             "hash": f"{key_hash:08X}",
             "source": "",
-            "translation": translated_bytes.decode("cp1251"),
-            "source_encoding": "",
+            "translation": translated_bytes.decode("utf-8"),
         })
 
     if expected_count is not None and len(rows) != expected_count:
@@ -120,7 +119,7 @@ def export_catalogue(table_path: Path, catalogue_path: Path, expected_count: int
     with catalogue_path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(
             stream,
-            fieldnames=("hash", "source", "translation", "source_encoding"),
+            fieldnames=("hash", "source", "translation"),
             delimiter="\t",
             lineterminator="\n",
             quoting=csv.QUOTE_MINIMAL,

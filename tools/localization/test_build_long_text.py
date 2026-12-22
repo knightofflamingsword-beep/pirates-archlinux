@@ -11,15 +11,14 @@ from build_long_text import (
 
 
 class LongTextBuilderTests(unittest.TestCase):
-    def test_normalizes_missing_glyphs_without_corrupting_short_i(self):
+    def test_preserves_unicode_without_transliteration(self):
         self.assertEqual(
-            encode_runtime_text("Ёж и ёлка; йод; Café", "test"),
-            "Еж и елка; йод; Cafe".encode("cp1251"),
+            encode_runtime_text("Ёж и ёлка; йод; Café; Ω; 🧭", "test"),
+            "Ёж и ёлка; йод; Café; Ω; 🧭".encode("utf-8"),
         )
 
-    def test_rejects_unrepresentable_symbols(self):
-        with self.assertRaisesRegex(ValueError, r"U\+1F9ED"):
-            encode_runtime_text("карта 🧭", "test")
+    def test_preserves_symbols_outside_legacy_code_pages(self):
+        self.assertEqual(encode_runtime_text("карта 🧭", "test"), "карта 🧭".encode("utf-8"))
 
     def test_validates_pedia_article_and_link_markers(self):
         validate_pedia(
@@ -48,7 +47,7 @@ class LongTextBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "malformed"):
             validate_credits("|100;capt kidd 48pt Производство\n")
 
-    def test_builds_root_level_cp1251_resources_without_bom(self):
+    def test_builds_root_level_utf8_resources_without_bom(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "one-c"
@@ -73,9 +72,9 @@ class LongTextBuilderTests(unittest.TestCase):
             pedia = (output / "opedia_ENU.txt").read_bytes()
             self.assertFalse(credits.startswith(b"\xef\xbb\xbf"))
             self.assertFalse(pedia.startswith(b"\xef\xbb\xbf"))
-            self.assertIn("Cafe".encode("cp1251"), credits)
-            self.assertIn("Еж".encode("cp1251"), pedia)
-            self.assertIn("йод".encode("cp1251"), pedia)
+            self.assertIn("Café".encode("utf-8"), credits)
+            self.assertIn("Ёж".encode("utf-8"), pedia)
+            self.assertIn("йод".encode("utf-8"), pedia)
 
 
     def test_build_localizes_english_credit_role_labels(self):
@@ -99,7 +98,7 @@ class LongTextBuilderTests(unittest.TestCase):
             )
 
             build_long_text(source, output)
-            credits = (output / "Credits_ENU.txt").read_bytes().decode("cp1251")
+            credits = (output / "Credits_ENU.txt").read_bytes().decode("utf-8")
 
             self.assertIn("|100|Генеральный директор компании Firaxis Games", credits)
             self.assertIn("|100|Маркетинг и связи с общественностью", credits)
