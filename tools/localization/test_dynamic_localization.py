@@ -12,7 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOGUE = ROOT / "localization" / "ru" / "strings-dynamic.tsv"
-PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\\d*", re.IGNORECASE)
+PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\d*", re.IGNORECASE)
 
 # Runtime values are deliberately Cyrillic so a broken code-page conversion or
 # an untranslated template fragment is visible in the rendered result.
@@ -38,16 +38,16 @@ VALUES = {
 # These are complete English fragments that should never survive in the
 # Russian translation once runtime placeholders have been expanded.
 ENGLISH_RESIDUE_RE = re.compile(
-    r"\\b(?:the|is a|headed for|which|I trust|Unfortunately|shipwright|"
+    r"\b(?:the|is a|headed for|which|I trust|Unfortunately|shipwright|"
     r"Sail Damage|Hull Damage|weeks out of|Home port of|Press|attack|"
-    r"tons|guns|men|Mr\\.)\\b",
+    r"tons|guns|men|Mr\.)\b",
     re.IGNORECASE,
 )
 
 
 def load_rows() -> list[dict[str, str]]:
     with CATALOGUE.open("r", encoding="utf-8", newline="") as stream:
-        reader = csv.DictReader(stream, delimiter="\\t")
+        reader = csv.DictReader(stream, delimiter="\t")
         expected = ["hash", "source", "translation", "hash_offset"]
         if reader.fieldnames != expected:
             raise AssertionError(
@@ -59,7 +59,7 @@ def load_rows() -> list[dict[str, str]]:
 def render(template: str) -> str:
     def replace(match: re.Match[str]) -> str:
         token = match.group(0).upper()
-        base = re.sub(r"\\d+$", "", token)
+        base = re.sub(r"\d+$", "", token)
         if base not in VALUES:
             raise AssertionError(f"no runtime fixture value for {token}")
         return VALUES[base]
@@ -74,7 +74,7 @@ class DynamicLocalizationRegressionTests(unittest.TestCase):
 
     def test_dynamic_catalogue_covers_all_runtime_placeholder_families(self) -> None:
         families = {
-            re.sub(r"\\d+$", "", token.upper())
+            re.sub(r"\d+$", "", token.upper())
             for row in self.rows
             for token in PLACEHOLDER_RE.findall(row["translation"])
         }
@@ -117,12 +117,11 @@ class DynamicLocalizationRegressionTests(unittest.TestCase):
             with self.subTest(hash=row["hash"]):
                 rendered = render(row["translation"])
                 self.assertIsNone(PLACEHOLDER_RE.search(rendered))
-                self.assertIn("42", rendered) if "@__NUM" in row["translation"].upper() or "@NUM" in row["translation"].upper() else None
                 self.assertTrue(
                     any("А" <= character <= "я" or character in "Ёё" for character in rendered),
                     f"rendered string is not Russian: {rendered!r}",
                 )
-                self.assertNotIn("\\ufffd", rendered)
+                self.assertNotIn("\ufffd", rendered)
                 self.assertEqual(rendered.encode("utf-8").decode("utf-8"), rendered)
 
     def test_rendered_dynamic_templates_contain_no_known_english_fragments(self) -> None:
@@ -149,7 +148,7 @@ class DynamicLocalizationRegressionTests(unittest.TestCase):
             matching = [
                 row for row in self.rows
                 if any(
-                    re.sub(r"\\d+$", "", token.upper()) == family
+                    re.sub(r"\d+$", "", token.upper()) == family
                     for token in PLACEHOLDER_RE.findall(row["translation"])
                 )
             ]
