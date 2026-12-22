@@ -82,7 +82,7 @@ def main():
             return None
         e = pe.d.find(b'\0', f, f + 120)
         b = pe.d[f:e if e >= 0 else f]
-        return b.decode('latin1') if len(b) >= 5 and all(32 <= c < 127 for c in b) else None
+        return b.decode('ascii', 'replace') if len(b) >= 5 and all(32 <= c < 127 for c in b) else None
 
     cross = [0] * (len(fns) + 2)
 
