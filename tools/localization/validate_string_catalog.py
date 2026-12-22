@@ -75,7 +75,7 @@ def validate_catalogue(path: Path) -> int:
                     raise ValueError(f"{catalogue}:{line}: unsupported hash_algorithm {algorithm!r}")
                 identity = (algorithm, key_hash)
                 if identity in seen:
-                    raise ValueError(f"{catalogue}:{line}: duplicate {algorithm} hash 0x{key_hash:08X}")
+                    raise ValueError(f"{catalogue}:{line}: duplicate hash 0x{key_hash:08X} in {algorithm} namespace")
                 seen.add(identity)
 
                 offset_text = (row.get("hash_offset") or "").strip()

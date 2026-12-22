@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from build_long_text import validate_credits, validate_pedia
-from validate_string_catalog import source_hash_bytes, validate_catalogue
+from validate_string_catalog import utf8_hash_bytes, validate_catalogue
 
 ROOT = Path(__file__).resolve().parents[2]
 RU = ROOT / "localization" / "ru"
@@ -20,7 +20,7 @@ TEXT_INI = RU / "text.ini"
 PEDIA = RU / "opedia_ENU.txt"
 CREDITS = RU / "Credits_ENU.txt"
 
-EXPECTED_STRING_COLUMNS = ["hash", "source", "translation", "hash_offset"]
+EXPECTED_STRING_COLUMNS = ["hash", "hash_algorithm", "source", "translation", "hash_offset"]
 EXPECTED_CATALOGUE_COLUMNS = ["resource", "key", "source", "translation"]
 ALLOWED_TEXT_TYPES = {
     "__NUM", "__STR", "__CHAR", "__INITIAL", "__VAR", "__GEN", "__PER",
@@ -112,12 +112,17 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
                     r"^(?:0X)?[0-9A-F]{1,8}$",
                     f"{path.name}: invalid hash {key_hash!r}",
                 )
+                identity = (row["hash_algorithm"], key_hash)
                 self.assertNotIn(
-                    key_hash,
+                    identity,
                     hashes,
-                    f"{path.name}: duplicate hash {key_hash}",
+                    f"{path.name}: duplicate hash {key_hash} in {row['hash_algorithm']} namespace",
                 )
-                hashes.add(key_hash)
+                hashes.add(identity)
+                if row["source"]:
+                    self.assertEqual(row["hash_algorithm"], "utf8-unsigned")
+                else:
+                    self.assertEqual(row["hash_algorithm"], "legacy-signed")
                 self.assertTrue(
                     row["translation"],
                     f"{path.name}: empty translation for {key_hash}",
@@ -135,8 +140,10 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
             for row in read_tsv(path, EXPECTED_STRING_COLUMNS):
                 if row["source"]:
                     self.assertEqual(int(row["hash_offset"]), expected_offset)
-                    length = len(row["source"])
-                    self.assertEqual(source_hash_bytes(data[expected_offset:expected_offset + length]), int(row["hash"], 16))
+                    source_bytes = row["source"].encode("utf-8")
+                    length = len(source_bytes)
+                    self.assertEqual(data[expected_offset:expected_offset + length], source_bytes)
+                    self.assertEqual(utf8_hash_bytes(source_bytes), int(row["hash"], 16))
                     expected_offset += length
                 else:
                     self.assertEqual(row["hash_offset"], "")
