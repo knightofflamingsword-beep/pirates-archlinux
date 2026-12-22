@@ -969,9 +969,11 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         case 'c':
         case 'C': {
             int value = va_arg(args, int);
-            if (value >= 0 && value < 0x80) {
+            // %c is a narrow byte (often promoted from a signed char); preserve its bit pattern.
+            // %C is a Unicode wide character and must be encoded as UTF-8.
+            if (conversion == 'c' && width != SIZE_Long) {
                 strcat(spec, "c");
-                made = snprintf(text, sizeof(text), spec, value);
+                made = snprintf(text, sizeof(text), spec, static_cast<unsigned char>(value));
             } else {
                 std::string encoded;
                 AppendUtf8(&encoded, static_cast<unsigned int>(value));
