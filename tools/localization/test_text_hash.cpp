@@ -4,6 +4,7 @@
 
 int main() {
     assert(LegacyTextHash("Hello") == 0x05502054u);
+    assert(LegacyTextHash("Sign aboard with the английский.") == 0xC20229FEu);
 
     const char westernBytes[] = {'C', 'a', 'f', static_cast<char>(0xE9), '\0'};
     assert(LegacyTextHash(westernBytes) == 0x00266713u);
