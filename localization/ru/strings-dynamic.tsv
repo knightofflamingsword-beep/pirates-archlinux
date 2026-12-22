@@ -90,7 +90,7 @@ hash	source	translation	source_encoding
 "	cp1251
 01A31096	@CITYNAME0 is a Богатая испанский Поселение.	@CITYNAME0 - богатое испанское поселение.	cp1251
 01B8573F	"As this map will show, the nearest enemy city is the английский city of @CITYNAME__FEMALE0, which lies a short distance to the Север.
-"	"Как ясно из этой карты, ближайший вражеский город — английский порт @CITYNAME__FEMALE0, который находится неподалёку к северу.
+"	"Как ясно из этой карты, ближайший вражеский город - английский порт @CITYNAME__FEMALE0, который находится неподалеку к северу.
 "	cp1251
 01B9564B	"I trust you will tend to the Торговый галеон '@SHIPNAME__FEMALE0' which is delivering an ultimatum to @CITYNAME__MALE1.
 "	"Я надеюсь, что вы присмотрите за торговым галеоном '@SHIPNAME__FEMALE0', который должен доставить ультиматум в город @CITYNAME__MALE1.
@@ -393,7 +393,7 @@ hash	source	translation	source_encoding
 08EEEED3	" A discreet payment of 1 gold pieces will allow us to forgive your previous offenses against the пиратский crown.
  'That seems reasonable.'
  'I'll pass.'
-"	" Скромная сумма в 1 золотых позволит нам забыть нанесенный вами ранее пиратской Короне ущерб.
+"	" Скромная сумма в 1 золотой позволит нам забыть нанесенный вами ранее пиратской Короне ущерб.
  'Разумное предложение.'
  'Нет, это не по мне.'
 "	cp1251
@@ -581,11 +581,11 @@ Wealth"	"Показать
 0DFA65E3	поселенческий Шлюп '@SHIPNAME__FEMALE0'	Колонизационный шлюп '@SHIPNAME__FEMALE0'	cp1251
 0E14AC45	The King has ordered me to dispatch an ultimatum to the французский city of @CITYNAME0 which will surely lead to war with Голландия.	Король приказал мне направить ультиматум во французский город @CITYNAME0, что, безусловно, приведет к войне с Голландией.	cp1251
 0E1A6079	"The bartender motions you over, 'The evil развратник @NPCNAME__MALE0 was seen in town, but set sail 1 days ago in the direction of @CITYNAME1.'
-"	"Трактирщик подзывает вас и шепчет: «развратник @NPCNAME__MALE0 видели в городе; 1 дней назад он отплыл в сторону @CITYNAME1».
+"	"Трактирщик подзывает вас и шепчет: «развратник @NPCNAME__MALE0 видели в городе; 1 день назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 0E1C7B6B	The испанский Город of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - испанский город (население: @__NUM0). 	cp1251
 0E25084E	"The bartender motions you over, 'The evil расхититель казны @NPCNAME__MALE0 was seen in town, but set sail 1 days ago in the direction of @CITYNAME1.'
-"	"Трактирщик подзывает вас и шепчет: «расхититель казны @NPCNAME__MALE0 видели в городе; 1 дней назад он отплыл в сторону @CITYNAME1».
+"	"Трактирщик подзывает вас и шепчет: «расхититель казны @NPCNAME__MALE0 видели в городе; 1 день назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 0E3A8F22	@CITYNAME__FEMALE0 is a Богатая пиратский Поселение.	@CITYNAME__FEMALE0 -- это богатое пиратское поселение.	cp1251
 0E449CF2	@CITYNAME0 is a Процветающая английский Город.	@CITYNAME0 -- это процветающий английский город.	cp1251
@@ -976,7 +976,7 @@ Wealth"	"Показать
 15BF589C	иезуитский Бриг '@SHIPNAME0'	Иезуитский бриг '@SHIPNAME0'	cp1251
 15BFB067	индейский Торговое судно '@SHIPNAME__FEMALE0'	Индейский торговый корабль '@SHIPNAME__FEMALE0'	cp1251
 15C8A48C	голландский: Герцог (1/@__NUM0)	Голландия: Герцог (1/@__NUM0)	cp1251
-15D00464	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
+15D00464	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть маркизом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 15D59BA5	"I trust you will tend to the Военный бриг '@SHIPNAME__MALE0' which is delivering an ultimatum to @CITYNAME__FEMALE1.
@@ -1036,7 +1036,7 @@ Wealth"	"Показать
 "	cp1251
 177C6671	Press keypad '5' to attack пиратский Большой фрегат	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать пиратский большой фрегат.	cp1251
 177FDA8D	@CITYNAME__MALE0 is a Скромная французский Поселение.	@CITYNAME__MALE0 -- это скромное французское поселение.	cp1251
-1785E07B	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
+1785E07B	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть адмиралом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 1786E5CC	"As this map will show, the nearest enemy city is the английский city of @CITYNAME__FEMALE0, which lies a long distance to the Запад.
@@ -1217,7 +1217,7 @@ Wealth"	"Показать
 "	cp1251
 1B81489A	Press keypad '5' to attack английский Торговое судно	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать английское торговое судно.	cp1251
 1BA3789D	иезуитский Галеон с сокровищами '@SHIPNAME0'	"иезуитский казначейский галеон ""@SHIPNAME0"""	cp1251
-1BB30336	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
+1BB30336	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть графом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 1BB3E3DF	@CITYNAME0 is a Бедная иезуитский Торговый пост.	@CITYNAME0 это бедная иезуитская фактория.	cp1251
@@ -1273,7 +1273,7 @@ Wealth"	"Показать
 1D3F21CD	 поселенческий Вест-индский торговец '@SHIPNAME__FEMALE0'	" поселенческий Вест-индийский ""купец"" ""@SHIPNAME__FEMALE0"""	cp1251
 1D6C138D	английский Большое торговое судно '@SHIPNAME__FEMALE0'	"английский большой торговый корабль ""@SHIPNAME__FEMALE0"""	cp1251
 1D6E86F7	Last seen traveling from @CITYNAME__MALE0 to @CITYNAME__FEMALE1, 1 months ago.	Последний известный маршрут: @CITYNAME__MALE0 - @CITYNAME__FEMALE1 (1 мес. назад).	cp1251
-1D779D02	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
+1D779D02	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в комнату. 'Мой господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть майором, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 1D79BE16	 The ultimatum will be carried by the Флагманский галеон '@SHIPNAME__FEMALE0'.	" Ультиматум повезет флагманский галеон ""@SHIPNAME__FEMALE0""."	cp1251
@@ -1427,7 +1427,7 @@ Wealth"	"Показать
 2053D7FB	" A discreet payment of 1 gold pieces will allow us to forgive your previous offenses against the французский crown.
  'That seems reasonable.'
  'I'll pass.'
-"	" Небольшая сумма в 1 золотых позволит нам простить ваши прошлые преступления против французской короны.
+"	" Небольшая сумма в 1 золотой позволит нам простить ваши прошлые преступления против французской короны.
  ""Звучит разумно.""
  ""Посмею отказаться."""	cp1251
 205B3C56	испанский Королевский галеон '@SHIPNAME0'	"Испанский королевский галеон ""@SHIPNAME0"""	cp1251
@@ -1584,7 +1584,7 @@ Wealth"	"Показать
  С честью приму это предложение.
  Возможно, в другой раз.
 "	cp1251
-23DB730A	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
+23DB730A	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
 "	"В комнату вошла невзрачная дочь губернатора. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли звания мистер, вам бы досталась честь сопровождать меня на бал!""
 "	cp1251
 23EB4570	Press <X> to attack испанский Торговый галеон	Нажмите <X>, чтобы атаковать испанский торговый галеон.	cp1251
@@ -2000,14 +2000,14 @@ Wealth"	"Показать
 "	"Вообще-то, лакомая добыча, иезуитский барк, был замечен этим утром и направлялся в ту сторону!
 "	cp1251
 2B8485EC	пиратский Барк headed for @CITYNAME0	Под пиратским флагом идет судно типа Барк, направляющееся к @CITYNAME0	cp1251
-2B86258F	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
+2B86258F	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
 "	"В комнату вошла красавица, дочь губернатора. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли звания капитана, вам бы досталась честь сопровождать меня на бал!"""	cp1251
 2B8CF6D1	Press <X> to attack поселенческий Флейт	Нажмите <X>, чтобы атаковать поселенческий флейт.	cp1251
 2B8DB8FE	@CITYNAME0 is a Богатая индейский Город.	@CITYNAME0 - богатый индейский город.	cp1251
 2B8FCC7D	"As this map will show, the nearest enemy city is the испанский city of @CITYNAME__FEMALE0, which lies a short distance to the Северо-запад.
 "	"Как ясно из этой карты, ближайшим вражеским городом является испанский город @CITYNAME__FEMALE0, расположенный на небольшом расстоянии к северо-западу отсюда.
 "	cp1251
-2B97498C	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
+2B97498C	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
 "	"В комнату входит некрасивая дочь губернатора, 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть герцогом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 2B9D1EF9	"In fact a juicy голландский Королевский шлюп was seen this morning headed in that direction!
@@ -2296,7 +2296,7 @@ Wealth"	"Показать
 "	"Какой корабль атаковать флагманом?
 '@SHIPNAME__MALE0'? (флейт, @__NUM0 орудий/@__NUM1 человек)
 "	cp1251
-31791540	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
+31791540	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
 "	"В комнату входит некрасивая дочь губернатора. 'Мой господин, @PCNAME__MALE0, а вы симпатичный молодой негодяй! Возможно, если вы получите чин майора, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 317AFEE9	иезуитский: Майор (1/@__NUM0)	Иезуиты: Майор (1/@__NUM0)	cp1251
@@ -2379,7 +2379,7 @@ Wealth"	"Показать
 335C31BD	 голландский Фрегат '@SHIPNAME__FEMALE0'	 Голландский фрегат '@SHIPNAME__FEMALE0'	cp1251
 3360E872	 иезуитский Пинас '@SHIPNAME__MALE0'	 пинас иезуитов '@SHIPNAME__MALE0'	cp1251
 3362B7DC	 пиратский Большой флейт '@SHIPNAME0'	Пиратский большой флейт '@SHIPNAME0'	cp1251
-3363D37D	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
+3363D37D	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
 "	"В комнату вошла дочь губернатора, весьма привлекательная особа. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли титула маркиза, вам бы досталась честь сопровождать меня на бал!""
 "	cp1251
 33730B65	"Which ship shall we attack with our flagship
@@ -2521,13 +2521,13 @@ Wealth"	"Показать
 "	cp1251
 35C59DEF	голландский Боевой галеон '@SHIPNAME__MALE0'	Голландский боевой галеон '@SHIPNAME__MALE0'	cp1251
 35DA74E5	"The bartender motions you over, 'The evil предатель @NPCNAME__MALE0 was seen in town, but set sail 1 days ago in the direction of @CITYNAME1.'
-"	"Трактирщик подзывает вас и шепчет: «предатель @NPCNAME__MALE0 видели в городе; 1 дней назад он отплыл в сторону @CITYNAME1».
+"	"Трактирщик подзывает вас и шепчет: «предатель @NPCNAME__MALE0 видели в городе; 1 день назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 35F47C22	The пиратский Крепость of @CITYNAME__FEMALE0 (pop. @__NUM0). 	@CITYNAME__FEMALE0 - пиратская крепость (население: @__NUM0). 	cp1251
 35F7FEBA	@CITYNAME__FEMALE0 is a Скромная иезуитский Порт.	@CITYNAME__FEMALE0 - скромный иезуитский порт.	cp1251
 3605757F	поселенческий Боевой галеон headed for @CITYNAME0	Под поселенческим флагом идет судно типа Боевой галеон, направляющееся к @CITYNAME0	cp1251
 360CA246	"The bartender motions you over, 'The evil развратник @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 день назад».
 "	cp1251
 361FDE93	" I believe she's английский Королевский галеон bound for @CITYNAME0', the barmaid whispers.
 "	" Судно под английским флагом типа Королевский галеон направляется в @CITYNAME0, - шепчет служанка.
@@ -2777,7 +2777,7 @@ Wealth"	"Показать
 3C16B847	@CITYNAME__MALE0 is a Скромная английский Деревня.	@CITYNAME__MALE0 - скромная английская деревня.	cp1251
 3C1BB05E	'We're returning to @CITYNAME__FEMALE0.' (английский Деревня)	'Мы возвращаемся в @CITYNAME__FEMALE0.' (английская деревня)	cp1251
 3C1D2438	 индейский Торговый галеон '@SHIPNAME__MALE0'	 индейский торговый галеон '@SHIPNAME__MALE0'	cp1251
-3C44F5F0	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
+3C44F5F0	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть полковником, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 3C4B3C88	Скромная пиратский Форпост	скромный пиратский аванпост	cp1251
@@ -3247,7 +3247,7 @@ Wealth"	"Показать
 45967B7B	испанский Прибрежная барка '@SHIPNAME__MALE0'	"Испанский каботажный барк ""@SHIPNAME__MALE0"""	cp1251
 45A38846	@CITYNAME0 is a Скромная французский Город.	@CITYNAME0 -- это скромный французский город.	cp1251
 45B5F3A8	английский Флагманский галеон '@SHIPNAME__FEMALE0'	Английский флагманский галеон '@SHIPNAME__FEMALE0'	cp1251
-45C6A54D	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
+45C6A54D	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
 "	"В комнату входит некрасивая дочь губернатора, 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть капитаном, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 45C72262	 The offer will be carried by the Торговое судно '@SHIPNAME0'.	" Предложение повезет торговый корабль ""@SHIPNAME0""."	cp1251
@@ -3285,7 +3285,7 @@ Wealth"	"Показать
 "	"Я надеюсь, что вы присмотрите за бригом '@SHIPNAME__FEMALE0', который должен доставить ультиматум в город @CITYNAME__MALE1.
 "	cp1251
 4687D164	@CITYNAME__MALE0 is a Скромная голландский Миссия.	@CITYNAME__MALE0 - скромная голландская миссия.	cp1251
-46881A69	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
+46881A69	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть полковником, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 468CC97B	'We're returning to @CITYNAME__FEMALE0.' (голландский Миссия)	'Мы возвращаемся в @CITYNAME__FEMALE0.' (голландская миссия)	cp1251
@@ -3325,7 +3325,7 @@ Wealth"	"Показать
 47670FD7	The King has ordered me to dispatch an ultimatum to the индейский city of @CITYNAME__MALE0 which will surely lead to war with Франция.	Король поручил мне направить ультиматум в индейский город @CITYNAME__MALE0 что, несомненно, приведет нашу страну к войне с Францией.	cp1251
 476F100C	Press keypad '5' to attack индейский Шлюп	"Нажмите ""5"" на цифровой панели, чтобы атаковать индейский шлюп"	cp1251
 47752ED3	Press <X> to attack поселенческий Ост-индский торговец	Нажмите <X>, чтобы атаковать поселенческого ост-индского торговца.	cp1251
-47782E42	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
+47782E42	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в залу, 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул адмирала, вы сможете стать моим партнером на балу'
 "	cp1251
 47792CB9	'The shipwright in @CITYNAME0 can upgrade your ship with Бронзовые пушки if you like. 	«Корабельный мастер в городе @CITYNAME0 может установить Бронзовые пушки, если пожелаете. 	cp1251
@@ -3655,7 +3655,7 @@ Wealth"	"Показать
 4E0A6836	 французский Торговое судно '@SHIPNAME__MALE0'	 Французский торговый корабль '@SHIPNAME__MALE0'	cp1251
 4E1ED8AB	поселенческий Военный шлюп '@SHIPNAME__MALE0'	Боевой шлюп поселения '@SHIPNAME__MALE0'	cp1251
 4E2381B2	"The bartender motions you over, 'The evil предатель @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 день назад».
 "	cp1251
 4E291AEE	"As this map will show, the nearest enemy city is the поселенческий city of @CITYNAME__MALE0, which lies a short distance to the Юго-восток.
 "	"Как ясно из этой карты, ближайшим вражеским городом является город поселения @CITYNAME__MALE0, расположенный на небольшом расстоянии к юго-востоку отсюда.
@@ -3940,7 +3940,7 @@ Wealth"	"Показать
 542B5186	испанский Колония	Испанская колония	cp1251
 543AF64B	@TOP10__MALE0, (the 8-й most notorious pirate in the Caribbean), sails out of the pirate haven '@CITYNAME1' near the city of @CITYNAME2. 	@TOP10__MALE0 (8-й по известности пират Карибского моря) вышел из пиратской гавани «@CITYNAME1» неподалеку от города @CITYNAME2. 	cp1251
 544306C4	"The bartender motions you over, 'The evil предатель @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 день назад».
 "	cp1251
 5448E250	индейский Королевский галеон '@SHIPNAME__FEMALE0'	Индейский королевский галеон '@SHIPNAME__FEMALE0'	cp1251
 544D1F78	индейский Торговое судно headed for @CITYNAME0	Под индейским флагом идет судно типа Торговое судно, направляющееся к @CITYNAME0	cp1251
@@ -4561,7 +4561,7 @@ Wealth"	"Показать
 6195EA06	" A discreet payment of 1 gold pieces will allow us to forgive your previous offenses against the английский crown.
  'That seems reasonable.'
  'I'll pass.'
-"	" Скромная сумма в 1 золотых позволит нам забыть нанесенный вами английской Короне ущерб.
+"	" Скромная сумма в 1 золотой позволит нам забыть нанесенный вами английской Короне ущерб.
  'Разумное предложение.'
  'Нет, это не по мне.'
 "	cp1251
@@ -4569,7 +4569,7 @@ Wealth"	"Показать
 61A88B77	Богатая испанский Город	Богатый испанский город	cp1251
 61AF17CA	'We're bound for @CITYNAME__MALE0.' (поселенческий Колония)	'Мы держим курс на @CITYNAME__MALE0.' (поселенческая колония)	cp1251
 61B2983B	 испанский Почтовый корабль '@SHIPNAME__MALE0'	 испанский почтовый баркас '@SHIPNAME__MALE0'	cp1251
-61B8AE00	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
+61B8AE00	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Адмирал, you could escort me to the grand ball!'
 "	"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул адмирала, вы сможете стать моим партнером на балу'
 "	cp1251
 61BD41FD	"As this map will show, the nearest enemy city is the голландский city of @CITYNAME0, which lies a short distance to the Юго-восток.
@@ -4652,7 +4652,7 @@ Wealth"	"Показать
 "	cp1251
 635F2748	The King has ordered me to dispatch an ultimatum to the пиратский city of @CITYNAME__FEMALE0 which will surely lead to war with Англия.	Король поручил мне направить ультиматум в пиратский город @CITYNAME__FEMALE0 что, несомненно, приведет нашу страну к войне с Англией.	cp1251
 6360935B	"The bartender motions you over, 'The evil расхититель казны @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 день назад».
 "	cp1251
 6379A044	'We're bound for @CITYNAME0.' (иезуитский Торговый пост)	'Мы держим курс на @CITYNAME0.' (иезуитский торговый пост)	cp1251
 637A6A9F	"I am about to send the Brig '@SHIPNAME__FEMALE0' to blockade @CITYNAME__MALE1. Perhaps you would like to tag along and pluck a few пиратский prizes!
@@ -4929,7 +4929,7 @@ Wealth"	"Показать
 69444FA7	The индейский Поселение of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - индейское поселение (население: @__NUM0). 	cp1251
 6947C3A0	 The ultimatum will be carried by the Флейт '@SHIPNAME__FEMALE0'.	 Ультиматум доставит флейт '@SHIPNAME__FEMALE0'.	cp1251
 69544858	"The bartender motions you over, 'The evil развратник @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 день назад».
 "	cp1251
 6956D9A1	'The best place to sell the Сахар you're hauling is a large wealthy city like @CITYNAME0, they're paying 1  per ton.'	'Товар «Сахар» выгоднее всего продавать в большом богатом городе вроде @CITYNAME0: там дают 1  за тонну.'	cp1251
 695DBA25	Press keypad '5' to attack английский Большой флейт	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать английский большой флейт.	cp1251
@@ -5267,7 +5267,7 @@ Wealth"	"Показать
 6FA55FC7	"As this map will show, the nearest enemy city is the французский city of @CITYNAME__MALE0, which lies a short distance to the Восток.
 "	"Как ясно из этой карты, ближайший вражеский город это французский порт @CITYNAME__MALE0, который расположен недалеко на востоке.
 "	cp1251
-6FA6380F	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
+6FA6380F	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в залу: 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул графа, вы сможете стать моим партнером на балу'
 "	cp1251
 6FA77B47	поселенческий Большой фрегат headed for @CITYNAME0	Под поселенческим флагом идет судно типа Большой фрегат, направляющееся к @CITYNAME0	cp1251
@@ -5356,7 +5356,7 @@ Wealth"	"Показать
 "	"Я доверяю вам заботу о шлюпе ""@SHIPNAME0"", который повезет мирный договор в город @CITYNAME1.
 "	cp1251
 71E24DAD	"The bartender motions you over, 'The evil расхититель казны @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 день назад».
 "	cp1251
 71E4454F	'The best place to sell the Товары you're hauling is a city like @CITYNAME0, they're paying 1  per ton.'	'Товар «Товары» выгоднее всего продавать в городе вроде @CITYNAME0: там дают 1  за тонну.'	cp1251
 71F37E45	поселенческий Ост-индский торговец headed for @CITYNAME0	Под поселенческим флагом идет судно типа Ост-индский торговец, направляющееся к @CITYNAME0	cp1251
@@ -5790,7 +5790,7 @@ Wealth"	"Показать
 "	"Вообще-то, лакомая добыча, французский торговый галеон, был замечен этим утром и направлялся в ту сторону!
 "	cp1251
 7B3FC109	"The bartender motions you over, 'The evil шпион @NPCNAME__MALE0 was seen in town, but set sail 1 days ago in the direction of @CITYNAME1.'
-"	"Трактирщик подзывает вас и шепчет: «шпион @NPCNAME__MALE0 видели в городе; 1 дней назад он отплыл в сторону @CITYNAME1».
+"	"Трактирщик подзывает вас и шепчет: «шпион @NPCNAME__MALE0 видели в городе; 1 день назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 7B479CD2	The King has ordered me to dispatch an offer of peace to the голландский city of @CITYNAME0.	Король приказал мне отправить мирное предложение в голландский город @CITYNAME0.	cp1251
 7B481D4F	"As you approach the town of @CITYNAME__MALE0 the harbor batteries open fire! Do you...
@@ -5915,7 +5915,7 @@ Wealth"	"Показать
 7D5A80B3	испанский Океанская барка '@SHIPNAME0'	"испанский океанский барк ""@SHIPNAME0"""	cp1251
 7D5E4D3E	индейский Барк '@SHIPNAME__MALE0'	Индейский барк '@SHIPNAME__MALE0'	cp1251
 7D626BBF	@CITYNAME__FEMALE0 is a Богатая английский Торговый пост.	@CITYNAME__FEMALE0 -- это богатая английская фактория.	cp1251
-7D8A7C74	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
+7D8A7C74	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в комнату. 'Мой господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть бароном, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 7D93D552	@CITYNAME0 is a Скромная пиратский Торговый пост.	@CITYNAME0 это скромная пиратская фактория.	cp1251
@@ -6104,7 +6104,7 @@ Wealth"	"Показать
 "	cp1251
 8118CEA3	 голландский Военный бриг '@SHIPNAME__MALE0'	" голландский военный бриг ""@SHIPNAME__MALE0"""	cp1251
 8125AB35	Богатая иезуитский Колония	Богатая колония иезуитов	cp1251
-81276BB4	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
+81276BB4	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Граф, you could escort me to the grand ball!'
 "	"В комнату входит некрасивая дочь губернатора, 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть графом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 813C8B7D	'We're 1 weeks out of @CITYNAME0.'	'До @CITYNAME0 осталась 1 неделя.'	cp1251
@@ -6139,7 +6139,7 @@ Wealth"	"Показать
 "	cp1251
 8204C392	The испанский Столица of @CITYNAME__MALE0 (pop. @__NUM0). 	@CITYNAME__MALE0 - испанская столица (население: @__NUM0). 	cp1251
 820C66D6	"The bartender motions you over, 'The evil шпион @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 день назад».
 "	cp1251
 82122F08	The King has ordered me to dispatch an ultimatum to the индейский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне направить ультиматум в индейский город @CITYNAME0, что, безусловно, приведет к войне с Испанией.	cp1251
 8218DE1E	"Which ship shall we attack with our flagship
@@ -6284,7 +6284,7 @@ Wealth"	"Показать
 85444142	"Which ship shall we attack with our flagship
 '@SHIPNAME__FEMALE0'? (Флейт, @__NUM0 guns/@__NUM1 men)
 "	"Какой корабль мы будем атаковать нашим флагманом
-""@SHIPNAME__FEMALE0""? (флейт, пушки: @__NUM0/экипаж: @__NUM1)
+""@SHIPNAME__MALE0""? (флейт, пушки: @__NUM0/экипаж: @__NUM1)
 "	cp1251
 8550F9B5	"As this map will show, the nearest enemy city is the иезуитский city of @CITYNAME0, which lies a long distance to the Юго-запад.
 "	"Как ясно из этой карты, ближайшим вражеским городом является город иезуитов @CITYNAME0, расположенный на большом расстоянии к юго-западу отсюда.
@@ -6293,7 +6293,7 @@ Wealth"	"Показать
 "	"Как ясно из этой карты, ближайшим вражеским городом является испанский город @CITYNAME0, расположенный на большом расстоянии к северу отсюда.
 "	cp1251
 855D3EA7	"The bartender motions you over, 'The evil шантажист @NPCNAME__MALE0 was seen in town, but set sail 1 days ago in the direction of @CITYNAME1.'
-"	"Трактирщик подзывает вас и шепчет: «шантажист @NPCNAME__MALE0 видели в городе; 1 дней назад он отплыл в сторону @CITYNAME1».
+"	"Трактирщик подзывает вас и шепчет: «шантажист @NPCNAME__MALE0 видели в городе; 1 день назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 8561B2B9	The голландский Крепость of @CITYNAME0 (pop. @__NUM0). 	@CITYNAME0 - голландская крепость (население: @__NUM0). 	cp1251
 8575B2E4	'Герцог @PCNAME__MALE0, I was so hoping you would return. 	'Герцог @PCNAME__MALE0, мне так хотелось, чтобы вы вернулись. 	cp1251
@@ -6478,7 +6478,7 @@ Wealth"	"Показать
 "	"Трактирщик подзывает вас и шепчет: «шпион @NPCNAME__MALE0 видели в городе; @__NUM0 дней назад он отплыл в сторону @CITYNAME1».
 "	cp1251
 897FC3F4	"The bartender motions you over, 'The evil шантажист @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 @__NUM1 день назад».
 "	cp1251
 89813729	За сахар здесь часто дают хорошую цену.	Сахар часто идет здесь по хорошей цене.	cp1251
 89839494	пиратский: Майор (1/1)	Пираты: Майор (1/1)	cp1251
@@ -6744,7 +6744,7 @@ Events"	"Скрыть
 8E79D1D2	" A discreet payment of 1 gold pieces will allow us to forgive your previous offenses against the голландский crown.
  'That seems reasonable.'
  'I'll pass.'
-"	" Скромная сумма в 1 золотых позволит нам забыть нанесенный вами голландской Короне ранее ущерб.
+"	" Скромная сумма в 1 золотой позволит нам забыть нанесенный вами голландской Короне ранее ущерб.
  'Разумное предложение.'
  'Нет, это не по мне.'
 "	cp1251
@@ -6818,7 +6818,7 @@ Events"	"Скрыть
 "	"Я надеюсь, что вы присмотрите за флагманским галеоном '@SHIPNAME__FEMALE0', который должен доставить ультиматум в город @CITYNAME__MALE1.
 "	cp1251
 903FE0E8	"The bartender motions you over, 'The evil шпион @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 день назад».
 "	cp1251
 9041E7DD	"I trust you will tend to the Флагманский галеон '@SHIPNAME__FEMALE0' which is delivering a peace treaty to @CITYNAME__FEMALE1.
 "	"Я доверяю вам заботу о флагманском галеоне ""@SHIPNAME__FEMALE0"", который повезет мирный договор в город @CITYNAME__FEMALE1.
@@ -7114,7 +7114,7 @@ Events"	"Скрыть
 "	cp1251
 975EB3AB	 поселенческий Большой фрегат '@SHIPNAME__MALE0'	" поселенческий большой фрегат ""@SHIPNAME__MALE0"""	cp1251
 97608852	 английский Почтовый корабль '@SHIPNAME__MALE0'	 английский почтовый баркас '@SHIPNAME__MALE0'	cp1251
-9766C98E	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
+9766C98E	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
 "	"В комнату вошла красавица, дочь губернатора. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли звания герцога, вам бы досталась честь сопровождать меня на бал!"""	cp1251
 976982E9	The King has ordered me to dispatch an offer of peace to the индейский city of @CITYNAME__FEMALE0.	Король приказал мне отправить мирное предложение в индейский город @CITYNAME__FEMALE0.	cp1251
 9781020E	"Г-н @PCNAME__MALE0, your deeds have not gone unnoticed at court. Would you swear your allegiance to the английский crown?
@@ -7846,7 +7846,7 @@ A7215E3D	"
  А у меня как раз есть Туфли для танцев!
 "	cp1251
 A732DB25	 поселенческий Большое торговое судно '@SHIPNAME0'	" поселенческий большой торговый корабль ""@SHIPNAME0"""	cp1251
-A734A005	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
+A734A005	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в комнату, 'Мой господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть господином, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 A7394B4A	'My my, Герцог @PCNAME__MALE0, I trust you are not seriously injured. 	«Боже мой, Герцог @PCNAME__MALE0, надеюсь, вы не получили серьезных ранений. 	cp1251
@@ -7977,7 +7977,7 @@ A9F13C60	Бедная иезуитский Миссия	бедная иезуи�
 A9FD8B07	"I trust you will tend to the Флагманский галеон '@SHIPNAME__MALE0' which is delivering a peace treaty to @CITYNAME__MALE1.
 "	"Я надеюсь, что вы присмотрите за флагманским галеоном '@SHIPNAME__MALE0', который должен доставить предложение мира в город @CITYNAME__MALE1.
 "	cp1251
-AA008462	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
+AA008462	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Маркиз, you could escort me to the grand ball!'
 "	"В комнату входит некрасивая дочь губернатора, 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть маркизом, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 AA09B397	Press keypad '5' to attack голландский Прибрежная барка	Нажмите клавишу «5» на цифровой клавиатуре, чтобы атаковать голландскую прибрежную барку.	cp1251
@@ -8013,7 +8013,7 @@ AACF3796	"I trust you will tend to the Пинас '@SHIPNAME__FEMALE0' which is 
 "	"Я доверяю вам управление пинасом '@SHIPNAME__FEMALE0', который доставит ультиматум в @CITYNAME__FEMALE1.
 "	cp1251
 AAD05508	"The governor's довольно невзрачная daughter enters the room, 'Г-н @PCNAME__MALE0, how nice to see you again.'
-"	"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'Mr. @PCNAME__MALE0, как мне приятно вновь вас видеть.'
+"	"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'г-н @PCNAME__MALE0, как мне приятно вновь вас видеть.'
 "	cp1251
 AAE1BECB	"In fact a juicy пиратский Пинас was seen this morning headed in that direction!
 "	"Оказалось, что превосходный пиратский пинас видели сегодня утром плывущим в этом направлении!
@@ -8036,7 +8036,7 @@ AB12BA19	" I believe she's голландский Бриг bound for @CITYNAME0'
 "	" Судно под голландским флагом типа Бриг направляется в @CITYNAME0, - шепчет служанка.
 "	cp1251
 AB20DAC4	 поселенческий Торговое судно '@SHIPNAME0'	 Колонизационный торговый корабль '@SHIPNAME0'	cp1251
-AB30AC7B	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
+AB30AC7B	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в залу, 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул барона, вы сможете стать моим партнером на балу'
 "	cp1251
 AB360916	"
@@ -8419,7 +8419,7 @@ B4F42867	"In fact a juicy поселенческий Фрегат was seen this 
 "	"Кстати, неплохой поселенческий фрегат видели сегодня утром, и направлялся он как раз в ту сторону!
 "	cp1251
 B4F5D59B	@CITYNAME__FEMALE0 is a Процветающая иезуитский Порт.	@CITYNAME__FEMALE0 - процветающий иезуитский порт.	cp1251
-B4FA98A7	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
+B4FA98A7	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Герцог, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в залу и обращается к тебе: 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул герцога, вы сможете стать моим партнером на балу'
 "	cp1251
 B508D8F3	The King has ordered me to dispatch an ultimatum to the испанский city of @CITYNAME__MALE0 which will surely lead to war with Испания.	Король поручил мне направить ультиматум в испанский город @CITYNAME__MALE0 что, несомненно, приведет нашу страну к войне с Испанией.	cp1251
@@ -8849,7 +8849,7 @@ BF17280A	"As this map will show, the nearest enemy city is the пиратски�
 "	"Как ясно из этой карты, ближайший вражеский город это пиратский порт @CITYNAME0, который расположен недалеко, на юго-востоке.
 "	cp1251
 BF1B070F	'We're returning to @CITYNAME0.' (английский Колония)	'Мы возвращаемся в @CITYNAME0.' (английская колония)	cp1251
-BF3224B9	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
+BF3224B9	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Барон, you could escort me to the grand ball!'
 "	"В комнату вошла невзрачная дочь губернатора. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли титула барона, вам бы досталась честь сопровождать меня на бал!""
 "	cp1251
 BF32BAC9	"As this map will show, the nearest enemy city is the голландский city of @CITYNAME0, which lies a long distance to the Северо-восток.
@@ -9073,7 +9073,7 @@ C3A8D6D2	"As this map will show, the nearest enemy city is the испански�
 "	cp1251
 C3AB0573	 The offer will be carried by the Прибрежная барка '@SHIPNAME0'.	 Предложение будет отправлено на каботажном барке '@SHIPNAME0'.	cp1251
 C3B0EA6B	английский Большой фрегат '@SHIPNAME__MALE0'	Английский большой фрегат '@SHIPNAME__MALE0'	cp1251
-C3B1224C	"The governor's красивая daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
+C3B1224C	"The governor's красивая daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Г-н, you could escort me to the grand ball!'
 "	"Прекрасная дочь губернатора входит в комнату. 'Господин @PCNAME__MALE0, вы красивый молодой негодяй. Может быть, когда вас можно будет называть господин, я разрешу вам сопровождать меня на гранд-бал!'
 "	cp1251
 C3BD54D5	"My dear Г-н @PCNAME__MALE0, please come in...
@@ -10715,12 +10715,12 @@ E88B1BC8	индейский: Барон (@__NUM0/1)	Индейцы: Барон (
 E89047D8	поселенческий Шлюп '@SHIPNAME__MALE0'	Шлюп поселения '@SHIPNAME__MALE0'	cp1251
 E8919B0F	Press keypad '5' to attack иезуитский Торговое судно	Нажмите на клавиатуре цифру '5', чтобы атаковать торговое судно иезуитов	cp1251
 E89E1071	голландский Галеон с сокровищами '@SHIPNAME__MALE0'	Голландский казначейский галеон '@SHIPNAME__MALE0'	cp1251
-E8A45D2E	"The governor's довольно невзрачная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
+E8A45D2E	"The governor's довольно невзрачная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Полковник, you could escort me to the grand ball!'
 "	"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул полковника, вы сможете стать моим партнером на балу'
 "	cp1251
 E8B049CB	@CITYNAME0 is a Процветающая английский Деревня.	@CITYNAME0 - процветающая английская деревня.	cp1251
 E8B33F86	"The bartender motions you over, 'The evil шантажист @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME1 1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 дней назад».
+"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME1 1 день назад».
 "	cp1251
 E8BDF23A	@CITYNAME0 is a Скромная испанский Город.	@CITYNAME0 -- это скромный испанский город.	cp1251
 E8BF0EE1	"I trust you will tend to the Королевский шлюп '@SHIPNAME__MALE0' which is delivering a peace treaty to @CITYNAME__FEMALE1.
@@ -11050,7 +11050,7 @@ EFB515CD	индейский Прибрежная барка '@SHIPNAME__MALE0'	"
 EFB809FF	Скромная индейский Крепость	скромная индейская крепость	cp1251
 EFC4C9B3	индейский Бригантина '@SHIPNAME__MALE0'	Индейская бригантина '@SHIPNAME__MALE0'	cp1251
 EFC60877	@CITYNAME__FEMALE0 is a Богатая поселенческий Порт.	@CITYNAME__FEMALE0 - богатый поселенческий порт.	cp1251
-EFD16CFB	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
+EFD16CFB	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Майор, you could escort me to the grand ball!'
 "	"В комнату вошла дочь губернатора, весьма привлекательная особа. ""Дорогой мистер @PCNAME__MALE0, вы дерзкий молодой красавец. Возможно, если б вы достигли звания майора, вам бы досталась честь сопровождать меня на бал!"""	cp1251
 EFD22101	 испанский Бригантина '@SHIPNAME__MALE0'	 испанская бригантина '@SHIPNAME__MALE0'	cp1251
 EFD3D661	 иезуитский Королевский шлюп '@SHIPNAME__MALE0'	" иезуитский королевский шлюп ""@SHIPNAME__MALE0"""	cp1251
@@ -11640,9 +11640,9 @@ FB810E31	"'Father, I have much to tell you. However, I believe when Г-н @PCNAM
 FB86D249	"Which ship shall we attack with our flagship
 '@SHIPNAME__MALE0'? (Флейт, @__NUM0 guns/1 men)
 "	"Какой корабль мы будем атаковать нашим флагманом
-""@SHIPNAME__FEMALE0""? (флейт, пушки: @__NUM0/экипаж: 1)
+""@SHIPNAME__MALE0""? (флейт, пушки: @__NUM0/экипаж: 1)
 "	cp1251
-FB93D7C8	"The governor's привлекательная daughter enters the room, 'My Mr. @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
+FB93D7C8	"The governor's привлекательная daughter enters the room, 'My г-н @PCNAME__MALE0, you are quite a handsome young ruffian. Perhaps when you have achieved the rank of Капитан, you could escort me to the grand ball!'
 "	"Привлекательная дочь губернатора входит в залу: 'Дорогой @PCNAME__MALE0, вы довольно симпатичный молодой головорез. Возможно, что когда вы получите титул капитана, вы сможете стать моим партнером на балу'
 "	cp1251
 FB945AD2	@CITYNAME__MALE0 is a Скромная испанский Гавань.	@CITYNAME__MALE0 - скромная испанская гавань.	cp1251
