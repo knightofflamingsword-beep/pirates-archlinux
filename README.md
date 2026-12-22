@@ -60,10 +60,12 @@ The current Russian locale lives in `localization/ru/`. The GOG build requests e
 
 All code-embedded translations are stored directly in the UTF-8 tab-separated
 `localization/ru/strings.tsv` catalogue. The game loads this file at startup and builds its hash index in memory;
-there is no compiled `.STR` file and no translation build step. Each row has a hexadecimal `hash`, an optional
-`source` phrase for context, a `translation`, and an optional `source_encoding`. The 1C entries whose original
-English phrase is unavailable have an empty `source` field but keep their original hash and Russian translation.
-Edit the `translation` field to update a translation. When changing a source phrase, update its hash too.
+there is no compiled `.STR` file. Each row has a hexadecimal `hash`, an optional `source` phrase for context, a
+`translation`, and a `hash_offset` into the adjacent `strings.hashes.bin` or `strings-dynamic.hashes.bin` file.
+Those binary sidecars preserve the exact original bytes used for historical IDs; validation hashes the stored bytes
+directly without any code-page conversion. The 1C entries whose original English phrase is unavailable have an
+empty `source` field but keep their original hash and Russian translation. Edit the `translation` field to update a
+translation. When changing a source phrase, update its stored hash bytes and hash too.
 
 Validate the catalogue with:
 
@@ -71,9 +73,8 @@ Validate the catalogue with:
 python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
-The game keeps its existing CP1251 text representation internally because the supplied bitmap fonts use the
-original one-byte character map. The UTF-8 catalogue is converted when it is loaded; no generated string-table
-binary is needed.
+The game loads the UTF-8 catalogue directly. Runtime strings, localization overlays and font glyph lookups use
+Unicode; no single-byte text conversion or generated string-table binary is needed.
 
 Build the four translated name lists against the locally extracted GOG files and the companion 1C assets:
 
@@ -84,7 +85,7 @@ python tools/localization/build_name_lists.py \
 ```
 
 The tool checks the GOG and 1C section layout and entry counts before writing the root-level game resources as
-CP1251. It produces `CityNames_ENU.txt`, `Location_Names_ENU.txt`, `ShipNames_ENU.txt` and
+UTF-8. It produces `CityNames_ENU.txt`, `Location_Names_ENU.txt`, `ShipNames_ENU.txt` and
 `PirateNames_ENU.txt`.
 
 Build the Russian Pirateopedia and credits from the 1C source files with:
@@ -93,9 +94,8 @@ Build the Russian Pirateopedia and credits from the 1C source files with:
 python tools/localization/build_long_text.py --one-c-source /path/to/pirates-archlinux-rus/Assets/ALLFILES
 ```
 
-The tool writes `opedia_ENU.txt` and `Credits_ENU.txt` at the locale root. It converts the UTF-8 source to
-CP1251, removes the BOM, normalizes Ё/ё to Е/е for the supplied bitmap fonts and checks the article links and
-credits formatting directives.
+The tool writes `opedia_ENU.txt` and `Credits_ENU.txt` at the locale root as UTF-8 without a BOM. It normalizes
+Ё/ё to Е/е for the supplied bitmap fonts and checks the article links and credits formatting directives.
 
 The Russian locale includes the imported string-table corpus, all 636 token values, opening subtitles, the four
 name lists, the Pirateopedia, credits and matching 1C Cyrillic bitmap font replacements.
