@@ -555,7 +555,11 @@ void TextFormatter::Translate(String** in, String** out) {
         SwapTexts(in, out);
         return;
     }
-    const unsigned int hash = LegacyTextHash((*out)->m_chars);
+    unsigned int hash = LegacyTextHash((*out)->m_chars);
+    if (m_language == LANGUAGE_RUSSIAN) {
+        // Russian catalogue hashes preserve the original Windows-1251 source bytes.
+        LegacyTextHashUtf8AsWindows1251((*out)->m_chars, &hash);
+    }
     if (!g_pStringTable->Lookup(hash, *in)) {
         **in = **out;
     }
