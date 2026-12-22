@@ -67,7 +67,7 @@ public:
 
     // The glyph of a character, NULL if the font has none.
     FontGlyph* GetGlyph(char c) {
-        return GetGlyph(static_cast<unsigned char>(c));
+        return GetGlyph(static_cast<unsigned int>(static_cast<unsigned char>(c)));
     }
     // UTF-8 text is decoded to Unicode before looking up the font's UTF-16 glyph table.
     FontGlyph* GetGlyph(unsigned int codePoint) {
