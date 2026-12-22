@@ -143,6 +143,7 @@ class DynamicLocalizationRegressionTests(unittest.TestCase):
             "@NPCNAME__MALE": "Иван",
             "@PCNAME__MALE": "Алексей",
             "@NATION": "Испания",
+            "@SHIPTYPE": "Фрегат",
         }
         for family, value in examples.items():
             matching = [
