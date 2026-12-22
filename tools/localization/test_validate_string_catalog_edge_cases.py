@@ -58,13 +58,12 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate hash"):
                 validate_catalogue(static)
 
-    def test_rejects_translation_that_cannot_be_encoded_as_cp1251(self):
+    def test_accepts_unicode_translation_beyond_legacy_single_byte_code_pages(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
             write_catalogue(catalogue, [row(translation="Текст 🧭")])
 
-            with self.assertRaisesRegex(ValueError, "not supported by CP1251"):
-                validate_catalogue(catalogue)
+            self.assertEqual(validate_catalogue(catalogue), 1)
 
     def test_requires_hash_source_and_translation_columns(self):
         with tempfile.TemporaryDirectory() as temporary:
