@@ -99,17 +99,17 @@ class StringCatalogueValidatorTests(unittest.TestCase):
                     "source": "War Canoe",
                     "translation": "Боевое каноэ",
                 })
-            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевое каноэ\n".encode("cp1251"))
+            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевое каноэ\n".encode("utf-8"))
             self.assertEqual(validate_runtime_text_ini(catalogue, runtime), 1)
-            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевая каноэ\n".encode("cp1251"))
+            runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевая каноэ\n".encode("utf-8"))
             with self.assertRaisesRegex(ValueError, "differs from catalogue"):
                 validate_runtime_text_ini(catalogue, runtime)
 
     def test_bitmap_font_glyph_table_is_read_from_little_endian_codes(self):
         with tempfile.TemporaryDirectory() as temporary:
             font = Path(temporary) / "test.fnt"
-            write_font(font, {ord("A"), 0xC0, 0xAB, 0xBB})
-            self.assertEqual(read_bitmap_font_glyphs(font), {ord("A"), 0xC0, 0xAB, 0xBB})
+            write_font(font, {ord("A"), 0x0410, 0x00AB, 0x00BB})
+            self.assertEqual(read_bitmap_font_glyphs(font), {ord("A"), 0x0410, 0x00AB, 0x00BB})
 
     def test_font_coverage_accepts_supported_translation_and_runtime_normalization(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -118,8 +118,8 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             font = root / "test.fnt"
             translation = "Боевое каноэ «Победа»"
             glyphs = {
-                byte
-                for byte in translation.replace("Ё", "Е").replace("ё", "е").encode("cp1251")
+                ord(character)
+                for character in translation.replace("Ё", "Е").replace("ё", "е")
             }
             write_catalogue(catalogue, [make_row(translation=translation)])
             write_font(font, glyphs)
@@ -132,7 +132,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
                 catalogue = root / "strings.tsv"
                 font = root / "test.fnt"
                 translation = f"{unsupported}Тест"
-                glyphs = set(translation.encode("cp1251")) - {unsupported.encode("cp1251")[0]}
+                glyphs = {ord(character) for character in translation} - {ord(unsupported)}
                 write_catalogue(catalogue, [make_row(translation=translation)])
                 write_font(font, glyphs)
                 with self.assertRaisesRegex(ValueError, "missing from one or more Russian bitmap fonts"):
@@ -145,9 +145,9 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             first = root / "first.fnt"
             second = root / "second.fnt"
             write_catalogue(catalogue, [make_row(translation="Тест")])
-            glyphs = set("Тест".encode("cp1251"))
+            glyphs = {ord(character) for character in "Тест"}
             write_font(first, glyphs)
-            write_font(second, glyphs - {"Т".encode("cp1251")[0]})
+            write_font(second, glyphs - {ord("Т")})
             with self.assertRaisesRegex(ValueError, "missing from one or more Russian bitmap fonts"):
                 validate_font_coverage([catalogue], [first, second])
 
