@@ -54,7 +54,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             catalogue = Path(temporary) / "strings.tsv"
             entry = row("Hello", "Привет")
             write_catalogue(catalogue, [entry])
-            content = catalogue.read_text(encoding="utf-8").replace("\\t0\\n", "\\t1\\n")
+            content = catalogue.read_text(encoding="utf-8").replace("\t0\n", "\t1\n")
             catalogue.write_text(content, encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "hash_offset is not contiguous"):
                 validate_catalogue(catalogue)
