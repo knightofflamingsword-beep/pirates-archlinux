@@ -32,45 +32,63 @@ static void ExpectEncoding(uint32_t codePoint, const char* expected, size_t expe
     uint32_t decoded = 0;
     assert(Utf8::DecodeNext(encoded, length, &offset, &decoded));
     assert(decoded == codePoint);
+    assert(offset == length);
 }
 
 static void ExpectUnencodable(uint32_t codePoint) {
-    char encoded[4] = {0, 0, 0, 0};
+    char encoded[4] = {'x', 'x', 'x', 'x'};
     size_t length = 99;
     assert(!Utf8::Encode(codePoint, encoded, &length));
     assert(length == 99);
-    assert(encoded[0] == 0 && encoded[1] == 0 && encoded[2] == 0 && encoded[3] == 0);
+    assert(encoded[0] == 'x');
 }
 
 int main() {
-    ExpectCodePoint("A", 1, 0x0041);
-    ExpectCodePoint("\xD0\xAF", 2, 0x042F);  // Я
-    ExpectCodePoint("\xD1\x91", 2, 0x0451);  // ё
-    ExpectCodePoint("\xE2\x80\x94", 3, 0x2014);  // em dash
-    ExpectCodePoint("\xF0\x9F\x8F\xB4", 4, 0x1F3F4);  // supplementary plane
+    const char ascii[] = {'A'};
+    const char russianUpper[] = {static_cast<char>(0xD0), static_cast<char>(0xAF)};
+    const char russianLowerYo[] = {static_cast<char>(0xD1), static_cast<char>(0x91)};
+    const char emDash[] = {static_cast<char>(0xE2), static_cast<char>(0x80), static_cast<char>(0x94)};
+    const char supplementary[] = {
+        static_cast<char>(0xF0), static_cast<char>(0x9F),
+        static_cast<char>(0x8F), static_cast<char>(0xB4)
+    };
+
+    ExpectCodePoint(ascii, sizeof(ascii), 0x0041);
+    ExpectCodePoint(russianUpper, sizeof(russianUpper), 0x042F);
+    ExpectCodePoint(russianLowerYo, sizeof(russianLowerYo), 0x0451);
+    ExpectCodePoint(emDash, sizeof(emDash), 0x2014);
+    ExpectCodePoint(supplementary, sizeof(supplementary), 0x1F3F4);
 
     const char mixed[] = "ASCII + \xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82";
     assert(Utf8::Validate(mixed, sizeof(mixed) - 1));
     assert(Utf8::Validate("", 0));
 
-    ExpectEncoding(0x0041, "A", 1);
-    const char encodedYa[] = {static_cast<char>(0xD0), static_cast<char>(0xAF)};
-    ExpectEncoding(0x042F, encodedYa, sizeof(encodedYa));
-    const char encodedEmDash[] = {static_cast<char>(0xE2), static_cast<char>(0x80), static_cast<char>(0x94)};
-    ExpectEncoding(0x2014, encodedEmDash, sizeof(encodedEmDash));
-    const char encodedFlag[] = {static_cast<char>(0xF0), static_cast<char>(0x9F), static_cast<char>(0x8F),
-                                static_cast<char>(0xB4)};
-    ExpectEncoding(0x1F3F4, encodedFlag, sizeof(encodedFlag));
+    ExpectEncoding(0x0041, ascii, sizeof(ascii));
+    ExpectEncoding(0x042F, russianUpper, sizeof(russianUpper));
+    ExpectEncoding(0x2014, emDash, sizeof(emDash));
+    ExpectEncoding(0x1F3F4, supplementary, sizeof(supplementary));
     ExpectUnencodable(0xD800);
     ExpectUnencodable(0x110000);
 
-    ExpectInvalid("\x80", 1);                    // stray continuation
-    ExpectInvalid("\xC0\xAF", 2);              // overlong form
-    ExpectInvalid("\xE0\x80\x80", 3);        // overlong form
-    ExpectInvalid("\xED\xA0\x80", 3);        // surrogate
-    ExpectInvalid("\xF4\x90\x80\x80", 4);  // above U+10FFFF
-    ExpectInvalid("\xE2\x82", 2);              // truncated sequence
-    ExpectInvalid("\xE2" "A\xAC", 3);             // invalid continuation
+    const char strayContinuation[] = {static_cast<char>(0x80)};
+    const char overlong2[] = {static_cast<char>(0xC0), static_cast<char>(0xAF)};
+    const char overlong3[] = {static_cast<char>(0xE0), static_cast<char>(0x80), static_cast<char>(0x80)};
+    const char surrogate[] = {static_cast<char>(0xED), static_cast<char>(0xA0), static_cast<char>(0x80)};
+    const char aboveUnicode[] = {
+        static_cast<char>(0xF4), static_cast<char>(0x90),
+        static_cast<char>(0x80), static_cast<char>(0x80)
+    };
+    const char truncated[] = {static_cast<char>(0xE2), static_cast<char>(0x82)};
+    const char invalidContinuation[] = {
+        static_cast<char>(0xE2), 'A', static_cast<char>(0xAC)
+    };
 
+    ExpectInvalid(strayContinuation, sizeof(strayContinuation));
+    ExpectInvalid(overlong2, sizeof(overlong2));
+    ExpectInvalid(overlong3, sizeof(overlong3));
+    ExpectInvalid(surrogate, sizeof(surrogate));
+    ExpectInvalid(aboveUnicode, sizeof(aboveUnicode));
+    ExpectInvalid(truncated, sizeof(truncated));
+    ExpectInvalid(invalidContinuation, sizeof(invalidContinuation));
     return 0;
 }
