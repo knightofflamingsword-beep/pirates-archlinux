@@ -302,6 +302,26 @@ class FullRussianLocalizationAuditTests(unittest.TestCase):
                 entries = parse_name_entries(RU / filename)
                 self.assertGreater(len(entries), 0)
 
+    def test_repository_has_no_legacy_code_page_dependencies(self):
+        forbidden = re.compile(r"cp1251|cp1252|windows-1251|windows-1252|source_encoding|iconv_open", re.IGNORECASE)
+        text_suffixes = {".c", ".cc", ".cpp", ".h", ".hpp", ".py", ".md", ".txt", ".ini", ".yml", ".yaml", ".sh", ".cmake", ".tsv"}
+        roots = (ROOT / "src", ROOT / "linux", ROOT / "tools", ROOT / "localization" / "ru", ROOT / ".github")
+        offenders = []
+        for root in roots:
+            if not root.exists():
+                continue
+            for path in root.rglob("*"):
+                if not path.is_file() or path.suffix.lower() not in text_suffixes:
+                    continue
+                try:
+                    text = path.read_text(encoding="utf-8-sig")
+                except UnicodeDecodeError:
+                    continue
+                for line_number, line in enumerate(text.splitlines(), start=1):
+                    if forbidden.search(line):
+                        offenders.append(f"{path.relative_to(ROOT)}:{line_number}: {line.strip()}")
+        self.assertEqual(offenders, [], "legacy code-page dependency found:\\n" + "\\n".join(offenders))
+
     def test_all_required_localization_resources_exist_and_are_nonempty(self):
         required = (
             STRINGS, DYNAMIC, CATALOGUE, TEXT_INI, PEDIA, CREDITS,
