@@ -19,6 +19,8 @@ jobs:
           python-version: "3.12"
       - name: Run localization unit tests
         run: python -m unittest discover -s tools/localization -p "test_*.py" -v
+      - name: Validate Russian runtime text encoding
+        run: python tools/localization/validate_runtime_text.py
       - name: Validate translation catalogues
         run: >-
           python tools/localization/validate_string_catalog.py

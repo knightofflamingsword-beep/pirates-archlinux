@@ -2,6 +2,14 @@
 
 This directory contains the Russian loose-file overlay. Original GOG game data remains outside this repository.
 
+## Runtime text encoding
+
+Loose text resources read directly by the game must be stored as **CP1251 without a UTF-8 BOM**. The legacy narrow-character text reader does not decode UTF-8; placing a UTF-8 file in the runtime overlay produces mojibake (for example, Russian letters displayed as `Р...` or `С...`). This applies to the name lists, Pirateopedia, credits, `text.ini`, and opening-movie subtitles.
+
+This is different from `strings.tsv` and `strings-dynamic.tsv`: the string-table loader explicitly parses those catalogues as UTF-8 and converts their translations to CP1251 in memory. Do not apply the catalogue rule to loose text assets.
+
+Run `python tools/localization/validate_runtime_text.py` to check the required runtime files. The same check runs in GitHub Actions so an accidental UTF-8 save is caught before merging.
+
 ## Token values and opening subtitles
 
 The UTF-8 translation catalogue is in `catalogue.tsv`. It covers all 636 token values from the GOG `text.ini`
