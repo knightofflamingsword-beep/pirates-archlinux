@@ -401,8 +401,8 @@ class Run:
         text = d.read_cstr(d.read_u32(ctx.Esp + 8), 512)
         caption = d.read_cstr(d.read_u32(ctx.Esp + 12), 128)
         self.note('MessageBoxA %r: %r' % (caption, text))
-        self.meta.setdefault('message_boxes', []).append([(caption or b'').decode('cp1252', 'replace'),
-                                                          (text or b'').decode('cp1252', 'replace')])
+        self.meta.setdefault('message_boxes', []).append([(caption or b'').decode('utf-8', 'replace'),
+                                                          (text or b'').decode('utf-8', 'replace')])
         d.force_return(ctx, 1, 16)
 
     def _on_load_dll(self, d, name, base):
