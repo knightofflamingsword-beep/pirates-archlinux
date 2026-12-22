@@ -22,7 +22,7 @@ RUSSIAN_FONTS = (
     "pirateshand.fnt",
     "signupfont_48pt.fnt",
 )
-GENDER_SUFFIX = re.compile(r"__(?:MALE|FEMALE|NEUTER|MP|FP|NP)$")
+GENDER_SUFFIX = re.compile(r"__(?:MALE|FEMALE|NEUTER|MP|FP|NP)(?=\\d*$)")
 
 # These groups are runtime-provided names rather than text.ini lookup tables.
 # Keep the examples in the same alphabet and glyph repertoire as the game.
