@@ -3,6 +3,7 @@
 
 #include "platform/SdlHost.h"
 #include "platform/SdlKeys.h"
+#include "core/Utf8.h"
 
 #include <SDL3/SDL.h>
 #if defined(PIRATES_LINUX)
@@ -54,6 +55,20 @@ static void Post(UINT message, WPARAM wParam, LPARAM lParam) {
     msg.time = GetTickCount();
     std::lock_guard<std::mutex> lock(s_queueLock);
     s_queue.push_back(msg);
+}
+
+// Post a Unicode scalar as the UTF-16 code unit(s) carried by Win32 WM_CHAR.
+static void PostCharacter(uint32_t codePoint, LPARAM lParam) {
+    if (codePoint > 0x10FFFF || (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
+        return;
+    }
+    if (codePoint <= 0xFFFF) {
+        Post(WM_CHAR, static_cast<WPARAM>(codePoint), lParam);
+        return;
+    }
+    codePoint -= 0x10000;
+    Post(WM_CHAR, static_cast<WPARAM>(0xD800 | (codePoint >> 10)), lParam);
+    Post(WM_CHAR, static_cast<WPARAM>(0xDC00 | (codePoint & 0x3FF)), lParam);
 }
 
 // ---- Keys
@@ -269,9 +284,8 @@ static void PostSize() {
     Post(WM_SIZE, kind, MAKELPARAM(width, height));
 }
 
-// The printable character a key press types (0: none) while SDL's text input is off (SdlHost.h, "Typed text"): the
-// key's in the keyboard's layout with the modifiers held, as far as one key gives one Latin-1 character. The number
-// pad's digits never: Num Lock is off.
+// The printable Unicode scalar a key press types (0: none) while SDL's text input is off (SdlHost.h, "Typed text").
+// The number pad's digits never: Num Lock is off.
 static WPARAM TypedCharacter(const SDL_KeyboardEvent* key) {
     if ((key->mod & (SDL_KMOD_CTRL | SDL_KMOD_ALT | SDL_KMOD_GUI)) != 0) {
         return 0;
@@ -289,7 +303,7 @@ static WPARAM TypedCharacter(const SDL_KeyboardEvent* key) {
         return 0;  // Num Lock is off: the pad types nothing (SDL's text input still gives digits to text fields)
     }
     SDL_Keycode code = SDL_GetKeyFromScancode(key->scancode, key->mod, false);
-    if (code >= 32 && code < 256 && code != SDLK_DELETE) {
+    if (code >= 32 && code <= 0x10FFFF && code != SDLK_DELETE && !(code >= 0xD800 && code <= 0xDFFF)) {
         return (WPARAM)code;
     }
     return 0;
@@ -375,28 +389,28 @@ static void Translate(const SDL_Event* event) {
                 character = TypedCharacter(&event->key);
             }
             if (character != 0) {
-                Post(WM_CHAR, character, lParam);
+                PostCharacter(static_cast<uint32_t>(character), lParam);
             }
         }
         break;
     }
-    case SDL_EVENT_TEXT_INPUT:
-        // UTF-8 -> the game's 8-bit characters (Windows-1252: Latin-1 is the part that matters).
-        for (const unsigned char* c = (const unsigned char*)event->text.text; *c != 0;) {
-            unsigned code = *c++;
-            if (code >= 0xc0 && code < 0xe0 && (*c & 0xc0) == 0x80) {
-                code = ((code & 0x1f) << 6) | (*c++ & 0x3f);
-            } else if (code >= 0xe0) {
-                while ((*c & 0xc0) == 0x80) {
-                    ++c;
-                }
-                code = '?';
+    case SDL_EVENT_TEXT_INPUT: {
+        const char* text = event->text.text;
+        const size_t length = strlen(text);
+        size_t offset = 0;
+        while (offset < length) {
+            const size_t start = offset;
+            uint32_t codePoint = 0;
+            if (!Utf8::DecodeNext(text, length, &offset, &codePoint)) {
+                offset = start + 1;
+                continue;
             }
-            if (code >= 32 && code < 256) {
-                Post(WM_CHAR, code, 1);
+            if (codePoint >= 0x20 && codePoint != 0x7F) {
+                PostCharacter(codePoint, 1);
             }
         }
         break;
+    }
     case SDL_EVENT_MOUSE_MOTION:
         Post(WM_MOUSEMOVE, MouseKeyFlags(), MousePoint(event->motion.x, event->motion.y));
         break;
