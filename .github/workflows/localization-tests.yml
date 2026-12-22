@@ -21,6 +21,8 @@ jobs:
         run: python tools/localization/test_utf8_codec.py
       - name: Run localization unit tests
         run: python -m unittest discover -s tools/localization -p "test_*.py" -v
+      - name: Run repository utility tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
       - name: Validate translation catalogues
         run: >-
           python tools/localization/validate_string_catalog.py
