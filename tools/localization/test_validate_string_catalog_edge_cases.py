@@ -49,6 +49,16 @@ class StringCatalogueValidatorTests(unittest.TestCase):
 
             self.assertEqual(validate_catalogue(catalogue), 1)
 
+    def test_rejects_noncontiguous_source_hash_offsets(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            catalogue = Path(temporary) / "strings.tsv"
+            entry = row("Hello", "Привет")
+            write_catalogue(catalogue, [entry])
+            content = catalogue.read_text(encoding="utf-8").replace("\\t0\\n", "\\t1\\n")
+            catalogue.write_text(content, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "hash_offset is not contiguous"):
+                validate_catalogue(catalogue)
+
     def test_rejects_malformed_hash(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
