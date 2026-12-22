@@ -1386,7 +1386,7 @@ static void RunKeyboardControlsPage()
         int key = capturing ? GetRawInput(NULL) : GetInput("Menu");
         if (key == 0) continue;
         if (capturing) {
-            if (key == '\\x1b') {
+            if (key == INPUT_KEY_VIRTUAL + VK_ESCAPE) {
                 capturing = false;
                 status[0] = '\\0';
                 continue;
@@ -1423,7 +1423,7 @@ static void RunKeyboardControlsPage()
             capturing = false;
             continue;
         }
-        if (key == '\\x1b') break;
+        if (key == INPUT_KEY_VIRTUAL + VK_ESCAPE) break;
         if (key == INPUT_KEY_VIRTUAL + VK_UP && selected > 0) selected--;
         else if (key == INPUT_KEY_VIRTUAL + VK_DOWN && selected + 1 < rowCount) selected++;
         else if (key == INPUT_KEY_VIRTUAL + VK_LEFT || key == INPUT_KEY_VIRTUAL + VK_RIGHT) {
