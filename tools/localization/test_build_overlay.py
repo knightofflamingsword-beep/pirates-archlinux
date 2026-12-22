@@ -29,6 +29,14 @@ class OverlayBuilderTests(unittest.TestCase):
         self.assertIn("1, 2,3,4,Новая надпись\n", result)
         self.assertEqual(used, {"3"})
 
+
+    def test_decode_source_rejects_legacy_single_byte_text(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "legacy.txt"
+            source.write_bytes(b"\x80")
+            with self.assertRaises(UnicodeDecodeError):
+                decode_source(source)
+
     def test_build_overlay_writes_utf8_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
