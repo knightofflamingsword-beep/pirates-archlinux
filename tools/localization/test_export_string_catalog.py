@@ -67,8 +67,8 @@ class StringCatalogueTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             catalogue = Path(directory) / "strings.tsv"
             catalogue.write_text(
-                "hash\\tsource\\ttranslation\\n"
-                "00000001\\t\\tТекст Ёё Ω 🧭\\n",
+                "hash\tsource\ttranslation\n"
+                "00000001\t\tТекст Ёё Ω 🧭\n",
                 encoding="utf-8",
             )
             self.assertEqual(validate_catalogue(catalogue), 1)

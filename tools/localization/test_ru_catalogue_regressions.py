@@ -174,20 +174,21 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
                     )
 
     def test_fluet_ship_name_translation_preserves_runtime_placeholders(self):
-        rows = {
-            row["hash"].upper(): row
-            for row in read_rows(DYNAMIC)
-            if row.get("hash")
-        }
-        row = rows.get("85444142")
-        self.assertIsNotNone(row, "dynamic entry 85444142 is missing")
-        self.assertIn("@SHIPNAME__FEMALE0", row["source"])
+        expected_source = (
+            "Which ship shall we attack with our flagship\n"
+            "'@SHIPNAME__FEMALE0'? (Флейт, @__NUM0 guns/1 men)\n"
+        )
+        rows = [
+            row for row in read_rows(DYNAMIC)
+            if row["source"] == expected_source
+        ]
+        self.assertEqual(len(rows), 1, "female ship-name template is missing")
+        row = rows[0]
         self.assertIn("@SHIPNAME__FEMALE0", row["translation"])
         self.assertEqual(
             normalized_placeholders(row["source"]),
             normalized_placeholders(row["translation"]),
         )
-
 
     def test_all_placeholders_reference_declared_text_ini_groups(self):
         declared_types = {}
