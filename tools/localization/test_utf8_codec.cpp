@@ -70,6 +70,17 @@ int main() {
     assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 2) == 3);
     assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 3) == 4);
 
+    const char russianMenuOption[] = "поговорить с губернатором";
+    assert(Utf8::Count(russianMenuOption, sizeof(russianMenuOption) - 1) == 25);
+    assert(Utf8::ByteOffset(russianMenuOption, sizeof(russianMenuOption) - 1, 25) ==
+           sizeof(russianMenuOption) - 1);
+
+    const char fortyFourRussianCharacters[] =
+        "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя";
+    assert(Utf8::Count(fortyFourRussianCharacters, sizeof(fortyFourRussianCharacters) - 1) == 44);
+    assert(Utf8::ByteOffset(fortyFourRussianCharacters, sizeof(fortyFourRussianCharacters) - 1, 44) ==
+           sizeof(fortyFourRussianCharacters) - 1);
+
     ExpectEncoding(0x0041, ascii, sizeof(ascii));
     ExpectEncoding(0x042F, russianUpper, sizeof(russianUpper));
     ExpectEncoding(0x2014, emDash, sizeof(emDash));
