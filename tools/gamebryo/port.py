@@ -1,9 +1,12 @@
 """Gamebryo 1.2.2 for the modern build: the engine source ported to the installed compiler, x64 and x86.
 
 The game was linked against Gamebryo 1.1.2, which exists only as x86 VC7.1 libraries. The modern
-build needs an engine the installed compiler can build for x64, and the nearest source is 1.2.2
-(third_party/gamebryo-1.2.2/source, checked in as it came). The source stays as it is; what this
-project adds is a patch beside it, third_party/gamebryo-1.2.2/port.patch.
+build needs an engine the installed compiler can build for x64, and the nearest available source
+release is 1.2.2. The repository retains only the ten library source trees this build consumes
+under third_party/gamebryo-1.2.2/source; it does not include the full SDK, samples or unrelated
+platform targets. The source files and project files in those libraries are kept unchanged. The
+project-specific changes live in third_party/gamebryo-1.2.2/port.patch. PS2-specific subdirectories
+are omitted because prepare excludes them when creating the build tree.
 
     python tools/gamebryo/port.py prepare [--force]   copy the libraries the game links to build/gamebryo/src
                                                       and apply the patch

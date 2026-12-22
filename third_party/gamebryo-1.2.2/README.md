@@ -1,22 +1,24 @@
-# Gamebryo source subset
+# Gamebryo 1.2.2 source subset
 
-This directory contains the Gamebryo 1.2.2 source files that this project actually prepares and builds.
+This directory retains the Gamebryo source required by the project's current modern build. The full vendor SDK distribution is not needed.
 
-The retained source tree is intentionally limited to the ten libraries listed in `tools/gamebryo/port.py`:
+The retained source tree contains the ten libraries listed in `tools/gamebryo/port.py`:
 
-- `CoreLibs/NiSystem`
-- `CoreLibs/NiMain`
-- `CoreLibs/NiAnimation`
-- `CoreLibs/NiCollision`
-- `CoreLibs/NiParticle`
-- `CoreLibs/NiOldParticle`
-- `CoreLibs/NiDX9Renderer`
-- `ToolLibs/D3DShaderLibs/NSBShaderLib`
-- `ToolLibs/D3DShaderLibs/NiBinaryShaderLib`
-- `ToolLibs/D3DShaderLibs/NiD3DXEffectShaderLib`
+- `source/CoreLibs/NiSystem`
+- `source/CoreLibs/NiMain`
+- `source/CoreLibs/NiAnimation`
+- `source/CoreLibs/NiCollision`
+- `source/CoreLibs/NiParticle`
+- `source/CoreLibs/NiOldParticle`
+- `source/CoreLibs/NiDX9Renderer`
+- `source/ToolLibs/D3DShaderLibs/NSBShaderLib`
+- `source/ToolLibs/D3DShaderLibs/NiBinaryShaderLib`
+- `source/ToolLibs/D3DShaderLibs/NiD3DXEffectShaderLib`
 
-`tools/gamebryo/port.py prepare` copies exactly these library directories into the build tree. Its project reader obtains source lists, definitions, and include directories from the Visual C++ project files inside the retained libraries. The 96-file `port.patch` also applies only to these directories.
+The source files, headers and Visual C++ project files inside these ten library directories are retained. The PS2-specific subdirectories are omitted because `tools/gamebryo/port.py prepare` excludes directories named `PS2` when preparing its build tree.
 
-The rest of the original SDK distribution (samples, tools, documentation, unrelated renderers/libraries, installers and bundled third-party utilities) is not part of this game's build and is not included here.
+`tools/gamebryo/port.py prepare` copies exactly these ten library directories into the build tree. Its project reader obtains source lists, definitions and include directories from the retained project files. The 96-file `port.patch` and the Linux-specific patch apply only to these libraries.
 
-The original `source/license.txt` is retained. This is a reduced build input, not a complete redistributable Gamebryo SDK.
+The unused SDK binaries, samples, documentation, installers, tools and unrelated libraries/renderers are not included. They are not inputs to the current Arch Linux build.
+
+The original `source/license.txt` is retained. This is a reduced source subset for this project, not a complete redistributable Gamebryo SDK.
