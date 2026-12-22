@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build CP1251 Pirateopedia and credits overlays from the Russian 1C assets."""
+"""Build UTF-8 Pirateopedia and credits overlays from the Russian 1C assets."""
 
 from __future__ import annotations
 
@@ -39,30 +39,22 @@ def read_utf8(path: Path) -> str:
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
-    """Encode game text as CP1251 and normalize glyphs absent from the 1C fonts."""
+    """Encode UTF-8 text and normalize glyphs absent from the 1C bitmap fonts."""
     text = text.replace("Ё", "Е").replace("ё", "е")
     result: list[str] = []
     for character in text:
-        try:
-            character.encode("cp1251")
-        except UnicodeEncodeError as error:
-            name = unicodedata.name(character, "")
-            if name.startswith("LATIN "):
-                decomposed = unicodedata.normalize("NFKD", character)
-                base = next(
-                    (item for item in decomposed if item.isascii() and item.isalpha()),
-                    None,
-                )
-                if base is not None:
-                    result.append(base)
-                    continue
-            codepoint = f"U+{ord(character):04X}"
-            raise ValueError(
-                f"{resource}: character {character!r} ({codepoint}) "
-                "cannot be represented by the game's CP1251 text renderer"
-            ) from error
+        name = unicodedata.name(character, "")
+        if name.startswith("LATIN "):
+            decomposed = unicodedata.normalize("NFKD", character)
+            base = next(
+                (item for item in decomposed if item.isascii() and item.isalpha()),
+                None,
+            )
+            if base is not None and character != base:
+                result.append(base)
+                continue
         result.append(character)
-    return "".join(result).encode("cp1251")
+    return "".join(result).encode("utf-8")
 
 
 def validate_pedia(text: str) -> None:
