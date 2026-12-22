@@ -107,6 +107,38 @@ inline bool Validate(const char* data, size_t length) {
     return true;
 }
 
+// For byte-oriented string searches, ASCII letters/digits and every non-ASCII scalar are word characters.
+// Treating non-ASCII scalars conservatively as word characters prevents an ASCII search term from matching
+// inside a UTF-8 word in another script.
+inline bool IsWordCharacter(uint32_t codePoint) {
+    return codePoint >= 0x80 ||
+           (codePoint >= '0' && codePoint <= '9') ||
+           (codePoint >= 'A' && codePoint <= 'Z') ||
+           (codePoint >= 'a' && codePoint <= 'z');
+}
+
+// Tests the Unicode scalar beginning at a byte offset. Invalid UTF-8 is conservatively treated as word content.
+inline bool IsWordCharacterAt(const char* data, size_t length, size_t offset) {
+    if (data == NULL || offset >= length) return false;
+    uint32_t codePoint = 0;
+    size_t next = offset;
+    if (!DecodeNext(data, length, &next, &codePoint)) return true;
+    return IsWordCharacter(codePoint);
+}
+
+// Tests the Unicode scalar immediately before a byte offset.
+inline bool IsWordCharacterBefore(const char* data, size_t length, size_t offset) {
+    if (data == NULL || offset == 0 || offset > length) return false;
+    size_t start = offset - 1;
+    while (start > 0 &&
+           (static_cast<unsigned char>(data[start]) & 0xC0) == 0x80 &&
+           offset - start < 4) --start;
+    uint32_t codePoint = 0;
+    size_t next = start;
+    if (!DecodeNext(data, offset, &next, &codePoint) || next != offset) return true;
+    return IsWordCharacter(codePoint);
+}
+
 }  // namespace Utf8
 
 #endif  // CORE_UTF8_H

@@ -1,4 +1,5 @@
 #include "core/String.h"
+#include "core/Utf8.h"
 
 #include <ctype.h>
 #include <locale.h>
@@ -484,9 +485,9 @@ int String::FindWord(const char* word, int start) const {
         if (pos < 0) {
             return pos;
         }
-        char after = pos + wordLength < Length() ? m_chars[pos + wordLength] : '\0';
-        char before = pos - 1 >= 0 ? m_chars[pos - 1] : '\0';
-        if (!IsAlnumChar(before) && !IsAlnumChar(after)) {
+        bool afterIsWord = Utf8::IsWordCharacterAt(m_chars, (size_t)Length(), (size_t)(pos + wordLength));
+        bool beforeIsWord = Utf8::IsWordCharacterBefore(m_chars, (size_t)Length(), (size_t)pos);
+        if (!beforeIsWord && !afterIsWord) {
             return pos;
         }
         start = pos + 1;

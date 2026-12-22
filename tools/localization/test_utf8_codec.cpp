@@ -59,6 +59,15 @@ int main() {
     ExpectCodePoint(emDash, sizeof(emDash), 0x2014);
     ExpectCodePoint(supplementary, sizeof(supplementary), 0x1F3F4);
 
+    const char russianPrefix[] = "\xD0\x9F" "yes!";
+    const char russianSuffix[] = "yes" "\xD1\x91";
+    const char asciiWord[] = " yes!";
+    assert(Utf8::IsWordCharacterBefore(russianPrefix, sizeof(russianPrefix) - 1, 2));
+    assert(!Utf8::IsWordCharacterAt(russianPrefix, sizeof(russianPrefix) - 1, 5));
+    assert(Utf8::IsWordCharacterAt(russianSuffix, sizeof(russianSuffix) - 1, 3));
+    assert(!Utf8::IsWordCharacterBefore(asciiWord, sizeof(asciiWord) - 1, 1));
+    assert(!Utf8::IsWordCharacterAt(asciiWord, sizeof(asciiWord) - 1, 5));
+
     const char mixed[] = "ASCII + \xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82";
     assert(Utf8::Validate(mixed, sizeof(mixed) - 1));
     assert(Utf8::Validate("", 0));
