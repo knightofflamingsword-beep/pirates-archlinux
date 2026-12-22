@@ -63,7 +63,7 @@
    {"value": "Key293..Key296", "name": "Left/Up/Right/Down arrows", "note": ""},
    {"value": "Key292/291/289/290", "name": "Home/End/PageUp/PageDown", "note": ""},
    {"value": "Key301/302", "name": "Insert/Delete", "note": ""},
-   {"value": "format", "name": "Action_Source = Token ; comment", "note": "native parser accepts letters, Space, NumN, numeric KeyNN; reads byte strings (cp1252), Unicode INI loses mappings"}
+   {"value": "format", "name": "Action_Source = Token ; comment", "note": "native parser accepts letters, Space, NumN, numeric KeyNN; legacy byte-string parsing was replaced by UTF-8 input handling"}
   ]},
  {"name": "World/mode flags 0x85A164", "kind": "flags", "source": "src/timing-diagnostic.h:179-197; src/owned-render-proof.h:31",
   "values": [{"value": "0x4", "name": "world pause", "note": "game's existing world pause flag"}]},
