@@ -38,10 +38,7 @@ static __forceinline void ReadNameLine(TextFileStream& file, String& line)
         if (wideLine.m_chars != NULL) {
             int length = wcslen(wideLine.m_chars);
             if (length >= 0) {
-                WideString wideCopy(wideLine.m_chars, length);
-                String converted;
-                converted.Format("%S", wideCopy.m_chars);
-                line.Assign(converted.m_chars, converted.Length());
+                line.AssignWide(wideLine.m_chars, 0, length);
             }
         }
     } else {
