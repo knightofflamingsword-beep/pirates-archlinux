@@ -4452,7 +4452,7 @@ Wealth"	"Показать
 601599FA	поселенческий Военный бриг '@SHIPNAME0'	Колонизационный военный бриг '@SHIPNAME0'	cp1251
 601970BB	 The offer will be carried by the Почтовый корабль '@SHIPNAME__FEMALE0'.	" Предложение повезет почтовый баркас ""@SHIPNAME__FEMALE0""."	cp1251
 601CDB3B	"In fact a juicy индейский Боевая каноэ was seen this morning headed in that direction!
-"	"Кстати, неплохое индейское боевое каноэ видели сегодня утром, и направлялся он как раз в ту сторону!
+"	"Кстати, сегодня утром заметили неплохое индейское боевое каноэ, направлявшееся как раз в ту сторону!
 "	cp1251
 6021ADCF	пиратский: Полковник (@__NUM0/1)	Пираты: Полковник (@__NUM0/1)	cp1251
 6025792E	"I trust you will tend to the Бриг '@SHIPNAME__MALE0' which is delivering a peace treaty to @CITYNAME__MALE1.
@@ -4870,7 +4870,7 @@ Wealth"	"Показать
 67A87E9B	 французский Фрегат '@SHIPNAME__MALE0'	 Французский фрегат '@SHIPNAME__MALE0'	cp1251
 67B604E4	Процветающая голландский Гавань	процветающая голландская гавань	cp1251
 67B84E69	"In fact a juicy испанский Боевая каноэ was seen this morning headed in that direction!
-"	"Кстати, неплохое испанское боевое каноэ видели сегодня утром, и направлялся он как раз в ту сторону!
+"	"Кстати, сегодня утром заметили неплохое испанское боевое каноэ, направлявшееся как раз в ту сторону!
 "	cp1251
 67C2B24D	The King has ordered me to dispatch an ultimatum to the английский city of @CITYNAME0 which will surely lead to war with Испания.	Король приказал мне направить ультиматум в английский город @CITYNAME0, что, безусловно, приведет к войне с Испанией.	cp1251
 67CE4138	'We're bound for @CITYNAME0.' (испанский Торговый пост)	'Мы держим курс на @CITYNAME0.' (испанский торговый пост)	cp1251
@@ -9553,7 +9553,7 @@ CF80F6D5	"Which ship shall we attack with our flagship
 '@SHIPNAME0'? (вест-индский торговец, @__NUM0 орудий/@__NUM1 человек)
 "	cp1251
 CF83A655	"In fact a juicy иезуитский Боевая каноэ was seen this morning headed in that direction!
-"	"Кстати, неплохое иезуитское боевое каноэ видели сегодня утром, и направлялся он как раз в ту сторону!
+"	"Кстати, сегодня утром заметили неплохое иезуитское боевое каноэ, направлявшееся как раз в ту сторону!
 "	cp1251
 CF9BDF72	"I am about to send the Brig '@SHIPNAME__FEMALE0' to blockade @CITYNAME__FEMALE1. Perhaps you would like to tag along and pluck a few иезуитский prizes!
 "	"Я собираюсь направить бриг '@SHIPNAME__FEMALE0', чтобы блокировать город @CITYNAME__FEMALE1. Возможно, вы захотите отправиться туда же и захватить сокровища иезуитов!
