@@ -63,6 +63,13 @@ int main() {
     assert(Utf8::Validate(mixed, sizeof(mixed) - 1));
     assert(Utf8::Validate("", 0));
 
+    const char indexed[] = "A\\xD0\\xAF" "B";
+    assert(Utf8::Count(indexed, sizeof(indexed) - 1) == 3);
+    assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 0) == 0);
+    assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 1) == 1);
+    assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 2) == 3);
+    assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 3) == 4);
+
     ExpectEncoding(0x0041, ascii, sizeof(ascii));
     ExpectEncoding(0x042F, russianUpper, sizeof(russianUpper));
     ExpectEncoding(0x2014, emDash, sizeof(emDash));

@@ -1,5 +1,7 @@
 #include "ui/FxInputWidgets.h"
 
+#include "core/Utf8.h"
+
 #include <string.h>
 
 #include <NiStream.h>
@@ -356,7 +358,8 @@ void FxEditBox::InsertChar(char c) {
         return;
     }
     String text(m_text);
-    text.Insert(m_cursor, c);
+    const int byteOffset = static_cast<int>(Utf8::ByteOffset(text.m_chars, text.Length(), m_cursor));
+    text.Insert(byteOffset, c);
     SetText(text.m_chars);
     SetCursor(m_cursor + 1);
 }
@@ -376,13 +379,15 @@ void FxEditBox::Backspace() {
     if (m_pText == NULL) {
         return;
     }
-    int length = (int)strlen(m_text.m_chars);
+    int length = GetTextLength();
     if (m_cursor > 0) {
         if (length < 2) {
             Clear();
         } else {
-            String text(m_text.m_chars);
-            text.Delete(m_cursor - 1, 1);
+            String text(m_text);
+            const int start = static_cast<int>(Utf8::ByteOffset(text.m_chars, text.Length(), m_cursor - 1));
+            const int end = static_cast<int>(Utf8::ByteOffset(text.m_chars, text.Length(), m_cursor));
+            text.Delete(start, end - start);
             SetText(text.m_chars);
             SetCursor(m_cursor - 1);
         }
@@ -399,7 +404,9 @@ void FxEditBox::DeleteChar() {
             Clear();
         } else {
             String text(m_text);
-            text.Delete(m_cursor, 1);
+            const int start = static_cast<int>(Utf8::ByteOffset(text.m_chars, text.Length(), m_cursor));
+            const int end = static_cast<int>(Utf8::ByteOffset(text.m_chars, text.Length(), m_cursor + 1));
+            text.Delete(start, end - start);
             SetText(text.m_chars);
             SetCursor(m_cursor);
         }
@@ -414,7 +421,7 @@ void FxEditBox::SetText(const char* text) {
     } else {
         m_text = String(text);
         if (m_passwordChar != '\0') {
-            for (int count = m_text.Length(); count > 0; count--) {
+            for (int count = Utf8::Count(m_text.m_chars, m_text.Length()); count > 0; count--) {
                 shown.Append(password, 1);
             }
         } else {

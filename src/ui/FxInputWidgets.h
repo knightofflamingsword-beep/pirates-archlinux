@@ -9,6 +9,7 @@
 #include <NiTPointerList.h>
 
 #include "core/String.h"
+#include "core/Utf8.h"
 #include "game/GameTypes.h"
 #include "ui/FFont.h"
 #include "ui/FxCheckBox.h"
@@ -144,7 +145,7 @@ public:
 
     // The length of the text shown.
     int GetTextLength() const {
-        return m_pText != NULL ? (int)strlen(m_pText->m_text.m_chars) : 0;
+        return m_pText != NULL ? Utf8::Count(m_text.m_chars, m_text.Length()) : 0;
     }
 
     int m_cursor;             // the cursor's position in the text (characters before it)
