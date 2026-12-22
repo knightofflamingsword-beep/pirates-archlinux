@@ -37,7 +37,7 @@ for top in SOURCES:
             if not name.lower().endswith(('.h', '.inl', '.cpp')):
                 continue
             path = os.path.join(dirpath, name)
-            with open(path, encoding='latin1') as source:
+            with open(path, encoding='utf-8') as source:
                 contents = source.read()
             for include in re.findall(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"]+)[>"]', contents, re.M):
                 if '/' in include or '\\' in include:
