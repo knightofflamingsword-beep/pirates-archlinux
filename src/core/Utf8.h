@@ -92,6 +92,16 @@ inline bool Encode(uint32_t codePoint, char output[4], size_t* length) {
     return true;
 }
 
+// Hashes UTF-8 as unsigned bytes. The fixed-width arithmetic makes the result independent
+// of whether the compiler treats plain char as signed or unsigned.
+inline uint32_t Hash(const char* data, size_t length) {
+    uint32_t hash = 0;
+    for (size_t i = 0; i < length; ++i) {
+        hash = hash * 33U + static_cast<unsigned char>(data[i]);
+    }
+    return hash;
+}
+
 // Returns true only when every byte belongs to a well-formed UTF-8 sequence.
 inline bool Validate(const char* data, size_t length) {
     if (data == NULL && length != 0) {

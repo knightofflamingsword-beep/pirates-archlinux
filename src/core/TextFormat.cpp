@@ -8,6 +8,7 @@
 #include "core/IniFile.h"
 #include "core/String.h"
 #include "core/StringTable.h"
+#include "core/Utf8.h"
 #include "game/GameGlobals.h"
 
 enum {
@@ -554,10 +555,7 @@ void TextFormatter::Translate(String** in, String** out) {
         SwapTexts(in, out);
         return;
     }
-    unsigned int hash = 0;
-    for (const char* c = (*out)->m_chars; c != NULL && *c != '\0'; c++) {
-        hash = hash * 33 + *c;
-    }
+    const unsigned int hash = Utf8::Hash((*out)->m_chars, strlen((*out)->m_chars));
     if (!g_pStringTable->Lookup(hash, *in)) {
         **in = **out;
     }
@@ -740,10 +738,7 @@ void PiratesTextFormatter::OnTextFormatted(String* text) {
                 first++;
             }
             if (first < PIRATE_SPEECH_MAX_INDENT) {
-                unsigned int hash = 0;
-                for (const char* p = text->m_chars; p != NULL && *p != '\0'; p++) {
-                    hash = hash * 33 + *p;
-                }
+                const unsigned int hash = Utf8::Hash(text->m_chars, strlen(text->m_chars));
                 // Three texts in seven.
                 if (hash % 7 <= 2) {
                     switch (hash & 3) {
