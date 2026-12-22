@@ -63,7 +63,7 @@ int main() {
     assert(Utf8::Validate(mixed, sizeof(mixed) - 1));
     assert(Utf8::Validate("", 0));
 
-    const char indexed[] = "A\\xD0\\xAF" "B";
+    const char indexed[] = "A\xD0\xAF" "B";
     assert(Utf8::Count(indexed, sizeof(indexed) - 1) == 3);
     assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 0) == 0);
     assert(Utf8::ByteOffset(indexed, sizeof(indexed) - 1, 1) == 1);
