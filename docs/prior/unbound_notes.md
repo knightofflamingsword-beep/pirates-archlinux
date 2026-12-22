@@ -99,7 +99,7 @@ Mouse:
 ## Other facts
 
 - Texture filtering: native sailing draws use MIN/MAG/MIP = 2,2,2 (linear) and MAXANISOTROPY 1 (`docs/texture-filtering.md:5`). Map mask draws use U address mode 3 (CLAMP) and UV corners (0,1)..(1,0) (`docs/map-decoration-trial.md:14`).
-- KeyMap.ini: sections Sail/Battle/Dance/Duel/Fight/Sneak, `Action_Source = Token`; native parser accepts letters, Space, NumN, KeyNN; keydown events add 256 to the VK, held-action identifiers use raw VK; Tab/Shift shipped as names it ignores; the file must be ANSI (cp1252) (`launcher/Controls.cs:18-77,87-89`).
+- KeyMap.ini: sections Sail/Battle/Dance/Duel/Fight/Sneak, `Action_Source = Token`; native parser accepts letters, Space, NumN, KeyNN; keydown events add 256 to the VK, held-action identifiers use raw VK; Tab/Shift shipped as names it ignores; the legacy parser expected single-byte text; migrated inputs are UTF-8 (`launcher/Controls.cs:18-77,87-89`).
 - FPK reader: u32 version 2, u32 count, entries {u32 length, name padded to 4 with each byte +1, u32 meta[4] with meta[2]=size, meta[3]=offset} (`src/map-expansion.h:39-50`); consistent with pvp's format guess.
 
 ## Contradictions / caveats
