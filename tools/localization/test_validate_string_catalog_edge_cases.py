@@ -7,10 +7,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_string_catalog import source_hash_bytes, validate_catalogue
+from validate_string_catalog import utf8_hash_bytes, validate_catalogue
 
 
-HEADER = ("hash", "source", "translation", "hash_offset")
+HEADER = ("hash", "hash_algorithm", "source", "translation", "hash_offset")
 
 
 def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False) -> None:
@@ -19,6 +19,7 @@ def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False
     for original in rows:
         entry = dict(original)
         encoded = bytes.fromhex(entry.pop("_hash_bytes", ""))
+        entry["hash_algorithm"] = "utf8-unsigned" if entry["source"] else "legacy-signed"
         entry["hash_offset"] = str(len(byte_data)) if entry["source"] else ""
         byte_data.extend(encoded)
         stored_rows.append(entry)
@@ -31,9 +32,10 @@ def write_catalogue(path: Path, rows: list[dict[str, str]], *, bom: bool = False
 
 def row(source: str = "", translation: str = "Перевод", hash_bytes: str = "") -> dict[str, str]:
     if source and not hash_bytes:
-        hash_bytes = source.encode("ascii").hex().upper()
+        hash_bytes = source.encode("utf-8").hex().upper()
     return {
-        "hash": f"{source_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
+        "hash": f"{utf8_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
+        "hash_algorithm": "utf8-unsigned" if source else "legacy-signed",
         "source": source,
         "translation": translation,
         "hash_offset": "",
@@ -45,7 +47,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
     def test_accepts_utf8_bom_and_stored_source_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
             catalogue = Path(temporary) / "strings.tsv"
-            write_catalogue(catalogue, [row("Café", "Кафе", "436166E9")], bom=True)
+            write_catalogue(catalogue, [row("Café", "Кафе", "436166C3A9")], bom=True)
 
             self.assertEqual(validate_catalogue(catalogue), 1)
 
@@ -92,7 +94,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             catalogue = Path(temporary) / "strings.tsv"
             catalogue.write_text("hash\tsource\n00000001\tHello\n", encoding="utf-8")
 
-            with self.assertRaisesRegex(ValueError, "must contain hash, source, translation and hash_offset"):
+            with self.assertRaisesRegex(ValueError, "must contain hash, hash_algorithm, source, translation and hash_offset"):
                 validate_catalogue(catalogue)
 
     def test_ignores_fully_empty_rows(self):

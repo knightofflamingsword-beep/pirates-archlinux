@@ -6,7 +6,7 @@ from pathlib import Path
 from validate_string_catalog import (
     parse_hash,
     read_bitmap_font_glyphs,
-    source_hash_bytes,
+    utf8_hash_bytes,
     validate_catalogue,
     validate_font_coverage,
     validate_runtime_text_ini,
@@ -14,7 +14,7 @@ from validate_string_catalog import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOGUE_HEADER = ("hash", "source", "translation", "hash_offset")
+CATALOGUE_HEADER = ("hash", "hash_algorithm", "source", "translation", "hash_offset")
 MAIN_MENU_SOURCE = (
     "\n Play Sid Meier's Pirates!\n"
     " Load A Game\n"
@@ -41,6 +41,7 @@ def write_catalogue(path: Path, rows: list[dict[str, str]]) -> None:
     for original in rows:
         row = dict(original)
         encoded = bytes.fromhex(row.pop("_hash_bytes", ""))
+        row["hash_algorithm"] = "utf8-unsigned" if row["source"] else "legacy-signed"
         row["hash_offset"] = str(len(byte_data)) if row["source"] else ""
         byte_data.extend(encoded)
         stored_rows.append(row)
@@ -63,10 +64,11 @@ def make_row(
     hash_bytes: str | None = None,
 ) -> dict[str, str]:
     if source and hash_bytes is None:
-        hash_bytes = source.encode("ascii").hex().upper()
+        hash_bytes = source.encode("utf-8").hex().upper()
     hash_bytes = hash_bytes or ""
     return {
-        "hash": f"{source_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
+        "hash": f"{utf8_hash_bytes(bytes.fromhex(hash_bytes)):08X}" if source else "00000001",
+        "hash_algorithm": "utf8-unsigned" if source else "legacy-signed",
         "source": source,
         "translation": translation,
         "hash_offset": "",
@@ -75,9 +77,9 @@ def make_row(
 
 
 class StringCatalogueValidatorTests(unittest.TestCase):
-    def test_hash_matches_stored_original_bytes_without_code_pages(self):
-        self.assertEqual(source_hash_bytes(bytes.fromhex("436166E9")), 0x00266713)
-        self.assertEqual(source_hash_bytes(bytes.fromhex("CFF0E8E2E5F2")), 0x8C8404E0)
+    def test_hash_matches_unsigned_utf8_runtime_vector(self):
+        self.assertEqual(utf8_hash_bytes("Привет".encode("utf-8")), 0x60BD48E2)
+        self.assertEqual(utf8_hash_bytes(b"ASCII"), 0x04C6E2E9)
 
     def test_parse_hash_accepts_plain_and_prefixed_hex_values(self):
         self.assertEqual(parse_hash("9E7D3959", 1), 0x9E7D3959)
@@ -229,7 +231,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
         hash_data = catalogue.with_name("strings.hashes.bin").read_bytes()
         offset = int(matches[0]["hash_offset"])
         self.assertEqual(
-            source_hash_bytes(hash_data[offset:offset + len(matches[0]["source"])]),
+            utf8_hash_bytes(hash_data[offset:offset + len(matches[0]["source"].encode("utf-8"))]),
             0x9E7D3959,
         )
 

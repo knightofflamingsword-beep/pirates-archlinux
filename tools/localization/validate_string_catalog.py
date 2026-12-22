@@ -14,11 +14,11 @@ from pathlib import Path
 PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\d*", re.IGNORECASE)
 
 
-def source_hash_bytes(data: bytes) -> int:
-    """Hash stored original source bytes without decoding or encoding text."""
+def utf8_hash_bytes(data: bytes) -> int:
+    """Hash UTF-8 bytes as unsigned octets, matching Utf8::Hash in the runtime."""
     value = 0
     for byte in data:
-        value = (value * 33 + (byte if byte < 0x80 else byte - 0x100)) & 0xFFFFFFFF
+        value = (value * 33 + byte) & 0xFFFFFFFF
     return value
 
 
@@ -49,43 +49,64 @@ def validate_catalogue(path: Path) -> int:
     if path.name == "strings.tsv" and dynamic.is_file():
         paths.append(dynamic)
 
-    seen: set[int] = set()
+    seen: set[tuple[str, int]] = set()
     count = 0
     for catalogue in paths:
         with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\t")
-            required = {"hash", "source", "translation", "hash_offset"}
+            reader = csv.DictReader(stream, delimiter="\\t")
+            required = {"hash", "hash_algorithm", "source", "translation", "hash_offset"}
             if reader.fieldnames is None or not required.issubset(reader.fieldnames):
-                raise ValueError(f"{catalogue}: catalogue header must contain hash, source, translation and hash_offset columns")
+                raise ValueError(
+                    f"{catalogue}: catalogue header must contain hash, hash_algorithm, source, translation and hash_offset columns"
+                )
             hash_data_path = catalogue.with_name(f"{catalogue.stem}.hashes.bin")
             hash_data = hash_data_path.read_bytes()
             expected_offset = 0
             for row in reader:
                 source = row.get("source") or ""
                 translation = row.get("translation") or ""
-                if not source and not translation and not (row.get("hash") or ""):
+                hash_text = row.get("hash") or ""
+                if not source and not translation and not hash_text:
                     continue
                 line = reader.line_num
-                key_hash = parse_hash(row.get("hash") or "", line)
-                if key_hash in seen:
-                    raise ValueError(f"{catalogue}:{line}: duplicate hash 0x{key_hash:08X}")
-                seen.add(key_hash)
+                key_hash = parse_hash(hash_text, line)
+                algorithm = (row.get("hash_algorithm") or "").strip()
+                if algorithm not in {"utf8-unsigned", "legacy-signed"}:
+                    raise ValueError(f"{catalogue}:{line}: unsupported hash_algorithm {algorithm!r}")
+                identity = (algorithm, key_hash)
+                if identity in seen:
+                    raise ValueError(f"{catalogue}:{line}: duplicate {algorithm} hash 0x{key_hash:08X}")
+                seen.add(identity)
+
                 offset_text = (row.get("hash_offset") or "").strip()
                 if source:
+                    if algorithm != "utf8-unsigned":
+                        raise ValueError(f"{catalogue}:{line}: source text must use utf8-unsigned")
                     if not offset_text.isdecimal():
                         raise ValueError(f"{catalogue}:{line}: source text has no valid hash_offset")
                     offset = int(offset_text)
                     if offset != expected_offset:
                         raise ValueError(f"{catalogue}:{line}: hash_offset is not contiguous")
-                    length = len(source)
-                    if offset + length > len(hash_data):
+                    source_bytes = source.encode("utf-8")
+                    end_offset = offset + len(source_bytes)
+                    if end_offset > len(hash_data):
                         raise ValueError(f"{catalogue}:{line}: source hash bytes are truncated")
-                    expected = source_hash_bytes(hash_data[offset:offset + length])
+                    if hash_data[offset:end_offset] != source_bytes:
+                        raise ValueError(f"{catalogue}:{line}: sidecar bytes do not match UTF-8 source text")
+                    expected = utf8_hash_bytes(source_bytes)
                     if expected != key_hash:
-                        raise ValueError(f"{catalogue}:{line}: stored source bytes hash to 0x{expected:08X}, not 0x{key_hash:08X}")
-                    expected_offset += length
-                elif offset_text:
-                    raise ValueError(f"{catalogue}:{line}: hash_offset cannot be present without source text")
+                        raise ValueError(
+                            f"{catalogue}:{line}: UTF-8 source hashes to 0x{expected:08X}, "
+                            f"not 0x{key_hash:08X}"
+                        )
+                    expected_offset = end_offset
+                else:
+                    if algorithm != "legacy-signed":
+                        raise ValueError(
+                            f"{catalogue}:{line}: source-less rows must be explicitly marked legacy-signed"
+                        )
+                    if offset_text:
+                        raise ValueError(f"{catalogue}:{line}: hash_offset cannot be present without source text")
 
                 if source:
                     source_placeholders = placeholders(source)
@@ -104,12 +125,13 @@ def validate_catalogue(path: Path) -> int:
 
                 for character, replacement in (("—", "-"), ("–", "-"), ("Ё", "Е"), ("ё", "е")):
                     if character in translation:
-                        raise ValueError(f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead")
+                        raise ValueError(
+                            f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead"
+                        )
                 count += 1
             if expected_offset != len(hash_data):
                 raise ValueError(f"{catalogue}: unreferenced bytes remain in {hash_data_path.name}")
     return count
-
 
 
 def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
