@@ -321,7 +321,7 @@ String Pedia::GetPreviousTopic(int page) {
         return result;
     atPageLetter:
         PediaUtf8::MakeUpper(&pageLetter);
-        pageLetter = PediaUtf8::At(m_letters, (PediaUtf8::Find(m_letters, pageLetter) + 1) % m_letterCount);
+        pageLetter = PediaUtf8::At(m_letters, PediaUtf8::NextPageLetterIndex(PediaUtf8::Find(m_letters, pageLetter), m_letterCount));
         result = pageLetter;
     }
     return result;
