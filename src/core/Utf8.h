@@ -46,7 +46,6 @@ inline bool DecodeNext(const char* data, size_t length, size_t* offset, uint32_t
             return false;
         }
         if (i == 1) {
-            // Exclude overlong three/four-byte sequences and UTF-16 surrogates.
             if (first == 0xE0 && next < 0xA0) return false;
             if (first == 0xED && next > 0x9F) return false;
             if (first == 0xF0 && next < 0x90) return false;
@@ -61,7 +60,7 @@ inline bool DecodeNext(const char* data, size_t length, size_t* offset, uint32_t
 }
 
 // Encodes one Unicode scalar value into UTF-8. output must provide four bytes.
-// On failure, *length is left unchanged.
+// On failure, *length and output are left unchanged.
 inline bool Encode(uint32_t codePoint, char output[4], size_t* length) {
     if (output == NULL || length == NULL || codePoint > 0x10FFFF ||
         (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
