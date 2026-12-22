@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-time importer for moving legacy STBL translations into the editable UTF-8 catalogue; hashes and UTF-8 translations are preserved."""
+"""One-time importer for legacy STBL data; it writes Unicode translations to the editable UTF-8 catalogue."""
 
 from __future__ import annotations
 
@@ -85,7 +85,6 @@ def read_catalogue(path: Path) -> list[dict[str, str]]:
                 raise ValueError(
                     f"duplicate catalogue hash 0x{key_hash:08X}: {seen[key_hash]!r} and {source!r}"
                 )
-            translation.encode("cp1251")
             seen[key_hash] = source
             rows.append({
                 "hash": f"{key_hash:08X}",
