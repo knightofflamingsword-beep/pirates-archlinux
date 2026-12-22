@@ -70,7 +70,7 @@ enum eStringTableError {
     STE_DUPLICATE_HASH = 16,
 };
 
-// A localization lookup table. Russian translations use a UTF-8 catalogue; other languages can use the original STBL format.
+// A localization lookup table. UTF-8 catalogues are kept in UTF-8; original packed STBL tables retain their native format.
 class StringTable {
 public:
     StringTable();

@@ -89,11 +89,6 @@ def validate_catalogue(path: Path) -> int:
                 for character, replacement in (("—", "-"), ("–", "-"), ("Ё", "Е"), ("ё", "е")):
                     if character in translation:
                         raise ValueError(f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead")
-                try:
-                    translation.encode("cp1251")
-                except UnicodeEncodeError as error:
-                    character = translation[error.start:error.end]
-                    raise ValueError(f"{catalogue}:{line}: {character!r} is not supported by CP1251") from error
                 count += 1
     return count
 
@@ -115,10 +110,7 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
                 expected[key] = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
 
     raw = runtime_path.read_bytes()
-    try:
-        text = raw.decode("utf-8-sig")
-    except UnicodeDecodeError:
-        text = raw.decode("cp1251")
+    text = raw.decode("utf-8-sig")
 
     group = ""
     indices: dict[str, int] = {}
@@ -151,7 +143,7 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
 
 
 def read_bitmap_font_glyphs(path: Path) -> set[int]:
-    """Read the CP1251 byte codes supported by a 1C bitmap font."""
+    """Read the Unicode code points supported by a 1C bitmap font."""
     data = path.read_bytes()
     if len(data) < 4:
         raise ValueError(f"{path}: bitmap font is shorter than its glyph-count header")
@@ -191,17 +183,11 @@ def validate_font_coverage(catalogue_paths: list[Path], font_paths: list[Path]) 
                     # Legacy catalogue rows use a final pipe as a runtime marker, not a glyph.
                     if character == "|" and index == len(translation) - 1:
                         continue
-                    try:
-                        encoded = character.encode("cp1251")
-                    except UnicodeEncodeError as error:
-                        raise ValueError(
-                            f"{catalogue}:{reader.line_num}: {character!r} is not supported by CP1251"
-                        ) from error
-                    if len(encoded) != 1 or encoded[0] not in supported:
-                        code = encoded[0] if encoded else ord(character)
+                    code = ord(character)
+                    if code not in supported:
                         raise ValueError(
                             f"{catalogue}:{reader.line_num}: {character!r} "
-                            f"(CP1251 0x{code:02X}) is missing from one or more Russian bitmap fonts"
+                            f"(Unicode U+{code:04X}) is missing from one or more Russian bitmap fonts"
                         )
                 count += 1
     return count

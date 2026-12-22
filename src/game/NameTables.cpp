@@ -29,7 +29,7 @@ static __forceinline void MakeNameFilePath(String& path, const char* baseName)
     path = baseName + suffix + ".txt";
 }
 
-// One line, without leading and trailing white space; a UTF-16 file's lines are converted to the code page.
+// One line, without leading and trailing white space; a UTF-16 file's lines are converted to UTF-8.
 static __forceinline void ReadNameLine(TextFileStream& file, String& line)
 {
     if (file.m_bWide == 1) {

@@ -53,7 +53,7 @@ int TextFileStream::Close() {
     return AssetStream::Close();
 }
 
-// In characters: of the text held when reading, of what has been written otherwise.
+// In stored units: UTF-8 bytes or UTF-16 code units when reading, bytes as written otherwise.
 DWORD TextFileStream::GetLength() {
     if (GetMode() == FM_Read) {
         if (m_bWide == 0) {
@@ -93,12 +93,8 @@ void TextFileStream::DetectEncoding() {
     ReadRawText(this, bom, sizeof(bom));
     if (bom[0] == 0xEF) {
         if (bom[1] == 0xBB && bom[2] == 0xBF) {
-#ifdef PIRATES_BUGFIX
-            // A UTF-8 mark: the text is 8-bit, not UTF-16.
+            // UTF-8 is the standard narrow-text encoding; only UTF-16 BOMs select wide text.
             m_bWide = 0;
-#else
-            m_bWide = 1;
-#endif
             SeekRawText(this, 3);
             return;
         }

@@ -46,7 +46,7 @@ python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 The runtime converts UTF-8 translations to the game's CP1251 byte representation when loading the catalogue.
 When a source phrase is present, validation also checks that its translation preserves every runtime placeholder,
 including the token name, gender/number suffix and occurrence count.
-The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects unsupported characters and the runtime normalizes them as a safeguard.
+The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects catalogue characters that are missing from the shared font glyph set.
 That conversion is required by the existing one-byte text and bitmap-font renderer; it does not create another file.
 
 ## City, village, ship and pirate names
@@ -63,8 +63,8 @@ python tools/localization/build_name_lists.py \
 The builder compares the line and section layout against the GOG originals in `fpk/unpacked/lang0/`, including
 section labels and entry counts. It validates that the localized lists have valid M/F/N gender markers without
 forcing Russian names to keep the grammatical gender of their English originals. It removes the 1C-only
-`^U[...]` markup (which the game does not parse in name records), converts the UTF-8 files to CP1251, removes
-the UTF-8 BOM and normalizes Ё/ё to Е/е for the supplied bitmap fonts. It writes these files at the root of
+`^U[...]` markup (which the game does not parse in name records), writes UTF-8 files without a BOM and normalizes
+Ё/ё to Е/е for the supplied bitmap fonts. It writes these files at the root of
 `localization/ru/`, matching the paths requested by the game:
 
 - `CityNames_ENU.txt`
@@ -83,8 +83,7 @@ python tools/localization/build_long_text.py --one-c-source /path/to/pirates-arc
 
 The builder checks the Pirateopedia's article markers and inline links, as well as the credits formatting
 directives consumed by the game. It also localizes the remaining English credit-role labels (CEO, IT manager,
-PR and the Civ IV team) while preserving company and personal names. It removes the UTF-8 BOM, converts the text
-to CP1251 and normalizes Ё/ё to Е/е for the supplied bitmap fonts. Unsupported accented Latin letters in credits
+PR and the Civ IV team) while preserving company and personal names. It removes the UTF-8 BOM, writes UTF-8 text and normalizes Ё/ё to Е/е for the supplied bitmap fonts. Unsupported accented Latin letters in credits
 are reduced to their base Latin letter so names remain readable in the game's narrow-text renderer. The Russian
 Pirateopedia also includes the 1C artillery article, which is an additional entry compared with the extracted GOG text.
 

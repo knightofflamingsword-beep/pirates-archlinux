@@ -43,13 +43,7 @@ def read_tsv(path: Path, expected_columns: list[str]) -> list[dict[str, str]]:
 
 
 def read_text_resource(path: Path) -> str:
-    data = path.read_bytes()
-    for encoding in ("utf-8-sig", "cp1251"):
-        try:
-            return data.decode(encoding)
-        except UnicodeDecodeError:
-            pass
-    raise AssertionError(f"{path.relative_to(ROOT)} is neither UTF-8 nor CP1251 text")
+    return path.read_text(encoding="utf-8-sig")
 
 
 def parse_text_ini(text: str) -> dict[str, dict[str, object]]:

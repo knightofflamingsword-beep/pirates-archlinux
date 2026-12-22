@@ -7,7 +7,7 @@
 #include <string.h>
 #include <wchar.h>
 
-// What every string block starts with; the characters follow it.
+// What every string block starts with; the stored code units follow it.
 struct string {
     int capacity;
     int length;
@@ -21,10 +21,9 @@ struct EmptyStringBlock {
 };
 extern EmptyStringBlock g_emptyStringBlock;
 
-// The game's string: a pointer to the characters, preceded in the same block by a `string` header {capacity,
-// length}. The block holds capacity + 1 characters; the characters are always terminated. Every string without a
-// block of its own points at g_emptyStringBlock's characters: it is never freed, and narrow and wide strings share
-// it.
+// The game's string: a pointer to stored code units, preceded by a {capacity, length} header. String (char) stores
+// UTF-8 bytes, so its lengths and indexes are byte offsets, not Unicode character counts. WideString stores UTF-16
+// code units. Every string without its own block points at the shared, never-freed empty block.
 template <class T>
 class BasicString {
 public:
@@ -244,6 +243,7 @@ public:
         return -1;
     }
 
+    // Narrow strings are UTF-8: this is their byte length, not their Unicode scalar count.
     static int TextLength(const char* text) { return (int)strlen(text); }
     static int TextLength(const wchar_t* text) { return (int)wcslen(text); }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that checked-in Russian runtime text uses CP1251 and shipped font glyphs."""
+"""Check that checked-in Russian runtime text uses UTF-8 and shipped Unicode glyphs."""
 
 from pathlib import Path
 import unittest
@@ -29,18 +29,15 @@ RUSSIAN_FONTS = (
 
 
 class RuntimeTextEncodingTests(unittest.TestCase):
-    def test_runtime_text_files_are_cp1251_not_utf8(self):
+    def test_runtime_text_files_are_utf8(self):
         for relative_path in RUNTIME_TEXT_FILES:
             with self.subTest(path=relative_path):
                 data = (ROOT / relative_path).read_bytes()
                 self.assertFalse(data.startswith(bytes.fromhex("efbbbf")),
-                                 "runtime files must not have a UTF-8 BOM")
-                with self.assertRaises(UnicodeDecodeError,
-                                       msg=f"{relative_path} appears to be UTF-8"):
-                    data.decode("utf-8")
-                decoded = data.decode("cp1251")
+                                 "runtime files should not need a UTF-8 BOM")
+                decoded = data.decode("utf-8")
                 self.assertRegex(decoded, r"[А-Яа-я]",
-                                 "expected Russian text in the CP1251 resource")
+                                 "expected Russian text in the UTF-8 resource")
 
     def test_runtime_text_files_use_glyphs_shared_by_all_russian_fonts(self):
         glyph_tables = [
@@ -50,16 +47,16 @@ class RuntimeTextEncodingTests(unittest.TestCase):
         supported = set.intersection(*glyph_tables)
         ignored = set(b" \t\r\n")
         for relative_path in RUNTIME_TEXT_FILES:
-            data = (ROOT / relative_path).read_bytes()
+            text = (ROOT / relative_path).read_text(encoding="utf-8")
             # Vertical bars in Credits_ENU.txt delimit formatting directives; they are not drawn glyphs.
             if relative_path.endswith("Credits_ENU.txt"):
                 ignored.add(ord("|"))
-            missing = sorted(set(data) - supported - ignored)
+            missing = sorted({ord(character) for character in text} - supported - ignored)
             with self.subTest(path=relative_path):
                 self.assertFalse(
                     missing,
-                    f"{relative_path} contains bytes without shared Russian font glyphs: "
-                    + ", ".join(f"0x{value:02X}" for value in missing),
+                    f"{relative_path} contains Unicode characters without shared Russian font glyphs: "
+                    + ", ".join(f"U+{value:04X}" for value in missing),
                 )
 
 
