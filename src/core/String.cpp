@@ -762,10 +762,12 @@ void String::AssignWide(const wchar_t* src, int start, int count) {
     char* output = encoded.GetBuffer(count * 4);
     int outputLength = 0;
     for (int i = 0; i < count; ++i) {
-        uint32_t codePoint = static_cast<uint32_t>(src[start + i]);
+        uint32_t codePoint = sizeof(wchar_t) == 2
+            ? static_cast<uint16_t>(src[start + i])
+            : static_cast<uint32_t>(src[start + i]);
         if (sizeof(wchar_t) == 2 && codePoint >= 0xD800 && codePoint <= 0xDBFF
             && i + 1 < count) {
-            const uint32_t low = static_cast<uint32_t>(src[start + i + 1]);
+            const uint32_t low = static_cast<uint16_t>(src[start + i + 1]);
             if (low >= 0xDC00 && low <= 0xDFFF) {
                 codePoint = 0x10000 + ((codePoint - 0xD800) << 10) + (low - 0xDC00);
                 ++i;
