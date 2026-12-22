@@ -5,8 +5,13 @@ from __future__ import annotations
 
 import argparse
 import csv
+import re
 import sys
+from collections import Counter
 from pathlib import Path
+
+
+PLACEHOLDER_RE = re.compile(r"@[A-Z_][A-Z0-9_]*\\d*", re.IGNORECASE)
 
 
 def source_hash(source: str, encoding: str = "cp1252") -> int:
@@ -14,6 +19,11 @@ def source_hash(source: str, encoding: str = "cp1252") -> int:
     for byte in source.encode(encoding):
         value = (value * 33 + (byte if byte < 0x80 else byte - 0x100)) & 0xFFFFFFFF
     return value
+
+
+def placeholders(text: str) -> Counter[str]:
+    """Return runtime placeholders, case-insensitively and including repetitions."""
+    return Counter(match.upper() for match in PLACEHOLDER_RE.findall(text))
 
 
 def parse_hash(value: str, line: int) -> int:
@@ -28,6 +38,13 @@ def parse_hash(value: str, line: int) -> int:
         raise ValueError(f"line {line}: invalid hash {value!r}") from error
 
 
+def _describe_placeholders(values: Counter[str]) -> str:
+    return ", ".join(
+        f"{name} (x{count})" if count > 1 else name
+        for name, count in sorted(values.items())
+    )
+
+
 def validate_catalogue(path: Path) -> int:
     paths = [path]
     dynamic = path.with_name("strings-dynamic.tsv")
@@ -38,7 +55,7 @@ def validate_catalogue(path: Path) -> int:
     count = 0
     for catalogue in paths:
         with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\t")
+            reader = csv.DictReader(stream, delimiter="\\t")
             required = {"hash", "source", "translation"}
             if reader.fieldnames is None or not required.issubset(reader.fieldnames):
                 raise ValueError(f"{catalogue}: catalogue header must contain hash, source and translation columns")
@@ -57,6 +74,21 @@ def validate_catalogue(path: Path) -> int:
                     expected = source_hash(source, encoding)
                     if expected != key_hash:
                         raise ValueError(f"{catalogue}:{line}: source hashes to 0x{expected:08X}, not 0x{key_hash:08X}")
+
+                    source_placeholders = placeholders(source)
+                    translated_placeholders = placeholders(translation)
+                    if source_placeholders != translated_placeholders:
+                        missing = source_placeholders - translated_placeholders
+                        unexpected = translated_placeholders - source_placeholders
+                        details = []
+                        if missing:
+                            details.append(f"missing: {_describe_placeholders(missing)}")
+                        if unexpected:
+                            details.append(f"unexpected: {_describe_placeholders(unexpected)}")
+                        raise ValueError(
+                            f"{catalogue}:{line}: placeholder mismatch ({'; '.join(details)})"
+                        )
+
                 for character, replacement in (("—", "-"), ("–", "-"), ("Ё", "Е"), ("ё", "е")):
                     if character in translation:
                         raise ValueError(f"{catalogue}:{line}: {character!r} is missing from the Russian bitmap font; use {replacement!r} instead")
