@@ -54,12 +54,15 @@ void Pedia::Init() {
     m_lastCursorX = -1;
     m_lastCursorY = -1;
     LoadTitles();
-    g_textFormatter.SetText("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-    m_letters = g_strBuffer;
-    m_currentTopic.AssignChar(m_letters.m_chars[0]);
-    m_letterCount = m_letters.Length();
-    g_textFormatter.SetText("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z");
-    m_spacedLetters = g_strBuffer;
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
+        m_letters = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+        m_spacedLetters = "А Б В Г Д Е Ё Ж З И Й К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Ъ Ы Ь Э Ю Я";
+    } else {
+        m_letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        m_spacedLetters = "A B C D E F G H I J K L M N O P Q R S T U V W X Y Z";
+    }
+    m_currentTopic = PediaUtf8::First(m_letters);
+    m_letterCount = PediaUtf8::Count(m_letters);
 }
 
 void Pedia::Open() {
@@ -74,7 +77,7 @@ void Pedia::Open() {
             m_bOwnsWidgetLibrary = false;
         }
         ClearHistory();
-        m_currentTopic.AssignChar(m_letters.m_chars[0]);
+        m_currentTopic = PediaUtf8::First(m_letters);
         m_bOpen = true;
         m_nextPage = PEDIA_PAGE_INDEX;
         SortTopics();
@@ -127,7 +130,7 @@ void Pedia::LoadTitles() {
                 line.m_chars[0] == PEDIA_TITLE_MARK) {
                 title = line.Mid(1, line.Length() - 1);
                 m_titles.Add(title);
-                _strlwr(title.m_chars);
+                PediaUtf8::MakeLower(&title);
                 m_titlePositions.SetAt(&title, file->Seek(0, FILE_CURRENT));
                 last->m_next = new PediaTopic;
                 last->m_next->m_prev = last;
@@ -147,7 +150,7 @@ String Pedia::ReadArticle(String title) {
     String key;
     String hiddenKey;
     key = title;
-    _strlwr(key.m_chars);
+    PediaUtf8::MakeLower(&key);
     hiddenKey = key + PEDIA_TITLE_MARK;
     int position;
     if (!m_titlePositions.GetAt(&hiddenKey, position)) {
@@ -187,14 +190,14 @@ String Pedia::FindArticleTitle(String title) {
     String found;
     found.Clear();
     for (unsigned int i = 0; i < m_titles.GetSize(); i++) {
-        if (_stricmp(title.m_chars, m_titles.GetAt(i).m_chars) == 0) {
+        if (PediaUtf8::CompareNoCase(title.m_chars, m_titles.GetAt(i).m_chars) == 0) {
             found = m_titles.GetAt(i);
             break;
         }
     }
     title = title + PEDIA_TITLE_MARK;
     for (unsigned int i = 0; i < m_titles.GetSize(); i++) {
-        if (_stricmp(title.m_chars, m_titles.GetAt(i).m_chars) == 0) {
+        if (PediaUtf8::CompareNoCase(title.m_chars, m_titles.GetAt(i).m_chars) == 0) {
             found = m_titles.GetAt(i);
             break;
         }
@@ -206,7 +209,7 @@ String Pedia::FindArticleTitle(String title) {
 String Pedia::FindTitle(String title) {
     int count = m_titles.GetSize();
     for (int i = 0; i < count; i++) {
-        if (_stricmp(m_titles.GetAt(i).m_chars, title.m_chars) == 0) {
+        if (PediaUtf8::CompareNoCase(m_titles.GetAt(i).m_chars, title.m_chars) == 0) {
             return m_titles.GetAt(i);
         }
     }

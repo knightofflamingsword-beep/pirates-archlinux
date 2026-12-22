@@ -280,7 +280,7 @@ void Pedia::ReadPicture(const String& text, int* start, int* end) {
         fileName.TrimStart();
         fileName.TrimEnd();
         if ((g_textFormatter.m_language < LANGUAGE_ENGLISH_US || g_textFormatter.m_language > PEDIA_LAST_ENGLISH_LANGUAGE) &&
-            _stricmp(fileName.m_chars, "pedia_diagram_wind.dds") == 0) {
+            PediaUtf8::CompareNoCase(fileName.m_chars, "pedia_diagram_wind.dds") == 0) {
             fileName = "pedia_diagram_wind" + g_textFormatter.GetLanguageCode() + ".dds";
         }
         m_pictureKind = GetPediaPictureKind(fileName);
@@ -336,11 +336,11 @@ void Pedia::ReadPicture(const String& text, int* start, int* end) {
 }
 
 int GetPediaPictureKind(const String& fileName) {
-    if (_stricmp(fileName.Extension().m_chars, ".nif") == 0 ||
-        _stricmp(fileName.Extension().m_chars, ".kfm") == 0) {
+    if (PediaUtf8::CompareNoCase(fileName.Extension().m_chars, ".nif") == 0 ||
+        PediaUtf8::CompareNoCase(fileName.Extension().m_chars, ".kfm") == 0) {
         return PEDIA_PICTURE_MODEL;
     }
-    bool texture = _stricmp(fileName.Extension().m_chars, ".dds") == 0;
+    bool texture = PediaUtf8::CompareNoCase(fileName.Extension().m_chars, ".dds") == 0;
     return texture ? PEDIA_PICTURE_TEXTURE : PEDIA_PICTURE_OTHER;
 }
 
@@ -407,7 +407,7 @@ void Pedia::RunIndex() {
         if (m_selectedLink.value == -1 && m_linkCount > PEDIA_FIRST_LINK + m_letterCount && IsLastInputGamepad()) {
             int link = PEDIA_FIRST_LINK + m_letterCount;
             for (int i = link; i < m_linkCount; i++) {
-                if (m_padIndexTopic.Length() > 0 && _stricmp(m_links[i].text.m_chars, m_padIndexTopic.m_chars) == 0) {
+                if (m_padIndexTopic.Length() > 0 && PediaUtf8::CompareNoCase(m_links[i].text.m_chars, m_padIndexTopic.m_chars) == 0) {
                     link = i;
                     break;
                 }
@@ -443,7 +443,7 @@ void Pedia::OpenIndex() {
     g_hudTextSize = 67;
     m_lineHeight = GetHudTextHeight(NULL, NULL);
     BuildIndexPage();
-    if (m_currentTopic.Length() == 1) {
+    if (PediaUtf8::Count(m_currentTopic) == 1) {
         PushHistory(m_currentTopic, PEDIA_HISTORY_LETTER);
     } else {
         PushHistory(m_currentTopic, PEDIA_HISTORY_INDEX_TITLE);
@@ -468,12 +468,12 @@ void Pedia::LayOutIndex() {
     String letter;
     g_hudTextSize = 100;
     float x = 320.0f - (float)MeasureTextScaled(g_fonts[MENU_FONT_HEADING], m_spacedLetters.m_chars) * 0.5f;
-    int letterCount = m_letters.Length();
+    int letterCount = m_letterCount;
     g_hudTextSize = 100;
     float letterHeight = GetHudTextHeight(g_fonts[MENU_FONT_HEADING], NULL);
     m_linkCount = PEDIA_FIRST_LINK;
     for (int i = 0; i < letterCount; i++) {
-        letter = m_letters.Mid(i, 1);
+        letter = PediaUtf8::At(m_letters, i);
         g_hudTextSize = 100;
         float right = (float)MeasureTextScaled(g_fonts[MENU_FONT_HEADING], letter.m_chars) + x;
         AddClickRegionSized(m_linkCount, (int)x, 60, (int)(right - x), (int)letterHeight);
@@ -498,7 +498,7 @@ void Pedia::LayOutIndex() {
             String title = topic->m_title;
             g_hudTextSize = 67;
             int width = (int)MeasureTextScaled(NULL, title.m_chars);
-            if (title.Length() == 1) {
+            if (PediaUtf8::Count(title) == 1) {
                 width = 16;
             }
             m_links[m_linkCount].Set(title, GetTopicsPerColumn() * column + row + m_letterCount + PEDIA_FIRST_LINK);
@@ -519,7 +519,7 @@ void Pedia::SortTopics() {
         if (topic->m_title.m_chars[0] != PEDIA_TITLE_MARK && IsListedTitle(topic->m_title)) {
             PediaTopic* node = new PediaTopic;
             node->m_title = topic->m_title;
-            while (at->m_next != NULL && _stricmp(node->m_title.m_chars, at->m_next->m_title.m_chars) > 0) {
+            while (at->m_next != NULL && PediaUtf8::CompareNoCase(node->m_title.m_chars, at->m_next->m_title.m_chars) > 0) {
                 at = at->m_next;
             }
             node->m_next = at->m_next;
@@ -551,14 +551,14 @@ void Pedia::BuildIndexPage() {
         heading->m_prev = last;
         last = last->m_next;
         m_pageTopicCount++;
-        letter.AssignChar(start.m_chars[0]);
+        letter = PediaUtf8::First(start);
         for (int i = 0; i < m_sortedTopicCount; i++) {
             if (topic == NULL) {
                 topic = m_sortedTopics->m_next;
             }
-            if ((start.Length() == 1 && _strnicmp(topic->m_title.m_chars, start.m_chars, 1) == 0) ||
-                (start.Length() > 1 && _strnicmp(topic->m_title.m_chars, letter.m_chars, 1) == 0 &&
-                 _stricmp(topic->m_title.m_chars, start.m_chars) > 0)) {
+            if ((PediaUtf8::Count(start) == 1 && PediaUtf8::CompareNoCase(topic->m_title.m_chars, start.m_chars, 1) == 0) ||
+                (PediaUtf8::Count(start) > 1 && PediaUtf8::CompareNoCase(topic->m_title.m_chars, letter.m_chars, 1) == 0 &&
+                 PediaUtf8::CompareNoCase(topic->m_title.m_chars, start.m_chars) > 0)) {
                 PediaTopic* node = new PediaTopic;
                 node->m_title = FindTitle(topic->m_title);
                 last->m_next = node;
@@ -569,10 +569,10 @@ void Pedia::BuildIndexPage() {
             topic = topic->m_next;
         }
         if (m_pageTopicCount < capacity) {
-            letter.AssignChar(start.m_chars[0]);
-            int at = m_letters.Find(letter.m_chars);
+            letter = PediaUtf8::First(start);
+            int at = PediaUtf8::Find(m_letters, letter);
             if (at != -1) {
-                start = m_letters.Mid((at + 1) % m_letterCount, 1);
+                start = PediaUtf8::At(m_letters, (at + 1) % m_letterCount);
                 if (start.Length() == 0) {
                     break;
                 }
