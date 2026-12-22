@@ -137,6 +137,8 @@ enum eControlScheme {
 extern int g_controlScheme;
 // Throws the key maps away and loads them again, from the file g_controlScheme now selects.
 void ReloadKeyMaps();
+// The writable user copy of the active keyboard map, creating it from the shipped WASD map when needed.
+bool GetKeyMapEditorPath(char* path, size_t pathSize);
 // The name a keypad hint shows for the key bound to gameKey for inputType (gameKey itself when none is): a character
 // in upper case, "Space", "F1" .. "F12"; empty for a key without one (the number pad's and the arrows).
 void GetBoundKeyLabel(int gameKey, const char* inputType, char* label, size_t labelSize);

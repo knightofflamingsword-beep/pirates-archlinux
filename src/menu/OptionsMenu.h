@@ -94,6 +94,7 @@ enum eOptionRow {
     OPT_SailsAndFlags,
 #ifdef PIRATES_MODERN
     OPT_ControlScheme,        // the key map, the number pad's or WASD (input/Input.h's eControlScheme)
+    OPT_KeyboardControls,     // opens the keyboard bindings editor
     OPT_ControllerLayout,     // opens the controls page (ui/ControlsPage.h); with the pads read (Config.ini's Gamepad)
     OPT_ControllerSettings,   // opens the Controller Settings page (the pads' dead zone, rumble and reading, the
                               // dance's and the duel's timing)

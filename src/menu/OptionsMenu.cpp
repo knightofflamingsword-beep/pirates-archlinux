@@ -529,6 +529,9 @@ void SetOptionLabel(int row)
 #ifdef PIRATES_MODERN
     case OPT_ControlScheme:
         g_textFormatter.SetText(g_controlScheme == CTRL_SCHEME_Wasd ? "Controls: WASD" : "Controls: Numpad");
+        break; 
+    case OPT_KeyboardControls:
+        g_textFormatter.SetText("Keyboard Controls...");
         break;
     case OPT_ControllerLayout:
         g_textFormatter.SetText("Controller Layout");
@@ -1295,6 +1298,155 @@ static const char* GetOptionsPageLegend(int first, int cursor, NiPointer<FxWidge
 
 void RunOptionsPage(bool filesEnabled)
 {
+// Edits the active key map in the user's game directory. Menu and Shell stay untouched: those maps
+// deliberately preserve name entry and menu navigation.
+static void RunKeyboardControlsPage()
+{
+    char path[MAX_PATH];
+    if (!GetKeyMapEditorPath(path, sizeof(path))) {
+        ShowMessageBox(g_hudWidth / 4, g_hudHeight / 4, "pauseMenuBG.dds", 0,
+                       MESSAGE_BOX_NO_TIMEOUT, NULL, NULL, -1, 0, 0);
+        return;
+    }
+    IniFile ini;
+    if (!ini.Load(path)) {
+        return;
+    }
+    int groupIndex = 0;
+    int selected = 0;
+    int scroll = 0;
+    char status[160] = "";
+    bool capturing = false;
+    int groupCount = (int)ini.m_groups.GetSize();
+    for (int i = 0; i < groupCount; i++) {
+        const char* name = ini.m_groups.GetAt(i)->name.m_chars;
+        if (_stricmp(name, "Menu") != 0 && _stricmp(name, "Shell") != 0) {
+            groupIndex = i;
+            break;
+        }
+    }
+    for (;;) {
+        IniGroup* group = ini.m_groups.GetAt(groupIndex);
+        int rowCount = 0;
+        for (unsigned int i = 0; i < group->keys.GetSize(); i++) {
+            IniKey* entry = group->keys.GetAt(i);
+            if (strchr(entry->name.m_chars, '_') != NULL && entry->value.Length() != 0) {
+                rowCount++;
+            }
+        }
+        if (rowCount == 0) {
+            selected = 0;
+        } else if (selected >= rowCount) {
+            selected = rowCount - 1;
+        }
+        if (selected < scroll) scroll = selected;
+        if (selected >= scroll + 11) scroll = selected - 10;
+
+        DrawHudRect(NULL, 0.0f, 0.0f, (float)g_hudWidth, (float)g_hudHeight,
+                    0.0f, 0.0f, 1.0f, 1.0f, NiColorA(0.0f, 0.0f, 0.0f, 0.88f));
+        g_hudTextSize = 100;
+        DrawHudText(g_fonts[MENU_FONT_TITLE], "Keyboard Controls", g_hudWidth / 2, 35, 100,
+                    MENU_GOLD_COLOUR, HUD_ALIGN_CENTRED, -1, 0);
+        char heading[96];
+        snprintf(heading, sizeof(heading), "%s  (%d/%d)", group->name.m_chars, groupIndex + 1, groupCount);
+        DrawHudText(NULL, heading, g_hudWidth / 2, 82, 100, 0xffffffff, HUD_ALIGN_CENTRED, -1, 0);
+
+        int visible = 0;
+        int index = 0;
+        for (unsigned int i = 0; i < group->keys.GetSize(); i++) {
+            IniKey* entry = group->keys.GetAt(i);
+            if (strchr(entry->name.m_chars, '_') == NULL || entry->value.Length() == 0) continue;
+            if (index >= scroll && visible < 11) {
+                char line[256];
+                snprintf(line, sizeof(line), "%s    :    %s",
+                         entry->name.m_chars, entry->value.m_chars);
+                int y = 125 + visible * 25;
+                if (index == selected) {
+                    DrawHudRect(NULL, 75.0f, (float)y - 2, (float)g_hudWidth - 150.0f, 22.0f,
+                                0.0f, 0.0f, 1.0f, 1.0f, NiColorA(0.35f, 0.25f, 0.05f, 0.8f));
+                }
+                DrawHudText(NULL, line, g_hudWidth / 2, y, 100,
+                            index == selected ? MENU_GOLD_COLOUR : 0xffffffff,
+                            HUD_ALIGN_CENTRED, -1, 0);
+                visible++;
+            }
+            index++;
+        }
+        const char* footer = capturing
+            ? "Press a new key    Escape: Cancel"
+            : "Up / Down: Select    Left / Right: Context    Enter: Change    Escape: Back";
+        DrawHudText(NULL, footer, g_hudWidth / 2, g_hudHeight - 55, 75, 0xffffffff,
+                    HUD_ALIGN_CENTRED, -1, 0);
+        if (status[0] != '\\0') {
+            DrawHudText(NULL, status, g_hudWidth / 2, g_hudHeight - 82, 75, 0xffff8080,
+                        HUD_ALIGN_CENTRED, -1, 0);
+        }
+        RenderFrame(false, 0.0f, NULL);
+
+        int key = capturing ? GetRawInput(NULL) : GetInput("Menu");
+        if (key == 0) continue;
+        if (capturing) {
+            if (key == '\\x1b') {
+                capturing = false;
+                status[0] = '\\0';
+                continue;
+            }
+            if (key < 32 || key > 126) continue;
+            char replacement[16];
+            if (key == ' ') {
+                strcpy(replacement, "Space");
+            } else {
+                replacement[0] = (char)key;
+                replacement[1] = '\\0';
+            }
+            bool conflict = false;
+            int current = 0;
+            IniKey* target = NULL;
+            for (unsigned int i = 0; i < group->keys.GetSize(); i++) {
+                IniKey* entry = group->keys.GetAt(i);
+                if (strchr(entry->name.m_chars, '_') == NULL || entry->value.Length() == 0) continue;
+                if (current++ == selected) target = entry;
+                else if (_stricmp(entry->value.m_chars, replacement) == 0) conflict = true;
+            }
+            if (conflict) {
+                snprintf(status, sizeof(status), "%s is already assigned in %s", replacement, group->name.m_chars);
+                capturing = false;
+                continue;
+            }
+            if (target != NULL && ini.SetGroup(group->name.m_chars)
+                && ini.SetString(target->name.m_chars, replacement) && ini.Save(path, false)) {
+                ReloadKeyMaps();
+                snprintf(status, sizeof(status), "Saved: %s", replacement);
+            } else {
+                snprintf(status, sizeof(status), "Could not save this binding");
+            }
+            capturing = false;
+            continue;
+        }
+        if (key == '\\x1b') break;
+        if (key == INPUT_KEY_VIRTUAL + VK_UP && selected > 0) selected--;
+        else if (key == INPUT_KEY_VIRTUAL + VK_DOWN && selected + 1 < rowCount) selected++;
+        else if (key == INPUT_KEY_VIRTUAL + VK_LEFT || key == INPUT_KEY_VIRTUAL + VK_RIGHT) {
+            int direction = key == INPUT_KEY_VIRTUAL + VK_LEFT ? -1 : 1;
+            for (int tries = 0; tries < groupCount; tries++) {
+                groupIndex = (groupIndex + direction + groupCount) % groupCount;
+                const char* name = ini.m_groups.GetAt(groupIndex)->name.m_chars;
+                if (_stricmp(name, "Menu") != 0 && _stricmp(name, "Shell") != 0) break;
+            }
+            selected = 0;
+            scroll = 0;
+            status[0] = '\\0';
+        } else if (key == '\\r' || key == ' ') {
+            capturing = true;
+            status[0] = '\\0';
+        }
+    }
+    FlushInput();
+}
+
+
+void RunOptionsPage(bool filesEnabled)
+{
     int cursor = -1;
     int lastCursorX = -1;
     int lastCursorY = -1;
@@ -1792,6 +1944,10 @@ void RunOptionsPage(bool filesEnabled)
             g_controlScheme = g_controlScheme == CTRL_SCHEME_Wasd ? CTRL_SCHEME_Numpad : CTRL_SCHEME_Wasd;
             ReloadKeyMaps();
             QueuePlaySound2D(S2D_Generic_IFCheckBoxClick, -1, -1, -1, NULL, -1.0f, -1);
+            break; 
+        case INPUT_KEY_REGION + OPT_KeyboardControls:
+            QueuePlaySound2D(S2D_Generic_IFSelect, -1, -1, -1, NULL, -1.0f, -1);
+            RunKeyboardControlsPage();
             break;
         case INPUT_KEY_REGION + OPT_ControllerLayout:
             QueuePlaySound2D(S2D_Generic_IFSelect, -1, -1, -1, NULL, -1.0f, -1);

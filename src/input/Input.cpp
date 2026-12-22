@@ -2058,6 +2058,39 @@ void LoadKeyMaps() {
 
 #ifdef PIRATES_MODERN
 void ReloadKeyMaps() {
+    delete g_boundKeyToGameKey;bool GetKeyMapEditorPath(char* path, size_t pathSize) {
+    if (path == NULL || pathSize == 0) {
+        return false;
+    }
+    String userPath = GetUserGameDirectory();
+    if (g_controlScheme == CTRL_SCHEME_Wasd) {
+        userPath += s_wasdKeyMapFile;
+        if (!DoesPathExist(userPath.m_chars)) {
+            char exePath[MAX_PATH];
+            DWORD length = GetModuleFileNameA(NULL, exePath, MAX_PATH);
+            char* separator = length != 0 && length < MAX_PATH ? strrchr(exePath, '\\\\') : NULL;
+            if (separator == NULL) {
+                return false;
+            }
+            separator[1] = '\\0';
+            String shippedPath(exePath);
+            shippedPath += s_wasdKeyMapFile;
+            if (!DoesPathExist(shippedPath.m_chars)) {
+                return false;
+            }
+            CopyFileOnDisk(shippedPath.m_chars, userPath.m_chars, false);
+        }
+    } else {
+        userPath += "KeyMap.ini";
+    }
+    if (!DoesPathExist(userPath.m_chars)) {
+        return false;
+    }
+    snprintf(path, pathSize, "%s", userPath.m_chars);
+    return true;
+}
+
+void ReloadKeyMaps() {
     delete g_boundKeyToGameKey;
     delete g_gameKeyToBoundKey;
     g_boundKeyToGameKey = NULL;
