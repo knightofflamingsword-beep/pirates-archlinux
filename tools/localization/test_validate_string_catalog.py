@@ -3,19 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_string_catalog import (\n    parse_hash,\n    read_bitmap_font_glyphs,\n    source_hash,\n    validate_catalogue,\n    validate_font_coverage,\n    validate_runtime_text_ini,\n)
-
-
-ROOT = Path(__file__).resolve().parents[2]
-CATALOGUE_HEADER = ("hash", "source", "translation", "source_encoding")
-MAIN_MENU_SOURCE = (
-    "\n Play Sid Meier's Pirates!\n"
-    " Load A Game\n"
-    " Change Your System Options\n"
-    " Visit The Firaxis Website\n"
-    " Visit The Hall Of Champions\n"
-    " View Credits\n"
-    " Quit\n"
+from validate_string_catalog import (
+    parse_hash,
+    read_bitmap_font_glyphs,
+    source_hash,
+    validate_catalogue,
+    validate_font_coverage,
+    validate_runtime_text_ini,
 )
 MAIN_MENU_TRANSLATION = (
     "\n Новая игра\n"
@@ -38,6 +32,12 @@ def write_catalogue(path: Path, rows: list[dict[str, str]]) -> None:
         )
         writer.writeheader()
         writer.writerows(rows)
+
+
+def write_font(path: Path, glyphs: set[int]) -> None:
+    data = len(glyphs).to_bytes(4, "little")
+    data += b"".join(code.to_bytes(2, "little") for code in sorted(glyphs))
+    path.write_bytes(data)
 
 
 def make_row(
@@ -91,6 +91,52 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             runtime.write_bytes("[SHIPTYPE]\nType = __VAR\nValue = Боевая каноэ\n".encode("cp1251"))
             with self.assertRaisesRegex(ValueError, "differs from catalogue"):
                 validate_runtime_text_ini(catalogue, runtime)
+
+    def test_bitmap_font_glyph_table_is_read_from_little_endian_codes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            font = Path(temporary) / "test.fnt"
+            write_font(font, {ord("A"), 0xC0, 0xAB, 0xBB})
+            self.assertEqual(read_bitmap_font_glyphs(font), {ord("A"), 0xC0, 0xAB, 0xBB})
+
+    def test_font_coverage_accepts_supported_translation_and_runtime_normalization(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            catalogue = root / "strings.tsv"
+            font = root / "test.fnt"
+            translation = "Боевое каноэ «Победа»"
+            glyphs = {
+                byte
+                for byte in translation.replace("Ё", "Е").replace("ё", "е").encode("cp1251")
+            }
+            write_catalogue(catalogue, [make_row(translation=translation)])
+            write_font(font, glyphs)
+            self.assertEqual(validate_font_coverage([catalogue], [font]), 1)
+
+    def test_font_coverage_rejects_missing_opening_quote_and_number_sign(self):
+        for unsupported in ("„", "№"):
+            with self.subTest(unsupported=unsupported), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                catalogue = root / "strings.tsv"
+                font = root / "test.fnt"
+                translation = f"{unsupported}Тест"
+                glyphs = set(translation.encode("cp1251")) - {unsupported.encode("cp1251")[0]}
+                write_catalogue(catalogue, [make_row(translation=translation)])
+                write_font(font, glyphs)
+                with self.assertRaisesRegex(ValueError, "missing from one or more Russian bitmap fonts"):
+                    validate_font_coverage([catalogue], [font])
+
+    def test_font_coverage_uses_intersection_of_all_runtime_fonts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            catalogue = root / "strings.tsv"
+            first = root / "first.fnt"
+            second = root / "second.fnt"
+            write_catalogue(catalogue, [make_row(translation="Тест")])
+            glyphs = set("Тест".encode("cp1251"))
+            write_font(first, glyphs)
+            write_font(second, glyphs - {ord("Т")})
+            with self.assertRaisesRegex(ValueError, "missing from one or more Russian bitmap fonts"):
+                validate_font_coverage([catalogue], [first, second])
 
     def test_accepts_matching_placeholders_and_repetitions(self):
         source = (
