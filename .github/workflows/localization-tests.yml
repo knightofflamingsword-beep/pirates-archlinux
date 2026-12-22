@@ -38,6 +38,7 @@ jobs:
           tools/assets/font_hires.py
           tools/oracle/compare.py
           tools/oracle/dump.py
+          tools/oracle/dbg.py
           tools/render_oracle/capture.py
           tools/pirlib/peimg.py
           tools/libmatch/match.py
