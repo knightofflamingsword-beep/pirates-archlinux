@@ -481,8 +481,8 @@ def main():
                     s_ours = co.string_of(symidx, addend)
                     s_exe = img_string(w) if w else None
                     if s_ours != s_exe:
-                        ptr_bad.append(f'+{ro:x}: "{s_ours.decode("latin1") if s_ours is not None else None}" vs '
-                                       f'{("\"" + s_exe.decode("latin1") + "\"") if s_exe is not None else hex(w)}')
+                        ptr_bad.append(f'+{ro:x}: "{s_ours.decode("utf-8", "replace") if s_ours is not None else None}" vs '
+                                       f'{("\"" + s_exe.decode("utf-8", "replace") + "\"") if s_exe is not None else hex(w)}')
                     continue
                 trva = None
                 for c in (ident_of(tname) or [tname]):
