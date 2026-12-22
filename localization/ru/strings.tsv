@@ -2579,7 +2579,7 @@ hash	source	translation	source_encoding
 189118D1		"Тщательный обыск легендарного затерянного города ольмеков обнаружил сокровища ценой более чем 50,000 золотых!
 "	
 18922531	"The bartender motions you over, 'The evil шантажист @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__MALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 дней назад».
 "	cp1251
 18985BE9	" I believe she's голландский Торговый галеон', the barmaid whispers.
 "	" Под голландским флагом идет судно типа Торговый галеон, - шепчет служанка.
@@ -4413,7 +4413,7 @@ Acquired"	"Романтические
  'Хммм, я отмечу это в моем журнале.'
 "	
 2A40A5D8	"The bartender motions you over, 'The evil расхититель казны @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__MALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 дней назад».
 "	cp1251
 2A414A47		процветающая индейская гавань	
 2A4307CE		Вступил в бой с испанским океанским барком возле города @CITYNAME__FEMALE0.	
@@ -6786,7 +6786,7 @@ captains at yonder tables will gladly take ye aboard."	"Тебе нужно на
 413146AC		испанская крепость @CITYNAME__MALE0 (нас. 1) выглядит тихим и безлюдным. 	
 41322960		 Голландский шлюп '@SHIPNAME__FEMALE0'	
 41347A6B		@CITYNAME__MALE0 - процветающая индейская крепость.	
-41377087	Welcome aboard г-н @PCNAME__MALE0.  We sail with the tide.	Добро пожаловать на борт, мистер @PCNAME__MALE0. Отплываем с приливом.	cp1252
+41377087	Welcome aboard Mr. @PCNAME__MALE0.  We sail with the tide.	Добро пожаловать на борт, мистер @PCNAME__MALE0. Отплываем с приливом.	cp1252
 41386894		индейский казначейский галеон, направляющийся в город @CITYNAME__FEMALE0	
 4140B517		вы захватили иезуитский шлюп	
 414A0CD6		Испания и Голландия разорвали мирный договор	
@@ -8016,7 +8016,7 @@ You grab your sword to repel boarders!
 4CEBFB6E		французский бриг, направляющийся в город @CITYNAME__FEMALE0	
 4CF11BD8	иезуитский Боевая каноэ headed for @CITYNAME__FEMALE0	Под иезуитским флагом идет судно типа Боевая каноэ, направляющееся к @CITYNAME__FEMALE0	cp1251
 4CF1D3EE	"The bartender motions you over, 'The evil развратник @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__FEMALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 дней назад».
 "	cp1251
 4CF47554		"Ультиматум короля пиратов накрыли морские волны, между Испанией и Голландией сохранился мир.
 "	
@@ -11215,7 +11215,7 @@ Retired"	"Побежденные
 6C069752	Promotions Spend Favor	Повышения требуют расположения	cp1252
 6C086AF2		французский порт @CITYNAME__MALE0 (нас. 1) поражает суетой и активностью. 	
 6C08B96F	"The bartender motions you over, 'The evil предатель @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__MALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 дней назад».
 "	cp1251
 6C09A972		@CITYNAME__FEMALE0 - скромная поселенческая крепость.	
 6C0E9C8C		" @TOP10__MALE0 плавает на пиратском пинасе '@SHIPNAME__FEMALE1'.
@@ -11602,7 +11602,7 @@ Reconnect it and press <A> to carry on with the controller, or press Enter to ca
 "	
 6F9DDF85		Испанский большой флейт '@SHIPNAME__MALE0'	
 6FA4E6C7		Я, @TOP10__MALE0, на 7ом месте среди пиратов Карибского моря, а ты - нет!	
-6FA53D20		"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'г-н @PCNAME__MALE0, как мне приятно вновь вас видеть.'
+6FA53D20		"Довольно обычная дочь губернатора входит в залу и обращается к тебе: 'Mr. @PCNAME__MALE0, как мне приятно вновь вас видеть.'
 "	
 6FA56294		Бедная пиратская фактория	
 6FA68F58		В знак признания ваших заслуг перед короной Испании, я с удовольствием жалую вам титул барона, поздравляю! 	
@@ -15788,7 +15788,7 @@ Entered"	"Профессия
 "	
 99745829		Губернатор одобряет грабеж кораблей французов, индейских и французских кораблей.	
 9979E993	"The bartender motions you over, 'The evil шпион @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__MALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 дней назад».
 "	cp1251
 99800705		испанский океанский барк, направляющийся в город @CITYNAME__MALE0	
 998478F3		"Ваш корабль выдержит урон.'
@@ -15905,7 +15905,7 @@ Entered"	"Профессия
 паруса"	
 9A83A550		"поселенческий боевое каноэ ""@SHIPNAME__FEMALE0"""	
 9A8AC39C	"The bartender motions you over, 'The evil шантажист @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__FEMALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей шантажист @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 дней назад».
 "	cp1251
 9A97170C	A mysterious traveler offers to sell you Французская шляпа. '@PCNAME__MALE0, это поможет завоевать сердце губернаторской дочери and can be yours for only 1 gold pieces.' 	Таинственный путешественник предлагает вам приобрести предмет „Французская шляпа“. «@PCNAME__MALE0, это поможет завоевать сердце губернаторской дочери - и он может стать вашим всего за 1 золотую монету». 	cp1251
 9AA3D192	The испанский Миссия of @CITYNAME__FEMALE0 (pop. @__NUM0) is brimming with wealth. 	@CITYNAME__FEMALE0 - миссия в землях Испании (население: @__NUM0). Здесь царит изобилие. 	cp1251
@@ -17037,7 +17037,7 @@ A5ED8907		 Английский казначейский галеон '@SHIPNAME
 A5F2167C		Плавает на большом фрегате: '@SHIPNAME__FEMALE0'	
 A5F5D5A8		Назначено вознаграждение за вашу голову в городе @CITYNAME__FEMALE0.	
 A5F75F5A	"The bartender motions you over, 'The evil предатель @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__FEMALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей предатель @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 дней назад».
 "	cp1251
 A5F8A88D		Потоплен колонизационный корабль с сокровищами возле города @CITYNAME__MALE0.	
 A5FC2E1B		поселенческий шлюп, направляющийся в город @CITYNAME__MALE0	
@@ -17136,7 +17136,7 @@ A6E50AC0	" I believe she's пиратский Большое торговое с
 A6ECA2AF		@CITYNAME__FEMALE0 -- это бедный английский город.	
 A6ED9443	The индейский Деревня of @CITYNAME__MALE0 (pop. @__NUM0) is bustling with activity. 	@CITYNAME__MALE0 - деревня в землях индейцев (население: @__NUM0). Здесь кипит жизнь. 	cp1251
 A6F4F903	"The bartender motions you over, 'The evil развратник @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__MALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей развратник @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__MALE1 @__NUM1 дней назад».
 "	cp1251
 A6F51163		"Ультиматум короля Франции тонет в волнах, мир между Голландией и Англией сохранен.
 "	
@@ -21557,7 +21557,7 @@ D1D65A25		процветающий пиратский аванпост
 D1D6FAB0		"вы захватили французский Вест-индийский ""купец"""	
 D1D8A4D5		@CITYNAME__FEMALE0 - процветающий голландский аванпост.	
 D1DC0A03	"The bartender motions you over, 'The evil расхититель казны @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__FEMALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей расхититель казны @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 дней назад».
 "	cp1251
 D1DD5453	A mysterious traveler offers to sell you Испанская лоция. '@PCNAME__MALE0, с его помощью можно находить множество скрытых поселений and can be yours for only @__NUM0 gold pieces.' 	Таинственный путешественник предлагает вам приобрести предмет „Испанская лоция“. «@PCNAME__MALE0, с его помощью можно находить множество скрытых поселений - и он может стать вашим всего за @__NUM0 золотых». 	cp1251
 D1DE91D2		"'Говорят, что английский город @CITYNAME__FEMALE0 опасается нападения индейцев.'
@@ -25093,7 +25093,7 @@ F467B342		" @CITYNAME__FEMALE0 (пираты, @__NUM0 лиг пути.)
 "	
 F4717E39		"Захвачен испанский вест-индийский ""купец"" возле города @CITYNAME__FEMALE0."	
 F475287E	"The bartender motions you over, 'The evil шпион @__CHAR0. @NPCNAME__MALE0 is on his way here, he set sail from @CITYNAME__FEMALE1 @__NUM1 days ago.'
-"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 день назад».
+"	"Трактирщик подзывает вас: «Злодей шпион @__CHAR0. @NPCNAME__MALE0 направляется сюда; он отплыл из @CITYNAME__FEMALE1 @__NUM1 дней назад».
 "	cp1251
 F475D3E0		"Я доверяю вам заботу о торговом корабле ""@SHIPNAME__MALE0"", который повезет мирный договор @CITYNAME__MALE1.
 "	
