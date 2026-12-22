@@ -92,7 +92,7 @@ class StringCatalogueValidatorTests(unittest.TestCase):
             catalogue = Path(temporary) / "strings.tsv"
             catalogue.write_text("hash\tsource\n00000001\tHello\n", encoding="utf-8")
 
-            with self.assertRaisesRegex(ValueError, "must contain hash, source and translation"):
+            with self.assertRaisesRegex(ValueError, "must contain hash, source, translation and hash_offset"):
                 validate_catalogue(catalogue)
 
     def test_ignores_fully_empty_rows(self):
