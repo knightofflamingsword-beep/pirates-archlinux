@@ -263,7 +263,7 @@ class Coff:
                 nm = d[so:d.index(b'\0', so)]
             else:
                 nm = raw.rstrip(b'\0')
-            self.syms[i] = (nm.decode('latin1'), value, sec, typ, cls)
+            self.syms[i] = (nm.decode('ascii', 'replace'), value, sec, typ, cls)
             i += 1 + naux
 
     def data_symbols(self):
