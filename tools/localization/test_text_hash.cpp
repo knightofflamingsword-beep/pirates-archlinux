@@ -5,8 +5,8 @@
 int main() {
     assert(LegacyTextHash("Hello") == 0x05502054u);
 
-    const char cp1252[] = {'C', 'a', 'f', static_cast<char>(0xE9), '\0'};
-    assert(LegacyTextHash(cp1252) == 0x00266713u);
+    const char westernBytes[] = {'C', 'a', 'f', static_cast<char>(0xE9), '\0'};
+    assert(LegacyTextHash(westernBytes) == 0x00266713u);
 
     const char cyrillicCp1251[] = {
         static_cast<char>(0xCF), static_cast<char>(0xF0),
