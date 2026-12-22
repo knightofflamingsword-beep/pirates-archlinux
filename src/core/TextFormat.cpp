@@ -557,7 +557,7 @@ void TextFormatter::Translate(String** in, String** out) {
     }
     unsigned int hash = LegacyTextHash((*out)->m_chars);
     if (m_language == LANGUAGE_RUSSIAN) {
-        // Russian catalogue hashes preserve the original Windows-1251 source bytes.
+        // Russian catalogue hashes preserve the original single-byte source representation.
         LegacyTextHashUtf8AsWindows1251((*out)->m_chars, &hash);
     }
     if (!g_pStringTable->Lookup(hash, *in)) {
