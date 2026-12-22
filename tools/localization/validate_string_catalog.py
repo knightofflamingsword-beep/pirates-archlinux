@@ -56,7 +56,7 @@ def validate_catalogue(path: Path) -> int:
             reader = csv.DictReader(stream, delimiter="\t")
             required = {"hash", "source", "translation", "hash_offset"}
             if reader.fieldnames is None or not required.issubset(reader.fieldnames):
-                raise ValueError(f"{catalogue}: catalogue header must contain hash, source and translation columns")
+                raise ValueError(f"{catalogue}: catalogue header must contain hash, source, translation and hash_offset columns")
             hash_data_path = catalogue.with_name(f"{catalogue.stem}.hashes.bin")
             hash_data = hash_data_path.read_bytes()
             expected_offset = 0
@@ -87,6 +87,7 @@ def validate_catalogue(path: Path) -> int:
                 elif offset_text:
                     raise ValueError(f"{catalogue}:{line}: hash_offset cannot be present without source text")
 
+                if source:
                     source_placeholders = placeholders(source)
                     translated_placeholders = placeholders(translation)
                     if source_placeholders != translated_placeholders:
