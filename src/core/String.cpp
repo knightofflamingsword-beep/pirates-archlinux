@@ -1,4 +1,5 @@
 #include "core/String.h"
+#include "core/Utf8.h"
 
 #include <ctype.h>
 #include <locale.h>
@@ -390,10 +391,9 @@ int String::Replace(const char* from, const char* to) {
 // before a punctuation mark that ends a word is not a break unless no other space fits.
 template <>
 int String::WordWrap(int width) {
-    char* end = m_chars + Length();
-    for (char* p = m_chars; p < end; p++) {
-        if (*p == '\t') {
-            *p = ' ';
+    for (int i = 0; i < Length(); ++i) {
+        if (m_chars[i] == '\t') {
+            m_chars[i] = ' ';
         }
     }
     Trim(' ');
@@ -401,54 +401,38 @@ int String::WordWrap(int width) {
     if (width > 0) {
         int lineStart = 0;
         while (lineStart < Length()) {
-            int newline = Find('\n', lineStart);
-            if (newline >= 0 && newline < lineStart + width) {
-                lineStart = newline + 1;
+            int position = lineStart;
+            int characterCount = 0;
+            int lastSpace = -1;
+            while (position < Length() && m_chars[position] != '\n' && characterCount < width) {
+                uint32_t codePoint;
+                size_t byteCount;
+                if (!Utf8DecodeCodePoint(m_chars + position, &codePoint, &byteCount)
+                    || byteCount > static_cast<size_t>(Length() - position)) {
+                    byteCount = 1;
+                }
+                if (codePoint == ' ') {
+                    lastSpace = position;
+                }
+                position += static_cast<int>(byteCount);
+                ++characterCount;
+            }
+
+            if (position >= Length()) {
+                break;
+            }
+            if (m_chars[position] == '\n') {
+                lineStart = position + 1;
                 continue;
             }
-            int limit = lineStart + width;
-            int pos = limit;
-            if (pos >= Length()) {
-                pos = Length() - 1;
-            }
-            if (pos < limit) {
-                lineStart = pos + 1;
-                continue;
-            }
-            bool firstTry = true;
-            int brk;
-            do {
-                brk = ReverseFind(' ', pos);
-                if (brk >= 0) {
-                    if (brk > lineStart) {
-                        char next = brk + 1 < Length() ? m_chars[brk + 1] : '\0';
-                        char afterNext = brk + 2 < Length() ? m_chars[brk + 2] : '\0';
-                        if (!StringIsPunct(next) || (afterNext != '\0' && !StringIsSpace(afterNext))) {
-                            m_chars[brk] = '\n';
-                            continue;
-                        }
-                        if (firstTry) {
-                            firstTry = false;
-                            pos--;
-                            continue;
-                        }
-                        firstTry = true;
-                        pos++;
-                    } else if (!firstTry) {
-                        firstTry = true;
-                        pos++;
-                    }
-                }
-                brk = FindOneOf(" \n", pos + 1);
-                pos = brk;
-                if (brk < 0) {
-                    break;
-                }
-            } while (m_chars[brk] != '\n');
-            if (brk < 0) {
-                lineStart = Length();
+
+            if (lastSpace >= lineStart) {
+                m_chars[lastSpace] = '\n';
+                lineStart = lastSpace + 1;
             } else {
-                lineStart = brk + 1;
+                // A long word can still be wrapped, but only at a UTF-8 code-point boundary.
+                Insert(position, '\n');
+                lineStart = position + 1;
             }
         }
     }
@@ -457,7 +441,6 @@ int String::WordWrap(int width) {
     }
     return Count('\n', 0) + 1;
 }
-
 template <>
 int String::Count(char c, int start) const {
     int count = 0;
@@ -772,12 +755,35 @@ __declspec(noinline) void BasicString<T>::AssignSub(const T* src, int start, int
 
 template <>
 void String::AssignWide(const wchar_t* src, int start, int count) {
-    if (count >= 0 && start >= 0 && src != NULL) {
-        WideString wide(src + start, count);
-        String narrow;
-        narrow.Format("%S", wide.m_chars);
-        AssignSub(narrow.m_chars, 0, narrow.Length());
+    if (count < 0 || start < 0 || src == NULL) {
+        return;
     }
+    String encoded;
+    char* output = encoded.GetBuffer(count * 4);
+    int outputLength = 0;
+    for (int i = 0; i < count; ++i) {
+        uint32_t codePoint = static_cast<uint32_t>(src[start + i]);
+        if (sizeof(wchar_t) == 2 && codePoint >= 0xD800 && codePoint <= 0xDBFF
+            && i + 1 < count) {
+            const uint32_t low = static_cast<uint32_t>(src[start + i + 1]);
+            if (low >= 0xDC00 && low <= 0xDFFF) {
+                codePoint = 0x10000 + ((codePoint - 0xD800) << 10) + (low - 0xDC00);
+                ++i;
+            } else {
+                codePoint = 0xFFFD;
+            }
+        } else if (codePoint >= 0xD800 && codePoint <= 0xDFFF) {
+            codePoint = 0xFFFD;
+        }
+        char bytes[4];
+        const size_t byteCount = Utf8EncodeCodePoint(codePoint, bytes);
+        if (byteCount != 0) {
+            memcpy(output + outputLength, bytes, byteCount);
+            outputLength += static_cast<int>(byteCount);
+        }
+    }
+    encoded.ReleaseBuffer(outputLength);
+    Assign(encoded.m_chars, encoded.Length());
 }
 
 // The number written in the string in the given radix (2 to 36), with an optional sign; any other character
@@ -911,7 +917,7 @@ void WideString::Format(const wchar_t* format, ...) {
     va_end(args);
 }
 
-// As String::FormatV. Narrow arguments use Windows-1251; numeric formatting uses the "C" locale.
+// As String::FormatV. Narrow arguments are UTF-8; numeric formatting uses the "C" locale.
 template <>
 void WideString::FormatV(const wchar_t* format, va_list args) {
     va_list argsSave;
@@ -1073,7 +1079,11 @@ void WideString::FormatV(const wchar_t* format, va_list args) {
         maxLength += itemLength;
     }
     if (narrowArgs) {
-        LocaleSwitch locale(LC_CTYPE, "C");
+        #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+        LocaleSwitch locale(LC_CTYPE, "C.UTF-8");
+#else
+        LocaleSwitch locale(LC_CTYPE, "");
+#endif
         GetBuffer(maxLength);
         vswprintf(m_chars, format, argsSave);
     } else {
@@ -1085,12 +1095,32 @@ void WideString::FormatV(const wchar_t* format, va_list args) {
 
 template <>
 void WideString::AssignNarrow(const char* src, int start, int count) {
-    if (count >= 0 && start >= 0 && src != NULL) {
-        String narrow(src + start, count);
-        WideString wide;
-        wide.Format(L"%S", narrow.m_chars);
-        AssignSub(wide.m_chars, 0, wide.Length());
+    if (count < 0 || start < 0 || src == NULL) {
+        return;
     }
+    WideString decoded;
+    wchar_t* output = decoded.GetBuffer(count * 2);
+    int outputLength = 0;
+    size_t position = 0;
+    while (position < static_cast<size_t>(count)) {
+        uint32_t codePoint;
+        size_t byteCount;
+        if (!Utf8DecodeCodePoint(src + start + position, static_cast<size_t>(count) - position, &codePoint, &byteCount)
+            || byteCount > static_cast<size_t>(count) - position) {
+            codePoint = 0xFFFD;
+            byteCount = 1;
+        }
+        position += byteCount;
+        if (codePoint <= 0xFFFF) {
+            output[outputLength++] = static_cast<wchar_t>(codePoint);
+        } else {
+            codePoint -= 0x10000;
+            output[outputLength++] = static_cast<wchar_t>(0xD800 + (codePoint >> 10));
+            output[outputLength++] = static_cast<wchar_t>(0xDC00 + (codePoint & 0x3FF));
+        }
+    }
+    decoded.ReleaseBuffer(outputLength);
+    Assign(decoded.m_chars, decoded.Length());
 }
 
 template <class T>

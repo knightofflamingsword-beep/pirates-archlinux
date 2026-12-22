@@ -9,6 +9,7 @@
 
 #include "core/AssetIndex.h"
 #include "core/String.h"
+#include "core/Utf8.h"
 #include "core/Thread.h"
 #include "game/GameGlobals.h"
 
@@ -95,107 +96,12 @@ static bool ParseHash(const std::string& text, unsigned int* hash) {
     return true;
 }
 
-static bool AppendCp1251(unsigned int codePoint, std::string* output) {
-    static const unsigned int s_cp1251Special[] = {
-        0x0402, 0x0403, 0x201A, 0x0453, 0x201E, 0x2026, 0x2020, 0x2021,
-        0x20AC, 0x2030, 0x0409, 0x2039, 0x040A, 0x040C, 0x040B, 0x040F,
-        0x0452, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
-        0xFFFD, 0x2122, 0x0459, 0x203A, 0x045A, 0x045C, 0x045B, 0x045F,
-        0x00A0, 0x040E, 0x045E, 0x0408, 0x00A4, 0x0490, 0x00A6, 0x00A7,
-        0x0401, 0x00A9, 0x0404, 0x00AB, 0x00AC, 0x00AD, 0x00AE, 0x0407,
-        0x00B0, 0x00B1, 0x0406, 0x0456, 0x0491, 0x00B5, 0x00B6, 0x00B7,
-        0x0451, 0x2116, 0x0454, 0x00BB, 0x0458, 0x0405, 0x0455, 0x0457,
-    };
-
-    // The supplied 1C bitmap fonts have no separate glyphs for Ё/ё or typographic dashes.
-    if (codePoint == 0x0401) {
-        codePoint = 0x0415;
-    } else if (codePoint == 0x0451) {
-        codePoint = 0x0435;
-    } else if (codePoint == 0x2013 || codePoint == 0x2014) {
-        codePoint = '-';
-    }
-
-    if (codePoint == 0 || codePoint == 0xFFFD) {
-        return false;
-    }
-    if (codePoint < 0x80) {
-        output->push_back(static_cast<char>(codePoint));
-        return true;
-    }
-    if (codePoint >= 0x0410 && codePoint <= 0x042F) {
-        output->push_back(static_cast<char>(0xC0 + codePoint - 0x0410));
-        return true;
-    }
-    if (codePoint >= 0x0430 && codePoint <= 0x044F) {
-        output->push_back(static_cast<char>(0xE0 + codePoint - 0x0430));
-        return true;
-    }
-    for (size_t i = 0; i < sizeof(s_cp1251Special) / sizeof(s_cp1251Special[0]); i++) {
-        if (s_cp1251Special[i] == codePoint) {
-            output->push_back(static_cast<char>(0x80 + i));
-            return true;
-        }
-    }
-    return false;
-}
-
-static bool Utf8ToCp1251(const std::string& input, std::string* output) {
-    output->clear();
-    output->reserve(input.size());
-
-    for (size_t i = 0; i < input.size();) {
-        const unsigned char first = static_cast<unsigned char>(input[i]);
-        unsigned int codePoint;
-        size_t continuationCount;
-        unsigned int minimum;
-
-        if (first < 0x80) {
-            codePoint = first;
-            continuationCount = 0;
-            minimum = 0;
-        } else if ((first & 0xE0) == 0xC0) {
-            codePoint = first & 0x1F;
-            continuationCount = 1;
-            minimum = 0x80;
-        } else if ((first & 0xF0) == 0xE0) {
-            codePoint = first & 0x0F;
-            continuationCount = 2;
-            minimum = 0x800;
-        } else if ((first & 0xF8) == 0xF0) {
-            codePoint = first & 0x07;
-            continuationCount = 3;
-            minimum = 0x10000;
-        } else {
-            return false;
-        }
-
-        if (i + continuationCount >= input.size()) {
-            return false;
-        }
-        for (size_t j = 1; j <= continuationCount; j++) {
-            const unsigned char next = static_cast<unsigned char>(input[i + j]);
-            if ((next & 0xC0) != 0x80) {
-                return false;
-            }
-            codePoint = (codePoint << 6) | (next & 0x3F);
-        }
-        if (codePoint < minimum || codePoint > 0x10FFFF ||
-            (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
-            return false;
-        }
-        if (!AppendCp1251(codePoint, output)) {
-            return false;
-        }
-        i += continuationCount + 1;
-    }
-
-    return true;
-}
-
 static int LoadCatalogue(const std::string& content,
                          std::unordered_map<unsigned int, std::string>* translations) {
     std::vector<std::vector<std::string>> rows;
+    if (!Utf8Validate(content.data(), content.size())) {
+        return STE_BAD_ENCODING;
+    }
     if (!ParseTsv(content, &rows) || rows.empty()) {
         return STE_BAD_FORMAT;
     }
@@ -230,11 +136,8 @@ static int LoadCatalogue(const std::string& content,
             return STE_BAD_HASH;
         }
 
-        std::string translation;
-        if (!Utf8ToCp1251(row[translationColumn], &translation)) {
-            return STE_BAD_ENCODING;
-        }
-        if (!translations->emplace(hash, std::move(translation)).second) {
+        const std::string& translation = row[translationColumn];
+        if (!translations->emplace(hash, translation).second) {
             return STE_DUPLICATE_HASH;
         }
     }

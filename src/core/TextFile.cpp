@@ -93,12 +93,8 @@ void TextFileStream::DetectEncoding() {
     ReadRawText(this, bom, sizeof(bom));
     if (bom[0] == 0xEF) {
         if (bom[1] == 0xBB && bom[2] == 0xBF) {
-#ifdef PIRATES_BUGFIX
             // A UTF-8 mark: the text is 8-bit, not UTF-16.
             m_bWide = 0;
-#else
-            m_bWide = 1;
-#endif
             SeekRawText(this, 3);
             return;
         }

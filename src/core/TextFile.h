@@ -7,7 +7,7 @@
 #include "core/String.h"
 #include "game/GameTypes.h"
 
-// An asset stream that holds a whole text file in memory, as narrow or as wide characters: 8-bit or UTF-16 text,
+// An asset stream that holds a whole text file in memory, as narrow or as wide characters: UTF-8 or UTF-16 text,
 // from disk or from a pack. In memory (read mode) positions and lengths are in characters of the text held.
 class TextFileStream : public AssetStream {
 public:
