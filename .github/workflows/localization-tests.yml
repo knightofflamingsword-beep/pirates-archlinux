@@ -23,6 +23,24 @@ jobs:
         run: python -m unittest discover -s tools/localization -p "test_*.py" -v
       - name: Run repository utility tests
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Compile Python tooling
+        run: >-
+          python -m py_compile
+          linux/tools/casefix.py
+          tools/gate/tucheck.py
+          tools/gate/strict.py
+          tools/gamebryo/port.py
+          tools/plan/rtti.py
+          tools/plan/units.py
+          tools/plan/prep.py
+          tools/modern/audit_globals.py
+          tools/fpk/unfpk.py
+          tools/assets/font_hires.py
+          tools/oracle/compare.py
+          tools/oracle/dump.py
+          tools/render_oracle/capture.py
+          tools/pirlib/peimg.py
+          tools/libmatch/match.py
       - name: Validate translation catalogues
         run: >-
           python tools/localization/validate_string_catalog.py
