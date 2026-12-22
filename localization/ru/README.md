@@ -14,8 +14,9 @@ From the project root, run:
 python tools/localization/build_overlay.py --unpacked /path/to/fpk/unpacked
 ```
 
-The `--unpacked` path must contain `Pak1/text.ini` and `lang0/` from the locally extracted GOG assets. The
-builder writes runtime files into this directory. Runtime text files are encoded as CP1251, without a UTF-8 BOM.
+The `--unpacked` path must contain `Pak1/text.ini` and `lang0/` from the locally extracted GOG assets, already
+normalized to UTF-8 (with or without a UTF-8 BOM). The builder rejects non-UTF-8 source files instead of guessing
+a legacy code page, and writes runtime files into this directory as UTF-8 without a BOM.
 Edit `catalogue.tsv` in UTF-8 and rebuild; do not edit generated files by hand. The game expects the original
 `_enu` filenames, so those suffixes are intentional.
 
