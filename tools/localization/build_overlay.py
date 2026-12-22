@@ -48,10 +48,7 @@ def decode_source(path: Path) -> str:
     data = path.read_bytes()
     if data.startswith(b"\xef\xbb\xbf"):
         return data.decode("utf-8-sig")
-    try:
-        return data.decode("utf-8")
-    except UnicodeDecodeError:
-        return data.decode("cp1252")
+    return data.decode("utf-8")
 
 
 def encode_runtime_text(text: str, resource: str) -> bytes:
