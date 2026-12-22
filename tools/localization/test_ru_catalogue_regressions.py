@@ -236,5 +236,41 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
                         )
 
 
+    def test_opening_cinematics_use_the_edited_russian_text(self):
+        rows = {
+            (row["resource"], row["key"]): row["translation"]
+            for row in read_rows(RU / "catalogue.tsv")
+        }
+        self.assertEqual(
+            rows[("lang0/piratesopening1_enu.txt", "4")],
+            "Много лет семья оставалась в долгу перед маркизом де ла Монтальбаном,",
+        )
+        self.assertEqual(
+            rows[("lang0/piratesopening1_enu.txt", "16")],
+            "- поклявшись спасти семью и однажды\\nотомстить маркизу за его гнусный поступок.",
+        )
+        self.assertEqual(
+            rows[("lang0/piratesopening2_enu.txt", "3")],
+            "Плавание через океан обернулось чередой ужасов и жестокостей.",
+        )
+        self.assertEqual(
+            rows[("lang0/piratesopening2_enu.txt", "10")],
+            "Возмездие еще впереди.",
+        )
+
+    def test_city_trade_descriptions_use_consistent_editorial_language(self):
+        rows = {
+            row["key"]: row["translation"]
+            for row in read_rows(RU / "catalogue.tsv")
+            if row["resource"] == "text.ini" and row["key"].startswith("UNIQUES:")
+        }
+        self.assertEqual(len(rows), 44)
+        self.assertEqual(rows["UNIQUES:3"], "Сахара здесь обычно в избытке.")
+        self.assertEqual(
+            rows["UNIQUES:23"],
+            "В Панаме торговля подчинена строгим правилам. Ее купцы обычно имеют дело лишь с благонадежными испанскими моряками.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

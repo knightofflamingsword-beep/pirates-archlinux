@@ -548,50 +548,50 @@ text.ini	PAUSEMENU:11	Ignore	Игнорировать
 text.ini	PAUSEMENU:12	Return To Game	Вернуться в игру
 text.ini	PAUSEMENU:13	Ignore	Игнорировать
 text.ini	PAUSEMENU:14	Ignore	Игнорировать
-text.ini	UNIQUES:0	Antigua often has decently-priced goods for sale.	В Антигуа часто можно купить товары по умеренным ценам.
-text.ini	UNIQUES:1	Caribbean traders will often find an excellent market for spice here.	Карибские торговцы часто находят здесь отличный рынок для пряностей.
+text.ini	UNIQUES:0	Antigua often has decently-priced goods for sale.	В Антигуа нередко можно купить товары по умеренным ценам.
+text.ini	UNIQUES:1	Caribbean traders will often find an excellent market for spice here.	Карибские торговцы часто находят здесь отличный рынок сбыта для пряностей.
 text.ini	UNIQUES:2	Sugar often fetches a good price here.	За сахар здесь часто дают хорошую цену.
-text.ini	UNIQUES:3	Sugar is often quite plentiful here.	Здесь обычно много сахара.
-text.ini	UNIQUES:4	The merchants usually will deal only with reputable Spanish traders.	Местные купцы обычно торгуют только с благонадёжными испанскими торговцами.
-text.ini	UNIQUES:5	Coro often has goods for sale.	В Коро часто продаются разные товары.
-text.ini	UNIQUES:6	As the main port city for the province of New Andalusia, Cumana is often in need of goods.	Как главный порт провинции Новая Андалусия, Кумана часто нуждается в товарах.
-text.ini	UNIQUES:7	The wealthy merchants of Curacao are usually looking for spices and sugar to transport back to Europe.	Богатые купцы Кюрасао обычно ищут пряности и сахар для отправки в Европу.
-text.ini	UNIQUES:8	Eleutheran merchants are often in the market for luxuries.	Купцы Элеутеры часто ищут предметы роскоши.
-text.ini	UNIQUES:9	The local merchants are usually broke and have little to sell.	Местные купцы обычно бедны и почти ничего не продают.
-text.ini	UNIQUES:10	Gibraltar merchants usually offer moderate prices for luxuries.	Купцы Гибралтара обычно предлагают умеренные цены на предметы роскоши.
-text.ini	UNIQUES:11	The merchants usually will deal only with reputable Spanish traders.	Местные купцы обычно торгуют только с благонадёжными испанскими торговцами.
-text.ini	UNIQUES:12	Food sometimes is available here.	Здесь иногда можно купить провизию.
-text.ini	UNIQUES:13	Merchants in this modest port are often looking to purchase goods.	Купцы этого скромного порта часто хотят закупить товары.
-text.ini	UNIQUES:14	This port is often highly-regulated, and merchants will usually deal only with reputable Spanish traders.	В этом порту строгий контроль, и купцы обычно торгуют только с благонадёжными испанскими торговцами.
-text.ini	UNIQUES:15	Local merchants usually don't have much to sell.	Местным купцам обычно почти нечего продавать.
-text.ini	UNIQUES:16	There's usually a good market for luxuries and goods here.	Здесь часто хорошо продаются предметы роскоши и товары.
+text.ini	UNIQUES:3	Sugar is often quite plentiful here.	Сахара здесь обычно в избытке.
+text.ini	UNIQUES:4	The merchants usually will deal only with reputable Spanish traders.	Местные купцы обычно ведут дела лишь с благонадежными испанскими торговцами.
+text.ini	UNIQUES:5	Coro often has goods for sale.	В Коро часто можно найти товары на продажу.
+text.ini	UNIQUES:6	As the main port city for the province of New Andalusia, Cumana is often in need of goods.	Будучи главным портом провинции Новая Андалусия, Кумана постоянно нуждается в товарах.
+text.ini	UNIQUES:7	The wealthy merchants of Curacao are usually looking for spices and sugar to transport back to Europe.	Богатые купцы Кюрасао обычно скупают пряности и сахар для отправки в Европу.
+text.ini	UNIQUES:8	Eleutheran merchants are often in the market for luxuries.	Купцы Элеутеры нередко ищут предметы роскоши.
+text.ini	UNIQUES:9	The local merchants are usually broke and have little to sell.	Местные купцы обычно сидят без денег, а товаров у них почти нет.
+text.ini	UNIQUES:10	Gibraltar merchants usually offer moderate prices for luxuries.	Купцы Гибралтара обычно предлагают за предметы роскоши умеренную цену.
+text.ini	UNIQUES:11	The merchants usually will deal only with reputable Spanish traders.	Местные купцы обычно ведут дела лишь с благонадежными испанскими торговцами.
+text.ini	UNIQUES:12	Food sometimes is available here.	Время от времени здесь можно раздобыть провизию.
+text.ini	UNIQUES:13	Merchants in this modest port are often looking to purchase goods.	Купцы этого скромного порта нередко закупают товары.
+text.ini	UNIQUES:14	This port is often highly-regulated, and merchants will usually deal only with reputable Spanish traders.	В этом порту строго следят за торговлей: купцы обычно имеют дело лишь с благонадежными испанскими торговцами.
+text.ini	UNIQUES:15	Local merchants usually don't have much to sell.	У местных купцов обычно небогатый выбор товаров.
+text.ini	UNIQUES:16	There's usually a good market for luxuries and goods here.	Здесь предметы роскоши и прочие товары обычно находят хороший сбыт.
 text.ini	UNIQUES:17	This town is too small and too poor to hold much interest for a trader.	Этот городок слишком мал и беден, чтобы заинтересовать торговца.
-text.ini	UNIQUES:18	Merchants from this town often have a lot of sugar for sale.	Купцы этого города часто продают много сахара.
-text.ini	UNIQUES:19	When available, food is usually pretty inexpensive here.	Когда провизия есть в продаже, она обычно стоит недорого.
-text.ini	UNIQUES:20	Food is often plentiful here.	Здесь часто бывает много провизии.
-text.ini	UNIQUES:21	Nassau is too poor and too small to be of much interest.	Нассау слишком беден и мал, чтобы представлять интерес для торговцев.
-text.ini	UNIQUES:22	Merchants here will usually trade only with reputable Spanish sailors.	Местные купцы обычно торгуют только с благонадёжными испанскими моряками.
-text.ini	UNIQUES:23	Panama is often very highly regulated. Its merchants will trade usually only with reputable Spanish sailors.	Панама находится под очень строгим контролем. Её купцы обычно торгуют только с благонадёжными испанскими моряками.
-text.ini	UNIQUES:24	Merchants in this town often offer competitive prices for goods.	Купцы этого города часто предлагают выгодные цены на товары.
-text.ini	UNIQUES:25	Merchants in this town are often in the market for goods.	Купцы этого города часто заинтересованы в покупке товаров.
-text.ini	UNIQUES:26	Port Royale is a haven for English merchants smuggling to and from the Spanish Main.	Порт-Ройял - пристанище английских купцов, ведущих контрабанду с Испанским Мейном и обратно.
-text.ini	UNIQUES:27	Merchants in this important city are often reluctant to trade with foreigners.	Купцы этого важного города часто неохотно торгуют с чужеземцами.
-text.ini	UNIQUES:28	There is little of interest to a trader in this primitive city.	В этом примитивном городе торговцу почти нечего искать.
-text.ini	UNIQUES:29	Luxuries and goods often find a ready market in this inland town.	Предметы роскоши и товары часто пользуются спросом в этом внутреннем городе.
-text.ini	UNIQUES:30	Rio de la Hacha often has spice and sugar available in quantity.	В Рио-де-ла-Аче часто бывает много пряностей и сахара.
-text.ini	UNIQUES:31	Prices for all goods except food are high, and most times the law is vigorously enforced.	Цены на все товары, кроме провизии, высоки, а торговые законы здесь строго соблюдаются.
-text.ini	UNIQUES:32	There's usually little to buy or sell at this garrison town.	В этом городе-крепости обычно почти ничего нельзя купить или продать.
-text.ini	UNIQUES:33	This town often will pay good prices for luxuries.	Этот городок часто предлагает хорошие цены на предметы роскоши.
-text.ini	UNIQUES:34	Like all the great cities, prices are high and trade law is vigorously enforced.	Как и во всех крупных городах, цены здесь высоки, а торговые законы строго соблюдаются.
-text.ini	UNIQUES:35	Large farmsteads nearby mean this city often has low food prices.	Близлежащие большие фермы обеспечивают этому городу низкие цены на провизию.
-text.ini	UNIQUES:36	There's usually little for sale here, and the locals are too poor to buy much, either.	Здесь обычно мало товаров на продажу, а местные жители слишком бедны, чтобы многое покупать.
-text.ini	UNIQUES:37	Merchants of St. Eustatius usually offer high prices for goods and luxuries.	Купцы Синт-Эстатиуса обычно предлагают высокие цены на товары и предметы роскоши.
-text.ini	UNIQUES:38	Spice often fetches a good price in St. Kitts.	В Сент-Китсе за пряности часто дают хорошую цену.
-text.ini	UNIQUES:39	Sugar is often plentiful at this port.	В этом порту обычно много сахара.
-text.ini	UNIQUES:40	Prices and quantities for trade items fluctuate wildly here.	Цены и объёмы торговли здесь сильно колеблются.
-text.ini	UNIQUES:41	Prices and quantities of most trade goods are quite low in this backwater town.	Цены и количество большинства товаров в этом захолустном городке довольно низкие.
-text.ini	UNIQUES:42	This isolated town often offers good prices for luxuries and goods.	Этот изолированный городок часто предлагает хорошие цены на предметы роскоши и товары.
-text.ini	UNIQUES:43	Food is often plentiful and reasonably-priced here.	Провизии здесь обычно много, и стоит она недорого.
+text.ini	UNIQUES:18	Merchants from this town often have a lot of sugar for sale.	Купцы этого города нередко продают сахар большими партиями.
+text.ini	UNIQUES:19	When available, food is usually pretty inexpensive here.	Если провизия здесь появляется, цены на нее обычно невысоки.
+text.ini	UNIQUES:20	Food is often plentiful here.	Провизии здесь обычно в избытке.
+text.ini	UNIQUES:21	Nassau is too poor and too small to be of much interest.	Нассау - городок маленький и бедный; торговцу здесь почти нечего искать.
+text.ini	UNIQUES:22	Merchants here will usually trade only with reputable Spanish sailors.	Местные купцы обычно торгуют лишь с благонадежными испанскими моряками.
+text.ini	UNIQUES:23	Panama is often very highly regulated. Its merchants will trade usually only with reputable Spanish sailors.	В Панаме торговля подчинена строгим правилам. Ее купцы обычно имеют дело лишь с благонадежными испанскими моряками.
+text.ini	UNIQUES:24	Merchants in this town often offer competitive prices for goods.	Купцы этого города нередко предлагают выгодные цены на товары.
+text.ini	UNIQUES:25	Merchants in this town are often in the market for goods.	Купцы этого города часто готовы закупать товары.
+text.ini	UNIQUES:26	Port Royale is a haven for English merchants smuggling to and from the Spanish Main.	Порт-Ройял - пристанище английских купцов, ведущих контрабандную торговлю между своими колониями и Испанским Мейном.
+text.ini	UNIQUES:27	Merchants in this important city are often reluctant to trade with foreigners.	Купцы этого крупного города неохотно торгуют с чужеземцами.
+text.ini	UNIQUES:28	There is little of interest to a trader in this primitive city.	В этом неказистом городе торговцу почти нечего искать.
+text.ini	UNIQUES:29	Luxuries and goods often find a ready market in this inland town.	В этом городе, расположенном вдали от побережья, хорошо расходятся предметы роскоши и прочие товары.
+text.ini	UNIQUES:30	Rio de la Hacha often has spice and sugar available in quantity.	В Рио-де-ла-Аче часто можно купить пряности и сахар в больших количествах.
+text.ini	UNIQUES:31	Prices for all goods except food are high, and most times the law is vigorously enforced.	Все товары, кроме провизии, здесь дороги, а торговые законы соблюдаются неукоснительно.
+text.ini	UNIQUES:32	There's usually little to buy or sell at this garrison town.	В этом городе-гарнизоне обычно почти нечего ни купить, ни продать.
+text.ini	UNIQUES:33	This town often will pay good prices for luxuries.	За предметы роскоши здесь нередко предлагают щедрую цену.
+text.ini	UNIQUES:34	Like all the great cities, prices are high and trade law is vigorously enforced.	Как и в прочих крупных городах, цены здесь высоки, а торговые законы соблюдаются неукоснительно.
+text.ini	UNIQUES:35	Large farmsteads nearby mean this city often has low food prices.	Благодаря большим фермам в окрестностях провизия здесь обычно стоит недорого.
+text.ini	UNIQUES:36	There's usually little for sale here, and the locals are too poor to buy much, either.	Товаров здесь немного, а местным жителям не по карману многое покупать.
+text.ini	UNIQUES:37	Merchants of St. Eustatius usually offer high prices for goods and luxuries.	Купцы Синт-Эстатиуса обычно щедро платят за товары и предметы роскоши.
+text.ini	UNIQUES:38	Spice often fetches a good price in St. Kitts.	В Сент-Китсе за пряности нередко дают хорошую цену.
+text.ini	UNIQUES:39	Sugar is often plentiful at this port.	В этом порту сахар обычно продают в изобилии.
+text.ini	UNIQUES:40	Prices and quantities for trade items fluctuate wildly here.	Цены и запасы товаров здесь то и дело резко меняются.
+text.ini	UNIQUES:41	Prices and quantities of most trade goods are quite low in this backwater town.	В этом захолустном городке и цены, и запасы большинства товаров невелики.
+text.ini	UNIQUES:42	This isolated town often offers good prices for luxuries and goods.	Этот уединенный городок нередко предлагает выгодные цены на предметы роскоши и прочие товары.
+text.ini	UNIQUES:43	Food is often plentiful and reasonably-priced here.	Провизии здесь обычно в избытке, и стоит она недорого.
 text.ini	SPECIALSKILL:0	Skill at Fencing	Мастерство фехтования
 text.ini	SPECIALSKILL:1	Skill at Gunnery	Мастерство артиллерии
 text.ini	SPECIALSKILL:2	Skill at Navigation	Навигация
@@ -635,29 +635,29 @@ text.ini	KEYBOARD:5	6	6
 text.ini	KEYBOARD:6	1	1
 text.ini	KEYBOARD:7	2	2
 text.ini	KEYBOARD:8	3	3
-lang0/piratesopening1_enu.txt	3	It began with a celebration.	Всё началось с праздника.
-lang0/piratesopening1_enu.txt	4	Indebted for years to the Marquis de la Montalban,	Семья долгие годы была в долгу у маркиза де ла Монтальбана,
-lang0/piratesopening1_enu.txt	5	a family’s prosperity was soon to be restored.	и вскоре её благополучие должно было вернуться.
-lang0/piratesopening1_enu.txt	6	Their fleet was due to arrive on the morrow -	На следующий день должен был прибыть их флот -
-lang0/piratesopening1_enu.txt	7	- carrying both their hopes and their salvation.	- неся с собой надежду и спасение.
-lang0/piratesopening1_enu.txt	8	But the celebration was\n befouled by an unwelcome guest.	Но праздник был\n омрачён незваным гостем.
-lang0/piratesopening1_enu.txt	9	The Marquis himself arrived bearing ill tidings.	Сам маркиз прибыл с дурными вестями.
-lang0/piratesopening1_enu.txt	10	The fleet had been lost!	Флот погиб!
-lang0/piratesopening1_enu.txt	11	And the debt had come due!	А срок уплаты долга настал!
+lang0/piratesopening1_enu.txt	3	It began with a celebration.	Все началось с праздника.
+lang0/piratesopening1_enu.txt	4	Indebted for years to the Marquis de la Montalban,	Много лет семья оставалась в долгу перед маркизом де ла Монтальбаном,
+lang0/piratesopening1_enu.txt	5	a family’s prosperity was soon to be restored.	и вот-вот, казалось, в их доме вновь должно было воцариться благополучие.
+lang0/piratesopening1_enu.txt	6	Their fleet was due to arrive on the morrow -	На следующий день ожидали прибытия их флота -
+lang0/piratesopening1_enu.txt	7	- carrying both their hopes and their salvation.	- с надеждой и спасением на борту.
+lang0/piratesopening1_enu.txt	8	But the celebration was\n befouled by an unwelcome guest.	Но праздник был\nомрачен появлением незваного гостя.
+lang0/piratesopening1_enu.txt	9	The Marquis himself arrived bearing ill tidings.	Сам маркиз явился с дурными вестями.
+lang0/piratesopening1_enu.txt	10	The fleet had been lost!	Флот пропал!
+lang0/piratesopening1_enu.txt	11	And the debt had come due!	А срок расплаты по долгу настал!
 lang0/piratesopening1_enu.txt	12	The family’s property was seized -	Имущество семьи конфисковали -
-lang0/piratesopening1_enu.txt	13	- and they were pressed into bondage.	- а самих её членов обратили в рабство.
-lang0/piratesopening1_enu.txt	14	But one of them would not be a slave!	Но один из них не собирался становиться рабом!
-lang0/piratesopening1_enu.txt	15	And so it was that the brave\n young scion escaped his family’s fate -	Так отважный\n юноша избежал участи своей семьи -
-lang0/piratesopening1_enu.txt	16	- swearing to save them and one\n day avenge the Marquis’ foul deed.	- поклявшись спасти родных и однажды\n отомстить маркизу за его подлое злодеяние.
+lang0/piratesopening1_enu.txt	13	- and they were pressed into bondage.	- а всех ее членов обратили в рабство.
+lang0/piratesopening1_enu.txt	14	But one of them would not be a slave!	Но один из них не пожелал покориться рабской участи!
+lang0/piratesopening1_enu.txt	15	And so it was that the brave\n young scion escaped his family’s fate -	Так отважный\nюный наследник избежал участи родных -
+lang0/piratesopening1_enu.txt	16	- swearing to save them and one\n day avenge the Marquis’ foul deed.	- поклявшись спасти семью и однажды\nотомстить маркизу за его гнусный поступок.
 lang0/piratesopening1_enu.txt	17	10 years later	Десять лет спустя
-lang0/piratesopening1_enu.txt	18	Now grown to his full measure,	Повзрослевший и возмужавший,
-lang0/piratesopening1_enu.txt	19	the young adventurer began his quest\n to find his family and restore their fortune.	юный искатель приключений отправился на поиски семьи,\n чтобы спасти её и вернуть былое состояние.
-lang0/piratesopening2_enu.txt	3	The crossing was fraught with terror and cruelty.	Переход через океан был полон ужаса и жестокости.
-lang0/piratesopening2_enu.txt	4	The captain drove the ship and her crew to breaking.	Капитан довёл корабль и его команду до изнеможения.
-lang0/piratesopening2_enu.txt	5	Pushed beyond all decency, the crew mutinies!	Не выдержав бесчеловечного обращения, команда подняла мятеж!
-lang0/piratesopening2_enu.txt	6	Free and under full sail, the\n ship and its crew at your command -	Теперь корабль и команда свободны и под твоим началом,\n паруса надуты ветром -
-lang0/piratesopening2_enu.txt	7	- you make your way into the Caribbean.	- и ты держишь путь в Карибское море.
-lang0/piratesopening2_enu.txt	8	A fortune to be had.	Богатство ждёт впереди.
-lang0/piratesopening2_enu.txt	9	A family to rescue.	Семью нужно спасти.
-lang0/piratesopening2_enu.txt	10	Revenge to be served.	Возмездие должно свершиться.
-lang0/piratesopening2_enu.txt	11	Your destiny awaits you.	Твоя судьба ждёт тебя.
+lang0/piratesopening1_enu.txt	18	Now grown to his full measure,	Окрепнув и возмужав,
+lang0/piratesopening1_enu.txt	19	the young adventurer began his quest\n to find his family and restore their fortune.	юный искатель приключений отправился на поиски семьи,\nчтобы вызволить родных и вернуть им былое благосостояние.
+lang0/piratesopening2_enu.txt	3	The crossing was fraught with terror and cruelty.	Плавание через океан обернулось чередой ужасов и жестокостей.
+lang0/piratesopening2_enu.txt	4	The captain drove the ship and her crew to breaking.	Капитан довел корабль и команду до полного изнеможения.
+lang0/piratesopening2_enu.txt	5	Pushed beyond all decency, the crew mutinies!	Не вынеся жестокого обращения, команда подняла мятеж!
+lang0/piratesopening2_enu.txt	6	Free and under full sail, the\n ship and its crew at your command -	Корабль и команда свободны, и теперь они под твоим началом;\nветер наполняет паруса -
+lang0/piratesopening2_enu.txt	7	- you make your way into the Caribbean.	- курс лежит к берегам Карибского моря.
+lang0/piratesopening2_enu.txt	8	A fortune to be had.	Впереди ждет богатство.
+lang0/piratesopening2_enu.txt	9	A family to rescue.	Семью еще предстоит спасти.
+lang0/piratesopening2_enu.txt	10	Revenge to be served.	Возмездие еще впереди.
+lang0/piratesopening2_enu.txt	11	Your destiny awaits you.	Твоя судьба зовет тебя.
