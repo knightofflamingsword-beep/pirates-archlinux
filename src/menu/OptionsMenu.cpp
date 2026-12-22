@@ -1300,10 +1300,12 @@ void RunOptionsPage(bool filesEnabled)
 {
 // Edits the active key map in the user's game directory. Menu and Shell stay untouched: those maps
 // deliberately preserve name entry and menu navigation.
+#ifdef PIRATES_MODERN
 static void RunKeyboardControlsPage()
 {
     char path[MAX_PATH];
     if (!GetKeyMapEditorPath(path, sizeof(path))) {
+        g_textFormatter.SetText("Could not open the keyboard map.");
         ShowMessageBox(g_hudWidth / 4, g_hudHeight / 4, "pauseMenuBG.dds", 0,
                        MESSAGE_BOX_NO_TIMEOUT, NULL, NULL, -1, 0, 0);
         return;
@@ -1443,7 +1445,7 @@ static void RunKeyboardControlsPage()
     }
     FlushInput();
 }
-
+#endif
 
 void RunOptionsPage(bool filesEnabled)
 {
