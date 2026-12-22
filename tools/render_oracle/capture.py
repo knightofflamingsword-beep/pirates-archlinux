@@ -636,7 +636,7 @@ def capture_original(view, seed, frames, timeout, answer_boxes=False):
                 break
             try:
                 nm = d.read_cstr(d.read_u32(obj + 0xc), 64)
-                out.append((nm or b'').decode('latin-1') or '?')
+                out.append((nm or b'').decode('ascii', 'replace') or '?')
                 obj = d.read_u32(obj + 0x24)
             except dbg.DebugError:
                 out.append('<bad>')
