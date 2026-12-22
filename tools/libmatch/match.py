@@ -47,7 +47,7 @@ def members(path):
         if name.startswith(b'/') and name[1:].isdigit():
             i = int(name[1:])
             name = longnames[i:longnames.index(b'\0', i)]
-        out.append((name.rstrip(b'/').decode('latin1'), body))
+        out.append((name.rstrip(b'/').decode('ascii', 'replace'), body))
     return out
 
 
@@ -71,7 +71,7 @@ def code_sections(obj):
                 nm = obj[so:obj.index(b'\0', so)]
             else:
                 nm = raw.rstrip(b'\0')
-            syms[sec].append((value, nm.decode('latin1')))
+            syms[sec].append((value, nm.decode('ascii', 'replace')))
         i += 1 + naux
     out = []
     for s in range(nsec):
