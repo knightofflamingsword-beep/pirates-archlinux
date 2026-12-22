@@ -33,9 +33,8 @@ static void WriteIniLine(TextFileStream* file, String* line) {
     if (file->m_bWide == 1) {
         WideString wideLine;
         if (line->m_chars != NULL && (int)strlen(line->m_chars) >= 0) {
-            String copy(line->m_chars, strlen(line->m_chars));
             WideString formatted;
-            formatted.Format(L"%S", copy.m_chars);
+            formatted.AssignNarrow(line->m_chars, 0, static_cast<int>(strlen(line->m_chars)));
             wideLine.Assign(formatted.m_chars, formatted.Length());
         }
         file->WriteWideLine(&wideLine);
@@ -95,10 +94,7 @@ bool IniFile::Parse(const char* path) {
                 WideString wideLine;
                 file.ReadLineWide(&wideLine);
                 if (wideLine.m_chars != NULL && (int)wcslen(wideLine.m_chars) >= 0) {
-                    WideString copy(wideLine.m_chars, wcslen(wideLine.m_chars));
-                    String narrow;
-                    narrow.Format("%S", copy.m_chars);
-                    line.Assign(narrow.m_chars, narrow.Length());
+                    line.AssignWide(wideLine.m_chars, 0, static_cast<int>(wcslen(wideLine.m_chars)));
                 }
             } else {
                 file.ReadLine(&line);
