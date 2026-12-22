@@ -35,7 +35,7 @@ The columns are:
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
-contains 18,386 unique translations.
+contains 18,397 unique translations.
 
 Validate edits from the project root with:
 
@@ -89,7 +89,7 @@ Both runtime files are placed at the root of `localization/ru/`, not in `lang0/`
 
 ## Current coverage
 
-- 18,386 unique code-embedded translations in the UTF-8 `strings.tsv` catalogue, including the imported Russian 1C corpus and curated runtime strings.
+- 18,397 unique code-embedded translations in the UTF-8 `strings.tsv` catalogue, including the imported Russian 1C corpus and curated runtime strings.
 - The curated keys cover the main and system menus, difficulty and era descriptions, town menus and arrival descriptions, the Hall of Champions, player status and career screens, fleet and trade screens, relations, tavern and governor interactions, duels, land battles, stealth scenes and gameplay messages.
 - All 636 values in the GOG `text.ini` token groups.
 - Russian subtitles for both opening sequences.
