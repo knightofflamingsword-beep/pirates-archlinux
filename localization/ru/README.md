@@ -114,7 +114,7 @@ The five bitmap font pairs in this directory are the matching 1C Russian `.fnt` 
 the companion repository's `Assets/ALLFILES/` directory. They override the English GOG font assets only when the
 Russian locale is selected. The GOG high-resolution font atlases are not compatible with the 1C glyph maps; the
 runtime therefore skips those generic HD atlases for Russian and uses the matching original 1C textures.
-Russian-specific HD atlases can later be added under `localization/ru/pirates64_assets/fonts/` without affecting English. The `.fnt` files store Unicode glyph identifiers as UTF-16 code units (not CP1251 bytes); keep them synchronized with the Russian atlas textures and the runtime's UTF-8 glyph lookup.
+Russian-specific HD atlases can later be added under `localization/ru/pirates64_assets/fonts/` without affecting English. The `.fnt` files store Unicode glyph identifiers as UTF-16 code units (not single-byte glyph indexes); keep them synchronized with the Russian atlas textures and the runtime's UTF-8 glyph lookup.
 
 
 ### Dynamic text entries
