@@ -74,6 +74,8 @@ jobs:
           key: deps-${{ steps.tc.outputs.hash }}-${{ hashFiles('build.sh', 'linux/build.sh') }}
       - name: Build
         run: ./build.sh
+      - name: C++ tests
+        run: ctest --test-dir build/linux --output-on-failure --timeout 30
       # tar preserves executable bits and library symlinks.
       - name: Package build
         if: github.event_name == 'workflow_dispatch'
