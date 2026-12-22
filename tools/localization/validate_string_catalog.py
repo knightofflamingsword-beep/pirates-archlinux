@@ -150,16 +150,79 @@ def validate_runtime_text_ini(catalogue_path: Path, runtime_path: Path) -> int:
     return len(found)
 
 
+def read_bitmap_font_glyphs(path: Path) -> set[int]:
+    """Read the CP1251 byte codes supported by a 1C bitmap font."""
+    data = path.read_bytes()
+    if len(data) < 4:
+        raise ValueError(f"{path}: bitmap font is shorter than its glyph-count header")
+    count = int.from_bytes(data[:4], "little")
+    end = 4 + count * 2
+    if count <= 0 or count > 0x10000 or end > len(data):
+        raise ValueError(f"{path}: invalid or truncated bitmap-font glyph table")
+    return {
+        int.from_bytes(data[offset:offset + 2], "little")
+        for offset in range(4, end, 2)
+    }
+
+
+def validate_font_coverage(catalogue_paths: list[Path], font_paths: list[Path]) -> int:
+    """Check translations against glyphs shared by every supplied runtime font."""
+    if not font_paths:
+        return 0
+    glyph_tables = [read_bitmap_font_glyphs(path) for path in font_paths]
+    supported = set.intersection(*glyph_tables)
+    paths = list(catalogue_paths)
+    for path in catalogue_paths:
+        dynamic = path.with_name("strings-dynamic.tsv")
+        if path.name == "strings.tsv" and dynamic.is_file() and dynamic not in paths:
+            paths.append(dynamic)
+
+    count = 0
+    for catalogue in paths:
+        with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream, delimiter="\\t")
+            if reader.fieldnames is None or "translation" not in reader.fieldnames:
+                raise ValueError(f"{catalogue}: missing translation column")
+            for row in reader:
+                translation = (row.get("translation") or "").replace("Ё", "Е").replace("ё", "е")
+                for index, character in enumerate(translation):
+                    if character in " \\r\\n\\t":
+                        continue
+                    # Legacy catalogue rows use a final pipe as a runtime marker, not a glyph.
+                    if character == "|" and index == len(translation) - 1:
+                        continue
+                    try:
+                        encoded = character.encode("cp1251")
+                    except UnicodeEncodeError as error:
+                        raise ValueError(
+                            f"{catalogue}:{reader.line_num}: {character!r} is not supported by CP1251"
+                        ) from error
+                    if len(encoded) != 1 or encoded[0] not in supported:
+                        code = encoded[0] if encoded else ord(character)
+                        raise ValueError(
+                            f"{catalogue}:{reader.line_num}: {character!r} "
+                            f"(CP1251 0x{code:02X}) is missing from one or more Russian bitmap fonts"
+                        )
+                count += 1
+    return count
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("catalogue", type=Path, help="UTF-8 TSV catalogue")
     parser.add_argument("--runtime-text-ini", type=Path, help="check the generated runtime text.ini against catalogue translations")
+    parser.add_argument("--font", type=Path, action="append", default=[], help="1C bitmap font to include in translation glyph coverage checks; may be repeated")
     args = parser.parse_args()
     try:
         count = validate_catalogue(args.catalogue)
         if args.runtime_text_ini:
             runtime_count = validate_runtime_text_ini(args.catalogue.with_name("catalogue.tsv"), args.runtime_text_ini)
             print(f"Validated {runtime_count} runtime text.ini translations")
+        if args.font:
+            coverage_count = validate_font_coverage(
+                [args.catalogue, args.catalogue.with_name("catalogue.tsv")], args.font
+            )
+            print(f"Validated bitmap-font glyph coverage for {coverage_count} translation entries")
     except (OSError, UnicodeError, ValueError, csv.Error) as error:
         parser.error(str(error))
     print(f"Validated {count} translation entries across the catalogue files beside {args.catalogue}")

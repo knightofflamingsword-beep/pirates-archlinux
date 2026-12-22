@@ -396,14 +396,14 @@ text.ini	SHIPWRIGHTBUTTON:3	Upgrade	Улучшить
 text.ini	SHIPWRIGHTBUTTON:4	Go To Next Ship	Следующий корабль
 text.ini	SHIPWRIGHTBUTTON:5	Go To Previous Ship	Предыдущий корабль
 text.ini	SHIPWRIGHTBUTTON:6	Exit	Выход
-text.ini	SHIPWRIGHTBUTTON:7	Go To Ship #1	Корабль №1
-text.ini	SHIPWRIGHTBUTTON:8	Go To Ship #2	Корабль №2
-text.ini	SHIPWRIGHTBUTTON:9	Go To Ship #3	Корабль №3
-text.ini	SHIPWRIGHTBUTTON:10	Go To Ship #4	Корабль №4
-text.ini	SHIPWRIGHTBUTTON:11	Go To Ship #5	Корабль №5
-text.ini	SHIPWRIGHTBUTTON:12	Go To Ship #6	Корабль №6
-text.ini	SHIPWRIGHTBUTTON:13	Go To Ship #7	Корабль №7
-text.ini	SHIPWRIGHTBUTTON:14	Go To Ship #8	Корабль №8
+text.ini	SHIPWRIGHTBUTTON:7	Go To Ship #1	Корабль 1
+text.ini	SHIPWRIGHTBUTTON:8	Go To Ship #2	Корабль 2
+text.ini	SHIPWRIGHTBUTTON:9	Go To Ship #3	Корабль 3
+text.ini	SHIPWRIGHTBUTTON:10	Go To Ship #4	Корабль 4
+text.ini	SHIPWRIGHTBUTTON:11	Go To Ship #5	Корабль 5
+text.ini	SHIPWRIGHTBUTTON:12	Go To Ship #6	Корабль 6
+text.ini	SHIPWRIGHTBUTTON:13	Go To Ship #7	Корабль 7
+text.ini	SHIPWRIGHTBUTTON:14	Go To Ship #8	Корабль 8
 text.ini	REPUTATION:0	cowardly	Трусливый
 text.ini	REPUTATION:1	promising	Подающий надежды
 text.ini	REPUTATION:2	well-known	Известный

@@ -20,4 +20,12 @@ jobs:
       - name: Run localization unit tests
         run: python -m unittest discover -s tools/localization -p "test_*.py" -v
       - name: Validate translation catalogues
-        run: python tools/localization/validate_string_catalog.py localization/ru/strings.tsv --runtime-text-ini localization/ru/text.ini
+        run: >-
+          python tools/localization/validate_string_catalog.py
+          localization/ru/strings.tsv
+          --runtime-text-ini localization/ru/text.ini
+          --font "localization/ru/capt kidd 30pt.fnt"
+          --font "localization/ru/capt kidd 48pt.fnt"
+          --font "localization/ru/newfontwithbuttons_150.fnt"
+          --font "localization/ru/pirateshand.fnt"
+          --font "localization/ru/signupfont_48pt.fnt"

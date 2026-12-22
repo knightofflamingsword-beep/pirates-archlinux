@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from validate_string_catalog import parse_hash, source_hash, validate_catalogue, validate_runtime_text_ini
+from validate_string_catalog import (\n    parse_hash,\n    read_bitmap_font_glyphs,\n    source_hash,\n    validate_catalogue,\n    validate_font_coverage,\n    validate_runtime_text_ini,\n)
 
 
 ROOT = Path(__file__).resolve().parents[2]
