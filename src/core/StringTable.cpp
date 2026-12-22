@@ -101,28 +101,38 @@ static bool IsValidUtf8(const std::string& input) {
 }
 
 static int LoadCatalogue(const std::string& content,
-                         std::unordered_map<unsigned int, std::string>* translations) {
+                         std::unordered_map<unsigned int, std::string>* translations,
+                         std::unordered_map<unsigned int, std::string>* legacyTranslations) {
     std::vector<std::vector<std::string>> rows;
     if (!ParseTsv(content, &rows) || rows.empty()) {
         return STE_BAD_FORMAT;
     }
 
     int hashColumn = -1;
+    int hashAlgorithmColumn = -1;
     int translationColumn = -1;
     for (size_t i = 0; i < rows[0].size(); i++) {
         if (rows[0][i] == "hash") {
             hashColumn = static_cast<int>(i);
+        } else if (rows[0][i] == "hash_algorithm") {
+            hashAlgorithmColumn = static_cast<int>(i);
         } else if (rows[0][i] == "translation") {
             translationColumn = static_cast<int>(i);
         }
     }
-    if (hashColumn < 0 || translationColumn < 0) {
+    if (hashColumn < 0 || hashAlgorithmColumn < 0 || translationColumn < 0) {
         return STE_BAD_FORMAT;
     }
 
-    const size_t lastRequiredColumn = static_cast<size_t>(
-        hashColumn > translationColumn ? hashColumn : translationColumn);
+    size_t lastRequiredColumn = static_cast<size_t>(hashColumn);
+    if (static_cast<size_t>(hashAlgorithmColumn) > lastRequiredColumn) {
+        lastRequiredColumn = static_cast<size_t>(hashAlgorithmColumn);
+    }
+    if (static_cast<size_t>(translationColumn) > lastRequiredColumn) {
+        lastRequiredColumn = static_cast<size_t>(translationColumn);
+    }
     translations->reserve(rows.size() - 1);
+    legacyTranslations->reserve(rows.size() - 1);
     for (size_t i = 1; i < rows.size(); i++) {
         const std::vector<std::string>& row = rows[i];
         if (row.size() == 1 && row[0].empty()) {
@@ -141,7 +151,15 @@ static int LoadCatalogue(const std::string& content,
         if (!IsValidUtf8(translation)) {
             return STE_BAD_ENCODING;
         }
-        if (!translations->emplace(hash, translation).second) {
+        std::unordered_map<unsigned int, std::string>* target;
+        if (row[hashAlgorithmColumn] == "utf8-unsigned") {
+            target = translations;
+        } else if (row[hashAlgorithmColumn] == "legacy-signed") {
+            target = legacyTranslations;
+        } else {
+            return STE_BAD_FORMAT;
+        }
+        if (!target->emplace(hash, translation).second) {
             return STE_DUPLICATE_HASH;
         }
     }
@@ -149,8 +167,10 @@ static int LoadCatalogue(const std::string& content,
     return translations->empty() ? STE_BAD_FORMAT : STE_OK;
 }
 
-static int LoadDynamicCatalogue(const String* path,
-                                  std::unordered_map<unsigned int, std::string>* translations) {
+static int LoadDynamicCatalogue(
+    const String* path,
+    std::unordered_map<unsigned int, std::string>* translations,
+    std::unordered_map<unsigned int, std::string>* legacyTranslations) {
     std::string extraPath(path->m_chars);
     const size_t separator = extraPath.find_last_of("/\\");
     const size_t filename = separator == std::string::npos ? 0 : separator + 1;
@@ -174,7 +194,7 @@ static int LoadDynamicCatalogue(const String* path,
         return STE_READ_FAILED;
     }
     extraFile.Close();
-    return LoadCatalogue(content, translations);
+    return LoadCatalogue(content, translations, legacyTranslations);
 }
 
 StringCacheSlot::StringCacheSlot(String text, DWORD lastUsed) : text(text), lastUsed(lastUsed) {
@@ -252,9 +272,9 @@ int StringTable::Open(const String* path, bool useBlockCache, bool makeCurrent) 
                     if (file->Read(content.data(), length) != length) {
                         result = STE_READ_FAILED;
                     } else {
-                        result = LoadCatalogue(content, &m_translations);
+                        result = LoadCatalogue(content, &m_translations, &m_legacyTranslations);
                         if (result == STE_OK) {
-                            result = LoadDynamicCatalogue(path, &m_translations);
+                            result = LoadDynamicCatalogue(path, &m_translations, &m_legacyTranslations);
                         }
                     }
                 }
@@ -284,6 +304,7 @@ int StringTable::Open(const String* path, bool useBlockCache, bool makeCurrent) 
     ReleaseMutex(g_fileMutex.m_handle);
     if (result != STE_OK) {
         m_translations.clear();
+        m_legacyTranslations.clear();
         m_isUtf8Catalogue = false;
     }
     return result;
@@ -339,6 +360,7 @@ int StringTable::ReadIndex() {
 void StringTable::Close() {
     m_isUtf8Catalogue = false;
     m_translations.clear();
+    m_legacyTranslations.clear();
     m_version = 1;
     m_wideChars = 0;
     m_language = 6;
@@ -410,6 +432,18 @@ bool StringTable::Lookup(unsigned int keyHash, String* out) {
         m_cache.Insert(index, out);
     }
     return found;
+}
+
+bool StringTable::LookupLegacy(unsigned int keyHash, String* out) {
+    if (!m_isUtf8Catalogue) {
+        return false;
+    }
+    const auto found = m_legacyTranslations.find(keyHash);
+    if (found == m_legacyTranslations.end()) {
+        return false;
+    }
+    out->Assign(found->second.c_str(), static_cast<int>(found->second.size()));
+    return true;
 }
 
 bool StringTable::ReadEntry(unsigned int index, String* out) {

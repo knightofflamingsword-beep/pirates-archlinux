@@ -86,6 +86,7 @@ public:
     int ReadIndex();
     void Close();
     bool Lookup(unsigned int keyHash, String* out);
+    bool LookupLegacy(unsigned int keyHash, String* out);
     bool ReadEntry(unsigned int index, String* out);
     bool GetFromBlock(unsigned int index, String* out);
     bool FillBlock(unsigned int index);
@@ -105,6 +106,7 @@ public:
     unsigned int m_dataOffset;
     bool m_isUtf8Catalogue;
     std::unordered_map<unsigned int, std::string> m_translations;
+    std::unordered_map<unsigned int, std::string> m_legacyTranslations;
 };
 
 // Close every string table's file, and reopen them (a file copy may replace them in between).
