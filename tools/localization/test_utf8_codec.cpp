@@ -68,6 +68,8 @@ int main() {
     assert(Utf8::Hash("ASCII", 5) == 0x04C6E2E9U);
     const char russianWord[] = "\xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82";
     assert(Utf8::Hash(russianWord, sizeof(russianWord) - 1) == 0x60BD48E2U);
+    assert(Utf8::HashLegacySigned(russianWord, sizeof(russianWord) - 1) == 0xE5C4FCE2U);
+    assert(Utf8::HashLegacySigned("ASCII", 5) == Utf8::Hash("ASCII", 5));
     const char pirateFlag[] = "\xF0\x9F\x8F\xB4\xE2\x80\x8D\xE2\x98\xA0\xEF\xB8\x8F";
     assert(Utf8::Hash(pirateFlag, sizeof(pirateFlag) - 1) == 0x9D5914B1U);
 

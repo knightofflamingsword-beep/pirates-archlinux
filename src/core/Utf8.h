@@ -102,6 +102,17 @@ inline uint32_t Hash(const char* data, size_t length) {
     return hash;
 }
 
+// Compatibility hash for rows whose original source text is unavailable.
+// It reproduces the historical signed-octet calculation over UTF-8 runtime bytes.
+inline uint32_t HashLegacySigned(const char* data, size_t length) {
+    uint32_t hash = 0;
+    for (size_t i = 0; i < length; ++i) {
+        const uint32_t byte = static_cast<unsigned char>(data[i]);
+        hash = hash * 33U + (byte < 0x80U ? byte : byte - 0x100U);
+    }
+    return hash;
+}
+
 // Returns true only when every byte belongs to a well-formed UTF-8 sequence.
 inline bool Validate(const char* data, size_t length) {
     if (data == NULL && length != 0) {
