@@ -1,4 +1,5 @@
 #include "core/TextFormat.h"
+#include "core/TextHash.h"
 
 #include <locale.h>
 #include <new>
@@ -554,10 +555,7 @@ void TextFormatter::Translate(String** in, String** out) {
         SwapTexts(in, out);
         return;
     }
-    unsigned int hash = 0;
-    for (const char* c = (*out)->m_chars; c != NULL && *c != '\0'; c++) {
-        hash = hash * 33 + *c;
-    }
+    const unsigned int hash = LegacyTextHash((*out)->m_chars);
     if (!g_pStringTable->Lookup(hash, *in)) {
         **in = **out;
     }
