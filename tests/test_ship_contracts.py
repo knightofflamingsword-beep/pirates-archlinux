@@ -194,7 +194,7 @@ class ShipContractTests(unittest.TestCase):
         self.assertEqual(len(traders), 32)
         self.assertEqual(warships, NATION_WARSHIP_TYPES_INITIALIZERS)
         self.assertEqual(len(warships), 26)
-        self.assertRegex(GLOBALS, r"g_nationWarshipTypes\\s*\\[6\\]\\s*\\[5\\]")
+        self.assertIn("g_nationWarshipTypes[6][5]", GLOBALS)
         self.assertEqual(warships + [0] * 4, NATION_WARSHIP_TYPES)
 
     def test_ship_explosion_sizes_match_the_baseline(self):
