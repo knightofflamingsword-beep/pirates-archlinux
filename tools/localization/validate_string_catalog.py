@@ -55,7 +55,7 @@ def validate_catalogue(path: Path) -> int:
     count = 0
     for catalogue in paths:
         with catalogue.open("r", encoding="utf-8-sig", newline="") as stream:
-            reader = csv.DictReader(stream, delimiter="\\t")
+            reader = csv.DictReader(stream, delimiter="\t")
             required = {"hash", "source", "translation"}
             if reader.fieldnames is None or not required.issubset(reader.fieldnames):
                 raise ValueError(f"{catalogue}: catalogue header must contain hash, source and translation columns")
