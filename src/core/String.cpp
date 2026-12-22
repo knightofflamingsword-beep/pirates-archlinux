@@ -514,6 +514,7 @@ void String::FormatV(const char* format, va_list args) {
         }
         int itemLength = 0;
         int width = 0;
+        bool wideString = false;
         for (; *p != '\0'; p++) {
             if (*p == '#') {
                 maxLength += 2;
@@ -567,10 +568,11 @@ void String::FormatV(const char* format, va_list args) {
         case 'c' | FORMAT_NARROW:
         case 'C' | FORMAT_NARROW:
         case 'c' | FORMAT_WIDE:
-        case 'C' | FORMAT_WIDE:
-            itemLength = 1;
-            va_arg(args, int);
+        case 'C' | FORMAT_WIDE: {
+            const int character = va_arg(args, int);
+            itemLength = character < 0 || character >= 0x80 ? 4 : 1;
             break;
+        }
         case 's':
         case 's' | FORMAT_NARROW:
         case 'S' | FORMAT_NARROW: {
@@ -589,10 +591,12 @@ void String::FormatV(const char* format, va_list args) {
         case 's' | FORMAT_WIDE:
         case 'S' | FORMAT_WIDE: {
             const wchar_t* text = va_arg(args, const wchar_t*);
+            wideString = true;
             if (text == NULL) {
                 itemLength = 6;
             } else {
-                itemLength = (int)wcslen(text);
+                // A UTF-16 code unit needs at most four UTF-8 bytes when narrowed.
+                itemLength = (int)wcslen(text) * 4;
                 if (itemLength < 1) {
                     itemLength = 1;
                 }
@@ -601,7 +605,9 @@ void String::FormatV(const char* format, va_list args) {
         }
         }
         if (itemLength != 0) {
-            if (precision != 0 && itemLength >= precision) {
+            // Wide strings are emitted as UTF-8 by the Linux CRT: printf precision is applied later,
+            // so sizing must retain the full encoded upper bound.
+            if (!wideString && precision != 0 && itemLength >= precision) {
                 itemLength = precision;
             }
             if (itemLength < width) {
@@ -911,7 +917,7 @@ void WideString::Format(const wchar_t* format, ...) {
     va_end(args);
 }
 
-// As String::FormatV. Narrow arguments use Windows-1251; numeric formatting uses the "C" locale.
+// As String::FormatV. Narrow arguments are UTF-8; numeric formatting uses the "C" locale.
 template <>
 void WideString::FormatV(const wchar_t* format, va_list args) {
     va_list argsSave;
