@@ -75,11 +75,12 @@ TRADER_SHIP_TYPES = [
     8, 12, 5, 2, 5, 12, 13, 4,
 ]
 
-NATION_WARSHIP_TYPES = [
+NATION_WARSHIP_TYPES_INITIALIZERS = [
     10, 19, 7, 16, 25, 2, 20, 6, 15, 24,
     1, 10, 11, 6, 24, 9, 1, 10, 11, 6,
-    24, 1, 10, 11, 6, 15, 0, 0, 0, 0,
+    24, 1, 10, 11, 6, 15,
 ]
+NATION_WARSHIP_TYPES = NATION_WARSHIP_TYPES_INITIALIZERS + [0, 0, 0, 0]
 
 SHIP_EXPLOSION_SIZES = [40, 24, 28, 40, 40, 40, 32, 40, 40]
 
@@ -163,7 +164,7 @@ class ShipContractTests(unittest.TestCase):
         self.assertRegex(TYPES, r"SHIP_TYPE_COUNT\s*=\s*ST_TreasureGalleon\s*\+\s*1")
         self.assertRegex(TYPES, r"SHIP_KINDS\s*=\s*ST_Pinnace\s*-\s*ST_WarCanoe")
         self.assertRegex(TYPES, r"SHIP_TIERS\s*=\s*SHIP_TYPE_COUNT\s*/\s*SHIP_KINDS")
-        self.assertEqual(len(SHIP_NAMES) - 1, 27)
+        self.assertEqual(len(SHIP_NAMES), 27)
         self.assertEqual(27 // 9, 3)
         self.assertEqual([i % 9 for i in range(27)], list(range(9)) * 3)
         self.assertEqual([i // 9 for i in range(27)], [0] * 9 + [1] * 9 + [2] * 9)
@@ -191,8 +192,10 @@ class ShipContractTests(unittest.TestCase):
         warships = numbers(initializer_body(GLOBALS, "g_nationWarshipTypes[6][5]"))
         self.assertEqual(traders, TRADER_SHIP_TYPES)
         self.assertEqual(len(traders), 32)
-        self.assertEqual(warships, NATION_WARSHIP_TYPES)
-        self.assertEqual(len(warships), 30)
+        self.assertEqual(warships, NATION_WARSHIP_TYPES_INITIALIZERS)
+        self.assertEqual(len(warships), 26)
+        self.assertRegex(GLOBALS, r"g_nationWarshipTypes\\s*\\[6\\]\\s*\\[5\\]")
+        self.assertEqual(warships + [0] * 4, NATION_WARSHIP_TYPES)
 
     def test_ship_explosion_sizes_match_the_baseline(self):
         actual = numbers(initializer_body(GLOBALS, "g_shipExplosionSizes[SHIP_KINDS]"))
