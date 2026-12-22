@@ -22,7 +22,7 @@ def make_archive(entries, version=2):
     pos = len(directory)
     cursor = 8
     for name, body in entries:
-        raw = name.encode("utf-8")
+        raw = name if isinstance(name, bytes) else name.encode("utf-8")
         metadata = cursor + 4 + ((len(raw) + 3) & ~3)
         struct.pack_into("<I", directory, metadata + 12, pos)
         pos += len(body)
@@ -72,7 +72,7 @@ class UnfpkTests(unittest.TestCase):
             unfpk.read_entries(io.BytesIO(data), len(data))
 
     def test_rejects_truncated_directory(self):
-        data = struct.pack("<II", 2, 1) + struct.pack("<I", 7) + b"abcde" + b"\0" * 15
+        data = struct.pack("<II", 2, 1) + struct.pack("<I", 1) + b"b" + b"\0" * 3 + b"\0" * 15
         with self.assertRaisesRegex(ValueError, "truncated FPK"):
             unfpk.read_entries(io.BytesIO(data), len(data))
 
