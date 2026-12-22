@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/resources/
+            !/dist/
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Tool tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Localization tests
+        run: python -m unittest discover -s tools/localization -p "test_*.py" -v
+      - name: Validate Russian catalogue
+        shell: bash
+        run: |
+          fonts=()
+          for f in localization/ru/*.fnt; do fonts+=(--font "$f"); done
+          python tools/localization/validate_string_catalog.py \
+            localization/ru/strings.tsv \
+            --runtime-text-ini localization/ru/text.ini "${fonts[@]}"
+
+  linux-build:
+    needs: python
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    timeout-minutes: 90
+    steps:
+      # Git and CA certificates are needed before checkout.
+      - name: Install dependencies
+        run: >-
+          pacman -Syu --noconfirm --needed base-devel ca-certificates clang cmake ffmpeg flex bison git
+          glslang ninja pkgconf python sdl3 spirv-headers vulkan-headers
+          vulkan-icd-loader wine perl-json meson
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/resources/
+            !/dist/
+      - name: Trust workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Toolchain version
+        id: tc
+        run: echo "hash=$(pacman -Q clang gcc gcc-libs glibc llvm-libs sdl3 ffmpeg cmake meson ninja wine glslang vulkan-headers spirv-headers vulkan-icd-loader binutils autoconf automake libtool make flex bison pkgconf python | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            build/vkd3d-prefix
+            build/dxvk
+            build/dxvk-build
+          key: deps-${{ steps.tc.outputs.hash }}-${{ hashFiles('build.sh', 'linux/build.sh') }}
+      - name: Build
+        run: ./build.sh
+      # tar preserves executable bits and library symlinks.
+      - name: Package build
+        if: github.event_name == 'workflow_dispatch'
+        run: tar -czf pirates64.tar.gz -C build/linux pirates64 lib
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: pirates64
+          path: pirates64.tar.gz
