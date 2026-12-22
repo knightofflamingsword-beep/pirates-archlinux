@@ -559,7 +559,7 @@ void TextFormatter::Translate(String** in, String** out) {
     }
     unsigned int hash = 0;
     for (const char* c = (*out)->m_chars; c != NULL && *c != '\0'; c++) {
-        hash = hash * 33 + *c;
+        hash = hash * 33 + static_cast<signed char>(*c);
     }
     if (!g_pStringTable->Lookup(hash, *in)) {
         **in = **out;
@@ -745,7 +745,7 @@ void PiratesTextFormatter::OnTextFormatted(String* text) {
             if (first < PIRATE_SPEECH_MAX_INDENT) {
                 unsigned int hash = 0;
                 for (const char* p = text->m_chars; p != NULL && *p != '\0'; p++) {
-                    hash = hash * 33 + *p;
+                    hash = hash * 33 + static_cast<signed char>(*p);
                 }
                 // Three texts in seven.
                 if (hash % 7 <= 2) {

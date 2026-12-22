@@ -3,10 +3,11 @@
 #include <string.h>
 
 #include "core/String.h"
+#include "core/Utf8.h"
 #include "game/GameGlobals.h"
 #include "render/HudDraw.h"
 
-static const char s_ellipsis = '\x85';
+static const char s_ellipsis[] = "\xE2\x80\xA6";
 
 int WordWrap(int width, int indent) {
     String text;
@@ -61,14 +62,9 @@ bool TruncateTextToLine(int width) {
     if (WordWrap(width, 0) > 0) {
         String text(g_strBuffer);
         int newline = text.Find('\n');
-        if (newline >= 0 && newline <= width) {
+        if (newline >= 0) {
             text = text.Left(newline);
-            text.AppendChar(s_ellipsis);
-            strcpy(g_strBuffer, text.m_chars);
-            truncated = true;
-        } else if (text.Length() > width) {
-            text = text.Left(width - 1);
-            text.AppendChar(s_ellipsis);
+            text += s_ellipsis;
             strcpy(g_strBuffer, text.m_chars);
             truncated = true;
         }
@@ -97,15 +93,24 @@ bool TruncateTextToWidth(int maxWidth, FFont* font) {
         return truncated;
     }
     String text(g_strBuffer);
-    text.TrimEnd(s_ellipsis);
-    int ellipsisWidth = (int)MeasureTextScaled(font, "\x85");
+    const int ellipsisLength = static_cast<int>(strlen(s_ellipsis));
+    if (text.Length() >= ellipsisLength
+        && memcmp(text.m_chars + text.Length() - ellipsisLength, s_ellipsis, ellipsisLength) == 0) {
+        text.Delete(text.Length() - ellipsisLength, ellipsisLength);
+    }
+    const int ellipsisWidth = static_cast<int>(MeasureTextScaled(font, s_ellipsis));
     while (text.Length() != 0) {
-        if (ellipsisWidth + (int)MeasureTextScaled(font, text.m_chars) <= maxWidth) {
+        if (ellipsisWidth + static_cast<int>(MeasureTextScaled(font, text.m_chars)) <= maxWidth) {
             break;
         }
-        text.Delete(text.Length() - 1, 1);
+        int previous = text.Length() - 1;
+        while (previous > 0
+               && (static_cast<unsigned char>(text.m_chars[previous]) & 0xC0) == 0x80) {
+            --previous;
+        }
+        text.Delete(previous, text.Length() - previous);
     }
-    text.AppendChar(s_ellipsis);
+    text += s_ellipsis;
     strcpy(g_strBuffer, text.m_chars);
     return true;
 }
