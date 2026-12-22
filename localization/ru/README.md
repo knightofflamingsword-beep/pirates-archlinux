@@ -30,8 +30,9 @@ The columns are:
 - `hash`: the original 32-bit game hash in hexadecimal.
 - `source`: the original phrase when it is known; blank for imported 1C entries that only preserve a hash.
 - `translation`: the Russian translation, edited as normal UTF-8 text.
-- `source_encoding`: the source encoding used to calculate the hash (`cp1252` by default, `cp1251` for
-  source phrases that already contain Russian token values).
+- `source_encoding`: temporary migration metadata used by the offline catalogue validator to reproduce historical
+  source-byte hashes. It is not used by the game runtime; this field and its legacy-encoding implementation are
+  scheduled for replacement with explicit stored hash bytes so the catalogue no longer depends on code pages.
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
@@ -43,7 +44,7 @@ Validate edits from the project root with:
 python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
-The runtime converts UTF-8 translations to the game's CP1251 byte representation when loading the catalogue.
+The runtime validates and loads UTF-8 translations directly; it does not convert them to a legacy single-byte encoding.
 When a source phrase is present, validation also checks that its translation preserves every runtime placeholder,
 including the token name, gender/number suffix and occurrence count.
 The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects catalogue characters that are missing from the shared font glyph set.
@@ -112,7 +113,7 @@ The five bitmap font pairs in this directory are the matching 1C Russian `.fnt` 
 the companion repository's `Assets/ALLFILES/` directory. They override the English GOG font assets only when the
 Russian locale is selected. The GOG high-resolution font atlases are not compatible with the 1C glyph maps; the
 runtime therefore skips those generic HD atlases for Russian and uses the matching original 1C textures.
-Russian-specific HD atlases can later be added under `localization/ru/pirates64_assets/fonts/` without affecting English.
+Russian-specific HD atlases can later be added under `localization/ru/pirates64_assets/fonts/` without affecting English. The `.fnt` files store Unicode glyph identifiers as UTF-16 code units (not CP1251 bytes); keep them synchronized with the Russian atlas textures and the runtime's UTF-8 glyph lookup.
 
 
 ### Dynamic text entries
