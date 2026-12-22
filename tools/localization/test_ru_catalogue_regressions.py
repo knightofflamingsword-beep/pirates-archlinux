@@ -101,7 +101,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
         )
 
     def test_catalogue_headers_and_record_shapes_are_stable(self):
-        expected = ["hash", "source", "translation", "hash_offset"]
+        expected = ["hash", "hash_algorithm", "source", "translation", "hash_offset"]
         for path in (STRINGS, DYNAMIC):
             with self.subTest(catalogue=path.name):
                 with path.open("r", encoding="utf-8-sig", newline="") as stream:
@@ -178,7 +178,7 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
             for row in read_rows(DYNAMIC)
             if row.get("hash")
         }
-        row = rows.get("85444142")
+        row = rows.get("12353823")
         self.assertIsNotNone(row, "dynamic entry 85444142 is missing")
         self.assertIn("@SHIPNAME__FEMALE0", row["source"])
         self.assertIn("@SHIPNAME__FEMALE0", row["translation"])
