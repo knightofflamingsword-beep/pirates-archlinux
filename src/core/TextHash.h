@@ -22,7 +22,7 @@ inline unsigned int LegacyTextHash(const char* text) {
 // The original Russian catalogue IDs were calculated from the game's single-byte text representation.
 // Runtime text is UTF-8, so map each Unicode code point back to its original
 // single-byte value before hashing. Return false for invalid UTF-8 or characters
-// that Windows-1251 cannot represent.
+// that the original text format cannot encode.
 inline bool LegacyWindows1251Byte(uint32_t codePoint, unsigned char* byte) {
     if (byte == 0) {
         return false;
