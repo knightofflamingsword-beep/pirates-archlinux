@@ -39,6 +39,7 @@ static void ExpectUnencodable(uint32_t codePoint) {
     size_t length = 99;
     assert(!Utf8::Encode(codePoint, encoded, &length));
     assert(length == 99);
+    assert(encoded[0] == 0 && encoded[1] == 0 && encoded[2] == 0 && encoded[3] == 0);
 }
 
 int main() {
@@ -48,13 +49,18 @@ int main() {
     ExpectCodePoint("\xE2\x80\x94", 3, 0x2014);  // em dash
     ExpectCodePoint("\xF0\x9F\x8F\xB4", 4, 0x1F3F4);  // supplementary plane
 
-    assert(Utf8::Validate("ASCII + \xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82", 20));
+    const char mixed[] = "ASCII + \xD0\x9F\xD1\x80\xD0\xB8\xD0\xB2\xD0\xB5\xD1\x82";
+    assert(Utf8::Validate(mixed, sizeof(mixed) - 1));
     assert(Utf8::Validate("", 0));
 
     ExpectEncoding(0x0041, "A", 1);
-    ExpectEncoding(0x042F, "\\xD0\\xAF", 2);
-    ExpectEncoding(0x2014, "\\xE2\\x80\\x94", 3);
-    ExpectEncoding(0x1F3F4, "\\xF0\\x9F\\x8F\\xB4", 4);
+    const char encodedYa[] = {static_cast<char>(0xD0), static_cast<char>(0xAF)};
+    ExpectEncoding(0x042F, encodedYa, sizeof(encodedYa));
+    const char encodedEmDash[] = {static_cast<char>(0xE2), static_cast<char>(0x80), static_cast<char>(0x94)};
+    ExpectEncoding(0x2014, encodedEmDash, sizeof(encodedEmDash));
+    const char encodedFlag[] = {static_cast<char>(0xF0), static_cast<char>(0x9F), static_cast<char>(0x8F),
+                                static_cast<char>(0xB4)};
+    ExpectEncoding(0x1F3F4, encodedFlag, sizeof(encodedFlag));
     ExpectUnencodable(0xD800);
     ExpectUnencodable(0x110000);
 
