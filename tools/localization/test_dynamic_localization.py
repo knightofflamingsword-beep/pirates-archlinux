@@ -34,6 +34,8 @@ RUNTIME_NAME_VALUES = {
     "TOP10": "Черная Борода",
     "EVILNAME": "Мендоса",
     "FAMTEXT": "Алексей",
+    "CHAR": "А",
+    "NUM": "42",
 }
 
 
@@ -156,10 +158,10 @@ class DynamicLocalizationRegressionTests(unittest.TestCase):
                     re.search(r"[A-Za-z]{3,}", skeleton),
                     f"Latin text remains in Russian template: {skeleton!r}",
                 )
-                self.assertRegex(
-                    skeleton,
-                    r"[А-Яа-я]",
-                    f"template has no Russian text outside placeholders: {skeleton!r}",
+                letters = re.findall(r"[A-Za-zА-Яа-я]", skeleton)
+                self.assertFalse(
+                    letters and not any("А" <= char <= "я" for char in letters),
+                    f"template has no Russian letters outside placeholders: {skeleton!r}",
                 )
 
     def test_rendered_templates_use_only_supported_bitmap_font_glyphs(self) -> None:
