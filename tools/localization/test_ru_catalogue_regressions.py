@@ -78,8 +78,9 @@ class RussianCatalogueRegressionTests(unittest.TestCase):
     def test_static_catalogue_count_matches_documented_coverage(self):
         self.assertEqual(len(read_rows(STRINGS)), 18_397)
         readme = README.read_text(encoding="utf-8")
-        self.assertEqual(readme.count("18,397 unique translations"), 1)
-        self.assertEqual(readme.count("18,397 unique code-embedded translations"), 1)
+        self.assertIn("18,397 static translations", readme)
+        self.assertIn("6,842 dynamic translations", readme)
+        self.assertIn("25,239 unique hashes", readme)
 
     def test_validator_accepts_both_runtime_catalogues(self):
         # Also checks source hashes, duplicate hashes across both files,

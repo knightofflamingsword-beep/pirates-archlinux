@@ -15,7 +15,7 @@ python tools/localization/build_overlay.py --unpacked /path/to/fpk/unpacked
 ```
 
 The `--unpacked` path must contain `Pak1/text.ini` and `lang0/` from the locally extracted GOG assets. The
-builder writes runtime files into this directory. Runtime text files are encoded as CP1251, without a UTF-8 BOM.
+builder writes runtime files into this directory as UTF-8 without a BOM.
 Edit `catalogue.tsv` in UTF-8 and rebuild; do not edit generated files by hand. The game expects the original
 `_enu` filenames, so those suffixes are intentional.
 
@@ -30,8 +30,6 @@ The columns are:
 - `hash`: the original 32-bit game hash in hexadecimal.
 - `source`: the original phrase when it is known; blank for imported 1C entries that only preserve a hash.
 - `translation`: the Russian translation, edited as normal UTF-8 text.
-- `source_encoding`: the source encoding used to calculate the hash (`cp1252` by default, `cp1251` for
-  source phrases that already contain Russian token values).
 
 Curated entries retain their exact source text, including leading spaces, line breaks, trailing spaces and token
 placeholders. Curated translations take precedence over imported 1C rows with the same hash. The merged catalogue
@@ -43,11 +41,12 @@ Validate edits from the project root with:
 python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
-The runtime converts UTF-8 translations to the game's CP1251 byte representation when loading the catalogue.
-When a source phrase is present, validation also checks that its translation preserves every runtime placeholder,
-including the token name, gender/number suffix and occurrence count.
-The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects unsupported characters and the runtime normalizes them as a safeguard.
-That conversion is required by the existing one-byte text and bitmap-font renderer; it does not create another file.
+The runtime keeps UTF-8 text internally and hashes source phrases as signed UTF-8 bytes. When a source phrase is
+present, validation checks that its translation preserves every runtime placeholder, including the token name,
+gender/number suffix and occurrence count. The renderer walks Unicode code points when measuring, wrapping and
+drawing text. The supplied 1C bitmap atlases lack dotted Ё/ё artwork; those letters remain intact in UTF-8 data
+but currently use the Е/е glyphs as a temporary visual fallback. Typographic em/en dashes are not present in the
+atlases, so use the ordinary hyphen (-).
 
 ## City, village, ship and pirate names
 
@@ -63,8 +62,8 @@ python tools/localization/build_name_lists.py \
 The builder compares the line and section layout against the GOG originals in `fpk/unpacked/lang0/`, including
 section labels and entry counts. It validates that the localized lists have valid M/F/N gender markers without
 forcing Russian names to keep the grammatical gender of their English originals. It removes the 1C-only
-`^U[...]` markup (which the game does not parse in name records), converts the UTF-8 files to CP1251, removes
-the UTF-8 BOM and normalizes Ё/ё to Е/е for the supplied bitmap fonts. It writes these files at the root of
+`^U[...]` markup (which the game does not parse in name records), removes an optional UTF-8 BOM and writes
+UTF-8 while preserving Ё/ё and other Unicode characters. It writes these files at the root of
 `localization/ru/`, matching the paths requested by the game:
 
 - `CityNames_ENU.txt`
@@ -83,16 +82,15 @@ python tools/localization/build_long_text.py --one-c-source /path/to/pirates-arc
 
 The builder checks the Pirateopedia's article markers and inline links, as well as the credits formatting
 directives consumed by the game. It also localizes the remaining English credit-role labels (CEO, IT manager,
-PR and the Civ IV team) while preserving company and personal names. It removes the UTF-8 BOM, converts the text
-to CP1251 and normalizes Ё/ё to Е/е for the supplied bitmap fonts. Unsupported accented Latin letters in credits
-are reduced to their base Latin letter so names remain readable in the game's narrow-text renderer. The Russian
+PR and the Civ IV team) while preserving company and personal names. It removes an optional UTF-8 BOM and writes UTF-8, preserving accented Latin letters, Ё/ё and all other Unicode
+characters. The Russian
 Pirateopedia also includes the 1C artillery article, which is an additional entry compared with the extracted GOG text.
 
 Both runtime files are placed at the root of `localization/ru/`, not in `lang0/`.
 
 ## Current coverage
 
-- 18,397 unique code-embedded translations in the UTF-8 `strings.tsv` catalogue, including the imported Russian 1C corpus and curated runtime strings.
+- 18,397 static translations and 6,842 dynamic translations (25,239 unique hashes across the UTF-8 catalogues).
 - The curated keys cover the main and system menus, difficulty and era descriptions, town menus and arrival descriptions, the Hall of Champions, player status and career screens, fleet and trade screens, relations, tavern and governor interactions, duels, land battles, stealth scenes and gameplay messages.
 - All 636 values in the GOG `text.ini` token groups.
 - Russian subtitles for both opening sequences.
