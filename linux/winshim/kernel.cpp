@@ -13,6 +13,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <wchar.h>
 #if defined(PIRATES_MACOS)
 #include <crt_externs.h>
 #endif
