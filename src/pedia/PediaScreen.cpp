@@ -29,16 +29,9 @@ const unsigned int PEDIA_TOOLTIP_SHADOW_COLOUR = 0xff000000;
 const unsigned int PEDIA_TOOLTIP_COLOUR = 0xffff0000;
 
 // The classification functions take only EOF and unsigned char values.
-static bool PediaIsAlpha(int c) {
-    return c >= -128 && c < 256 && isalpha(c & 0xff) != 0;
-}
+static bool PediaIsAlpha(int c) { return c >= 0 && c <= 0x10ffff; }
 
-static int PediaToUpper(int c) {
-    if (c < -128 || c >= 256) {
-        return 0;
-    }
-    return toupper(c & 0xff);
-}
+static uint32_t PediaToUpper(int c) { return PediaUtf8::ToUpper(static_cast<uint32_t>(c)); }
 
 // The index page's input: a letter's region or key opens the index at that letter, a title's region its article; the
 // arrows move the selection, Enter opens it.
@@ -53,10 +46,10 @@ void Pedia::HandleIndexInput(int input) {
 #endif
     for (int i = 0; i < m_letterCount; i++) {
         if (input == INPUT_KEY_REGION + PEDIA_FIRST_LINK + i ||
-            (PediaIsAlpha(input) && m_letters.m_chars[i] == PediaToUpper((char)input))) {
+            (PediaIsAlpha(input) && PediaUtf8::CodePointAt(m_letters, i) == PediaToUpper(input))) {
             String letter;
-            letter.AssignChar(m_letters.m_chars[i]);
-            if (_stricmp(letter.m_chars, m_currentTopic.m_chars) != 0) {
+            letter = PediaUtf8::At(m_letters, i);
+            if (PediaUtf8::CompareNoCase(letter.m_chars, m_currentTopic.m_chars) != 0) {
                 m_currentTopic = letter;
                 m_nextPage = PEDIA_PAGE_INDEX;
                 m_bIndexShown = false;
@@ -67,9 +60,9 @@ void Pedia::HandleIndexInput(int input) {
     }
     for (int i = m_letterCount + PEDIA_FIRST_LINK; i < m_linkCount; i++) {
         if (input == INPUT_KEY_REGION + i) {
-            if (m_links[i].text.Length() == 1) {
+            if (PediaUtf8::Count(m_links[i].text) == 1) {
                 String letter = m_links[i].text;
-                if (_stricmp(letter.m_chars, m_currentTopic.m_chars) != 0) {
+                if (PediaUtf8::CompareNoCase(letter.m_chars, m_currentTopic.m_chars) != 0) {
                     m_currentTopic = letter;
                     m_nextPage = PEDIA_PAGE_INDEX;
                     m_bIndexShown = false;
@@ -89,8 +82,8 @@ void Pedia::HandleIndexInput(int input) {
     case MI_Enter:
     case INPUT_KEY_VIRTUAL + VK_CLEAR:
         if (m_selectedLink.value != -1) {
-            if (m_selectedLink.text.Length() == 1) {
-                if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
+            if (PediaUtf8::Count(m_selectedLink.text) == 1) {
+                if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
                     m_bIndexShown = false;
                     m_currentTopic = m_selectedLink.text;
                     m_nextPage = PEDIA_PAGE_INDEX;
@@ -152,7 +145,7 @@ void Pedia::HandleIndexInput(int input) {
         HistoryForward();
         break;
     case INPUT_KEY_REGION + PEDIA_REGION_INDEX:
-        m_currentTopic.AssignChar(m_letters.m_chars[0]);
+        m_currentTopic = PediaUtf8::First(m_letters);
         m_nextPage = PEDIA_PAGE_INDEX;
         m_bIndexShown = false;
         PlayMenuSound(MNS_Select);
@@ -193,26 +186,26 @@ void Pedia::DrawIndex() {
     DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, 320, 12, PEDIA_LETTER_SIZE, 0xffffffff, HUD_ALIGN_CENTRED, -1, 0);
     g_hudTextSize = PEDIA_LETTER_SIZE;
     float x = 320.0f - (float)MeasureTextScaled(g_fonts[MENU_FONT_HEADING], m_spacedLetters.m_chars) * 0.5f;
-    int letterCount = m_letters.Length();
+    int letterCount = m_letterCount;
     g_hudTextSize = PEDIA_LETTER_SIZE;
     float letterHeight = GetHudTextHeight(g_fonts[MENU_FONT_HEADING], NULL);
     for (int i = 0; i < letterCount; i++) {
-        letter = m_letters.Mid(i, 1);
+        letter = PediaUtf8::At(m_letters, i);
         g_hudTextSize = PEDIA_LETTER_SIZE;
         float right = (float)MeasureTextScaled(g_fonts[MENU_FONT_HEADING], letter.m_chars) + x;
-        if (hovered == m_links[PEDIA_FIRST_LINK + i].value && _stricmp(m_currentTopic.m_chars, letter.m_chars) != 0 &&
+        if (hovered == m_links[PEDIA_FIRST_LINK + i].value && PediaUtf8::CompareNoCase(m_currentTopic.m_chars, letter.m_chars) != 0 &&
             HasCursorMoved() && hovered != m_selectedLink.value) {
             m_selectedLink.Set(letter, m_links[PEDIA_FIRST_LINK + i].value);
             PlayMenuSound(MNS_MouseOver);
         }
         if (m_selectedLink.value == m_links[PEDIA_FIRST_LINK + i].value &&
-            _strnicmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars, 1) != 0) {
+            PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars, 1) != 0) {
             g_hudTextSize = PEDIA_SELECTED_LETTER_SIZE;
             DrawHudText(g_fonts[MENU_FONT_HEADING], letter.m_chars, (int)x - 4, PEDIA_LETTERS_TOP - 6, PEDIA_SELECTED_LETTER_SIZE,
                         0xffffffff, HUD_ALIGN_LEFT, -1, 0);
         } else {
             unsigned int colour =
-                _stricmp(m_currentTopic.m_chars, letter.m_chars) == 0 ? PEDIA_CURRENT_LETTER_COLOUR : 0xffffffff;
+                PediaUtf8::CompareNoCase(m_currentTopic.m_chars, letter.m_chars) == 0 ? PEDIA_CURRENT_LETTER_COLOUR : 0xffffffff;
             g_hudTextSize = PEDIA_LETTER_SIZE;
             DrawHudText(g_fonts[MENU_FONT_HEADING], letter.m_chars, (int)x, PEDIA_LETTERS_TOP, PEDIA_LETTER_SIZE, colour,
                         HUD_ALIGN_LEFT, -1, 0);
@@ -243,7 +236,7 @@ void Pedia::DrawIndex() {
             String text = m_links[link].text;
             String title = text;
             int value = m_links[link].value;
-            bool isLetter = text.Length() == 1;
+            bool isLetter = PediaUtf8::Count(text) == 1;
             if (!isLetter) {
                 shortened = ShortenToWidth(&text, (g_interfaceWidth - 2 * PEDIA_PAGE_LEFT) / PEDIA_INDEX_COLUMNS - 8,
                                            PEDIA_TEXT_SIZE);
@@ -251,7 +244,7 @@ void Pedia::DrawIndex() {
             g_hudTextSize = PEDIA_TEXT_SIZE;
             int width = (int)MeasureTextScaled(NULL, text.m_chars);
             if (hovered == value) {
-                if ((m_currentTopic.Length() > 1 || _stricmp(m_currentTopic.m_chars, title.m_chars) != 0) &&
+                if ((PediaUtf8::Count(m_currentTopic) > 1 || PediaUtf8::CompareNoCase(m_currentTopic.m_chars, title.m_chars) != 0) &&
                     HasCursorMoved() && hovered != m_selectedLink.value) {
                     m_selectedLink.Set(title, hovered);
                     PlayMenuSound(MNS_MouseOver);
@@ -342,7 +335,7 @@ void Pedia::SelectRightLink() {
             next = GetTopicsPerColumn() * column + m_letterCount + row + PEDIA_FIRST_LINK;
         }
         m_selectedLink.Set(m_links[next].text, m_links[next].value);
-        if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
+        if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
             return;
         }
     }
@@ -365,7 +358,7 @@ void Pedia::SelectLeftLink() {
             next = GetTopicsPerColumn() * column + m_letterCount + row + PEDIA_FIRST_LINK;
         }
         m_selectedLink.Set(m_links[next].text, m_links[next].value);
-        if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
+        if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
             return;
         }
     }
@@ -387,7 +380,7 @@ void Pedia::SelectUpperLink() {
             if (row == 0) {
                 int letter = GetColumnLetter(column);
                 m_selectedLink.Set(m_links[letter].text, m_links[letter].value);
-                if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) == 0) {
+                if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) == 0) {
                     if (letter == m_letterCount + PEDIA_FIRST_LINK - 1) {
                         SelectLeftLink();
                     } else {
@@ -399,7 +392,7 @@ void Pedia::SelectUpperLink() {
                 m_selectedLink.Set(m_links[next].text, m_links[next].value);
             }
         }
-        if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
+        if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
             return;
         }
     }
@@ -421,7 +414,7 @@ void Pedia::SelectLowerLink() {
             if (row == GetTopicsPerColumn() - 1) {
                 int letter = GetColumnLetter(column);
                 m_selectedLink.Set(m_links[letter].text, m_links[letter].value);
-                if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) == 0) {
+                if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) == 0) {
                     if (letter == m_letterCount + PEDIA_FIRST_LINK - 1) {
                         SelectLeftLink();
                     } else {
@@ -433,7 +426,7 @@ void Pedia::SelectLowerLink() {
                 m_selectedLink.Set(m_links[next].text, m_links[next].value);
             }
         }
-        if (_stricmp(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
+        if (PediaUtf8::CompareNoCase(m_selectedLink.text.m_chars, m_currentTopic.m_chars) != 0) {
             return;
         }
     }
@@ -443,8 +436,8 @@ void Pedia::SelectLowerLink() {
 // The first letter, or the second when the page shown is the first letter's.
 void Pedia::SelectFirstLink() {
     String letter;
-    letter.AssignChar(m_letters.m_chars[0]);
-    if (_stricmp(m_currentTopic.m_chars, letter.m_chars) == 0) {
+    letter = PediaUtf8::First(m_letters);
+    if (PediaUtf8::CompareNoCase(m_currentTopic.m_chars, letter.m_chars) == 0) {
         m_selectedLink.Set(m_links[PEDIA_FIRST_LINK + 1].text, m_links[PEDIA_FIRST_LINK + 1].value);
     } else {
         m_selectedLink.Set(m_links[PEDIA_FIRST_LINK].text, m_links[PEDIA_FIRST_LINK].value);
