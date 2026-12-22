@@ -1647,6 +1647,9 @@ LANGID WINAPI GetUserDefaultLangID(void) {
 }
 
 // All narrow strings in the Linux runtime are UTF-8. The Win32 code-page argument is ignored.
+UINT WINAPI GetACP() { return CP_UTF8; }
+UINT WINAPI GetOEMCP() { return CP_UTF8; }
+
 static void AppendUtf16(std::vector<WCHAR>* output, uint32_t codePoint) {
     if (codePoint <= 0xFFFF) {
         output->push_back(static_cast<WCHAR>(codePoint));
