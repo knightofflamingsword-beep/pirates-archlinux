@@ -13,6 +13,8 @@
 #include <string.h>
 #include <wchar.h>
 
+#include "core/Utf8.h"
+
 // VC 7.1's <stdarg.h> has no va_copy (C99); its va_list is a plain pointer, so a copy is an assignment.
 #ifndef va_copy
 #define va_copy(dst, src) ((dst) = (src))
@@ -402,19 +404,21 @@ int String::WordWrap(int width) {
         int lineStart = 0;
         while (lineStart < Length()) {
             int newline = Find('\n', lineStart);
-            if (newline >= 0 && newline < lineStart + width) {
+            int lineEnd = newline >= 0 ? newline : Length();
+            int lineLength = Utf8::Count(m_chars + lineStart, static_cast<size_t>(lineEnd - lineStart));
+            if (newline >= 0 && lineLength < width) {
                 lineStart = newline + 1;
                 continue;
             }
-            int limit = lineStart + width;
-            int pos = limit;
-            if (pos >= Length()) {
-                pos = Length() - 1;
-            }
-            if (pos < limit) {
-                lineStart = pos + 1;
+            if (lineLength <= width) {
+                lineStart = newline >= 0 ? newline + 1 : Length();
                 continue;
             }
+
+            // String indexes are byte offsets, but wrapping width is measured in Unicode code points.
+            int pos = lineStart + static_cast<int>(
+                                      Utf8::ByteOffset(m_chars + lineStart,
+                                                       static_cast<size_t>(lineEnd - lineStart), width));
             bool firstTry = true;
             int brk;
             do {
