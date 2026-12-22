@@ -44,6 +44,8 @@ python tools/localization/validate_string_catalog.py localization/ru/strings.tsv
 ```
 
 The runtime converts UTF-8 translations to the game's CP1251 byte representation when loading the catalogue.
+When a source phrase is present, validation also checks that its translation preserves every runtime placeholder,
+including the token name, gender/number suffix and occurrence count.
 The supplied 1C bitmap fonts have no glyphs for Ё/ё or typographic dashes. Use Е/е and the ordinary hyphen (-); the validator rejects unsupported characters and the runtime normalizes them as a safeguard.
 That conversion is required by the existing one-byte text and bitmap-font renderer; it does not create another file.
 
