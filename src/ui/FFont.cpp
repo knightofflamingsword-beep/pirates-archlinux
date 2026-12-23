@@ -583,18 +583,8 @@ void FFont::Load(const char* path) {
     selectedPath[sizeof(selectedPath) - 1] = '\0';
 
 #ifdef PIRATES_MODERN
-    // Prefer a generated Unicode descriptor next to an existing legacy font. This lets UI resources keep their
-    // original .fnt references while the modern build opts into UTF-8 only when the .ufnt asset is present.
-    const size_t requestedLength = strlen(selectedPath);
-    if (requestedLength >= 4 && _stricmp(selectedPath + requestedLength - 4, ".fnt") == 0) {
-        char unicodePath[512];
-        strcpy(unicodePath, selectedPath);
-        strcpy(unicodePath + requestedLength - 4, ".ufnt");
-        if (AssetExists(unicodePath)) {
-            strncpy(selectedPath, unicodePath, sizeof(selectedPath) - 1);
-            selectedPath[sizeof(selectedPath) - 1] = '\0';
-        }
-    }
+    // Unicode fonts are opt-in: existing .fnt references continue to receive legacy CP1251/byte text.
+    // A caller must explicitly request .ufnt after its text source has migrated to UTF-8.
 #endif
 
     char fullPath[512];
