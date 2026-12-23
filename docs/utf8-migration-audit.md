@@ -1855,3 +1855,155 @@ Open design questions:
 - Which length limits and malformed-file policies should be hardened without invalidating legitimate historical files?
 
 The serialization source revalidation is complete for the code paths listed above. External/original-executable compatibility, real historical champ.ion evidence and shipped NIF/FxText reachability remain open. No production implementation or test changes were made by this audit.
+
+### 19. Consolidated P64X UTF-8 names specification
+
+This section consolidates the two independent save-serialization design reports and records the implementation direction. It is a design decision, not an implementation or a claim that original-executable compatibility has been experimentally proven.
+
+#### 19.1. Decision and scope
+
+Use the existing P64X extension and add tag 4, `SAVE_CHUNK_UTF8_NAMES`, for the full UTF-8 forms of the serialized user-visible names:
+
+| Field ID | Name | Indexes | Required records |
+|---:|---|---:|---:|
+| 1 | Player name | 0 | 1 |
+| 2 | City names | 0..127 | 128 |
+| 3 | Player ship names | 0..7 | 8 |
+| | **Total** | | **137** |
+
+The player name is currently stored in the save description, not in `LoadOrSaveStrings`. City and player-ship names are stored in the legacy core through `LoadOrSaveStrings`. The latter continues to store each record's `gender` and `plural`; the new chunk stores only the full text. The technical Ironman filename in tag 2 is not a user-visible name and is out of scope.
+
+The new chunk is optional. Its absence, including in all historical saves, means that the reader uses the existing legacy fields. Existing legacy core bytes, field order, SAVE_FORMAT_MARKER, and tags 1–3 remain unchanged.
+
+#### 19.2. Payload schema v1
+
+The outer P64X envelope remains the existing sequence of 32-bit tag, 32-bit payload size, and payload bytes. Its existing representation is not changed. The new payload's numeric fields are explicitly little-endian and must not be written by dumping a C++ structure, so its representation does not depend on compiler padding or ABI.
+
+Payload layout:
+
+```text
+u16 schema_version = 1
+u16 encoding_id    = 1       // strict UTF-8
+u32 record_count   = 137
+
+Entry[record_count], in deterministic order:
+    u16 field_id
+    u16 flags         = 0
+    u32 index
+    u32 byte_length
+    byte[byte_length] utf8_text
+
+u32 crc32
+```
+
+The CRC is the final field, not part of its own input. Calculate CRC-32/ISO-HDLC over every payload byte from `schema_version` through the final byte of the final entry, excluding the trailing CRC field. Parameters: reflected polynomial `0xEDB88320` (normal representation `0x04C11DB7`), initial value `0xFFFFFFFF`, final XOR `0xFFFFFFFF`. The implementation must include a known-vector test: ASCII `123456789` produces `0xCBF43926`.
+
+Entries are serialized in this order: player name at index 0; city names 0 through 127; player ship names 0 through 7. Empty strings are represented by a present entry with byte length zero.
+
+#### 19.3. Limits and validation contract
+
+Schema v1 uses these fixed limits:
+
+| Property | Limit |
+|---|---:|
+| Maximum UTF-8 byte length of one name | 1024 |
+| Maximum tag 4 payload size | 256 KiB |
+| Record count | Exactly 137 |
+| Number of recognized fields | Exactly the three field IDs above |
+
+At the maximum per-name length, the payload occupies 141,944 bytes: 8-byte payload header, 137 records of 12-byte entry header plus 1,024 bytes, and a 4-byte CRC. This fits within the 256 KiB chunk limit.
+
+The 1,024-byte limit is a schema-v1 storage bound, not a claim about the existing input widgets. In particular, the current 25-element name editor limit is byte-oriented and must not be treated as a Unicode code-point limit or copied into the UTF-8 format contract. The 4,096-byte alternative from one report is not selected for v1; there is no demonstrated need for it, and 1,024 bytes already provides substantial space for game names.
+
+Validation rules:
+
+- `encoding_id = 1` means strict UTF-8; no BOM and no encoding autodetection.
+- Reject invalid UTF-8, overlong encodings, surrogate code points, values above U+10FFFF, and embedded NUL bytes.
+- Do not normalize Unicode. Preserve the exact validated UTF-8 bytes.
+- `flags` must be zero.
+- The record count must equal 137.
+- Each known field must have exactly the allowed index set and appear exactly once.
+- Reject duplicate `(field_id, index)` pairs, out-of-range indexes, missing entries, unknown field IDs, unexpected flags, invalid lengths, bad CRC, unknown schema versions, and unknown encoding IDs.
+- Any invalidity rejects the entire tag 4. Schema v1 does not skip unknown field IDs; future fields require a new schema version.
+
+Rejecting the complete v1 chunk rather than trying to preserve a subset keeps the format small and deterministic. It also avoids silently mixing a partially restored Unicode name set with legacy values.
+
+#### 19.4. Legacy fallback and original-game compatibility
+
+New saves retain the existing legacy representation and add the full names in tag 4. The legacy fields are a fallback for older readers; tag 4 is authoritative for the new implementation once runtime support is ready.
+
+Legacy fallback conversion must be a dedicated, explicitly lossy operation. It must not reuse a generic CP1251 conversion helper without verifying that helper's normalization and replacement semantics. The fallback policy is:
+
+- Encode characters exactly representable in the legacy code page used by the target game build.
+- Replace unrepresentable characters with ASCII `?`.
+- Apply any legacy-only `Ё/ё` mapping explicitly; never change the UTF-8 payload.
+- Replace `|` in the legacy player-name description with a safe character such as `-`, because the existing header parser uses the first `|` as a delimiter.
+- Preserve existing description length and legacy field layout rules. Never truncate the authoritative UTF-8 payload to fit a legacy field.
+
+The current save-menu header-only path closes the file after reading the description and coordinates. It does not reach P64X. Therefore the save-list preview will display the legacy player-name fallback; the full UTF-8 name becomes available only after a full load. This is accepted for the first iteration.
+
+The source comment in `SaveGame.cpp` says the original executable ignores trailing extension data and drops it when it saves. This is not experimental proof. Original-executable compatibility remains **unverified** until a real load/save round trip is run. This uncertainty is not a reason to block implementation of the optional extension with a retained legacy representation; it must simply not be advertised as empirically confirmed. If the original game re-saves a modern save, it may discard tag 4 and therefore the full UTF-8 names.
+
+#### 19.5. Runtime ownership before the full UTF-8 migration
+
+A valid UTF-8 payload must not be copied directly into the current `NameRecord.text` fields and then treated as generally safe. `String` and several consumers remain byte-oriented; editing, measurement, formatting, wrapping, rendering, and other string operations have not all completed their UTF-8 migration.
+
+Until those consumers are ready, the full names must live in a persistent, explicit UTF-8 name store separate from the legacy `String` objects. The new save writer reads the authoritative full names from that store; the loader populates it only after the complete tag and extension validate. Legacy `NameRecord.text` values remain available to the existing runtime as fallback. Any edit to one of these names must update the UTF-8 store or explicitly invalidate/replace the corresponding authoritative entry, so a later save cannot silently revert to stale data.
+
+This is a required architectural boundary for the first implementation. Applying UTF-8 names to the existing game strings is a later consumer/runtime migration step, not part of the P64X parser itself.
+
+#### 19.6. P64X ordering and old-reader behavior
+
+The Ironman fight patcher still writes at `EOF - (sizeof(IronManFight) + 8)`; it expects the fight payload to be immediately followed by the eight-byte END header. Do not change that patcher as part of the first UTF-8 save implementation.
+
+Required order:
+
+Regular save:
+
+```text
+P64X magic
+tag 1: CITY_POPULATION
+tag 4: UTF8_NAMES
+tag 0: END (size 0)
+```
+
+Ironman save:
+
+```text
+P64X magic
+tag 1: CITY_POPULATION
+tag 2: IRON_MAN
+tag 4: UTF8_NAMES
+tag 3: IRON_MAN_FIGHT
+tag 0: END (size 0)
+```
+
+Tag 4 must always precede tag 3. This preserves the current fight-patcher offset. The existing reader's unknown-chunk path also gives the preceding Modern reader a way to skip tag 4 and continue to tag 3; this is supported by source structure but still needs a regression test. Keep fight last even if a future tag-aware patcher is introduced, for compatibility with builds that still use the positional patcher.
+
+#### 19.7. Atomic load and damaged-extension behavior
+
+Read tag 4 into bounded temporary storage. Check its declared size against both the 256 KiB limit and the remaining file length before allocating or reading. Validate the entire payload, including CRC and all 137 entries, before making any UTF-8 names visible to the persistent UTF-8 store.
+
+Apply the prepared set only after the complete P64X extension reaches a structurally valid END. If tag 4 is duplicated, malformed, truncated, or followed by a structurally damaged extension, apply none of its names and retain the legacy values. A damaged optional extension should not by itself make an otherwise readable legacy core unusable; report/diagnose the ignored extension.
+
+Unknown outer P64X tags continue to be skipped by their declared sizes only after bounds checks. Validate END size as zero for the new parser path. Hardening of unrelated legacy core lengths remains a separate task and must not be folded into this feature.
+
+#### 19.8. Implementation and test sequence
+
+Proceed with implementation rather than commissioning another source audit. Keep the work bounded:
+
+1. Add schema-v1 encode/decode helpers and unit tests, independent of `NameRecord`.
+2. Add the persistent UTF-8 name set and explicit synchronization points for name edits.
+3. Integrate tag 4 with the P64X writer and reader, preserving all legacy core fields and tags 1–3.
+4. Add ordinary and Ironman fixtures; verify tag 4 precedes tag 3 and the existing fight patch offset remains valid.
+5. Test legacy saves without P64X, old P64X saves without tag 4, valid UTF-8 round trips, and malformed/duplicate/truncated tag 4 fallback behavior.
+6. Test the previous Modern reader's ability to skip tag 4 and still load the following Ironman fight chunk.
+7. Keep original-executable load/save as a separate compatibility experiment. Record it when the executable environment is available; do not describe the result as confirmed before then.
+
+Reader/writer tests, legacy-core compatibility tests, and original-executable oracle tests are separate test layers. No test result is implied by this specification.
+
+#### 19.9. Consolidated conclusion
+
+The selected direction is an optional P64X tag 4 with schema v1, encoding ID 1, exactly 137 indexed entries, 1,024-byte per-name limit, 256 KiB payload limit, strict UTF-8 validation, and trailing CRC-32/ISO-HDLC. Preserve the legacy core and fallback names. Place tag 4 before the Ironman fight chunk. Keep authoritative UTF-8 names outside the current byte-oriented `String` runtime until its consumers are migrated.
+
+The remaining unknown about original-executable acceptance is an external compatibility result, not a reason to repeat source audits. The next work item is implementation of the schema helpers, persistent UTF-8 name store, P64X integration, and tests.
