@@ -199,8 +199,8 @@ These are constraints inferred from the received audits, not a final implementat
 
 | Area | Status | Required follow-up |
 |---|---|---|
-| Font/render pipeline | Agent report received on older baseline | Revalidate resource inventory, exact glyph map and rendering call graph on current main |
-| Text input | Agent report received on older baseline | Revalidate SDL3 text input, Windows WM_CHAR/code-page behavior and active NewGame flow |
+| Font/render pipeline | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 rendering remains blocked by byte iteration, legacy font assets, missing Ё/ё, and layout/truncation contracts; implementation remains pending |
+| Text input | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 input remains blocked by SDL decoding, ANSI Windows input, byte-based NewGame editing, and ASCII-only gamepad NamePicker |
 | Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
 | Text-file encoding/import | Report received on main `448b6a9` and resources `9670b87`; source and pinned-resource inventory complete | Revalidate important consumers on current main; resolve external/third-party readers and the `waterheights.txt` format before migration |
 | String/WideString API semantics | Report received on 448b6a9; source audit complete, runtime harness not completed | Revalidate key call sites and CRT behavior on current main; resolve %S policy and buffer-safety prerequisites |
@@ -920,7 +920,7 @@ Input handling and file-reader integration can be developed as parallel tracks a
 #### Phase 0 — Revalidate the audit against current main and freeze compatibility fixtures
 
 Work:
-- Re-check font and input reports, which use the older f5c5e45 baseline, against current main c0a4d94.
+- Font/rendering and text-input revalidation is now complete in §15 against c0a4d94; the earlier reports used f5c5e45. Other source audits still require revalidation against current main.
 - Re-check high-impact String, TextFileStream, CRT, localization, and serialization paths from 448b6a9 against current main. Confirm exactly what PR #79 changed and what it did not.
 - Record the actual resources submodule pointer and preserve the pinned resources commit 9670b87.
 - Add or identify golden byte fixtures for representative English UTF-16 LE assets, Russian CP1251 overlays, UTF-8 TSVs, keymaps, existing saves, FPK/name data, and legacy font files.
@@ -1106,7 +1106,7 @@ No source change should begin until the first seven high-impact decisions (repre
 
 The next step is **targeted current-main revalidation**, not immediate implementation. Suggested bounded tasks:
 
-1. **Font/render + text-input revalidation:** take the font and input reports from f5c5e45, re-check high-impact findings against c0a4d94, confirm live call paths, exact font/resource inventories, SDL/Windows input behavior, and record changed/superseded findings.
+1. **Font/render + text-input revalidation — complete:** the read-only report in §15 verified the high-impact paths on c0a4d94 and records corrected/superseded findings. No source or test changes were made.
 2. **String + TextFileStream revalidation:** re-check String.cpp, CRT/winshim, formatter buffer paths, TextFileStream, and consumers against c0a4d94; explicitly verify the effect of PR #79; complete or replace the incomplete runtime harness with focused production-linked tests for the highest-risk cases.
 3. **Serialization closure:** resolve only the open compatibility questions needed for a design decision: NiBinaryStream byte order, exact .pse/asset-name byte contracts, FxText/NIF reachability, and a safe versioned save-extension location compatible with the fight-chunk patcher.
 4. **Localization closure:** revalidate runtime overlay and formatter paths on current main, and decide how to recover or validate the 12,852 static entries without source text. Do not change the translation hash algorithm as part of this work.
@@ -1124,3 +1124,207 @@ The architecture is ready to move from planning to implementation only when:
 - Implementation is split into small consumer-focused PRs with compatibility and regression checks.
 
 Until then, keep this section as the planning baseline and do not treat phase ordering as permission to begin a broad rewrite.
+
+
+## 15. Current-main revalidation: font/rendering and text input
+
+**Revalidation report received:** read-only source audit against main `c0a4d94c4c967ed23c275f7974c677265fa2eb77`, compared with the earlier `f5c5e451829d5e03be512a3a3f4a9cc7132b8471` report baseline. Resource submodule pointer was confirmed to match `9670b872380232611887a65837e1841314b07fe7`.
+
+The auditor confirmed that the relevant production files (`FFont.cpp/.h`, `TextWrap.cpp`, `SdlHost.cpp`, `Input.cpp`, and `NewGame.cpp`) had not changed between the two main commits. The four intervening commits add UTF-8 primitives/CP1251 compatibility and update StringTable-related code; they do not integrate UTF-8 into font rendering or the active text-input path. The current-main findings below nevertheless come from reinspection at `c0a4d94`, not merely from assuming that unchanged files preserve old conclusions.
+
+### 15.1. Font/render path — confirmed current
+
+The verified main rendering path is:
+
+```text
+String::m_chars / g_strBuffer
+    -> DrawHudText(const char*)
+    -> optional FFont::WrapText
+    -> FFontText cache/build
+    -> BuildFontText
+    -> GetGlyph
+    -> AddQuad / NiTriShape
+```
+
+Important source locations:
+- `src/render/HudDraw.cpp:205-285` — `DrawHudText`, C-string length and cache/wrap flow.
+- `src/ui/FFont.cpp:339-435` — `BuildFontText`.
+- `src/ui/FFont.cpp:437-558` — measurement and wrapping.
+- `src/ui/FFont.cpp:865-905` — `FFontText::SetText` rebuild path.
+- `src/ui/FFont.cpp:339-762` — byte-oriented build, measurement, wrapping, glyph counting, visible text, and markup processing.
+
+**Current finding:** the visible-text path is still byte-oriented. A UTF-8 multibyte sequence is consumed as multiple `char` values, rather than decoded into one Unicode scalar before lookup and layout.
+
+### 15.2. Glyph-map correction
+
+The old report's shorthand that glyph-map keys themselves are one byte was technically imprecise.
+
+Current declarations:
+- `src/ui/FFont.h:24-37`: `FontGlyphMap` is keyed by `unsigned short`.
+- `src/ui/FFont.h:66-72`: `GetGlyph(char)` casts its argument to `unsigned char` before lookup.
+
+Therefore:
+- The map container can store 16-bit keys.
+- The public lookup path still only requests values in the `0x00-0xFF` range.
+- Passing a scalar such as U+4E2D through the `char` interface loses its high bits; the current test demonstrates U+4E2D becoming lookup key `0x2D` ('-').
+
+**Status of old claim "glyph IDs are one-byte type": changed/superseded.**  
+**Status of practical finding "current resources and lookup path are byte-limited": confirmed-current.**
+
+A Unicode implementation must change the character iteration and API contract, not just widen the map key. For full scalar coverage the key should represent Unicode scalar values (for example `uint32_t`), while invalid scalar values must be rejected before lookup.
+
+### 15.3. Font files and actual font coverage
+
+The legacy `.fnt` format remains unversioned:
+- No magic/version field distinguishes it from a future format.
+- It stores a count, 16-bit glyph identifiers, font dimensions/line height, and six-float glyph records.
+- The audited file size contract is `40 + 26 * count`.
+- Existing files must continue to load through a legacy loader.
+
+The five active fonts identified from production loading paths are:
+- `NewFontWithButtons_150.fnt` — main HUD/world text.
+- `capt kidd 30pt.fnt` and `capt kidd 48pt.fnt` — menus.
+- `piratesHand.fnt` — handwritten/menu text.
+- `signupfont_48pt.fnt` — character creation and credits.
+
+Each has a Russian replacement under `localization/ru` (font and matching DDS atlas). The current report distinguishes these active resources from other font files present in the resource tree but not identified as part of the active set.
+
+All five Russian font tables were inspected as binary data. Each has 186 glyph IDs, all within `0x00-0xFF`; none has Unicode U+0401/U+0451 or CP1251 byte slots `0xA8/0xB8` for Ё/ё. The glyph art for Russian letters is present in legacy CP1251 byte positions (for example, byte `0xC0` maps to the Russian А glyph), not in Unicode scalar positions.
+
+The old conclusion that Russian replacement atlases have no Cyrillic at all is **incorrect**: they do contain the Cyrillic glyph artwork, but in the legacy byte layout.
+
+The old conclusion that no font contains any European diacritics is **changed/superseded**: base English atlases have part of Latin-1 coverage, while Russian replacements reuse some corresponding byte positions for CP1251 Cyrillic. Coverage must be specified per locale and atlas; it cannot be assumed to be the union of CP1252 and CP1251.
+
+The README for the Russian overlay documents the lack of separate Ё/ё and typographic dash glyphs and the current normalizations to Е/е and ASCII hyphen. The current report also notes a repeated glyph ID `0x8C` in the five Russian tables. Existing tests characterize this duplicate but do not establish which record should be canonical in a new format.
+
+Missing-glyph fallback to `?` remains in `BuildFontText`, `MeasureText`, and `WrapText` (`FFont.cpp:397-403`, `467-471`, `526-530`). It is only safe if the font itself has a valid `?` entry; the reported current active fonts do. The audited lookup/count helpers do not all apply fallback identically.
+
+### 15.4. Layout and truncation contracts
+
+The report confirms that these routines use byte iteration or byte offsets:
+- `BuildFontText`
+- `MeasureText` and `MeasureTextHeight`
+- `WrapText` in `FFont.cpp`
+- `CountGlyphs`
+- `VisibleCharacters`
+- `ParseMarkup`
+
+There are two distinct wrapping systems and both matter:
+- `FFont::WrapText` lives in `src/ui/FFont.cpp` and is part of font/layout behavior.
+- `WordWrap` and visible-text truncation live in `src/core/TextWrap.cpp`.
+
+The latter has byte-based deletion/truncation and the legacy single-byte ellipsis `0x85`. It must not be treated as UTF-8 U+2026. A migrated text path needs one coherent offset/measurement contract across both wrappers, clipping, visible-character counting, markup ranges, and rendering.
+
+### 15.5. Active name-input paths
+
+Keyboard entry for player and ship names goes through:
+
+```text
+SDL / Windows messages
+    -> Input message filtering
+    -> g_lastCharTyped / g_lastVKeyPressed
+    -> GetRawInput / GetInput("Menu")
+    -> NewGame::EnterPlayerName / EnterShipName
+    -> String
+```
+
+The previous audit's statement that `NewGame.cpp` directly reads `g_lastCharTyped` is **changed/superseded**. It receives input through `GetInput`; `GetRawInput` is the intermediate layer that transfers the global typed character.
+
+In `NewGame.cpp`:
+- Player and ship name entry use a narrow `String`.
+- Accepted characters are filtered through narrow `isalnum((unsigned char)key)` plus space.
+- The maximum `s_nameMaxLength` is 25, currently measured with `String::Length()` (bytes).
+- Backspace and `TrimNameToFit` remove the final byte/element using `Left(length - 1)` or `Delete(length - 1, 1)`.
+- There is no full cursor-based editor with insertion at arbitrary positions, selection, Home/End, or left/right cursor movement in this active name-entry flow.
+
+**Current finding:** even a correctly decoded UTF-8 input event would be corrupted or rejected by the existing narrow filter, byte length limit, and byte-based deletion/truncation.
+
+### 15.6. SDL text-input behavior — confirmed current
+
+SDL physical key events and committed text input are separate paths. During a `TextEntryScope`, the platform starts SDL text input. The active event handling in `src/platform/SdlHost.cpp:348-409` processes `SDL_EVENT_TEXT_INPUT` with a custom partial decoder.
+
+Observed source behavior:
+- ASCII is passed through.
+- Two-byte sequences are decoded to a numeric value, but values above `0xFF` are discarded; this removes Cyrillic.
+- Three- and four-byte sequences are replaced by `?`.
+- The implementation accepts some malformed two-byte lead bytes (including `0xC0` and `0xC1`), so it is not equivalent to the strict shared UTF-8 decoder.
+- `SDL_EVENT_TEXT_EDITING` is not handled by the game input event path.
+
+`TextEntryScope` starts/stops SDL text input and tracks nested scopes (`src/ui/NamePicker.cpp:21-52`, `src/platform/SdlHost.cpp:724-780`), but starting text input does not itself implement composition/preedit handling.
+
+**Current finding:** SDL committed text input does not support Cyrillic or general UTF-8; the game also has no own composition/preedit representation in this path.
+
+### 15.7. Windows text input and IME — refined conclusion
+
+The current Windows application path registers and creates an ANSI window (`RegisterClassExA` / `CreateWindowExA` in `Application.cpp:546-614`), dispatches ANSI messages, and routes `WM_CHAR` through the input layer. The manifest does not declare an explicit `activeCodePage`; the project notes that legacy strings follow the process/system ANSI code page.
+
+Therefore `WM_CHAR` is not a stable UTF-8/Unicode scalar contract and can vary with the Windows ANSI code page.
+
+The previous blanket statement that "Windows IME composition is not handled" needs refinement:
+- The game has no dedicated `WM_IME_COMPOSITION` handler or Unicode composition buffer in its own input layer.
+- Unhandled messages reach `DefWindowProcA`, so standard Windows IME processing is not proven to be disabled.
+- The audit did not reproduce committed IME text across system configurations; it must not claim either universal failure or complete correctness.
+
+**Current finding:** Windows input lacks a project-defined Unicode text contract. Native IME behavior through the default window procedure remains an external OS path and requires platform testing if retained.
+
+### 15.8. Gamepad name entry and inactive widgets
+
+The active gamepad name-entry path is `NamePicker`, not `NameKeyboard`. `NamePicker` is used by the NewGame flow and supplies:
+- A-Z
+- 0-9
+- space
+- Delete/Backspace
+- Done
+
+This is an active ASCII-only input surface. It requires a separate product decision for localized gamepad name entry; fixing SDL keyboard decoding will not expand its character set.
+
+`FxEditBox` is not the active player/ship name editor; its header says the game does not create it. Its editing implementation is also byte-oriented, but should not be migrated as a substitute for the real NewGame flow.
+
+`NameKeyboard.cpp` is an older ASCII-oriented path and was not found in the active NewGame name-entry call chain. Do not select either inactive widget as the migration target.
+
+### 15.9. Existing tests and CI evidence
+
+The current baseline has production-linked characterization coverage:
+- `tests/test_ffont_load.py` — loads the Russian font tables and checks basic metrics/glyph counts.
+- `tests/test_font_text_contracts.py` — inspects font tables and compiles harness coverage around production FFont behavior, including byte-oriented lookup, measurement, fallback, wrapping, markup, and geometry.
+- `tests/test_text_wrap_contracts.py` — characterizes text wrapping/truncation contracts, including byte-boundary UTF-8 behavior and legacy ellipsis.
+- `tests/test_utf8_primitives.py` — tests strict scalar decoding/encoding and malformed UTF-8 handling, but not integration into FFont or input.
+- `tests/test_cp1251_compat.py` and `tests/test_string_class.py` — verify compatibility and byte-oriented String behavior.
+- Keymap tests cover keyboard binding syntax/layout, not Unicode user text entry.
+
+Some existing tests intentionally preserve current limitations as characterization tests. Those assertions will need a planned transition when the migrated text API and renderer replace the byte behavior; otherwise, the tests will accidentally enforce the legacy behavior.
+
+Missing integration coverage includes SDL 1/2/3/4-byte text input and malformed sequences, SDL composition start/update/commit/cancel, Windows ACP independence and IME result, NewGame end-to-end keyboard/gamepad entry, byte-safe cursor/delete/length/width handling, localized NamePicker behavior, lossless save/load of names, and a real visual test of Unicode glyph rendering against the actual atlases.
+
+The auditor reports that GitHub Actions run [#111](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51241207910) for `c0a4d94` passed Python tests, localization validation, Russian catalogue/font validation, Linux build, and CTest. This was an existing CI run; the auditor did not claim a new local run or a new visual GPU integration test.
+
+### 15.10. Revalidation status and migration implications
+
+| Earlier statement | Status after current-main revalidation | Correct interpretation |
+|---|---|---|
+| Glyph IDs are intrinsically a one-byte key type | changed/superseded | Container key is `unsigned short`; `GetGlyph(char)` and the current resources remain byte-limited |
+| Renderer iterates text through `char` | confirmed-current | Build, measure, wrap, count, visible-text, and markup paths are byte-oriented |
+| `.fnt` has no version/magic | confirmed-current | Keep legacy loader; introduce a distinguishable versioned Unicode format |
+| Russian font replacements contain no Cyrillic artwork | incorrect | They contain Cyrillic in CP1251 byte slots |
+| Russian font replacements lack Ё/ё | confirmed-current | Neither Unicode IDs nor CP1251 slots A8/B8 are present |
+| No shipped font has European diacritics | changed/superseded | Some base English atlases include Latin-1; Russian replacement coverage differs |
+| SDL drops general UTF-8 | confirmed-current | Two-byte code points above FF are discarded; three/four-byte sequences become '?' |
+| SDL composition event is handled | not present in the audited path | No SDL_EVENT_TEXT_EDITING branch |
+| Windows IME is completely disabled | changed/superseded | No game-owned IME composition editor; default OS processing is still possible |
+| NewGame directly reads g_lastCharTyped | changed/superseded | GetInput/GetRawInput is the real intermediate input path |
+| FxEditBox and NameKeyboard are the active name editor | incorrect for NewGame | Keyboard uses NewGame/Input; gamepad uses NamePicker |
+
+Migration implications:
+1. Preserve the active resource glyph layout until a versioned replacement format and new atlases are ready.
+2. Do not widen only `GetGlyph`; migrate iteration, measure, wrap, visible text, markup offsets, truncation, and glyph lookup as one rendering contract.
+3. Define initial glyph coverage separately for English and Russian; include Ё/ё and the actual Latin diacritics required by assets/user input.
+4. Use the same explicit UTF-8 text representation for SDL and Windows committed text; keep physical key commands separate.
+5. Update the active `NewGame` editor and `NamePicker`; do not spend the migration effort on inactive FxEditBox/NameKeyboard paths.
+6. Make name limits and cursor/delete behavior operate on the selected text unit, and verify lossless persistence separately.
+7. Keep existing byte-oriented characterization tests until their replacement tests are ready, then deliberately update expectations as each consumer migrates.
+
+Useful current-main links:
+- [Font/render and input revalidation baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/commit/c0a4d94c4c967ed23c275f7974c677265fa2eb77)
+- [Earlier font/input audit baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/commit/f5c5e451829d5e03be512a3a3f4a9cc7132b8471)
+- [Pinned resources baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux-resources/commit/9670b872380232611887a65837e1841314b07fe7)
+- [Reported CI run #111](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51241207910)
