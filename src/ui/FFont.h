@@ -31,7 +31,11 @@ struct FontGlyph {
 };
 typedef char _check_size_FontGlyph[sizeof(FontGlyph) == 24 ? 1 : -1];
 
+#ifdef PIRATES_MODERN
 typedef NiTMap<unsigned int, FontGlyph*> FontGlyphMap;
+#else
+typedef NiTMap<unsigned short, FontGlyph*> FontGlyphMap;
+#endif
 
 // Hash slots of a font's glyph map.
 const unsigned int FONT_GLYPH_HASH_SIZE = 256;
@@ -54,12 +58,22 @@ public:
 
     // Loads the .fnt (looked for in the asset search directories when the path has no directory) and its texture
     // (the same name with .dds, else .tga).
+#ifdef PIRATES_MODERN
+    // Loads a legacy .fnt or an explicit .ufnt. Failed Unicode loads fall back to the paired legacy font.
+    bool Load(const char* path);
+#else
     void Load(const char* path);
+#endif
     // Builds the font from an image: the glyphs of chars, left to right and row by row, between magenta (0xff00ff)
     // separator columns and rows. save writes the .fnt next to it.
     void CreateFromImage(const char* imagePath, const wchar_t* chars, bool save);
     // Draws the font's texts through a new dynamic geometry group.
     void CreateGeometryGroup() {
+#ifdef PIRATES_MODERN
+        if (!m_loaded) {
+            return;
+        }
+#endif
         m_pkGeometryGroup = NiGeometryGroupManager::GetManager()->CreateGroup(NiGeometryGroupManager::DYNAMIC);
     }
     // Whether the font was loaded from name, by the whole path or by the file name alone.
@@ -68,18 +82,28 @@ public:
     // The glyph of a character, NULL if the font has none.
     FontGlyph* GetGlyph(char c) {
         FontGlyph* glyph = NULL;
+#ifdef PIRATES_MODERN
+        if (m_glyphMap == NULL) {
+            return NULL;
+        }
+#endif
         m_glyphMap->GetAt((unsigned char)c, glyph);
         return glyph;
     }
+#ifdef PIRATES_MODERN
     // Looks up a full Unicode scalar value. Legacy text continues to use GetGlyph(char).
     FontGlyph* GetGlyphCodePoint(unsigned int codePoint) {
         FontGlyph* glyph = NULL;
-        m_glyphMap->GetAt(codePoint, glyph);
+        if (m_glyphMap != NULL) {
+            m_glyphMap->GetAt(codePoint, glyph);
+        }
         return glyph;
     }
-#ifdef PIRATES_MODERN
     bool IsUnicodeFont() const {
         return m_unicodeFont;
+    }
+    bool IsLoaded() const {
+        return m_loaded;
     }
 #endif
     // A <COLOR:r,g,b,a> or <REVERTCOLOR> tag at text[pos]: its length (0 if it is not one). Unless measureOnly,
@@ -111,6 +135,7 @@ public:
     NiGeometryGroup* m_pkGeometryGroup;  // CreateGeometryGroup's, or NULL
 #ifdef PIRATES_MODERN
     bool m_unicodeFont;              // modern .ufnt format; legacy .fnt stays byte-oriented
+    bool m_loaded;                   // font resources and glyph map are ready for use
 #endif
 };
 
