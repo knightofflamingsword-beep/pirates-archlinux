@@ -97,11 +97,15 @@ class UfntConverterTests(unittest.TestCase):
                 "256",
                 "--texture-height",
                 "128",
+                "--preserve-existing-pixel-coordinates",
             )
             self.assertEqual(result.returncode, 0, result.stderr)
             magic, version, _header_size, width, height, _line_height, records, _size = read_ufnt(destination)
             self.assertEqual((magic, version, width, height), (b"UFNT", 1, 256, 128))
             self.assertIn(0x0401, {record[0] for record in records})
+            original_a = next(record for record in records if record[0] == 0x41)
+            self.assertAlmostEqual(original_a[1], 0.005)  # source u=0.01, resized by 128/256
+            self.assertAlmostEqual(original_a[2], 0.05)   # source v=0.1, resized by 64/128
 
     def test_converter_rejects_missing_question_mark_fallback(self):
         with tempfile.TemporaryDirectory() as temporary:
