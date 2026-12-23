@@ -1167,7 +1167,7 @@ bool InitEngine(HWND hWnd, int width, int height, bool fullscreen, bool lockable
     }
     int error = CreateRenderer(NULL, fullscreen, hWnd, width, height, lockableBackBuffer);
     ShutdownAssetIndexes();
-    // The extracted Pak0..Pak8 and lang0 folders are scanned recursively as loose resources.
+    // The extracted Pak and lang0 folders are scanned recursively as loose resources.
     g_pBaseAssetIndex = new AssetIndex("resources/Assets", NULL, NULL, NULL, NULL);
     LoadWaitCursor();
     HCURSOR waitCursor = g_hWaitCursor;
@@ -1760,17 +1760,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         SetCurrentDirectoryA(exeDir);
     }
 #ifdef PIRATES_MODERN
-    // The original FPK archives are extracted into resources/Assets/Pak0..Pak8; the index reads those loose files.
-    DWORD pak0Attributes = GetFileAttributesA("resources\\Assets\\Pak0");
-    if (pak0Attributes == INVALID_FILE_ATTRIBUTES || (pak0Attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
+    // The original Pak0..Pak8 FPK archives are extracted into resources/Assets/Pak; the index reads those loose files.
+    DWORD pakAttributes = GetFileAttributesA("resources\\Assets\\Pak");
+    if (pakAttributes == INVALID_FILE_ATTRIBUTES || (pakAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
         SdlMessageBox(
-                    "resources/Assets/Pak0 was not found beside this program.\n\nKeep the resources/Assets folder "
+                    "resources/Assets/Pak was not found beside this program.\n\nKeep the resources/Assets folder "
                     "in the game directory and run pirates64 from that directory (or set PIRATES_GAME_DIR).",
                     "Sid Meier's Pirates!", MB_OK | MB_ICONERROR);
 #else
         MessageBoxA(NULL,
-                    "resources/Assets/Pak0 was not found beside this program.\\n\\nKeep the resources/Assets folder "
+                    "resources/Assets/Pak was not found beside this program.\\n\\nKeep the resources/Assets folder "
                     "in the game directory and run pirates64 from that directory (or set PIRATES_GAME_DIR).",
                     "Sid Meier's Pirates!", MB_OK | MB_ICONERROR);
 #endif
