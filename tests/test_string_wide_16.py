@@ -205,7 +205,7 @@ unsigned int Windows1251ToWide(unsigned char value) { return value; }
         wchar_size, narrow, wide, length, terminated, copied = fields[:6]
         self.assertEqual(int(wchar_size), 2)
         self.assertEqual((int(length), terminated), (7, "1"))
-        self.assertEqual(bytes.fromhex(copied), "wide:ok".encode("utf-16le"))
+        self.assertEqual(copied, "0077006900640065003a006f006b")
         self.assertEqual(bytes.fromhex(narrow), b"Hi")
         self.assertEqual(wide, "004f004b")
 
@@ -215,7 +215,7 @@ unsigned int Windows1251ToWide(unsigned char value) { return value; }
         fields = result.stdout.decode("ascii").strip().split("\t")
         narrow_format, wide_format, wide_length, wide_terminated = fields[6:]
         self.assertEqual(bytes.fromhex(narrow_format), b"1234567890123|Hi|ok")
-        self.assertEqual(bytes.fromhex(wide_format), "42|wide".encode("utf-16le"))
+        self.assertEqual(wide_format, "00340032007c0077006900640065")
         self.assertEqual((int(wide_length), wide_terminated), (7, "1"))
 
 
