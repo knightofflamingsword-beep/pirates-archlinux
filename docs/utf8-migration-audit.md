@@ -202,8 +202,8 @@ These are constraints inferred from the received audits, not a final implementat
 | Font/render pipeline | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 rendering remains blocked by byte iteration, legacy font assets, missing Ё/ё, and layout/truncation contracts; implementation remains pending |
 | Text input | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 input remains blocked by SDL decoding, ANSI Windows input, byte-based NewGame editing, and ASCII-only gamepad NamePicker |
 | Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
-| Text-file encoding/import | Report received on main `448b6a9` and resources `9670b87`; source and pinned-resource inventory complete | Revalidate important consumers on current main; resolve external/third-party readers and the `waterheights.txt` format before migration |
-| String/WideString API semantics | Report received on 448b6a9; source audit complete, runtime harness not completed | Revalidate key call sites and CRT behavior on current main; resolve %S policy and buffer-safety prerequisites |
+| Text-file encoding/import | Revalidated on `c0a4d94`; report received and recorded in §16 | English `Assets/lang0` text assets are UTF-8 BOM, not UTF-16 LE; `TextFileStream` still preserves narrow bytes without UTF-8 decoding/validation; hardening and consumer migration remain pending |
+| String/WideString API semantics | Revalidated on `c0a4d94`; report received and recorded in §16 | Byte-oriented `String`, UTF-16-code-unit `WideString`, legacy CRT conversion and unsafe formatter sizing are confirmed; hardening is separate from UTF-8 API design |
 | Localization system | Report received; findings recorded below (baseline `448b6a9`, resources `9670b87`) | Revalidate critical runtime paths on current main; resolve scope gaps caused by the truncated audit brief |
 | Cross-audit migration plan | Drafted in §14 from all six received reports | Revalidate older-baseline findings and settle the design decisions in §14.8 before implementation |
 
@@ -692,7 +692,7 @@ The project does not have one universal text-file encoding. The pinned repositor
 
 | Source | Observed format | Import path |
 |---|---|---|
-| Original English text assets under `Assets/lang0/` | UTF-16 LE with BOM | `TextFileStream` → `WideString` → CP1251 `String` |
+| Original English text assets under `Assets/lang0/` (eight audited files) | UTF-8 with BOM | `TextFileStream` → narrow `String`; BOM skipped, remaining UTF-8 bytes preserved without decoding |
 | Russian runtime overlay under `localization/ru/` | CP1251 without BOM | `TextFileStream` → narrow `String` as raw bytes |
 | `strings.tsv`, `strings-dynamic.tsv`, `catalogue.tsv` | UTF-8 | Localization tools and/or `StringTable`; runtime catalogue strings are converted to CP1251 |
 | Original `Assets/Pak/text.ini` and the inspected INI/CSV/terrain files | ASCII-only, without BOM | Existing narrow text readers |
@@ -703,7 +703,7 @@ ASCII-only files cannot identify a unique ASCII-compatible encoding from their c
 
 The report identified nine Russian runtime files in the main repository as CP1251 without BOM, including `CityNames_ENU.txt`, `opedia_ENU.txt`, `Credits_ENU.txt`, `text.ini`, `Location_Names_ENU.txt`, `PirateNames_ENU.txt`, `ShipNames_ENU.txt`, and the two opening subtitle files under `localization/ru/lang0/`. The existing `tools/localization/test_runtime_text_encoding.py` checks their raw bytes and CP1251 decoding; the report says this test passed on the pinned baseline.
 
-Eight original English files under the resources repository's `Assets/lang0/` were verified as UTF-16 LE with BOM by reconstructing their bytes and matching the Git blob hashes: city names, Pedia, credits, location names, pirate names, ship names, and both opening subtitle files. The inspected English text in this set is representable in CP1251, which explains why the current UTF-16 → CP1251 import does not lose characters in those particular files.
+A later current-main revalidation corrected this classification: the eight audited original English files under `Assets/lang0/` are UTF-8 with BOM, verified from the pinned resource Git blobs and strict UTF-8 validation. They enter the narrow path; `TextFileStream` skips the three-byte BOM under `PIRATES_BUGFIX` and preserves the remaining UTF-8 bytes in `String` without decoding them. In particular, `credits_enu.txt` and `piratesopening1_enu.txt` contain non-ASCII typographic characters, so these bytes are not merely ASCII-compatible content and are not converted through CP1251. The actual UTF-16 LE resource family includes keymap files such as `Assets/lang0/keymap_enu.ini` and `dist/KeyMap_WASD.ini`.
 
 Additional resource findings:
 - `Assets/Pak/text.ini`, `landscape.ini`, the inspected settings INIs, `Config.ini`, four audio CSV files, and all 58 referenced terrain `*_S.dat` files contain ASCII text without BOM.
@@ -811,7 +811,7 @@ The report inspected existing coverage in:
 - `tests/test_wasd_keymap.py`
 - `tests/test_vim_keymap.py`
 
-Reported gaps include actual UTF-16 BE decoding, UTF-32 rejection/handling, strict valid and malformed UTF-8, real pinned English UTF-16 LE assets as fixtures, real CP1251 resources through `TextFileStream`, odd-length UTF-16 and partial reads, unpaired surrogates, embedded NUL, CR-only/mixed line endings, byte/unit seek contracts, write/reopen BOM behavior, and integration tests for NameTables/Pedia/Credits/subtitles.
+Reported gaps include actual UTF-16 BE decoding, UTF-32 rejection/handling, strict valid and malformed UTF-8, pinned English UTF-8-BOM assets and Russian CP1251 resources through `TextFileStream`, odd-length UTF-16 and partial reads, unpaired surrogates, embedded NUL, CR-only/mixed line endings, byte/unit seek contracts, write/reopen BOM behavior, and integration tests for NameTables/Pedia/Credits/subtitles.
 
 The auditor reports that the **existing** workflow run for baseline `448b6a9` succeeded, including Python tests, localization tests, Russian catalogue validation, Linux build, and CTest: [workflow run 51236962614](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51236962614). This was not a new CI run performed as part of the audit.
 
@@ -841,7 +841,7 @@ Useful baseline links:
 
 **Planning baseline:** current main is c0a4d94c4c967ed23c275f7974c677265fa2eb77 (confirmed identical to the PR #81 base when this section was prepared). Audit source baselines differ by domain:
 - Font/rendering and text input: older main baseline f5c5e451829d5e03be512a3a3f4a9cc7132b8471; resources 9670b872380232611887a65837e1841314b07fe7.
-- Save-game/binary serialization, localization, String/WideString, and text-file/import: main baseline 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6. Text-file and localization/resource inventory also use resources 9670b872380232611887a65837e1841314b07fe7.
+- Original save-game/binary serialization and localization findings: main baseline 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6; these still need current-main closure. String/WideString and TextFileStream were subsequently revalidated against c0a4d94 and are recorded in §16. Text-file and localization/resource inventories use resources 9670b872380232611887a65837e1841314b07fe7.
 - PR #79 (2652aafb86fd52621cdc445b8f03fa15b1489471) is present in planning main, but was not included in the 448b6a9 source audits. It changes the StringTable decoder path, not the general String, TextFileStream, font, input, or save contracts.
 
 ### 14.1. Executive synthesis
@@ -852,7 +852,7 @@ The six audits converge on one core conclusion:
 
 The project currently has several distinct byte contracts:
 - User-visible runtime text is predominantly represented by legacy narrow bytes, with Russian runtime content commonly in CP1251.
-- Original English text assets include UTF-16 LE files imported through TextFileStream and converted to CP1251.
+- The eight audited original English text assets under Assets/lang0 are UTF-8 with BOM and currently enter TextFileStream's narrow byte-preserving path; UTF-16 LE remains present in keymap resources.
 - Localization TSV catalogues are UTF-8 but are currently converted to CP1251 by StringTable.
 - Some configuration, CSV, and terrain resources are ASCII-only.
 - Resource names, hashes, encrypted INI data, save fields, font keys, and third-party stream strings are byte-sensitive formats or identifiers, not generic display text.
@@ -920,10 +920,10 @@ Input handling and file-reader integration can be developed as parallel tracks a
 #### Phase 0 — Revalidate the audit against current main and freeze compatibility fixtures
 
 Work:
-- Font/rendering and text-input revalidation is now complete in §15 against c0a4d94; the earlier reports used f5c5e45. Other source audits still require revalidation against current main.
-- Re-check high-impact String, TextFileStream, CRT, localization, and serialization paths from 448b6a9 against current main. Confirm exactly what PR #79 changed and what it did not.
+- Font/rendering and text-input revalidation is complete in §15; String/WideString and TextFileStream revalidation is complete in §16, all against c0a4d94.
+- Serialization and localization still require current-main closure. PR #79's limited StringTable decoder impact was checked during the §16 revalidation.
 - Record the actual resources submodule pointer and preserve the pinned resources commit 9670b87.
-- Add or identify golden byte fixtures for representative English UTF-16 LE assets, Russian CP1251 overlays, UTF-8 TSVs, keymaps, existing saves, FPK/name data, and legacy font files.
+- Add or identify golden byte fixtures for the pinned English UTF-8-BOM text assets, Russian CP1251 overlays, UTF-8 TSVs, UTF-16 LE keymaps, existing saves, FPK/name data, and legacy font files.
 - Resolve which reported call sites are still reachable; mark dead code as such instead of migrating it automatically.
 
 Exit criteria:
@@ -1014,7 +1014,7 @@ Work:
 Exit criteria:
 - Every migrated source file has an encoding declaration and a fixture from pinned resources.
 - Valid UTF-8 is validated; malformed input fails predictably.
-- Original English UTF-16 LE and Russian CP1251 resources remain readable through legacy paths until their consumers are switched.
+- Original English UTF-8-BOM text assets and Russian CP1251 resources remain byte-preserved through legacy paths until their consumers are switched; UTF-16 LE keymap resources remain a separate explicit legacy input family.
 - Translation hash inputs, token expansion order, placeholder behavior, and fallback to original expanded text remain unchanged.
 
 #### Phase 7 — Define and implement persistence compatibility separately
@@ -1050,7 +1050,7 @@ The test suite should grow in layers, with byte-for-byte compatibility tests pre
 
 | Priority | Test layer | Required cases |
 |---|---|---|
-| P0 | Golden compatibility | Existing save files, FPK/resource names and hashes, .pse, .STR, legacy .fnt, original UTF-16 LE resources, Russian CP1251 overlays |
+| P0 | Golden compatibility | Existing save files, FPK/resource names and hashes, .pse, .STR, legacy .fnt, original English UTF-8-BOM text assets, UTF-16 LE keymaps, Russian CP1251 overlays |
 | P0 | Core encoding and memory safety | Strict UTF-8 valid/invalid sequences; exact output sizing; bounded formatting; truncation at valid UTF-8 boundaries; odd/short UTF-16 reads |
 | P1 | String/API contract | Byte APIs remain byte APIs; UTF-8 scalar iteration/slicing; Ё/ё, accented Latin, supplementary-plane and malformed sequences; narrow/wide conversion policy |
 | P1 | Reader/import | Explicit format declarations; UTF-8 BOM/no-BOM; UTF-16 LE; CP1251; ASCII; mismatched BOM; NUL and line-ending behavior; exact resource fixtures |
@@ -1107,7 +1107,7 @@ No source change should begin until the first seven high-impact decisions (repre
 The next step is **targeted current-main revalidation**, not immediate implementation. Suggested bounded tasks:
 
 1. **Font/render + text-input revalidation — complete:** the read-only report in §15 verified the high-impact paths on c0a4d94 and records corrected/superseded findings. No source or test changes were made.
-2. **String + TextFileStream revalidation:** re-check String.cpp, CRT/winshim, formatter buffer paths, TextFileStream, and consumers against c0a4d94; explicitly verify the effect of PR #79; complete or replace the incomplete runtime harness with focused production-linked tests for the highest-risk cases.
+2. **String + TextFileStream revalidation — complete:** the read-only current-main report is recorded in §16. It confirms legacy byte/code-unit semantics, exposes formatter sizing and TextFileStream short-read/truncated-UTF-16 risks, and corrects the English resource inventory from UTF-16 LE to UTF-8 BOM. PR #79's scope is confirmed as StringTable-only; implementation and hardening remain separate work.
 3. **Serialization closure:** resolve only the open compatibility questions needed for a design decision: NiBinaryStream byte order, exact .pse/asset-name byte contracts, FxText/NIF reachability, and a safe versioned save-extension location compatible with the fight-chunk patcher.
 4. **Localization closure:** revalidate runtime overlay and formatter paths on current main, and decide how to recover or validate the 12,852 static entries without source text. Do not change the translation hash algorithm as part of this work.
 
@@ -1328,3 +1328,167 @@ Useful current-main links:
 - [Earlier font/input audit baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/commit/f5c5e451829d5e03be512a3a3f4a9cc7132b8471)
 - [Pinned resources baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux-resources/commit/9670b872380232611887a65837e1841314b07fe7)
 - [Reported CI run #111](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51241207910)
+
+
+## 16. Current-main revalidation: String/WideString and TextFileStream
+
+**Revalidation report received:** read-only audit against main `c0a4d94c4c967ed23c275f7974c677265fa2eb77`, compared with the earlier `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6` baseline. The resources baseline remains `9670b872380232611887a65837e1841314b07fe7`. The current `main` ref was also checked while integrating this report and still pointed to `c0a4d94`; PR #81 is based on that same commit.
+
+The auditor verified that all three relevant commits exist and that `448b6a9` and PR #79 merge commit `2652aaf` are ancestors of `c0a4d94`. The report states that exactly two commits separate `448b6a9` from the target baseline and exactly one commit follows the PR #79 merge. PR #79 is closed and merged. The report attributes the runtime-independent change after PR #79 to documentation; the only production change from PR #79 in this scope is the shared decoder used by StringTable.
+
+### 16.1. String and WideString semantics — confirmed current
+
+The core legacy contract is unchanged:
+- `String` stores bytes. Length, capacity, slicing, insertion, deletion and indexing operate on bytes; a UTF-8 multibyte scalar can be split by ordinary string operations.
+- `WideString` stores 16-bit UTF-16 code units in the target Windows and Linux ABIs. Its operations count/index code units, not Unicode scalar values; a surrogate pair occupies two positions and can be split.
+- Linux uses `-fshort-wchar` and project-owned CRT shims because the host glibc ABI expects 32-bit `wchar_t`. This provides a 16-bit storage ABI, not Unicode-aware string semantics.
+
+Current source references:
+- [String.h](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/String.h#L20-L224)
+- [Linux CMake configuration](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/linux/CMakeLists.txt#L45-L52)
+- [String.cpp narrow/wide assignment](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/String.cpp#L765-L776)
+- [CRT CP1251 conversion](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/linux/winshim/crt.cpp#L512-L560)
+
+The actual Linux conversion boundary remains CP1251:
+- Wide-to-narrow conversion maps each wide code unit to one CP1251-compatible byte or to `?` when it is not representable.
+- Narrow-to-wide conversion maps each CP1251 byte to one wide code unit.
+- Supplementary characters represented by UTF-16 surrogate pairs are processed as two independent units and become `??` in the legacy lossy conversion.
+- This differs from `Cp1251::EncodeCodePoint`, which reports failure for unsupported scalars and applies only its documented compatibility normalizations (including Ё/ё and selected dashes). These two APIs are not interchangeable.
+
+Native Windows uses system CRT conversion and the process ANSI code page/locale; the project does not establish one mandatory ACP. The report classifies the exact Windows behavior for arbitrary ACPs as unresolved without a Windows runtime test.
+
+### 16.2. Formatter and buffer-safety findings
+
+The report confirms that `String::FormatV` estimates output size before calling an unbounded formatting path. The estimate for wide `%S` uses `wcslen`, while the formatter writes through a shim path that is not given the actual String allocation capacity.
+
+The risk differs by conversion:
+- **Current Linux CP1251 path:** UTF-8-expansion overflow is not present today because the legacy conversion emits at most one byte per UTF-16 code unit (or `?`).
+- **Native Windows:** safety under an arbitrary multibyte ACP is unresolved; there is no project-enforced ACP or Windows runtime result in this audit.
+- **Future UTF-8 `%S`:** retaining the current estimate would be unsafe. For example, 16 copies of a two-byte-in-UTF-8 BMP scalar require 32 payload bytes plus NUL, while the current estimate is 16 code units and the rounded allocation is still too small. The formatter receives no effective bound that would stop the write.
+
+Two additional formatter sizing defects are independent of UTF-8:
+1. The estimator does not cover every conversion handled by the formatter, including `%F` and `%a/%A`; the report identifies `String::Format("%F", 1.0)` as a case where an empty-string allocation can be followed by a longer write.
+2. Negative dynamic width such as `%*s` is treated as a negative reservation by the estimator, while CRT formatting uses the corresponding positive field width for left alignment.
+
+The audit also found a locale inconsistency: a comment says numeric formatting is under the C locale, but the code switches `LC_CTYPE`, while `snprintf` numeric formatting depends on `LC_NUMERIC`. The switch uses process-global `setlocale` and is not protected against concurrent formatting. These are legacy formatter correctness/thread-safety issues, not consequences of UTF-8.
+
+Sources:
+- [String::FormatV](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/String.cpp#L504-L663)
+- [FormatMicrosoft](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/linux/winshim/crt.cpp#L856-L997)
+- [PiratesVsprintf](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/linux/winshim/crt.cpp#L1001-L1014)
+- [WideString::FormatV and LocaleSwitch](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/String.cpp#L914-L1124)
+
+### 16.3. Corrected English resource encoding inventory
+
+A material conclusion in the earlier text-file audit was incorrect. The eight checked original English files under the pinned resources tree `Assets/lang0/` are **UTF-8 with BOM**, not UTF-16 LE. The auditor reconstructed and checked the Git blobs and validated the file contents as strict UTF-8.
+
+| Resource | Size | Observed format |
+|---|---:|---|
+| `citynames_enu.txt` | 704 B | UTF-8 BOM |
+| `opedia_enu.txt` | 166,946 B | UTF-8 BOM |
+| `credits_enu.txt` | 4,142 B | UTF-8 BOM |
+| `location_names_enu.txt` | 2,269 B | UTF-8 BOM |
+| `piratenames_enu.txt` | 1,052 B | UTF-8 BOM |
+| `shipnames_enu.txt` | 9,705 B | UTF-8 BOM |
+| `piratesopening1_enu.txt` | 1,208 B | UTF-8 BOM |
+| `piratesopening2_enu.txt` | 610 B | UTF-8 BOM |
+| `Assets/Pak/text.ini` | 24,501 B | ASCII, no BOM |
+
+The keymap files are a separate family: `Assets/lang0/keymap_enu.ini` and `dist/KeyMap_WASD.ini` are UTF-16 LE with BOM; `dist/KeyMap_Vim.ini` is UTF-8 with BOM.
+
+Under the audited Linux `PIRATES_BUGFIX` build, the UTF-8 BOM path skips three bytes, selects narrow mode, and copies the remaining bytes into `String` unchanged. There is no UTF-8 validation or decode. Most ASCII-only files look ordinary, but `credits_enu.txt` and `piratesopening1_enu.txt` contain non-ASCII typographic characters. Those bytes are not converted through CP1251 and are subsequently passed to byte-oriented consumers.
+
+This changes the accurate runtime description from “English UTF-16 LE → WideString → CP1251 String” to **“English UTF-8 BOM → narrow String with raw UTF-8 bytes preserved”** for these eight files. Russian runtime overlays remain CP1251 without BOM. The same reader can therefore deliver different encodings as indistinguishable narrow byte strings to downstream code.
+
+### 16.4. TextFileStream — confirmed current and additional defects
+
+The report confirms that `TextFileStream`, `FileStream`, and `AssetIndex` were unchanged between the earlier baseline and `c0a4d94`. The current behavior remains a two-mode byte/wide-buffer reader, not a Unicode decoder.
+
+Key behaviors:
+- UTF-8 with BOM: narrow mode, skips three bytes under `PIRATES_BUGFIX`, preserves remaining bytes without validation or decoding.
+- UTF-8 without BOM: narrow mode, preserves bytes without validation.
+- UTF-16 LE: wide mode; works for the little-endian 16-bit representation.
+- UTF-16 BE: wide mode without byte swapping.
+- UTF-32 LE: matches the UTF-16 LE prefix first, skips only two BOM bytes, and then reads the remainder as 16-bit units.
+- UTF-32 BE: skips its four-byte BOM but still reads payload as 16-bit units.
+- CP1251 and other 8-bit no-BOM formats are indistinguishable to the reader.
+- In a non-`PIRATES_BUGFIX` build, UTF-8 BOM handling differs and may interpret UTF-8 bytes as wide units.
+
+The most important additional short-read finding is that `LoadText` ignores the actual byte count returned by the raw read and sets the String length to the requested size. A truncated read can therefore expose uninitialized tail bytes instead of returning an error.
+
+A particularly severe edge case is a UTF-16 LE file consisting of BOM plus one remaining byte (for example `FF FE 41`). The wide-unit count becomes zero, while the raw read still writes one byte through the shared empty-string buffer returned for a zero-sized allocation. The auditor concludes that this can corrupt the shared empty buffer used by later string operations. Odd trailing bytes in larger files are also not handled as an explicit error. The safe policy for malformed UTF-16 input is to reject it rather than continue with an incomplete code unit.
+
+Other confirmed behavior and risks:
+- UTF-16 surrogate pairs are not validated or combined.
+- Embedded NUL can be read from raw buffers, but C-string-based search/line APIs stop at the first NUL; NUL handling is not a consistent length-delimited contract.
+- LF and CRLF are recognized; CR-only is not a line separator. Writers add CRLF.
+- Narrow seek/length values use bytes; wide values use 16-bit code units. FileStream offsets themselves are byte offsets.
+- Wide writing does not automatically emit a BOM. A newly written wide file may be reopened as narrow; UTF-16 BE is not byte-swapped.
+- FileStream caches its file length on open but does not update that length on write, so TextFileStream length queries in write mode can be stale.
+- `ReadLineNarrow` reports a wide code-unit count, not necessarily the byte length of its converted narrow result.
+
+Sources:
+- [TextFile.cpp — BOM detection and loading](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/TextFile.cpp#L91-L194)
+- [TextFile.cpp — line and character APIs](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/TextFile.cpp#L197-L426)
+- [FileStream.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/FileStream.cpp#L42-L78)
+- [FileStream write](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/c0a4d94c4c967ed23c275f7974c677265fa2eb77/src/core/FileStream.cpp#L157-L170)
+
+### 16.5. Consumers and data boundaries
+
+The active TextFileStream consumers include IniFile/TextFormatter, NameTables, Pedia, credits, opening subtitles, CsvTable, and terrain text readers. However, the eight original English UTF-8-BOM resources enter the narrow path: NameTables, Pedia, credits and subtitle consumers receive raw UTF-8 bytes, not a WideString-to-CP1251 conversion. Russian overlays enter the same narrow interface as CP1251 bytes. These paths currently have no explicit per-source encoding type.
+
+Not all text uses TextFileStream:
+- StringTable reads TSV as raw bytes and follows its own UTF-8 decode plus CP1251 compatibility conversion path.
+- Controller metadata uses a separate JSON reader.
+- Font, .STR, FPK, save-game and other binary resources remain binary contracts and are not generic text input.
+
+### 16.6. PR #79 — limited StringTable impact confirmed
+
+The report confirms that PR #79 (`2652aafb86fd52621cdc445b8f03fa15b1489471`) replaced StringTable's local UTF-8 sequence decoder with the shared `Utf8::DecodeNext` implementation. It also linked the production UTF-8 implementation into relevant harnesses and documented the compatibility boundary.
+
+It did **not** change:
+- String or WideString;
+- TextFileStream or FileStream;
+- font rendering or text input;
+- binary STBL reading;
+- TSV structure or hash parsing/lookup;
+- the CP1251 runtime boundary for imported catalogue translations.
+
+The current TSV path remains hash → catalogue lookup → CP1251 translation bytes. The PR unified decoding code; it did not make UTF-8 the runtime text representation.
+
+### 16.7. Test evidence and coverage limits
+
+The report found an existing successful GitHub Actions run #111 for exact baseline `c0a4d94`: [workflow run #111](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51241207910). The reported successful jobs include tool tests, localization tests, Russian catalogue validation, Linux build and native CTest. This was an existing CI run, not a new local run performed for this audit.
+
+The report did not run tests locally. It reviewed the current test harnesses and noted these limitations:
+- `test_string_wide_16.py` compiles production String/formatter code but substitutes ASCII-only CP1251 mapping stubs, so it does not verify real Russian conversion or surrogate behavior.
+- `test_text_encoding.py` tests production detector/method fragments with in-memory stream fixtures, but does not cover actual archive/OS short-read paths.
+- `test_runtime_text_encoding.py` validates Russian runtime files but not the external English resources repository.
+- The current CI sparse checkout does not provide the external resources tree, so the pinned English source files are not covered by that workflow.
+
+### 16.8. Corrected and confirmed earlier findings
+
+| Earlier conclusion | Current status | Corrected interpretation |
+|---|---|---|
+| Original English Assets/lang0 text files are UTF-16 LE | **Incorrect; superseded** | The eight audited files are UTF-8 BOM and are byte-preserved by the narrow path |
+| NameTables/Pedia/Credits convert those English files from UTF-16 to CP1251 | **Incorrect for the eight audited files** | They receive raw UTF-8 bytes; Russian overlays remain raw CP1251 bytes |
+| String is byte-oriented | **Confirmed current** | Length and ordinary editing/indexing operations use bytes |
+| WideString is a Unicode scalar string | **Incorrect** | It is a sequence of 16-bit code units; surrogate pairs remain two units |
+| Linux legacy wide/narrow conversion is lossless | **Incorrect** | Unrepresentable code units become question marks |
+| Current Linux CP1251 %S conversion expands beyond wcslen | **Incorrect** | It emits at most one byte per code unit; UTF-8 future conversion would expand |
+| String::FormatV sizing is sufficient for all formatter conversions | **Incorrect** | %F, %a/%A and negative dynamic width expose independent underestimation cases |
+| TextFileStream validates and decodes UTF-8 | **Incorrect** | It strips a BOM when configured and preserves bytes; it does not validate/decode |
+| TextFileStream fully handles short reads and malformed UTF-16 | **Incorrect** | Short reads and odd/truncated UTF-16 have unsafe behavior, including the zero-length shared-buffer case |
+| PR #79 migrated StringTable to UTF-8 runtime text | **Incorrect** | It shared the decoder; the CP1251 result boundary remains |
+
+### 16.9. Work remaining and recommended separation
+
+The String/WideString and TextFileStream current-main revalidation package is complete. Its findings do not authorize a broad UTF-8 implementation.
+
+Separate follow-up work remains:
+1. **Formatter hardening:** add production-backed tests and bounded/exact output sizing for all supported conversions, including `%F`, `%a/%A`, negative dynamic width and any future wide-to-UTF-8 conversion.
+2. **TextFileStream safety:** check raw read counts, reject odd/truncated UTF-16, avoid writing through shared empty buffers, and define explicit behavior for BOM, endianness and write/reopen.
+3. **Runtime resource fixtures:** add tests for the pinned English UTF-8-BOM assets and Russian CP1251 overlays through actual consumers.
+4. **Separate Windows verification:** establish the native CRT behavior under a defined ACP or make the project contract independent of ACP.
+
+These are candidate implementation/hardening packages, not changes made by this audit. Serialization and localization remain the other current-main audit-closure tasks.
