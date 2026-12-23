@@ -30,10 +30,12 @@ FxText::FxText(const char* text, const char* name, const char* fontPath, int fla
         }
     }
     m_pText = CreateFontText(font, NiPoint3::ZERO, text, flags, color);
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || m_pText->m_spRoot == NULL) {
         m_passThrough = passThrough;
         return;
     }
+#endif
     m_pText->m_spRoot->SetScale(fabsf(scale));
     AttachChild(m_pText->m_spRoot, true);
     UpdateProperties();
@@ -66,9 +68,11 @@ void FxText::SetMouseOver(bool over) {
 }
 
 void FxText::SetText(const char* text) {
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || text == NULL) {
         return;
     }
+#endif
     if (strcmp(m_text.m_chars, text) != 0) {
         m_pText->SetText(text);
         m_text = text;
@@ -76,9 +80,11 @@ void FxText::SetText(const char* text) {
 }
 
 void FxText::AppendChar(char c, NiColorA color) {
+#ifdef PIRATES_MODERN
     if (m_pText == NULL) {
         return;
     }
+#endif
     char text[2];
     text[0] = c;
     text[1] = '\0';
@@ -87,7 +93,12 @@ void FxText::AppendChar(char c, NiColorA color) {
 }
 
 float FxText::GetTextWidth(int count) {
-    if (m_pText == NULL || m_pText->m_font == NULL || strcmp(m_text.m_chars, "") == 0) {
+#ifdef PIRATES_MODERN
+    if (m_pText == NULL || m_pText->m_font == NULL) {
+        return 0.0f;
+    }
+#endif
+    if (strcmp(m_text.m_chars, "") == 0) {
         return 0.0f;
     }
     if (count == FXT_WHOLE_TEXT) {
@@ -113,9 +124,11 @@ float FxText::GetTextWidth(int count) {
 }
 
 void FxText::SetColor(NiColorA color) {
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || m_pText->m_font == NULL) {
         return;
     }
+#endif
     m_pText->SetColor(color);
     String visible = m_pText->m_font->VisibleCharacters(m_text.m_chars);
 #ifdef PIRATES_MODERN
@@ -149,9 +162,11 @@ void FxText::SetColor(NiColorA color) {
 }
 
 void FxText::SetBackground(NiColorA color) {
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || m_pText->m_font == NULL) {
         return;
     }
+#endif
     bool created = false;
     if (m_pBackground == NULL) {
         m_pBackground = new FxPane(NULL, NULL, 0.0f, 0.0f, 0.0f, 1.0f, NULL);
@@ -191,9 +206,12 @@ void FxText::SetBackground(NiColorA color) {
 }
 
 void FxText::SetTextScale(float scale) {
-    if (m_pText != NULL && m_pText->m_spRoot != NULL) {
-        m_pText->m_spRoot->SetScale(fabsf(scale));
+#ifdef PIRATES_MODERN
+    if (m_pText == NULL || m_pText->m_spRoot == NULL) {
+        return;
     }
+#endif
+    m_pText->m_spRoot->SetScale(fabsf(scale));
 }
 
 void FxText::LoadBinary(NiStream& stream) {
@@ -220,9 +238,11 @@ void FxText::LoadBinary(NiStream& stream) {
 }
 
 void FxText::SaveBinary(NiStream& stream) {
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || m_pText->m_font == NULL || m_pText->m_spRoot == NULL) {
         return;
     }
+#endif
     DetachChild(m_pText->m_spRoot);
     FxWidget::SaveBinary(stream);
     float version = 1.0f;
@@ -239,9 +259,11 @@ void FxText::SaveBinary(NiStream& stream) {
 
 void FxText::PostLinkObject(NiStream& stream) {
     FxWidget::PostLinkObject(stream);
+#ifdef PIRATES_MODERN
     if (m_pText == NULL || m_pText->m_spRoot == NULL) {
         return;
     }
+#endif
     AttachChild(m_pText->m_spRoot, true);
     UpdateProperties();
     Update(0.0f, true);
