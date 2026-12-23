@@ -1,4 +1,8 @@
 #include "ui/FxText.h"
+#ifdef PIRATES_MODERN
+#include <string_view>
+#include "core/Utf8.h"
+#endif
 
 #include <math.h>
 #include <string.h>
@@ -81,12 +85,31 @@ float FxText::GetTextWidth(int count) {
     }
     m_text.Unlock();
     String prefix;
-    prefix.Assign(m_text.m_chars, count);
+#ifdef PIRATES_MODERN
+    if (m_pText->m_font->IsUnicodeFont() && count >= 0) {
+        const std::string_view text(m_text.m_chars != NULL ? m_text.m_chars : "");
+        std::size_t byteOffset = 0;
+        if (Utf8::ByteOffsetForCodePoint(text, static_cast<std::size_t>(count), byteOffset)) {
+            prefix.Assign(text.data(), static_cast<int>(byteOffset));
+        } else {
+            prefix = m_text;
+        }
+    } else
+#endif
+    {
+        prefix.Assign(m_text.m_chars, count);
+    }
     return MeasureText(m_pText->m_font, prefix.m_chars, false);
 }
 
 void FxText::SetColor(NiColorA color) {
     m_pText->SetColor(color);
+#ifdef PIRATES_MODERN
+    // Unicode UTF-8 byte length is not a quad count. The Unicode renderer colours printable scalars uniformly.
+    if (m_pText->m_font->IsUnicodeFont()) {
+        return;
+    }
+#endif
     String visible = m_pText->m_font->VisibleCharacters(m_text.m_chars);
     for (int i = 0; i < visible.Length(); i++) {
         if (!IsPrintChar(visible.m_chars[i])) {
