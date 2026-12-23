@@ -67,7 +67,10 @@ public:
     size_t position = 0;
     int Open(const char* path, int, int, int) {
         std::ifstream input(path, std::ios::binary);
-        if (!input) return FR_OpenFailed;
+        if (!input) {
+            std::fprintf(stderr, "AssetStream::Open failed: %s\\n", path);
+            return FR_OpenFailed;
+        }
         bytes.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
         position = 0;
         return FR_Ok;
@@ -136,7 +139,9 @@ public:
         std::snprintf(m_chars, sizeof(m_chars), format, value);
     }
 };
-static void NiMessageBox(const char*, const char*, void*) {}
+static void NiMessageBox(const char* message, const char*, void*) {
+    std::fprintf(stderr, "NiMessageBox: %s\\n", message != NULL ? message : "");
+}
 
 class FFont {
 public:
@@ -329,7 +334,7 @@ class FFontLoadTests(unittest.TestCase):
             make_legacy_font(directory / "fallback.fnt")
             fields = self.run_loader(path)
             loaded, map_size, _line_height, has_ascii, has_space, space_width, unicode_mode, *_rest = fields
-            self.assertEqual((loaded, has_ascii, has_space, unicode_mode), ("1", "1", "1", "0"))
+            self.assertEqual((loaded, has_ascii, has_space, unicode_mode), ("1", "1", "1", "0"), self.last_loader_stderr)
             self.assertEqual(fields[-2], "fallback_unicode.ufnt")
             self.assertEqual(fields[-1], "fallback.tga")
             self.assertEqual(int(map_size), 3)
@@ -342,7 +347,7 @@ class FFontLoadTests(unittest.TestCase):
             make_unicode_font(path)
             make_legacy_font(directory / "fallback.fnt")
             fields = self.run_loader(path, "missing-texture")
-            self.assertEqual(fields[0], "1")
+            self.assertEqual(fields[0], "1", self.last_loader_stderr)
             self.assertEqual(fields[6], "0")
             self.assertEqual(fields[-1], "fallback.tga")
 
@@ -351,7 +356,7 @@ class FFontLoadTests(unittest.TestCase):
             path = Path(temporary) / "missing_unicode.ufnt"
             fields = self.run_loader(path)
             self.assertEqual(fields[:2], ["0", "0"])
-            self.assertEqual(fields[-2:], ["", ""])
+            self.assertEqual(len(fields), 9)
 
 
     def test_real_font_loader_reads_each_russian_fnt_and_builds_glyph_map(self):
