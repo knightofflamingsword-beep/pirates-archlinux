@@ -402,7 +402,19 @@ void FFont::Load(const char* path) {
             NiMessageBox(message.m_chars, "Error", NULL);
             return;
         }
-        if (madeWidth == 0 || madeHeight == 0) {
+#ifdef PIRATES_MODERN
+        if (unicodeFile) {
+            if (m_spTexture->GetWidth() != madeWidth || m_spTexture->GetHeight() != madeHeight) {
+                String message;
+                message.InitFormat("Unicode font texture size does not match %s", descriptorName);
+                NiMessageBox(message.m_chars, "Error", NULL);
+                m_spTexture = NULL;
+                return;
+            }
+        } else
+#endif
+        {
+            // Preserve the legacy loader's texture-derived layout dimensions.
             m_textureHeight = m_spTexture->GetHeight();
             m_textureWidth = m_spTexture->GetWidth();
         }
