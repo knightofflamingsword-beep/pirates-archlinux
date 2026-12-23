@@ -17,13 +17,18 @@ FONT_FILES = (
 )
 
 DRIVER = r"""
+#define PIRATES_MODERN 1
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
 #include <map>
 #include <string>
+#include <strings.h>
 #include <vector>
+#include "ui/UnicodeFontFormat.h"
+
+#define _stricmp strcasecmp
 
 using DWORD = unsigned int;
 static const int FM_Read = 0;
@@ -35,10 +40,10 @@ struct FontGlyph {
 };
 class FontGlyphMap {
 public:
-    std::map<unsigned short, FontGlyph*> values;
+    std::map<unsigned int, FontGlyph*> values;
     explicit FontGlyphMap(unsigned int) {}
-    void SetAt(unsigned short key, FontGlyph* value) { values[key] = value; }
-    bool GetAt(unsigned short key, FontGlyph*& value) const {
+    void SetAt(unsigned int key, FontGlyph* value) { values[key] = value; }
+    bool GetAt(unsigned int key, FontGlyph*& value) const {
         auto found = values.find(key);
         if (found == values.end()) { value = NULL; return false; }
         value = found->second;
@@ -65,6 +70,7 @@ public:
         position += copied;
         return static_cast<DWORD>(copied);
     }
+    DWORD GetLength() const { return static_cast<DWORD>(bytes.size()); }
     void Close() {}
 };
 
@@ -73,7 +79,7 @@ struct NiSourceTexture {
     unsigned int GetHeight() const { return 64; }
 };
 struct NiTexturingProperty {
-    enum { FILTER_TRILERP = 1 };
+    enum { FILTER_TRILERP = 1, FILTER_TRILERP_ALWAYS = 2 };
     void SetBaseTexture(NiSourceTexture*) {}
     void SetBaseFilterMode(int) {}
 };
@@ -92,6 +98,7 @@ static const char** g_assetSearchDirs = NULL;
 static bool AssetExists(const char*) { return false; }
 static void* LoadTexture(const char*, void*) { return new NiSourceTexture; }
 static void SetFontBlend(NiAlphaPropertyPtr&, NiAlphaProperty::AlphaFunction) {}
+static NiSourceTexture* LoadSharperFontTexture(const char*, unsigned int, unsigned int) { return NULL; }
 
 class String {
 public:
@@ -115,6 +122,7 @@ public:
     NiTexturingProperty* m_spTexturing = NULL;
     NiVertexColorProperty* m_spVertexColor = NULL;
     NiAlphaPropertyPtr m_spAlpha[2] = {NULL, NULL};
+    bool m_unicodeFont = false;
     void Load(const char* path);
 };
 
@@ -127,13 +135,15 @@ int main(int argc, char** argv) {
     font.Load(argv[1]);
     FontGlyph* ascii = NULL;
     FontGlyph* space = NULL;
+    FontGlyph* cyrillic = NULL;
     const bool hasAscii = font.m_glyphMap->GetAt('A', ascii);
     const bool hasSpace = font.m_glyphMap->GetAt(' ', space);
-    unsigned short first = 0;
-    std::memcpy(&first, font.m_path, 0); // Keep the diagnostic independent of filename encoding.
-    std::printf("%zu\t%.3f\t%d\t%d\t%.3f\n", font.m_glyphMap->Size(),
+    const bool hasCyrillic = font.m_glyphMap->GetAt(0x0416, cyrillic);
+    std::printf("%zu\t%.3f\t%d\t%d\t%.3f\t%d\t%d\t%.3f\n", font.m_glyphMap->Size(),
                 font.m_lineHeight, hasAscii ? 1 : 0, hasSpace ? 1 : 0,
-                hasSpace && space != NULL ? space->width : -1.0f);
+                hasSpace && space != NULL ? space->width : -1.0f,
+                font.m_unicodeFont ? 1 : 0, hasCyrillic ? 1 : 0,
+                hasCyrillic && cyrillic != NULL ? cyrillic->width : -1.0f);
     return 0;
 }
 """
@@ -155,8 +165,8 @@ class FFontLoadTests(unittest.TestCase):
         (directory / "driver.cpp").write_text(driver, encoding="utf-8")
         cls.executable = directory / "ffont-load"
         build = subprocess.run(
-            [compiler, "-std=gnu++17", "-fshort-wchar", "-O0", "-w", str(directory / "driver.cpp"),
-             "-o", str(cls.executable)],
+            [compiler, "-std=gnu++17", "-fshort-wchar", "-O0", "-w", "-I", str(ROOT / "src"),
+             str(directory / "driver.cpp"), "-o", str(cls.executable)],
             capture_output=True, text=True, timeout=180,
         )
         if build.returncode != 0:
@@ -204,6 +214,37 @@ class FFontLoadTests(unittest.TestCase):
                         return source[start:position + 1]
         raise AssertionError(f"unterminated production definition: {marker}")
 
+
+    def test_unicode_font_loader_builds_full_scalar_glyph_map(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "unicode.ufnt"
+            glyphs = [
+                (0x20, 0.0, 0.0, 4.0, 0.0, 0.0, 0.0),
+                (0x3f, 0.1, 0.0, 8.0, 0.125, 8.0, 0.0),
+                (0x0416, 0.2, 0.0, 12.0, 0.1875, 8.0, 0.0),
+            ]
+            data = bytearray(struct.pack(
+                "<4sHHIIIf", b"UFNT", 1, 24, len(glyphs), 64, 64, 16.0
+            ))
+            for glyph in glyphs:
+                data += struct.pack("<I6f", glyph[0], *glyph[1:])
+            path.write_bytes(data)
+
+            result = subprocess.run(
+                [str(self.executable), str(path)],
+                capture_output=True,
+                timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+            (map_size, line_height, has_ascii, has_space, space_width,
+             unicode_mode, has_cyrillic, cyrillic_width) = result.stdout.decode("ascii").split()
+            self.assertEqual(int(map_size), 3)
+            self.assertAlmostEqual(float(line_height), 16.0)
+            self.assertEqual((int(has_ascii), int(has_space)), (0, 1))
+            self.assertAlmostEqual(float(space_width), 4.0)
+            self.assertEqual((int(unicode_mode), int(has_cyrillic)), (1, 1))
+            self.assertAlmostEqual(float(cyrillic_width), 12.0)
+
     def test_real_font_loader_reads_each_russian_fnt_and_builds_glyph_map(self):
         for relative in FONT_FILES:
             with self.subTest(font=relative):
@@ -213,11 +254,14 @@ class FFontLoadTests(unittest.TestCase):
                 line_height = struct.unpack_from("<f", raw, 4 + count * 2 + 8)[0]
                 result = subprocess.run([str(self.executable), str(path)], capture_output=True, timeout=30)
                 self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
-                map_size, actual_line_height, has_ascii, has_space, space_width = result.stdout.decode("ascii").split()
+                (map_size, actual_line_height, has_ascii, has_space, space_width,
+                 unicode_mode, has_cyrillic, cyrillic_width) = result.stdout.decode("ascii").split()
                 self.assertGreaterEqual(int(map_size), count)
                 self.assertAlmostEqual(float(actual_line_height), line_height, places=3)
                 self.assertEqual((int(has_ascii), int(has_space)), (1, 1))
                 self.assertGreater(float(space_width), 0.0)
+                self.assertEqual((int(unicode_mode), int(has_cyrillic)), (0, 0))
+                self.assertAlmostEqual(float(cyrillic_width), -1.0)
 
 
 if __name__ == "__main__":
