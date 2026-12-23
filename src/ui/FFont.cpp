@@ -437,16 +437,17 @@ FFont::FFont() {
     m_pNext = g_pFontList;
     g_pFontList = this;
     m_path = NULL;
+    m_defaultColor = NiColorA::WHITE;
+    m_pkGeometryGroup = NULL;
+#ifdef PIRATES_MODERN
     m_glyphMap = NULL;
     m_glyphs = NULL;
     m_lineHeight = 0.0f;
     m_textureWidth = 0;
     m_textureHeight = 0;
     m_spacing = 1.0f;
-    m_defaultColor = NiColorA::WHITE;
-    m_pkGeometryGroup = NULL;
-#ifdef PIRATES_MODERN
     m_unicodeFont = false;
+    m_loaded = false;
 #endif
 }
 
@@ -538,13 +539,16 @@ void FFont::CreateFromImage(const char* imagePath, const wchar_t* chars, bool sa
 // size, with its mipmaps (at 1024 x 768 the text is drawn at a quarter of the copy's size or less). The .fnt's u, v
 // are fractions of the texture and hold for both. NULL when there is none or it is not such a copy of a madeWidth x
 // madeHeight texture.
-static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned int madeWidth, unsigned int madeHeight) {
+static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned int madeWidth,
+                                                   unsigned int madeHeight, bool unicodeFont) {
     static const char folder[] = "pirates64_assets\\fonts\\";
     static const char suffix[] = "_hd.dds";
+    static const char unicodeSuffix[] = "_ufnt";
     char path[256];
     const char* extension = strrchr(fontName, '.');
     size_t stemLength = extension != NULL ? (size_t)(extension - fontName) : strlen(fontName);
-    if (stemLength == 0 || sizeof(folder) - 1 + stemLength + sizeof(suffix) > sizeof(path) ||
+    size_t extraLength = unicodeFont ? sizeof(unicodeSuffix) - 1 : 0;
+    if (stemLength == 0 || sizeof(folder) - 1 + stemLength + extraLength + sizeof(suffix) > sizeof(path) ||
         madeWidth == 0 || madeHeight == 0) {
         return NULL;
     }
@@ -553,12 +557,14 @@ static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned in
     // localization/ru/pirates64_assets/fonts/ when generated.
     if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
         char localizedPath[512];
-        sprintf(localizedPath, "localization\\ru\\%s%.*s%s", folder, (int)stemLength, fontName, suffix);
+        sprintf(localizedPath, "localization\\ru\\%s%.*s%s%s", folder, (int)stemLength, fontName,
+                unicodeFont ? unicodeSuffix : "", suffix);
         if (!DoesPathExist(localizedPath)) {
             return NULL;
         }
     }
-    sprintf(path, "%s%.*s%s", folder, (int)stemLength, fontName, suffix);
+    sprintf(path, "%s%.*s%s%s", folder, (int)stemLength, fontName,
+            unicodeFont ? unicodeSuffix : "", suffix);
     if (!AssetExists(path)) {
         return NULL;
     }
