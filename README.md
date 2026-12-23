@@ -35,7 +35,7 @@ Linux executable and does not launch through Wine. Install the Vulkan driver app
 The game needs a writable working directory containing `resources/Assets/` and `resources/custom/`.
 `resources/Config.ini` supplies the default settings on the first run; the game writes its active `Config.ini`
 beside the executable, or uses `Config64.ini` in the user game directory when that folder is not writable.
-The extracted resource files are read directly, so the original FPK archives are not needed at runtime.
+The extracted resource files are read directly, so the original FPK archives are not needed at runtime. The unpacked contents of the original Pak0–Pak8 archives are combined under `resources/Assets/Pak/`. Their original per-archive manifests are preserved as `resources/AssetManifests/Pak0.json` through `Pak8.json` for provenance; the game does not load these manifests.
 
 Copy `pirates64_assets/`, `KeyMap_WASD.ini` and `KeyMap_Vim.ini` from `dist/` into the working directory.
 The two key maps are used by the optional custom keyboard schemes. WASD and Vim controls use physical US/QWERTY
