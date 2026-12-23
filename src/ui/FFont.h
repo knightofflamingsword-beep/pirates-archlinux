@@ -31,7 +31,7 @@ struct FontGlyph {
 };
 typedef char _check_size_FontGlyph[sizeof(FontGlyph) == 24 ? 1 : -1];
 
-typedef NiTMap<unsigned short, FontGlyph*> FontGlyphMap;
+typedef NiTMap<unsigned int, FontGlyph*> FontGlyphMap;
 
 // Hash slots of a font's glyph map.
 const unsigned int FONT_GLYPH_HASH_SIZE = 256;
@@ -71,6 +71,17 @@ public:
         m_glyphMap->GetAt((unsigned char)c, glyph);
         return glyph;
     }
+    // Looks up a full Unicode scalar value. Legacy text continues to use GetGlyph(char).
+    FontGlyph* GetGlyphCodePoint(unsigned int codePoint) {
+        FontGlyph* glyph = NULL;
+        m_glyphMap->GetAt(codePoint, glyph);
+        return glyph;
+    }
+#ifdef PIRATES_MODERN
+    bool IsUnicodeFont() const {
+        return m_unicodeFont;
+    }
+#endif
     // A <COLOR:r,g,b,a> or <REVERTCOLOR> tag at text[pos]: its length (0 if it is not one). Unless measureOnly,
     // sets the colour the text goes on in.
     unsigned int ParseMarkup(const char* text, unsigned int pos, bool measureOnly);
@@ -98,6 +109,9 @@ public:
     NiAlphaPropertyPtr m_spAlpha[2];  // blended; additive (FTF_ADDITIVE)
     FFont* m_pNext;                 // g_pFontList
     NiGeometryGroup* m_pkGeometryGroup;  // CreateGeometryGroup's, or NULL
+#ifdef PIRATES_MODERN
+    bool m_unicodeFont;              // modern .ufnt format; legacy .fnt stays byte-oriented
+#endif
 };
 
 // A text built in an FFont: quads of its glyphs in a dynamic tri shape (m_spRoot), in the plane y = 0 (x right,
