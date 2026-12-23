@@ -155,7 +155,7 @@ class StringWide16Tests(unittest.TestCase):
             raise unittest.SkipTest("no C++ compiler available")
         crt = (ROOT / "linux/winshim/crt.cpp").read_text(encoding="utf-8")
         extract = lambda marker: extract_cpp_definition(crt, marker)
-        output = extract("struct Output {")
+        output = extract("struct Output {") + ";"
         formatter = extract("static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_list args) {")
         wcslen = extract('extern "C" size_t PiratesWcslen(const wchar_t* text) {')
         vswprintf = extract('extern "C" int PiratesVswprintf(wchar_t* buffer, const wchar_t* format, va_list args) {')
