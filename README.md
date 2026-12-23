@@ -3,9 +3,12 @@
 A native x86-64 Linux rebuild of the 2004 Firaxis game, targeted specifically at Arch Linux. The game uses SDL3 for
 windowing, input and audio, and DXVK Native for Direct3D 9 on Vulkan. It does not use Wine to run.
 
-The original game resources used by the port are kept under `resources/`, separate from the source code. The extracted
-loose files are indexed directly from `resources/Assets/`; there is no need to reconstruct or repack the original FPKs.
-The resource files come from a legitimate GOG, Steam or retail copy of Sid Meier's Pirates!.
+The original game resources are maintained in the companion
+[`pirates-archlinux-resources`](https://github.com/knightofflamingsword-beep/pirates-archlinux-resources) repository
+and pinned here as the `resources/` Git submodule. The build initializes that submodule automatically at the exact
+commit recorded by this repository. The extracted loose files are indexed directly from `resources/Assets/`; there
+is no need to reconstruct or repack the original FPKs. The resource files come from a legitimate GOG, Steam or retail
+copy of Sid Meier's Pirates!.
 
 ## Build
 
@@ -21,8 +24,9 @@ Then build:
 ./build.sh
 ```
 
-The executable is created at `build/linux/pirates64`. The first build prepares the Gamebryo source tree, builds
-vkd3d-shader 2.2 and DXVK Native locally, then compiles the game. Later builds reuse those dependencies.
+The executable is created at `build/linux/pirates64`. On the first build, the script initializes the pinned
+`resources/` submodule automatically, prepares the Gamebryo source tree, builds vkd3d-shader 2.2 and DXVK Native
+locally, then compiles the game. Later builds reuse the resource checkout and compiled dependencies.
 
 Arch's `vkd3d` package currently provides vkd3d-shader 2.1, while this port uses the 2.2 API. The build therefore
 compiles the pinned 2.2 library under `build/` instead of trying to use an incompatible system version.

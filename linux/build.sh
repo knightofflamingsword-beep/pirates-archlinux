@@ -45,6 +45,20 @@ if (("${#missing_commands[@]}" || "${#missing_modules[@]}" || "${#missing_runtim
     exit 1
 fi
 
+# Runtime data is pinned as a Git submodule. Source-only CI can skip its large checkout.
+if [[ "${PIRATES_SKIP_RESOURCE_FETCH:-0}" != "1" ]]; then
+    git submodule update --init --depth 1 -- resources
+
+    for path in Assets/Pak Assets/Shaders/FX Config.ini custom; do
+        if [[ ! -e "$ROOT/resources/$path" ]]; then
+            echo "Required game resources are missing: resources/$path" >&2
+            exit 1
+        fi
+    done
+else
+    echo "Skipping runtime resource checkout (PIRATES_SKIP_RESOURCE_FETCH=1)"
+fi
+
 # Prepare Gamebryo once. The Linux patch is applied on top of the shared port.
 if [[ ! -d build/gamebryo/src ]]; then
     python3 tools/gamebryo/port.py prepare

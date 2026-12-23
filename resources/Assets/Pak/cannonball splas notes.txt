@@ -1,7 +1,0 @@
-cannon ball splash 02.nif uses the two tga files as textures. 
-
-if that doesn;t work try:
-
-Cannonball spash 03 uses the DDS file.
-
- Cannonball splash 03 doesn;t look as pretty but should work better than cannonball spalsh 02 in gamebryo

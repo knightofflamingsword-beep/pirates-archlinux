@@ -1,4 +1,0 @@
-ps_1_1								// Declare, PS v1.1
-
-mov r0, v0							// Simply move the diffuse color to the output.
-

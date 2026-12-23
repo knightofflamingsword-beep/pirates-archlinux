@@ -1,8 +1,0 @@
-ps_1_1
-
-def c0, 0.1, 0.4, 0.9		// Depths color
-
-mul r0.rgb, c0, v1			// Modulate the depths color by the ambient color
-+mov r0.a, v0.a				// Move the depth alpha to the alpha register
-
-// Total instructions = 2 arithmetic

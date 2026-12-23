@@ -22,9 +22,10 @@ From the repository root:
 ./build.sh
 ```
 
-This prepares the Gamebryo working tree, builds the pinned vkd3d-shader 2.2 and DXVK Native SDL3 v3.2.1 sources
-locally, then builds the game with CMake and Ninja. No Docker or separate build environment is involved. Dependencies
-and intermediate build products are kept under `build/`.
+This initializes the pinned `resources/` submodule automatically, prepares the Gamebryo working tree, builds
+the pinned vkd3d-shader 2.2 and DXVK Native SDL3 v3.2.1 sources locally, then builds the game with CMake and Ninja.
+No Docker or separate build environment is involved. Dependencies and intermediate build products are kept under
+`build/`.
 
 Arch currently ships vkd3d-shader 2.1, but the D3DX compatibility layer uses its 2.2 API, so the build compiles
 the matching 2.2 source rather than linking the older system library.
@@ -38,8 +39,8 @@ BUILD_DIR=build/linux-asan CMAKE_ARGS=-DPIRATES_ASAN=ON ./build.sh
 WINE_INCLUDE=/custom/wine/windows ./build.sh
 ```
 
-The first invocation needs network access to clone the pinned dependency sources and their submodules. Later builds
-reuse the checkouts and installed dependency libraries.
+The first invocation needs network access to fetch the pinned game resources and clone the pinned dependency
+sources and their submodules. Later builds reuse the checkouts and installed dependency libraries.
 
 ## Running
 

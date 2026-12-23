@@ -74,7 +74,10 @@ jobs:
             build/dxvk
             build/dxvk-build
           key: deps-${{ steps.tc.outputs.hash }}-${{ hashFiles('build.sh', 'linux/build.sh') }}
+      # The compile and CTest jobs do not need runtime assets; keep the sparse checkout small.
       - name: Build
+        env:
+          PIRATES_SKIP_RESOURCE_FETCH: "1"
         run: ./build.sh
       - name: Run native CTest suite
         run: ctest --test-dir build/linux --output-on-failure --timeout 30
