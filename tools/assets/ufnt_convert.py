@@ -69,12 +69,15 @@ def validate_glyphs(
             u < 0
             or v < 0
             or glyph_width <= 0
+            or glyph_width > texture_width
             or u_width < 0
             or (code_point != 0x20 and u_width == 0)
             or u > 1
             or v >= 1
             or u_width > 1
             or u + u_width > 1.001
+            or u + glyph_width / texture_width > 1.001
+            or v + line_height / texture_height > 1.001
             or baseline < -line_height
             or baseline > line_height * 2
             or overhang < 0
@@ -145,13 +148,15 @@ def convert(
         mapped[code_point] = tuple(metrics)
 
     space = source_glyphs[-1]
+    # The original game leaves these unused space-glyph fields uninitialized (0xCDCDCDCD in
+    # the shipped descriptors). A space has no textured quad, so emit deterministic, valid metrics.
     mapped[0x20] = (
-        space[0] * scale_x,
-        space[1] * scale_y,
+        0.0,
+        0.0,
         space[2],
-        space[3] * scale_x,
-        space[4],
-        space[5],
+        0.0,
+        0.0,
+        0.0,
     )
 
     if glyph_map_path is not None:
