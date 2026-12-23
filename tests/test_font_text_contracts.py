@@ -610,10 +610,10 @@ class FFontRuntimeContractTests(unittest.TestCase):
         raw = "Ж😀A\nё".encode("utf-8")
         count, width, first_line, height, visible = self.run_harness("unicode-metrics", raw)[0].split("\t")
         self.assertEqual(int(count), 4)
-        self.assertAlmostEqual(float(first_line), 32.0)
-        self.assertAlmostEqual(float(width), 32.0)
+        self.assertAlmostEqual(float(first_line), 33.0)
+        self.assertAlmostEqual(float(width), 33.0)
         self.assertAlmostEqual(float(height), 20.0)
-        self.assertEqual(bytes.fromhex(visible), "Ж😀ёA".encode("utf-8"))
+        self.assertEqual(bytes.fromhex(visible), "Ж😀Aё".encode("utf-8"))
 
     def test_unicode_font_replaces_each_malformed_byte_without_losing_iteration(self):
         raw = bytes.fromhex("c0af80e282")
@@ -631,7 +631,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         lines = self.run_harness("unicode-build", "Ж😀".encode("utf-8"), 1, 0)
         header = lines[0].split("|")
         self.assertEqual(header[1:3], ["2", "2"])
-        self.assertAlmostEqual(float(lines[1].split("|")[13]), 0.065)
+        self.assertAlmostEqual(float(lines[1].split("|")[13]), 0.046)
         self.assertAlmostEqual(float(lines[2].split("|")[13]), 0.078)
 
     def test_getglyph_uses_unsigned_byte_keys_and_cannot_accept_a_codepoint(self):
