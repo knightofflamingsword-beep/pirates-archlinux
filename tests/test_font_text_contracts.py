@@ -265,6 +265,16 @@ float MeasureText(FFont* font, const char* text, bool firstLineOnly);
 float MeasureTextHeight(const char* text, FFont* font);
 float WrapText(FFont* font, float width, const char* text, char* out);
 
+#ifdef PIRATES_MODERN
+struct UnicodeFontWrapToken {
+    size_t begin;
+    size_t end;
+    float advance;
+    bool space;
+    bool newline;
+};
+
+#endif
 
 __HELPERS__
 __PRODUCTION_METHODS__
@@ -526,7 +536,6 @@ class FFontRuntimeContractTests(unittest.TestCase):
             "static String VisibleUnicodeCharacters(",
             "static float MeasureUnicodeText(",
             "static void BuildUnicodeFontText(",
-            "struct UnicodeFontWrapToken {",
             "static float WrapUnicodeText(",
         )
         method_markers = (
