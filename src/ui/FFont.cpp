@@ -531,6 +531,10 @@ void FFont::CreateFromImage(const char* imagePath, const wchar_t* chars, bool sa
     SetFontBlend(m_spAlpha[1], NiAlphaProperty::ALPHA_ONE);
     ReadGlyphs(chars, save);
     m_spacing = 1.0f;
+#ifdef PIRATES_MODERN
+    m_unicodeFont = false;
+    m_loaded = m_spTexture != NULL && m_glyphMap != NULL;
+#endif
 }
 
 #ifdef PIRATES_MODERN
@@ -997,6 +1001,9 @@ void FFontText::Append(const char* text, NiColorA colour) {
 void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, FFontText* out, bool append,
                    NiColorA colour) {
 #ifdef PIRATES_MODERN
+    if (font == NULL || out == NULL || !font->IsLoaded()) {
+        return;
+    }
     if (font->m_unicodeFont) {
         BuildUnicodeFontText(font, position, text, flags, out, append, colour);
         return;
@@ -1101,6 +1108,9 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
 
 float MeasureText(FFont* font, const char* text, bool firstLineOnly) {
 #ifdef PIRATES_MODERN
+    if (font == NULL || !font->IsLoaded()) {
+        return 0.0f;
+    }
     if (font->m_unicodeFont) {
         return MeasureUnicodeText(font, text, firstLineOnly);
     }
@@ -1149,6 +1159,11 @@ float MeasureText(FFont* font, const char* text, bool firstLineOnly) {
 }
 
 float MeasureTextHeight(const char* text, FFont* font) {
+#ifdef PIRATES_MODERN
+    if (font == NULL || !font->IsLoaded()) {
+        return 0.0f;
+    }
+#endif
     if (text == NULL) {
         return font->m_lineHeight;
     }
@@ -1164,6 +1179,12 @@ float MeasureTextHeight(const char* text, FFont* font) {
 
 float WrapText(FFont* font, float width, const char* text, char* out) {
 #ifdef PIRATES_MODERN
+    if (font == NULL || !font->IsLoaded()) {
+        if (out != NULL && text != NULL) {
+            strcpy(out, text);
+        }
+        return 0.0f;
+    }
     if (font->m_unicodeFont) {
         return WrapUnicodeText(font, width, text, out);
     }
@@ -1384,6 +1405,9 @@ void FFont::SaveFnt(const char* path, const wchar_t* chars) {
 
 unsigned int FFont::CountGlyphs(const char* text) {
 #ifdef PIRATES_MODERN
+    if (!m_loaded) {
+        return 0;
+    }
     if (m_unicodeFont) {
         return CountUnicodeGlyphs(this, text);
     }
@@ -1415,6 +1439,9 @@ unsigned int FFont::CountGlyphs(const char* text) {
 
 String FFont::VisibleCharacters(const char* text) {
 #ifdef PIRATES_MODERN
+    if (!m_loaded) {
+        return String();
+    }
     if (m_unicodeFont) {
         return VisibleUnicodeCharacters(this, text);
     }
