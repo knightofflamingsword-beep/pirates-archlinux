@@ -300,6 +300,7 @@ class FFontLoadTests(unittest.TestCase):
             args.append(mode)
         result = subprocess.run(args, capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.last_loader_stderr = result.stderr
         return result.stdout.strip().split("\t")
 
     def test_unicode_font_loader_builds_full_scalar_glyph_map_and_uses_dedicated_texture_name(self):
