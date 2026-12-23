@@ -33,6 +33,8 @@ DRIVER = r"""
 using DWORD = unsigned int;
 static const int FM_Read = 0;
 static const int FF_None = 0;
+static const int FR_Ok = 0;
+static const int FR_OpenFailed = 1;
 static const unsigned int FONT_GLYPH_HASH_SIZE = 257;
 static const int LANGUAGE_RUSSIAN = 1;
 static bool g_allowUnicodeHd = false;
@@ -63,12 +65,12 @@ class AssetStream {
 public:
     std::vector<char> bytes;
     size_t position = 0;
-    bool Open(const char* path, int, int, int) {
+    int Open(const char* path, int, int, int) {
         std::ifstream input(path, std::ios::binary);
-        if (!input) return false;
+        if (!input) return FR_OpenFailed;
         bytes.assign(std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>());
         position = 0;
-        return true;
+        return FR_Ok;
     }
     DWORD Read(void* destination, DWORD count) {
         size_t available = position <= bytes.size() ? bytes.size() - position : 0;
@@ -165,7 +167,7 @@ int main(int argc, char** argv) {
     FFont font;
     const bool loaded = font.Load(argv[1]);
     if (!loaded || font.m_glyphMap == NULL) {
-        std::printf("0\\t0\\t0\\t0\\t0\\t-1\\t0\\t0\\t-1\\t%s\\t%s\\n",
+        std::printf("0\t0\t0\t0\t0\t-1\t0\t0\t-1\t%s\t%s\n",
                     font.m_path != NULL ? font.m_path : "",
                     g_texturePath.c_str());
         return 0;
@@ -176,7 +178,7 @@ int main(int argc, char** argv) {
     const bool hasAscii = font.m_glyphMap->GetAt('A', ascii);
     const bool hasSpace = font.m_glyphMap->GetAt(' ', space);
     const bool hasCyrillic = font.m_glyphMap->GetAt(0x0416, cyrillic);
-    std::printf("%d\\t%zu\\t%.3f\\t%d\\t%d\\t%.3f\\t%d\\t%d\\t%.3f\\t%s\\t%s\\n",
+    std::printf("%d\t%zu\t%.3f\t%d\t%d\t%.3f\t%d\t%d\t%.3f\t%s\t%s\n",
                 font.m_loaded ? 1 : 0, font.m_glyphMap->Size(),
                 font.m_lineHeight, hasAscii ? 1 : 0, hasSpace ? 1 : 0,
                 hasSpace && space != NULL ? space->width : -1.0f,
