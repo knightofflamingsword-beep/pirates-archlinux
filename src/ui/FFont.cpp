@@ -625,7 +625,7 @@ bool FFont::Load(const char* path) {
         m_spAlpha[0] = NULL;
         m_spAlpha[1] = NULL;
         if (m_path != NULL) {
-delete[] m_path;
+            delete[] m_path;
             m_path = NULL;
         }
         m_lineHeight = 0.0f;
@@ -638,7 +638,7 @@ delete[] m_path;
 
     const auto setRequestedName = [this, requestedName]() {
         if (m_path != NULL) {
-delete[] m_path;
+            delete[] m_path;
         }
         m_path = new char[strlen(requestedName) + 1];
         strcpy(m_path, requestedName);
@@ -670,7 +670,7 @@ delete[] m_path;
             setRequestedName();
             return true;
         }
-        if (_stricmp(fallbackPath, "NewFontWithButtons_150.fnt") != 0 &&
+        if (_stricmp(fallbackPath, "newfontwithbuttons_150.fnt") != 0 &&
             Load("newfontwithbuttons_150.fnt")) {
             setRequestedName();
             return true;
