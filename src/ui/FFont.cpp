@@ -984,6 +984,17 @@ void FFont::Load(const char* path) {
 #endif
 
 FFontText* CreateFontText(FFont* font, NiPoint3 position, const char* text, int flags, NiColorA colour) {
+#ifdef PIRATES_MODERN
+    if (font == NULL || !font->IsLoaded()) {
+        font = g_pFontList;
+        while (font != NULL && !font->IsLoaded()) {
+            font = font->m_pNext;
+        }
+        if (font == NULL) {
+            return NULL;
+        }
+    }
+#endif
     if (colour.r == -1.0f && colour.g == -1.0f && colour.b == -1.0f && colour.a == -1.0f) {
         colour = font->m_defaultColor;
     }
