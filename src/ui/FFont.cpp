@@ -698,7 +698,7 @@ delete[] m_path;
     }
 
     AssetStream file;
-    if (!file.Open(fullPath, FM_Read, FF_None, 0x8000)) {
+    if (file.Open(fullPath, FM_Read, FF_None, 0x8000) != FR_Ok) {
         if (tryLegacyFallback()) {
             return true;
         }
