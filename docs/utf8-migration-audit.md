@@ -205,7 +205,7 @@ These are constraints inferred from the received audits, not a final implementat
 | Text-file encoding/import | Report received on main `448b6a9` and resources `9670b87`; source and pinned-resource inventory complete | Revalidate important consumers on current main; resolve external/third-party readers and the `waterheights.txt` format before migration |
 | String/WideString API semantics | Report received on 448b6a9; source audit complete, runtime harness not completed | Revalidate key call sites and CRT behavior on current main; resolve %S policy and buffer-safety prerequisites |
 | Localization system | Report received; findings recorded below (baseline `448b6a9`, resources `9670b87`) | Revalidate critical runtime paths on current main; resolve scope gaps caused by the truncated audit brief |
-| Unified test plan | Pending | Merge recommendations from all reports into one prioritized regression plan |
+| Cross-audit migration plan | Drafted in §14 from all six received reports | Revalidate older-baseline findings and settle the design decisions in §14.8 before implementation |
 
 ## 9. Sources and relevant merged changes
 
@@ -833,3 +833,294 @@ Useful baseline links:
 - [TextFile.cpp at audited baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/TextFile.cpp)
 - [TextFile.h at audited baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/TextFile.h)
 - [FileStream.cpp at audited baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/FileStream.cpp)
+
+
+## 14. Cross-audit UTF-8 migration plan
+
+**Status:** synthesized proposal based on all six received audit reports. This is a recommended architecture and rollout sequence, not an approved implementation specification. No production changes are authorized by this document.
+
+**Planning baseline:** current main is c0a4d94c4c967ed23c275f7974c677265fa2eb77 (confirmed identical to the PR #81 base when this section was prepared). Audit source baselines differ by domain:
+- Font/rendering and text input: older main baseline f5c5e451829d5e03be512a3a3f4a9cc7132b8471; resources 9670b872380232611887a65837e1841314b07fe7.
+- Save-game/binary serialization, localization, String/WideString, and text-file/import: main baseline 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6. Text-file and localization/resource inventory also use resources 9670b872380232611887a65837e1841314b07fe7.
+- PR #79 (2652aafb86fd52621cdc445b8f03fa15b1489471) is present in planning main, but was not included in the 448b6a9 source audits. It changes the StringTable decoder path, not the general String, TextFileStream, font, input, or save contracts.
+
+### 14.1. Executive synthesis
+
+The six audits converge on one core conclusion:
+
+**UTF-8 migration is a coordinated text-pipeline change, not a string typedef change or a file-conversion campaign.**
+
+The project currently has several distinct byte contracts:
+- User-visible runtime text is predominantly represented by legacy narrow bytes, with Russian runtime content commonly in CP1251.
+- Original English text assets include UTF-16 LE files imported through TextFileStream and converted to CP1251.
+- Localization TSV catalogues are UTF-8 but are currently converted to CP1251 by StringTable.
+- Some configuration, CSV, and terrain resources are ASCII-only.
+- Resource names, hashes, encrypted INI data, save fields, font keys, and third-party stream strings are byte-sensitive formats or identifiers, not generic display text.
+
+The present barriers are connected:
+- String operations count and slice bytes.
+- Formatting and fixed buffers assume legacy output sizes.
+- Text input inserts bytes through a legacy path and does not provide complete UTF-8/IME handling.
+- Wrapping, truncation, Pedia navigation, and glyph lookup assume one byte per visible character.
+- FFont uses legacy byte glyph keys and unversioned font resources.
+- TextFileStream selects narrow bytes or 16-bit wide units, but is not a strict UTF-8 decoder.
+- Saves and binary assets have established byte layouts that cannot be silently re-encoded.
+
+Therefore, the recommended target is a **separate, explicit UTF-8 text path**, introduced alongside legacy paths and migrated consumer group by consumer group. Existing CP1251 and binary compatibility must remain until every consumer of each legacy boundary has been migrated and verified.
+
+### 14.2. Target architecture
+
+The target pipeline is:
+
+1. Read raw bytes through FileStream or AssetStream.
+2. Select a decoder from the declared source format, not a heuristic.
+3. Decode strictly from the formats actually present: UTF-8, UTF-16 LE, CP1251, and ASCII.
+4. Return a UTF-8-specific text representation, distinct from legacy String and byte-oriented identifiers.
+5. Use Unicode-aware operations for text iteration, slicing, editing, comparison, and display layout.
+6. Render through code-point glyph lookup and font metrics.
+7. Save through explicit persistence adapters; retain legacy byte fields and introduce versioned UTF-8 fields only where required.
+
+This does **not** mean every String becomes UTF-8 in one change. During migration, existing String and TextFileStream contracts remain available to legacy call sites. New UTF-8-facing APIs must make the encoding visible in their type or function names so callers cannot accidentally pass UTF-8 bytes into CP1251 consumers.
+
+The implementation does not need a large Unicode framework merely to establish this boundary. Use the existing strict UTF-8 primitives for decoding and scalar iteration where sufficient. Any additional dependency for full Unicode case mapping, normalization, grapheme segmentation, or shaping must be justified by the selected language scope.
+
+### 14.3. Cross-audit dependency map
+
+| Dependency | Needed by | Why it comes first |
+|---|---|---|
+| Source inventory, pinned fixtures, compatibility baselines | All later work | Prevents accidental changes to real resource bytes and old saves |
+| Explicit text/identifier/legacy-byte contracts | File import, String API, localization, input, saves | Prevents one char pointer representation from silently changing meaning |
+| Safe formatting and bounded buffers | Every UTF-8 producer and consumer | UTF-8 output may require more bytes than legacy CP1251 output |
+| UTF-8 text operations and clear indexing units | Layout, Pedia, editing, search, formatting | Byte indexing cannot safely stand in for code-point or grapheme indexing |
+| Font lookup and layout based on Unicode scalars | Every visible migrated text consumer | Valid UTF-8 bytes are not independently renderable glyphs |
+| UTF-8 input and IME handling | Player/ship names and other editable text | Keyboard events and committed text are different inputs |
+| Explicit file adapters and migrated consumers | Pedia, names, credits, subtitles, config/catalogue text | Source files have multiple known encodings and different consumers |
+| Versioned persistence adapters | User names, save descriptions, save extensions | Existing save layout and filenames are compatibility contracts |
+
+The critical path is:
+
+**contracts → regression fixtures → formatting/buffer safety → UTF-8 text API → layout/font support → consumer migration.**
+
+Input handling and file-reader integration can be developed as parallel tracks after the UTF-8 text contract is defined. Persistence changes must be designed separately and must not break reading existing saves.
+
+### 14.4. Invariants throughout the migration
+
+1. **No heuristic encoding detection.** Each file or file family has a declared encoding. BOM is checked for consistency, not treated as sufficient format metadata. ASCII-only bytes cannot identify a unique encoding.
+2. **No global reinterpretation of String.** Legacy callers continue to receive the byte encoding they currently expect until explicitly migrated.
+3. **No implicit UTF-8-to-CP1251 conversion.** CP1251 conversion remains an explicit compatibility adapter. Its Ё/ё and dash folding is unsuitable for lossless user names and saves.
+4. **No silent conversion of identifiers.** FPK names, asset CRC/hash inputs, encrypted .pse content, paths, font keys, and engine object names retain their own documented byte contracts.
+5. **No in-place rewrite of old binary layouts.** Existing saves, FPK archives, .STR, .fnt, NIF/Gamebryo streams, and other binary resources remain readable byte-for-byte. A new encoding requires a versioned field, chunk, or format.
+6. **No formatter encoding change in isolation.** %S, AssignWide, and AssignNarrow must not silently change meaning while their size estimator and callers still assume one CP1251 byte per wide unit.
+7. **No byte-based visible-character operations in migrated UI.** Truncation, cursor movement, deletion, Pedia alphabet iteration, and text width must use the unit owned by the relevant subsystem.
+8. **No implicit normalization.** Preserve source code-point sequences unless a specific comparison/search policy explicitly requires normalization. Normalization must not alter persisted names or resource identity.
+9. **Fallback behavior remains deliberate.** Localization lookup fallback, original expanded source strings, partial RU overlays, and legacy asset lookup must retain their documented behavior until replaced by an explicitly tested policy.
+
+### 14.5. Recommended implementation phases and exit criteria
+
+#### Phase 0 — Revalidate the audit against current main and freeze compatibility fixtures
+
+Work:
+- Re-check font and input reports, which use the older f5c5e45 baseline, against current main c0a4d94.
+- Re-check high-impact String, TextFileStream, CRT, localization, and serialization paths from 448b6a9 against current main. Confirm exactly what PR #79 changed and what it did not.
+- Record the actual resources submodule pointer and preserve the pinned resources commit 9670b87.
+- Add or identify golden byte fixtures for representative English UTF-16 LE assets, Russian CP1251 overlays, UTF-8 TSVs, keymaps, existing saves, FPK/name data, and legacy font files.
+- Resolve which reported call sites are still reachable; mark dead code as such instead of migrating it automatically.
+
+Exit criteria:
+- Every high-impact finding has one of three statuses: confirmed-current, changed/superseded, or unresolved.
+- Baseline file/resource hashes and representative old save/resource fixtures are recorded.
+- No implementation begins based solely on a stale source line or old call graph.
+
+#### Phase 1 — Define representation and conversion contracts
+
+Work:
+- Define separate concepts for UTF-8 user-visible text, legacy CP1251 bytes, byte-oriented identifiers, filesystem paths, and UTF-16 ABI/interoperability data.
+- Decide the API boundary for UTF-8 values: a distinct type or an equally explicit wrapper/API contract. Do not rely on comments attached to ordinary String.
+- Define strict failure behavior for malformed UTF-8 and unsupported source encodings.
+- Define explicit conversion functions for the formats actually present: UTF-8, UTF-16 LE, CP1251, and ASCII.
+- Keep UTF-16 BE and UTF-32 unsupported unless a real resource or external requirement is established.
+
+Exit criteria:
+- Each existing text source family has an expected encoding and a named import adapter.
+- Each conversion specifies whether it is lossless, rejecting, or deliberately lossy.
+- Identifiers and persisted user text are not routed through lossy catalogue compatibility mapping.
+
+#### Phase 2 — Remove formatter and buffer-safety blockers
+
+Work:
+- Replace unsafe/unbounded formatting paths, including String::FormatV estimate-plus-vsprintf and relevant winshim behavior, with genuinely bounded output.
+- Ensure output sizing counts bytes in the actual destination encoding, not wide code units or assumed one-byte output.
+- Audit fixed buffers and copies highlighted by the reports: g_strBuffer, TextFormatter output, map-name buffers, subtitle/Pedia paths, and TextWrap copies.
+- Define safe truncation behavior for legacy byte strings and UTF-8 strings separately.
+
+Exit criteria:
+- Formatting rejects or reports insufficient output capacity without writing out of bounds.
+- Regression tests cover long ASCII, CP1251, and multi-byte UTF-8 output.
+- A future UTF-8 encoding policy cannot make formatter sizing silently undercount.
+
+#### Phase 3 — Introduce the UTF-8 text API without migrating all consumers
+
+Work:
+- Build on existing strict Utf8::DecodeNext, validation, counting, and offset helpers.
+- Provide the minimum operations needed by migrated code: validation, scalar iteration, byte-offset lookup, code-point-aware slicing/truncation, append, and explicit conversion boundaries.
+- Keep raw byte operations available for identifiers and legacy payloads; do not redefine them to mean Unicode operations.
+- Define comparison, case handling, normalization, and invalid-input behavior explicitly. Do not inherit CRT locale behavior accidentally.
+- For editable text, determine whether the accepted input scope requires grapheme-cluster boundaries rather than code points alone.
+
+Exit criteria:
+- Unit tests prove valid scalar traversal, boundary handling, malformed-sequence rejection, and correct byte offsets.
+- Tests demonstrate that legacy byte operations have not changed.
+- No migrated API accepts arbitrary String where UTF-8 is required without an explicit conversion.
+
+#### Phase 4 — Migrate text measurement, layout, and font rendering
+
+Work:
+- Replace byte-count layout assumptions with metrics supplied by the text/font layout path.
+- Update wrapping, visible-character counting, ellipsis/truncation, markup ranges, Pedia letter iteration, and deletion of the last visible character.
+- Introduce code-point-based glyph lookup and a versioned font format/loader while retaining support for all existing .fnt resources.
+- Build new atlases for the agreed initial language set, including Russian Ё/ё, required Latin characters/diacritics, and typographic punctuation.
+- Keep complex shaping, bidirectional scripts, and combining-mark positioning as separately scoped work unless the target language set requires them in the first release.
+
+Exit criteria:
+- Existing legacy fonts still load and render unchanged.
+- New fonts render every character in the agreed initial language coverage.
+- Wrapping, clipping, ellipsis, Pedia navigation, and markup use consistent offsets/metrics.
+- UTF-8 text is never rendered by iterating each encoded byte as a glyph.
+
+#### Phase 5 — Migrate text input and editing
+
+Work:
+- Make committed text input a separate event/data path from physical key commands.
+- Implement complete UTF-8 decoding for SDL text input and handle composition events/IME.
+- Trace and implement the equivalent native Windows text path without assuming a universal ANSI code page.
+- Migrate the active NewGame.cpp player/ship name flow first; do not spend effort on widgets that remain unreachable.
+- Use the selected code-point/grapheme policy for cursor movement, Backspace/Delete, length limits, and validation.
+
+Exit criteria:
+- Russian and supported Latin text can be entered, displayed, edited, and saved without byte splitting.
+- IME composition is handled correctly on supported SDL platforms.
+- Physical key bindings continue to work independently of committed text input.
+- Name length limits are explicit (bytes versus user-visible text units) and tested.
+
+#### Phase 6 — Add explicit UTF-8 file import and migrate selected text consumers
+
+Work:
+- Add a UTF-8 reader/import API separate from legacy TextFileStream; it reads raw bytes, uses an explicit declared source encoding, validates strictly, and returns the UTF-8 text representation.
+- Retain the current legacy reader for existing callers until each consumer has migrated.
+- Start with a small, low-risk consumer group, then migrate Pedia, names, credits, and subtitles in independently testable steps.
+- Keep ASCII INI/CSV/terrain parsing byte-oriented where that is the actual format contract; do not convert binary or unexplained high-byte data such as waterheights.txt.
+- Migrate StringTable only when the runtime representation can preserve UTF-8 translations; until then keep its explicit compatibility import and current hash/lookup semantics.
+
+Exit criteria:
+- Every migrated source file has an encoding declaration and a fixture from pinned resources.
+- Valid UTF-8 is validated; malformed input fails predictably.
+- Original English UTF-16 LE and Russian CP1251 resources remain readable through legacy paths until their consumers are switched.
+- Translation hash inputs, token expansion order, placeholder behavior, and fallback to original expanded text remain unchanged.
+
+#### Phase 7 — Define and implement persistence compatibility separately
+
+Work:
+- Preserve the exact layout and interpretation of existing save formats and legacy fields.
+- Decide how newly written Unicode user names are stored: a versioned field/chunk or a new save format, not a silent reinterpretation of existing byte fields.
+- Keep old-save reading and writing compatibility requirements explicit; test original-game interoperability where required.
+- Review P64X chunk ordering and the existing fight-chunk patcher before adding an extension chunk.
+- Keep NiStream C strings, FxText binary records, fixed-size engine fields, and filesystem save names field-specific; do not globally convert them.
+
+Exit criteria:
+- Golden old saves load unchanged.
+- New-format saves round-trip Unicode names losslessly.
+- Old and new readers have explicit behavior and version detection.
+- Binary layout, chunk ordering, and patch offsets are covered by regression tests.
+
+#### Phase 8 — Retire legacy adapters only after usage is proven absent
+
+Work:
+- Search the whole repository and runtime call graph for remaining CP1251, wide CRT, byte-glyph, and legacy TextFileStream consumers.
+- Remove or isolate obsolete adapters only where no shipped asset or external interface still depends on them.
+- Keep compatibility code for old saves and assets for as long as compatibility is a project requirement.
+
+Exit criteria:
+- A documented call-site inventory shows no remaining migrated-text consumer depends on CP1251 by accident.
+- Legacy code remains only at named compatibility boundaries.
+- CI and resource compatibility tests pass on all supported platforms.
+
+### 14.6. Prioritized regression strategy
+
+The test suite should grow in layers, with byte-for-byte compatibility tests preceding any representation change.
+
+| Priority | Test layer | Required cases |
+|---|---|---|
+| P0 | Golden compatibility | Existing save files, FPK/resource names and hashes, .pse, .STR, legacy .fnt, original UTF-16 LE resources, Russian CP1251 overlays |
+| P0 | Core encoding and memory safety | Strict UTF-8 valid/invalid sequences; exact output sizing; bounded formatting; truncation at valid UTF-8 boundaries; odd/short UTF-16 reads |
+| P1 | String/API contract | Byte APIs remain byte APIs; UTF-8 scalar iteration/slicing; Ё/ё, accented Latin, supplementary-plane and malformed sequences; narrow/wide conversion policy |
+| P1 | Reader/import | Explicit format declarations; UTF-8 BOM/no-BOM; UTF-16 LE; CP1251; ASCII; mismatched BOM; NUL and line-ending behavior; exact resource fixtures |
+| P1 | Font/layout | Legacy and new font formats; glyph coverage; wrapping/ellipsis/clipping; Pedia alphabet and markup offsets; long localized lines |
+| P1 | Input/editing | SDL UTF-8 text events, IME composition, Windows committed text, cursor and delete boundaries, length limits |
+| P1 | Localization | Static/dynamic catalogue lookup, source-less hash coverage, token expansion order, placeholder multisets, overlay fallback, deterministic hash fixtures |
+| P1 | Persistence | Old-save load, new Unicode round-trip, fixed-size field boundaries, P64X ordering, original-format compatibility |
+| P2 | End-to-end | English baseline, Russian overlay, mixed Latin/Cyrillic names, long Pedia article, subtitles, credits, keymap loading, save/load after text edits |
+
+Run relevant tests on Linux and native Windows wherever the code paths differ (especially CRT %S, locale/ACP, filesystem paths, and text input). A Linux-only green build is not sufficient evidence for Windows conversion behavior.
+
+### 14.7. Initial language and feature scope
+
+The audits support an incremental first target rather than an unbounded “all Unicode” promise.
+
+Recommended first-release scope:
+- English and Russian display and input, including Ё/ё.
+- The Latin characters and diacritics actually present in supported resources and user-facing names.
+- Required punctuation and typographic marks present in the audited assets.
+- Lossless storage of supported user-entered names.
+- Code-point-aware rendering and safe editing boundaries; grapheme-aware editing wherever combining sequences are accepted.
+
+Explicitly out of the first scope unless a concrete requirement is identified:
+- Full bidirectional layout and complex-script shaping.
+- Universal glyph coverage for all Unicode.
+- UTF-32 file import.
+- UTF-16 BE import when no real project resource requires it.
+- Automatic conversion of binary resources and identifiers.
+
+The exact glyph list must be generated from the real resource corpus and confirmed against intended user-input requirements before creating atlases.
+
+### 14.8. Decisions to settle before implementation
+
+| Decision | Recommended default | Why it matters |
+|---|---|---|
+| Canonical representation for new user-visible runtime text | UTF-8 through an explicit type/API, coexisting with legacy String during migration | Prevents accidental mixing of UTF-8, CP1251, and identifiers |
+| %S and narrow/wide CRT conversions | Preserve legacy behavior for legacy callers; use explicit named conversions for new UTF-8 paths | Avoids changing every existing call site and size assumptions at once |
+| Malformed UTF-8 | Reject at import/input boundaries; never silently pass malformed text to rendering | Prevents corrupted text and invalid byte-boundary operations |
+| Unsupported Unicode scalar in legacy CP1251 output | Explicit failure or documented replacement at that specific boundary; never silently fold persisted user text | Keeps lossy compatibility behavior constrained |
+| User text comparison and normalization | Preserve stored spelling; define deterministic comparison per use; no implicit normalization | Avoids changing names and save data |
+| Case-insensitive identifiers vs display text | Keep ASCII identifier comparisons byte-defined; use an explicit Unicode policy only for user-visible text | Avoids locale-dependent CRT behavior |
+| Editing unit | Grapheme clusters for cursor/delete when combining sequences are accepted; otherwise document the supported subset | Prevents Backspace from leaving detached combining marks |
+| Font resource format | Add a versioned Unicode-capable format and retain the legacy loader | Existing .fnt format has byte keys and no safe in-place Unicode migration |
+| Initial glyph coverage | English + Russian including Ё/ё, then real Latin diacritics and punctuation found in assets | Converts vague “Unicode support” into testable acceptance criteria |
+| Text-file encoding | Explicit declaration per source family; initially support only formats actually present (UTF-8, UTF-16 LE, CP1251, ASCII) | Avoids guessing and fixes current detector ambiguity |
+| Save-game Unicode | Preserve old layouts; use versioned new fields/chunks for new Unicode text | Prevents old save corruption and lossy user-name storage |
+| Case mapping/library dependency | Decide based on actual language requirements; do not add ICU or full shaping dependencies without demonstrated need | Keeps initial implementation proportional |
+| Source-less localization entries | Keep fallback behavior; track 12,852 static translations lacking source text as a separate data-quality task | They cannot be fully checked for semantic/placeholder parity without source strings |
+
+No source change should begin until the first seven high-impact decisions (representation, conversion policy, malformed input, buffer safety, text units, font scope, and save compatibility) have named owners and testable acceptance criteria.
+
+### 14.9. Next work packages
+
+The next step is **targeted current-main revalidation**, not immediate implementation. Suggested bounded tasks:
+
+1. **Font/render + text-input revalidation:** take the font and input reports from f5c5e45, re-check high-impact findings against c0a4d94, confirm live call paths, exact font/resource inventories, SDL/Windows input behavior, and record changed/superseded findings.
+2. **String + TextFileStream revalidation:** re-check String.cpp, CRT/winshim, formatter buffer paths, TextFileStream, and consumers against c0a4d94; explicitly verify the effect of PR #79; complete or replace the incomplete runtime harness with focused production-linked tests for the highest-risk cases.
+3. **Serialization closure:** resolve only the open compatibility questions needed for a design decision: NiBinaryStream byte order, exact .pse/asset-name byte contracts, FxText/NIF reachability, and a safe versioned save-extension location compatible with the fight-chunk patcher.
+4. **Localization closure:** revalidate runtime overlay and formatter paths on current main, and decide how to recover or validate the 12,852 static entries without source text. Do not change the translation hash algorithm as part of this work.
+
+Each task should be read-only unless explicitly assigned to add tests or documentation. Reports must state exact source/resource baselines and distinguish verified-current facts from historical findings and assumptions.
+
+### 14.10. Completion gate for the migration plan
+
+The architecture is ready to move from planning to implementation only when:
+- Current-main revalidation tasks are complete for all high-impact findings.
+- Representation, encoding, %S, invalid-input, text-unit, font-scope, and save-version decisions are documented.
+- Golden fixtures exist for old resources and old saves.
+- P0 tests pass before the first production migration change.
+- The first consumer group is selected and has a measurable acceptance checklist.
+- Implementation is split into small consumer-focused PRs with compatibility and regression checks.
+
+Until then, keep this section as the planning baseline and do not treat phase ordering as permission to begin a broad rewrite.
