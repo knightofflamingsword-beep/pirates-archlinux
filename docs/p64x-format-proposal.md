@@ -96,14 +96,21 @@ The schema deliberately preserves the exact UTF-8 byte sequence; it does not nor
 The current P64X reader in `P64XSaveExtension::Read()`:
 
 - Checks that the magic and each chunk header/payload fit within the remaining file.
-- Dispatches recognized legacy chunks to the save-game layer.
+- Dispatches recognized legacy chunks (tags 1–3) to the save-game layer immediately as each chunk is encountered; their effects are applied before the parser knows whether the remainder of the extension is structurally valid.
 - Skips unknown chunks, allowing forward-compatible optional additions.
 - Accepts old P64X extensions that do not contain tag 4.
 - Rejects duplicate tag-4 chunks and invalid tag-4 payloads.
-- Publishes decoded UTF-8 names only after a valid zero-sized END chunk.
+- Publishes decoded UTF-8 names only after a valid zero-sized END chunk. This atomic publication applies to tag 4 only.
 - Distinguishes a missing extension, a complete extension, rejected UTF-8 names, and a structurally invalid extension.
 
-At the save-game integration layer, tag-4 failure falls back to names reconstructed from the legacy CP1251 fields. A malformed or absent extension does not invalidate the already loaded legacy game core.
+**Partial application is part of the current behavior.** The callback for tags 1–3 mutates global game state immediately. If a later chunk header/payload is truncated, END is missing, or END is malformed, `Read()` returns `Invalid`, but already-applied tag-1/2/3 data remains in memory. The save-game integration still returns success for the legacy core and emits the diagnostic `Ignoring damaged P64X extension; the legacy save core remains loaded.` That diagnostic is imprecise: the parser does not roll back earlier legacy-chunk effects, so it has not necessarily ignored the entire extension.
+
+Duplicate policy is also tag-specific:
+
+- **Tag 4:** any second occurrence marks the UTF-8 names payload rejected. No tag-4 names are published, even if one occurrence was valid; legacy CP1251 names remain in use.
+- **Tags 1–3:** the parser does not reject duplicates. It invokes the legacy handler for each occurrence in file order. For each recognized, correctly sized and valid chunk, the later applicable chunk overwrites the corresponding earlier state (tag 1 applies per city only where the legacy byte still matches; tag 2 replaces the Iron Man save-name state; tag 3 replaces the fight state only when its payload passes validation). Invalid-sized or invalid-content chunks may have no effect.
+
+At the save-game integration layer, tag-4 failure falls back to names reconstructed from the legacy CP1251 fields. A malformed or absent extension does not invalidate the already loaded legacy game core, but malformed structure does not undo legacy chunks already applied.
 
 Compatibility has an important limitation: the original game does not understand P64X data. It can load the legacy core, but if it saves the game again it creates a new file and drops the unknown extension. This is expected behavior, not round-trip preservation through the original executable.
 
@@ -167,8 +174,8 @@ For future payloads:
 
 - Validate all lengths against both the enclosing chunk size and explicit per-field limits before allocation or copying.
 - Use overflow-safe bounds checks.
-- Decode into temporary objects and publish only after complete validation.
-- Reject malformed required data without partially mutating game state.
+- Decode into temporary objects and publish only after complete validation. For an extension-level all-or-nothing guarantee, stage every recognized chunk (not just tag 4) and apply them only after a valid END.
+- Reject malformed required data without partially mutating game state. The current reader does not yet provide this guarantee for tags 1–3.
 - For optional data, retain the legacy/default fallback and report a diagnostic.
 - Define CRC coverage precisely (header plus records, excluding the stored checksum, as tag 4 currently does).
 - Never silently truncate a value to fit a legacy field. If legacy fallback cannot represent a value, preserve the extension value and document what older game versions will display.
@@ -184,7 +191,7 @@ No bulk conversion of existing save files is needed for the current design.
 - **P64X with valid tag 4:** load the legacy core and then use the validated UTF-8 names.
 - **P64X with invalid/duplicate tag 4:** load the legacy core; ignore the tag-4 value and use legacy names; emit a diagnostic.
 - **P64X with an unknown optional tag:** skip it and continue.
-- **Truncated or structurally invalid P64X:** keep the valid legacy core; ignore the extension and emit a diagnostic.
+- **Truncated or structurally invalid P64X:** keep the valid legacy core and emit a diagnostic. Any valid tag-1/2/3 chunks encountered before the error have already been applied and are not rolled back; tag-4 names are not published unless a valid END was reached.
 - **Save after loading an old file:** write the existing legacy core plus the current P64X chunks; no separate migration command is required.
 - **Save opened and resaved by the original game:** P64X-only information is lost. This must be stated in user-facing compatibility notes.
 
@@ -197,8 +204,8 @@ This proposal does not authorize implementation of a new format version. If the 
 1. **Contract tests:** add byte-level fixtures for the current P64X envelope, exact chunk order, endianness, missing END, truncated headers/payloads, unknown tags, duplicate known tags, and old saves without tag 4.
 2. **Documented tag registry:** add a small source-level or documentation registry for tag IDs and their duplicate/required/optional policies. Avoid an abstraction framework unless more tags make it necessary.
 3. **Atomic save writing:** investigate and, if justified, implement temp-file writing and atomic replacement independently of format changes. Preserve Iron Man behavior and test interrupted writes.
-4. **New payload only when needed:** add a new chunk with its own versioned codec, limits, validation and tests. Do not change tags 1–4.
-5. **Envelope v2 only with a concrete requirement:** write a separate design and compatibility test matrix before implementation.
+5. **New payload only when needed:** add a new chunk with its own versioned codec, limits, validation and tests. Do not change tags 1–4.
+6. **Envelope v2 only with a concrete requirement:** write a separate design and compatibility test matrix before implementation.
 
 ## 10. Required test matrix for future changes
 
@@ -212,8 +219,10 @@ This proposal does not authorize implementation of a new format version. If the 
 | Duplicate tag 4 | UTF-8 names are rejected as a whole; legacy fallback is used |
 | Invalid UTF-8 or checksum | Tag 4 is rejected; legacy fallback is used |
 | Unsupported tag-4 schema/encoding | Tag 4 is rejected; legacy fallback is used |
-| Truncated chunk header or payload | Extension is rejected; valid legacy core remains loaded |
-| Missing or non-empty END | Extension is rejected |
+| Truncated chunk header or payload after valid legacy chunks | Parser returns `Invalid`; valid legacy core remains loaded and earlier tag-1/2/3 effects remain applied; tag-4 names are not published |
+| Missing or non-empty END after valid legacy chunks | Parser returns `Invalid`; earlier tag-1/2/3 effects remain applied; tag-4 names are not published |
+| Duplicate tag 1, 2 or 3 | Each occurrence is processed in file order; the last applicable valid chunk wins for the state it updates |
+| Duplicate tag 4 | Tag-4 names are rejected as a whole; legacy fallback is used |
 | Excessive declared payload length | Rejected before unbounded allocation |
 | Save after loading legacy data | Existing legacy layout plus current extension is written |
 | Original game resaves a modern save | Legacy core remains usable; P64X-only data is lost |
