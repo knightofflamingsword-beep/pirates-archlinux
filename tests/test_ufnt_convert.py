@@ -22,7 +22,7 @@ def make_legacy_font(path: Path) -> None:
     chars = [ord("?"), ord("A"), 0xC0, 0x8C, 0x8C, 0x98]
     glyphs = []
     for index, _char in enumerate(chars):
-        glyphs.append((index / 100.0, 0.1, 5.0, 0.02, 4.0, 0.0))
+        glyphs.append((index / 100.0, 0.1, 5.0 + index, 0.02, 4.0, 0.0))
     # Legacy space entries intentionally have no UV width.
     glyphs.append((0.0, 0.0, 3.0, 0.0, 0.0, 0.0))
     data = bytearray()
@@ -69,7 +69,7 @@ class UfntConverterTests(unittest.TestCase):
             glyphs = {record[0]: record[1:] for record in records}
             self.assertIn(0x0410, glyphs)  # CP1251 0xC0 is CYRILLIC CAPITAL LETTER A.
             self.assertIn(0x040C, glyphs)  # CP1251 0x8C maps to U+040C.
-            self.assertEqual(glyphs[0x040C][2], 4.0)  # duplicate key uses the last legacy record
+            self.assertEqual(glyphs[0x040C][2], 9.0)  # duplicate key uses the last legacy record
             self.assertIn(0x20, glyphs)
             self.assertEqual(glyphs[0x20][2], 3.0)
             self.assertNotIn(0x98, glyphs)  # undefined CP1251 byte is omitted
