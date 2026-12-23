@@ -577,15 +577,10 @@ static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned in
 // The .fnt: the character count n, the n characters (UTF-16), the texture's width and height and the line height
 // as it was made, then n + 1 FontGlyphs (the last the space).
 void FFont::Load(const char* path) {
-    const char* requestedPath = path;
     char selectedPath[512];
     strncpy(selectedPath, path, sizeof(selectedPath) - 1);
     selectedPath[sizeof(selectedPath) - 1] = '\0';
 
-#ifdef PIRATES_MODERN
-    // Unicode fonts are opt-in: existing .fnt references continue to receive legacy CP1251/byte text.
-    // A caller must explicitly request .ufnt after its text source has migrated to UTF-8.
-#endif
 
     char fullPath[512];
     if (strrchr(selectedPath, '\\') == NULL && strrchr(selectedPath, '/') == NULL) {
@@ -600,16 +595,14 @@ void FFont::Load(const char* path) {
         strcpy(fullPath, selectedPath);
     }
 
-    const char* requestedName = SkipDirectory(requestedPath);
+    const char* requestedName = SkipDirectory(path);
     m_path = new char[strlen(requestedName) + 1];
     strcpy(m_path, requestedName);
 
     const char* descriptorName = SkipDirectory(selectedPath);
-    const char* descriptorExtension = strrchr(descriptorName, '.');
 #ifdef PIRATES_MODERN
+    const char* descriptorExtension = strrchr(descriptorName, '.');
     const bool unicodeFile = descriptorExtension != NULL && _stricmp(descriptorExtension, ".ufnt") == 0;
-#else
-    const bool unicodeFile = false;
 #endif
 
     unsigned int madeWidth = 0;
