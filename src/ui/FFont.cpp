@@ -625,11 +625,7 @@ bool FFont::Load(const char* path) {
         m_spAlpha[0] = NULL;
         m_spAlpha[1] = NULL;
         if (m_path != NULL) {
-#ifdef PIRATES_BUGFIX
-            delete[] m_path;
-#else
-            delete m_path;
-#endif
+delete[] m_path;
             m_path = NULL;
         }
         m_lineHeight = 0.0f;
@@ -642,11 +638,7 @@ bool FFont::Load(const char* path) {
 
     const auto setRequestedName = [this, requestedName]() {
         if (m_path != NULL) {
-#ifdef PIRATES_BUGFIX
-            delete[] m_path;
-#else
-            delete m_path;
-#endif
+delete[] m_path;
         }
         m_path = new char[strlen(requestedName) + 1];
         strcpy(m_path, requestedName);
@@ -679,7 +671,7 @@ bool FFont::Load(const char* path) {
             return true;
         }
         if (_stricmp(fallbackPath, "NewFontWithButtons_150.fnt") != 0 &&
-            Load("NewFontWithButtons_150.fnt")) {
+            Load("newfontwithbuttons_150.fnt")) {
             setRequestedName();
             return true;
         }
