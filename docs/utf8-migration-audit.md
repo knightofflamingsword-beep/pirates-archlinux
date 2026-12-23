@@ -133,7 +133,7 @@ Reported and source-checked:
 - `LoadOrSaveChampions` loops `count` times and calls `LoadOrSaveStrings(names, count)` each time. That creates a repeated whole-array layout; changing it would break existing champions files.
 - P64X is an extension with chunks `(tag, byte count, payload)`; unknown chunks are skipped by the loader.
 - The iron-man fight chunk is expected to be the last chunk before the END marker. `PatchIronManFightInSave` patches it positionally from the end of the file.
-- The iron-man name is a fixed-size byte buffer; forced NUL termination can cut a future multibyte UTF-8 sequence.
+- The iron-man name is a fixed-size 64-byte buffer serialized as raw bytes. The current generator accepts only ASCII letters/digits and replaces every other input byte with `_`; therefore the current value is ASCII, and forced NUL termination does not currently split UTF-8. Preserve this distinction if the generator is ever changed.
 - Save names also form filesystem paths, so changing their bytes affects filenames.
 
 ### 5.3. FxText and NiStream
@@ -160,9 +160,9 @@ Verified from `src/core/FileStream.cpp`:
 - The narrow path route uses ANSI Win32 APIs such as `CreateFileA`; `OpenWide` formats a wide path into a narrow buffer through `%S`.
 - Therefore UTF-8 file contents and UTF-8 filesystem paths are separate migration concerns.
 
-Still unresolved:
-- The full `NiBinaryStream` implementation was not traced, so cross-platform byte-order behavior for all NiStream scalar fields is not yet established.
-- The exact `FileStream` buffering details were not relevant to text encoding, but malformed/short-read handling should be characterized separately.
+Resolved by the current-main serialization revalidation in §18:
+- The active NiBinaryLoadSave.h reads and writes native type memory directly. No endian conversion is performed; Windows x86 and Linux x86-64 currently agree because both targets are little-endian. This is a platform property, not an explicit little-endian file contract.
+- FileStream remains a raw-byte I/O layer. Its short-read/error behavior should be characterized separately where a caller relies on it.
 
 ### 5.5. Network
 
@@ -170,7 +170,7 @@ The serialization audit reported no active game networking implementation in the
 
 ## 6. Other reported risks and recommendations
 
-- `String::Encrypt/Decrypt` is a reversible byte-wise +1/-1 transform used in the configuration/persistence area. Its exact caller/file format path still needs verification; it is not an encoding conversion.
+- `String::Encrypt/Decrypt` is a reversible byte-wise +1/-1 transform used by `IniFile` for `.pse` files: `IniFile::Load` prefers a sibling `.pse`, decrypts each line into a temporary file and parses it; `IniFile::Save(..., encrypt=true)` writes the `.pse` form. It is not an encoding conversion or cryptographic protection.
 - The asset-name hash/CRC path may depend on CP1251 bytes and ASCII case normalization. This must be audited before changing bytes used as resource lookup keys.
 - Do not use the catalogue CP1251 compatibility encoder for user-entered names or save-game text because it is intentionally lossy.
 - Do not add heuristic encoding detection to persisted formats. Use explicit known format/version boundaries.
@@ -201,7 +201,7 @@ These are constraints inferred from the received audits, not a final implementat
 |---|---|---|
 | Font/render pipeline | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 rendering remains blocked by byte iteration, legacy font assets, missing Ё/ё, and layout/truncation contracts; implementation remains pending |
 | Text input | Revalidated on `c0a4d94`; report received and recorded in §15 | UTF-8 input remains blocked by SDL decoding, ANSI Windows input, byte-based NewGame editing, and ASCII-only gamepad NamePicker |
-| Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
+| Save-game / binary serialization | Current-main source revalidation recorded in §18; no new runtime tests | Preserve legacy layouts; P64X is the save extension point, but old-loader oracle, real `champ.ion` fixtures, and shipped NIF/FxText reachability remain open |
 | Text-file encoding/import | Revalidated on `c0a4d94`; report received and recorded in §16 | English `Assets/lang0` text assets are UTF-8 BOM, not UTF-16 LE; `TextFileStream` still preserves narrow bytes without UTF-8 decoding/validation; hardening and consumer migration remain pending |
 | String/WideString API semantics | Revalidated on `c0a4d94`; report received and recorded in §16 | Byte-oriented `String`, UTF-16-code-unit `WideString`, legacy CRT conversion and unsafe formatter sizing are confirmed; hardening is separate from UTF-8 API design |
 | Localization system | Runtime-path revalidation and exact TSV count/hash checks on `c0a4d94` recorded in §17; no fresh test run | Source-less row recovery, full call-site/overlay validation, and cross-platform hash signedness remain open |
@@ -1108,7 +1108,7 @@ The next step is **targeted current-main revalidation**, not immediate implement
 
 1. **Font/render + text-input revalidation — complete:** the read-only report in §15 verified the high-impact paths on c0a4d94 and records corrected/superseded findings. No source or test changes were made.
 2. **String + TextFileStream revalidation — complete:** the read-only current-main report is recorded in §16. It confirms legacy byte/code-unit semantics, exposes formatter sizing and TextFileStream short-read/truncated-UTF-16 risks, and corrects the English resource inventory from UTF-16 LE to UTF-8 BOM. PR #79's scope is confirmed as StringTable-only; implementation and hardening remain separate work.
-3. **Serialization closure:** resolve only the open compatibility questions needed for a design decision: NiBinaryStream byte order, exact .pse/asset-name byte contracts, FxText/NIF reachability, and a safe versioned save-extension location compatible with the fight-chunk patcher.
+3. **Serialization source revalidation — complete; external/runtime closure remains open:** the report in §18 confirms native-endian NiBinaryStream behavior, `.pse` caller and byte transform, byte-based asset identity, and P64X as the extension point. The fight-chunk positional patch constraint is documented. Original-loader compatibility, historical `champ.ion` evidence, and shipped NIF/FxText RTTI reachability still require fixtures or real assets.
 4. **Localization closure — runtime and data revalidation complete in part:** §17 rechecks language selection, formatter/token flow, hash semantics, current TSV counts and all source-bearing hash pairs. Source-less phrase recovery, exact external 1C/GOG source provenance, full call-site coverage and end-to-end overlay tests remain open. Do not change the translation hash algorithm as part of this work.
 
 Each task should be read-only unless explicitly assigned to add tests or documentation. Reports must state exact source/resource baselines and distinguish verified-current facts from historical findings and assumptions.
@@ -1116,7 +1116,7 @@ Each task should be read-only unless explicitly assigned to add tests or documen
 ### 14.10. Completion gate for the migration plan
 
 The architecture is ready to move from planning to implementation only when:
-- Current-main revalidation tasks are complete for all high-impact findings.
+- Current-main source revalidation is recorded for font/render/input (§15), String/TextFileStream (§16), localization (§17), and save/binary serialization (§18); remaining gaps are explicitly limited to external/runtime fixtures, full call-site/resource reachability, and cross-platform checks.
 - Representation, encoding, %S, invalid-input, text-unit, font-scope, and save-version decisions are documented.
 - Golden fixtures exist for old resources and old saves.
 - P0 tests pass before the first production migration change.
@@ -1684,3 +1684,174 @@ The localization runtime/data revalidation is now complete to the extent describ
 7. Keep the build-time source-encoding policy explicit; do not silently broaden the current UTF-8/CP1252 heuristic.
 
 These steps are recommendations. No localization implementation or data changes were performed by this audit.
+
+
+## 18. Current-main revalidation: save serialization and binary compatibility
+
+**Revalidation report received:** read-only source audit against main c0a4d94c4c967ed23c275f7974c677265fa2eb77. The resources submodule is pinned to 9670b872380232611887a65837e1841314b07fe7. The earlier serialization audit baseline is 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6.
+
+The comparison from 448b6a9 to c0a4d94 contains two commits. The relevant production/test changes are the StringTable UTF-8 decoder reuse and its tests; SaveGame.cpp, FxText.cpp, FxWidgetBase.cpp and the audited Gamebryo stream implementation are unchanged. The source-level conclusions below were therefore rechecked against the current commit without a corresponding serializer rewrite.
+
+**Scope and evidence:** this is a source revalidation, not a binary compatibility test. The auditor did not have a local checkout, game installation, original Windows/MSVC x86 toolchain or historical user files, and did not run tests. No project files, tests, resources, configuration, branches, commits or PRs were modified by the audit.
+
+### 18.1. Serialization boundary map
+
+The project uses multiple independent contracts:
+
+| Format/subsystem | Current role | UTF-8 migration boundary |
+|---|---|---|
+| .pirates_savegame | Main game state and header | Preserve current core byte layout; add only versioned extension data |
+| P64X | Length-prefixed extension chunks at the end of modern saves | Existing extensible location; Ironman patcher constrains chunk order |
+| champ.ion | Hall-of-champions records and names | Preserve legacy reader; a separate new file/schema is safer |
+| NIF/KF/KFM | Gamebryo scene/model/animation serialization | No generic skip-unknown-fields mechanism; class/schema versioning needed |
+| FxText | Custom widget text/font data inside NIF object stream | Existing class has unsafe unvalidated lengths and no encoding marker |
+| FPK | Runtime archive directory and opaque payloads | Resource names are byte-based encrypted/hash keys |
+| .pse | Scrambled INI replacement, not a game save extension | Keep the current byte transform and INI contract legacy |
+| STBL | Legacy binary string-table reader | Separate from save serialization; no UTF-8 writer in the audited subsystem |
+| TSV catalogues | UTF-8 localization source/catalogue data | Separate loader converts translations to legacy CP1251 runtime bytes |
+| FileStream | Raw byte I/O | Does not define encoding, endianness or field structure |
+
+FileStream reads and writes byte counts; field encoding, numeric representation and record layout are chosen by its callers. .pse must not be conflated with .pirates_savegame: GetSaveFilePath creates .pirates_savegame for game saves, while IniFile uses a sibling .pse in place of its INI source.
+
+### 18.2. Main .pirates_savegame layout and legacy contracts
+
+The save header is:
+
+1. 32-bit description byte length;
+2. that many description bytes, without a trailing NUL;
+3. player X and Y coordinates;
+4. SAVE_FORMAT_MARKER = 100;
+5. the ordered game-state core;
+6. P64X extension for the modern build.
+
+There is no general file magic or BOM in the main save header. The loader reads the marker where the difficulty field begins; a value other than 100 selects SV_LoadOld.
+
+The core is not a self-describing field map. LoadOrSaveGameCore serializes fields in a fixed C++ call order, and LoadOrSaveData writes/reads raw memory. The same g_elapsedGameTicks value is serialized twice at different positions. This is a legacy layout detail; removing or moving either occurrence would shift all following fields.
+
+The modern build preserves the old SavedCityStats record shape as a 32-byte structure (static_assert(sizeof(SavedCityStats) == 32)) and stores higher population values in P64X. Raw numeric and structure data also have no explicit endian marker; the current target ABIs are little-endian.
+
+### 18.3. Name records and save descriptions
+
+LoadOrSaveStrings serializes each NameRecord as:
+
+int byteLength | byteLength raw text bytes | int gender | int plural
+
+No NUL terminator, BOM or encoding ID is stored. The length comes from narrow String::Length() and therefore counts bytes. The function is used for city names and player ship names in the game core.
+
+On read, the loader consumes the declared number of bytes, then assigns through the buffer's NUL-terminated pointer. If the payload contains an embedded NUL, the bytes after it are consumed from the file but not retained in the effective String. The current reader does not reject negative or unreasonably large lengths before asking the string buffer and stream to process them. It also sets the buffer length to the requested length after a short read. This is a malformed-file hardening issue, not permission to change the on-disk layout in the UTF-8 migration.
+
+The save description is capped at 4095 bytes. It combines the player name, difficulty, location and date, with | delimiting the player name from the rest. The player name is recovered by tokenizing at the first |; this delimiter is not escaped. A UTF-8 description can be stored as bytes, but the current arbitrary 4095-byte truncation can split a multibyte sequence, and a literal | in a player name changes parsing. Any future Unicode description needs a policy for both truncation boundaries and delimiter escaping while preserving the old header for legacy files.
+
+### 18.4. champ.ion legacy layout and error handling
+
+The champion file stores a format word, newest-record index, count fixed 44-byte ChampionRecord entries, and then the names. CHAMPION_COUNT is 10.
+
+The names loop calls LoadOrSaveStrings(names, count) inside a loop that itself runs count times. Consequently the serialized name section contains count * count name records: with the current count of ten, it is 100 sequential name records, i.e. ten repetitions of the ten-name array. Both load and save use this same layout today. Whether historical shipped/user champ.ion files confirm the full repeated structure has not been tested; do not simplify the loop without real-file fixtures.
+
+LoadOrSaveChampions ignores the return values from the record and name reads/writes. LoadChampions returns true after a successful file open even if the internal read was incomplete; save-side write/close results are likewise not propagated as a comprehensive success result. Preserve the legacy parser as-is for compatibility analysis, and harden it separately with explicit malformed-file tests.
+
+### 18.5. Ironman save-name field
+
+g_ironManSaveName is a 64-byte fixed array stored as raw bytes in P64X. A previous blanket warning that its current NUL termination may split UTF-8 is too broad.
+
+The current StartIronManCareer generator copies at most 24 bytes of the captain's name but retains only ASCII [A-Za-z0-9]; every other input byte becomes _. It then appends the fixed prefix and eight hexadecimal digits. Thus the current generated filename is ASCII, not UTF-8 user-visible text. LoadOrSaveExtension forces the last array byte to NUL on load. This is safe for the current ASCII generator; if the generator is ever widened, filename encoding and truncation must be redesigned explicitly.
+
+### 18.6. P64X extension and Ironman fight patching
+
+P64X is a magic followed by (uint32 tag, uint32 payloadSize, payload bytes) chunks and an END tag (tag == 0, size written as zero). The current tags are:
+
+| Tag | Payload | Current size/format |
+|---:|---|---|
+| 1 | Additional city population levels | unsigned short[CITY_COUNT] |
+| 2 | Ironman save name | 64 raw bytes |
+| 3 | Ironman fight state | 13 native int fields, 52 bytes on current targets |
+| 0 | END | zero-byte payload |
+
+The reader processes known chunks when their size matches the expected size and skips other chunks by their declared size. This gives P64X a usable extension point for a new explicitly versioned UTF-8 payload. Unknown chunks can be skipped, but the parser is not a robust damaged-file validator: it does not first prove that declared sizes fit in the remaining file, treats short reads while skipping as a graceful end of the extension, does not validate END size, and ignores bytes after END. Known tags with unexpected sizes are skipped as unknown.
+
+PatchIronManFightInSave does not search for tag 3. It seeks to EOF - (sizeof(IronManFight) + 8) and overwrites the presumed final fight payload. Current Ironman chunk order is tag 2 (name), tag 3 (fight), then the eight-byte END header. IronManFight is 13 ints (52 bytes), so the last 60 bytes are exactly fight payload plus END header.
+
+This is an active runtime dependency: IronManScene::Started and non-full IronManScene::Result call the patcher; the Ironman fight guard also creates/saves the career during the fight lifecycle.
+
+Therefore a new P64X UTF-8 chunk may be inserted before the fight chunk without invalidating the current positional patch, but must not be appended after it while that patch remains unchanged. A safer future hardening design would locate the tag and validate bounds or retain the payload offset from serialization. Any such redesign needs its own golden P64X/Ironman fixtures.
+
+The current code comment says the original game ignores extension data after its known save fields. This is an architectural compatibility claim in source comments, not a completed oracle test proving that an original executable loads a modern P64X file. The old-loader compatibility requirement must remain explicitly unverified until tested with the original game.
+
+### 18.7. NiBinaryStream / NiStream and NIF compatibility
+
+The active NiBinaryLoadSave.h implementation is the native-memory path: scalar/array loads use Read(pValue, sizeof(T) * count) and saves use Write(pValue, sizeof(T) * count). Enum helpers use a native int-sized value. There is no byte swapping or explicit little-endian conversion in this layer.
+
+The current Windows x86 and Linux x86-64 builds agree because both are little-endian. This is not a cross-endian file-format guarantee; a big-endian target would not automatically read/write equivalent NIF numeric fields.
+
+NiStream writes a text header, then binary version/user-version/object-count fields and the object graph. The loader accepts only its compiled NIF version range and configured user-version range. On modern NIF versions it reads an RTTI table and object groups before object bodies; older formats read the RTTI name inline before the object body.
+
+SaveCString stores a 32-bit length followed by raw bytes, without NUL or encoding metadata. LoadCString reads the length, allocates length plus one, reads the bytes and appends NUL. These strings are used for both textual content and internal object/resource identifiers; their individual encodings cannot be inferred merely from the helper.
+
+The stream does not wrap each object body in a general length-delimited block. An unknown RTTI class fails object creation/loading, and appending fields to a known class without a corresponding version-aware reader shifts the following stream position. There is no generic mechanism to skip unknown fields inside existing NIF object classes. A UTF-8 migration must therefore classify each field and version any class serialization that actually changes; do not globally convert every NiStream CString.
+
+LoadRTTIString reads a declared length into a 256-byte stack buffer but only protects the bounds with assert. In a release build, malformed length data is not safely rejected by that assertion alone.
+
+### 18.8. FxText and FxWidget binary contracts
+
+FxText::SaveBinary writes the base widget, float version 1.0, font-path length and raw font-path bytes, text length and raw text bytes, then flags. Neither string carries an encoding ID or NUL terminator. FxText::LoadBinary reads the version but does not validate it.
+
+The font path is read into char fontPath[512] without checking the incoming length. Length 511 fits with the appended NUL; length 512 already places the NUL out of bounds, and larger/negative lengths also produce unsafe reads/writes. Text length is also trusted and the actual read count is not validated before the buffer is released at the requested length.
+
+FxWidget stores 20 sequence integers and a fixed 256-byte KFM path. The path is written as the filename only, without the directory. The loader reads all 256 bytes without guaranteeing a trailing NUL; constructors also copy the incoming path with unbounded strcpy. These are existing serialization safety constraints, not UTF-8 features.
+
+The audit did not establish which shipped NIF files contain serialized FxText instances. A full RTTI scan over real resource files is still required before determining how many shipped assets are affected by a change to this custom class.
+
+### 18.9. FPK resource names, CRC, .pse, and filesystem paths
+
+FPK directory fields are read into native integers by the runtime. The Python extractor documents the byte layout as little-endian: version/count, per-entry name length, name bytes encoded by adding one to each byte, alignment padding, file time, payload size and absolute offset. The runtime supports archive versions up to its configured maximum, but its count/name-length checks are weaker than the Python extractor's defensive validation.
+
+The runtime decrypts each archived name with the existing byte-wise -1 transform and computes CRC over those bytes. Ordinary loose-file lookup normalizes separators and ASCII case before computing the same byte-oriented resource hash, while the FPK archive-name path hashes the decrypted name directly. Existing tests explicitly characterize ASCII case folding and demonstrate that Russian CP1251 upper/lower-case names are not folded equivalently by the lookup route.
+
+These names are resource identifiers, not display text. Changing their bytes to UTF-8 would alter lookup hashes and break existing FPK resources. Preserve the encryption transform, raw bytes and CRC behavior. A future Unicode display path should be separate metadata keyed by a stable existing ASCII/legacy resource identifier.
+
+The .pse file is a sibling replacement for an INI, not a game save. IniFile::Load checks for the .pse, reads it line by line, applies String::Decrypt and parses the resulting temporary text; IniFile::Save(..., encrypt=true) writes it. String::Encrypt/Decrypt are reversible per-byte increment/decrement operations with a special 0xFF ↔ 0x01 wrap. This is obfuscation/byte transformation, not cryptographic encryption or charset conversion. No format version, BOM or encoding marker is stored; retain existing .pse files as a legacy boundary.
+
+FileStream::Open uses CreateFileA; OpenWide converts a wide path through %S into a narrow MAX_PATH buffer. UTF-8 content and Unicode filesystem-path support are separate tasks. UTF-8 bytes in a file do not make the current path APIs UTF-8-aware.
+
+### 18.10. Other formats and test coverage
+
+STBL is a separate binary string-table format, not a savegame. The active subsystem reads it but has no corresponding writer in the audited path. The pinned resources tree reportedly has no .stbl assets. Do not treat the TSV UTF-8 catalogue loader as a migration of legacy STBL entries.
+
+The audited tests provide useful but incomplete coverage:
+- tests/logic/save.cpp exercises a save oracle: it compares a save produced by the project with the original game's save and loads an original save into the project build. It requires the Windows/MSVC x86 oracle environment and original assets. It does not cover P64X unknown chunks, Ironman patching, or champ.ion.
+- tests/test_unfpk.py and tests/test_unfpk_hardening.py cover the Python FPK extractor; they do not prove the C++ runtime archive reader has identical hardening.
+- tests/test_asset_name_hash.py characterizes CRC and byte-based identifier lookup, including lack of Russian case folding.
+- tests/test_string_class.py covers the legacy string transform, not every .pse file/INI integration.
+- tests/test_string_catalogue_runtime.py covers STBL/TSV catalogue code and its CP1251 adapter, not general save/NIF serialization.
+- tests/engine/nifload.py exercises NIF/KF/KFM loading, but does not prove a new writer remains readable by the old loader.
+
+No tests were executed by this audit. In particular, the following compatibility evidence remains absent:
+1. A golden fixture for an actual historical .pirates_savegame and its P64X extension.
+2. Loading a new P64X save with the original game executable.
+3. Historical champ.ion fixtures confirming the repeated name-array layout.
+4. A complete RTTI inventory of shipped NIF/KF/KFM resources and confirmation of real FxText use.
+5. Windows/Linux byte-identical serialization tests and cross-endian policy.
+6. Malformed-file tests for negative/oversized lengths, truncated reads, invalid P64X sizes, and bad KFM/font paths.
+
+### 18.11. UTF-8 migration constraints and remaining decisions
+
+The source-level audit supports this conservative plan:
+
+1. Keep all existing SaveGame core bytes, field order, NameRecord legacy encoding, champ.ion, NIF class layouts, FPK identifiers/CRC, and .pse transformations unchanged.
+2. If UTF-8 user-visible names must be persisted in modern saves, add an explicitly tagged/versioned P64X payload with encoding ID, schema version, field IDs and byte lengths. The new reader can use it when valid and fall back to existing legacy fields when it is absent.
+3. Keep the new P64X text chunk before tag 3 (Ironman fight) until the positional patcher is replaced with a tag-aware, bounds-checked implementation.
+4. Provide a legacy representation alongside the new UTF-8 payload where old-build loadability is a requirement. Verify this with the original executable, not only source comments.
+5. Treat champ.ion separately. Preserve its current reader and repeated-array legacy layout; use a different versioned file for a Unicode champion table rather than rewriting the old file in place.
+6. For NIF, do not append UTF-8 fields to existing classes blindly. First inventory real RTTI use, then choose versioned class serialization or external sidecar metadata keyed by stable legacy IDs.
+7. Keep resource identifiers and paths distinct from user-visible text. Do not change FPK name encoding, CRC, or existing .pse bytes as part of this migration.
+8. Add bounds/short-read hardening as separate changes with malformed-file fixtures. Avoid folding incidental serializer repairs into the first UTF-8 consumer migration.
+
+Open design questions:
+- Is continued loadability by the original game a strict requirement for modern saves, or is importing old saves sufficient for the new version?
+- Should UTF-8 names be stored only in P64X while legacy fields keep a representable fallback?
+- Should champ.ion move to a separate new file, and how long must the legacy table remain readable?
+- Do any shipped NIF assets actually contain FxText text/path data that the game saves back out?
+- What is the supported target architecture/endian contract for future binary writing?
+- Which length limits and malformed-file policies should be hardened without invalidating legitimate historical files?
+
+The serialization source revalidation is complete for the code paths listed above. External/original-executable compatibility, real historical champ.ion evidence and shipped NIF/FxText reachability remain open. No production implementation or test changes were made by this audit.
