@@ -7,6 +7,7 @@
 #include <ctype.h>
 #ifdef PIRATES_MODERN
 #include <cstdint>
+#include <string>
 #include <string_view>
 #include <vector>
 #endif
@@ -62,6 +63,333 @@ static inline bool IsPrintableTextCharacter(char c) {
     unsigned char value = (unsigned char)c;
     return isprint(value) != 0 || (g_textFormatter.m_language == LANGUAGE_RUSSIAN && value >= 0xc0);
 }
+
+#ifdef PIRATES_MODERN
+static bool DecodeNextFontCodePoint(std::string_view text, size_t byteOffset, unsigned int& codePoint,
+                                    size_t& nextByteOffset) {
+    char32_t decoded = 0;
+    size_t next = byteOffset;
+    if (Utf8::DecodeNext(text, byteOffset, decoded, next) == Utf8::DecodeStatus::Success) {
+        codePoint = static_cast<unsigned int>(decoded);
+        nextByteOffset = next;
+        return true;
+    }
+    if (byteOffset >= text.size()) {
+        return false;
+    }
+    codePoint = static_cast<unsigned int>('?');
+    nextByteOffset = byteOffset + 1;
+    return true;
+}
+
+static FontGlyph* GetUnicodeGlyph(FFont* font, unsigned int codePoint) {
+    FontGlyph* glyph = font->GetGlyphCodePoint(codePoint);
+    return glyph != NULL ? glyph : font->GetGlyphCodePoint('?');
+}
+
+static unsigned int CountUnicodeGlyphs(FFont* font, const char* text) {
+    const std::string_view view(text != NULL ? text : "");
+    unsigned int count = 0;
+    for (size_t offset = 0; offset < view.size();) {
+        if (view[offset] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(view.data(), static_cast<unsigned int>(offset), true);
+            if (tagLength != 0) {
+                offset += tagLength;
+                continue;
+            }
+        }
+        unsigned int padTagLength = 0;
+        if (ParsePadButtonTag(view.data() + offset, &padTagLength) >= 0) {
+            offset += padTagLength;
+            continue;
+        }
+        unsigned int codePoint = 0;
+        size_t nextOffset = offset;
+        if (!DecodeNextFontCodePoint(view, offset, codePoint, nextOffset)) {
+            break;
+        }
+        if (codePoint != ' ' && codePoint != '\n') {
+            ++count;
+        }
+        offset = nextOffset;
+    }
+    return count;
+}
+
+static String VisibleUnicodeCharacters(FFont* font, const char* text) {
+    String visible;
+    const std::string_view view(text != NULL ? text : "");
+    for (size_t offset = 0; offset < view.size();) {
+        if (view[offset] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(view.data(), static_cast<unsigned int>(offset), true);
+            if (tagLength != 0) {
+                offset += tagLength;
+                continue;
+            }
+        }
+        unsigned int padTagLength = 0;
+        if (ParsePadButtonTag(view.data() + offset, &padTagLength) >= 0) {
+            offset += padTagLength;
+            continue;
+        }
+        const size_t start = offset;
+        unsigned int codePoint = 0;
+        size_t nextOffset = offset;
+        if (!DecodeNextFontCodePoint(view, offset, codePoint, nextOffset)) {
+            break;
+        }
+        if (codePoint != ' ' && codePoint != '\n') {
+            const char replacement = '?';
+            const size_t byteCount = nextOffset - start;
+            const bool valid = Utf8::IsValid(view.substr(start, byteCount));
+            const size_t appendLength = valid ? byteCount : 1;
+            const int oldLength = visible.Length();
+            visible.SetLength(oldLength + static_cast<int>(appendLength));
+            if (valid) {
+                memcpy(visible.m_chars + oldLength, view.data() + start, appendLength);
+            } else {
+                visible.m_chars[oldLength] = replacement;
+            }
+            visible.m_chars[oldLength + appendLength] = '\0';
+        }
+        offset = nextOffset;
+    }
+    return visible;
+}
+
+static float MeasureUnicodeText(FFont* font, const char* text, bool firstLineOnly) {
+    const std::string_view view(text != NULL ? text : "");
+    float widest = 0.0f;
+    float width = 0.0f;
+    for (size_t offset = 0; offset < view.size();) {
+        if (view[offset] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(view.data(), static_cast<unsigned int>(offset), true);
+            if (tagLength != 0) {
+                offset += tagLength;
+                continue;
+            }
+        }
+        unsigned int padTagLength = 0;
+        if (ParsePadButtonTag(view.data() + offset, &padTagLength) >= 0) {
+            width += GetPadGlyphAdvance(font);
+            offset += padTagLength;
+            continue;
+        }
+        unsigned int codePoint = 0;
+        size_t nextOffset = offset;
+        if (!DecodeNextFontCodePoint(view, offset, codePoint, nextOffset)) {
+            break;
+        }
+        if (codePoint == '\n') {
+            if (firstLineOnly) {
+                return width;
+            }
+            if (widest < width) {
+                widest = width;
+            }
+            width = 0.0f;
+        } else {
+            FontGlyph* glyph = GetUnicodeGlyph(font, codePoint);
+            width += glyph->width + font->m_spacing - glyph->overhang;
+        }
+        offset = nextOffset;
+    }
+    return widest < width ? width : widest;
+}
+
+static void BuildUnicodeFontText(FFont* font, NiPoint3 position, const char* text, int flags, FFontText* out,
+                                 bool append, NiColorA colour) {
+    const std::string_view view(text != NULL ? text : "");
+    float left = position.x;
+    float x = position.x;
+    float top = position.z;
+    font->m_textColor = colour;
+    font->m_markupColor = colour;
+    if (!append) {
+        left = 0.5f;
+        top = 0.0f;
+    }
+
+    const int horizontal = flags & FTF_LEFT;
+    if (horizontal) {
+        x = left;
+    } else if (flags & FTF_RIGHT) {
+        x = left - MeasureText(font, text, true);
+    } else if (flags & FTF_CENTRED) {
+        x = left - TruncateToPlaces(MeasureText(font, text, true) * 0.5f, 0);
+    }
+    if (flags & FTF_MIDDLE) {
+        top = TruncateToPlaces(MeasureTextHeight(text, font) * 0.5f + top, 0);
+    }
+    if (!append) {
+        out->m_lineTop = top + 0.5f;
+        out->m_padGlyphCount = 0;
+    }
+    if (out->m_trailingSpaces > 0) {
+        FontGlyph* space = font->GetGlyphCodePoint(' ');
+        x += (space->width + font->m_spacing) * out->m_trailingSpaces;
+    }
+
+    const float invWidth = 1.0f / font->m_textureWidth;
+    const float invHeight = 1.0f / font->m_textureHeight;
+    out->Reserve(font->CountGlyphs(text), append);
+    for (size_t offset = 0; offset < view.size();) {
+        if (view[offset] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(view.data(), static_cast<unsigned int>(offset), false);
+            if (tagLength != 0) {
+                offset += tagLength;
+                continue;
+            }
+        }
+        unsigned int padTagLength = 0;
+        const int padButton = ParsePadButtonTag(view.data() + offset, &padTagLength);
+        if (padButton >= 0) {
+            out->m_trailingSpaces = 0;
+            x = out->AddPadGlyph(padButton, x);
+            offset += padTagLength;
+            continue;
+        }
+
+        unsigned int codePoint = 0;
+        size_t nextOffset = offset;
+        if (!DecodeNextFontCodePoint(view, offset, codePoint, nextOffset)) {
+            break;
+        }
+        FontGlyph* glyph = GetUnicodeGlyph(font, codePoint);
+        if (codePoint == ' ') {
+            out->m_trailingSpaces++;
+        } else if (codePoint == '\n') {
+            out->m_trailingSpaces = 0;
+            out->m_lineTop -= font->m_lineHeight;
+            if (horizontal) {
+                x = left;
+            } else if (flags & FTF_RIGHT) {
+                x = left - MeasureText(font, view.data() + nextOffset, true);
+            } else if (flags & FTF_CENTRED) {
+                x = left - MeasureText(font, view.data() + nextOffset, true) * 0.5f;
+            }
+        } else {
+            out->m_trailingSpaces = 0;
+            const NiColorA* glyphColour =
+                codePoint >= 0x20 && codePoint != 0x7f ? &font->m_markupColor : NULL;
+            NiColorA white(1.0f, 1.0f, 1.0f, 1.0f);
+            out->AddQuad(out->m_lineTop - glyph->baseline, x, glyph->width, font->m_lineHeight, glyph->v,
+                         glyph->u, invWidth * glyph->width, invHeight * font->m_lineHeight,
+                         glyphColour != NULL ? *glyphColour : white);
+        }
+        if (codePoint != '\n') {
+            x += glyph->width + font->m_spacing - glyph->overhang;
+        }
+        offset = nextOffset;
+    }
+    out->UpdateGeometry();
+    if (!append) {
+        out->m_spRoot->SetTranslate(position);
+    }
+}
+
+struct UnicodeFontWrapToken {
+    size_t begin;
+    size_t end;
+    float advance;
+    bool space;
+    bool newline;
+};
+
+static float WrapUnicodeText(FFont* font, float width, const char* text, char* out) {
+    const std::string_view view(text != NULL ? text : "");
+    std::vector<UnicodeFontWrapToken> tokens;
+    tokens.reserve(view.size());
+
+    for (size_t offset = 0; offset < view.size();) {
+        const size_t begin = offset;
+        if (view[offset] == '<') {
+            const unsigned int tagLength = font->ParseMarkup(view.data(), static_cast<unsigned int>(offset), true);
+            if (tagLength != 0) {
+                offset += tagLength;
+                tokens.push_back({begin, offset, 0.0f, false, false});
+                continue;
+            }
+        }
+        unsigned int padTagLength = 0;
+        if (ParsePadButtonTag(view.data() + offset, &padTagLength) >= 0) {
+            offset += padTagLength;
+            tokens.push_back({begin, offset, GetPadGlyphAdvance(font), false, false});
+            continue;
+        }
+
+        unsigned int codePoint = 0;
+        size_t nextOffset = offset;
+        if (!DecodeNextFontCodePoint(view, offset, codePoint, nextOffset)) {
+            break;
+        }
+        const bool space = codePoint == ' ';
+        const bool newline = codePoint == '\n';
+        float advance = 0.0f;
+        if (!newline) {
+            FontGlyph* glyph = GetUnicodeGlyph(font, codePoint);
+            advance = glyph->width + font->m_spacing - glyph->overhang;
+        }
+        tokens.push_back({begin, nextOffset, advance, space, newline});
+        offset = nextOffset;
+    }
+
+    std::string wrapped;
+    wrapped.reserve(view.size() + tokens.size() / 8);
+    size_t lineStart = 0;
+    size_t tokenIndex = 0;
+    size_t lastSpace = static_cast<size_t>(-1);
+    float lineWidth = 0.0f;
+    float lines = 0.0f;
+
+    while (tokenIndex < tokens.size()) {
+        const UnicodeFontWrapToken& token = tokens[tokenIndex];
+        if (token.newline) {
+            if (token.begin > lineStart) {
+                wrapped.append(view.data() + lineStart, token.begin - lineStart);
+            }
+            wrapped.push_back('\n');
+            lineStart = token.end;
+            ++lines;
+            ++tokenIndex;
+            lineWidth = 0.0f;
+            lastSpace = static_cast<size_t>(-1);
+            continue;
+        }
+
+        if (token.space) {
+            lastSpace = tokenIndex;
+        }
+        if (width < lineWidth + token.advance && lastSpace != static_cast<size_t>(-1)) {
+            const UnicodeFontWrapToken& breakToken = tokens[lastSpace];
+            if (breakToken.begin > lineStart) {
+                wrapped.append(view.data() + lineStart, breakToken.begin - lineStart);
+            }
+            wrapped.push_back('\n');
+            lineStart = breakToken.end;
+            ++lines;
+            tokenIndex = lastSpace + 1;
+            while (tokenIndex < tokens.size() && tokens[tokenIndex].space) {
+                lineStart = tokens[tokenIndex].end;
+                ++tokenIndex;
+            }
+            lineWidth = 0.0f;
+            lastSpace = static_cast<size_t>(-1);
+            continue;
+        }
+
+        lineWidth += token.advance;
+        ++tokenIndex;
+    }
+
+    if (lineStart < view.size()) {
+        wrapped.append(view.data() + lineStart, view.size() - lineStart);
+    }
+    memcpy(out, wrapped.data(), wrapped.size());
+    out[wrapped.size()] = '\0';
+    return font->m_lineHeight * lines;
+}
+#endif
 
 // The blending of a font's texts: source alpha over destination (dest: ALPHA_INVSRCALPHA) or added to it (dest:
 // ALPHA_ONE); texels of alpha 0 are not drawn.
@@ -454,6 +782,13 @@ void FFontText::Append(const char* text, NiColorA colour) {
 
 void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, FFontText* out, bool append,
                    NiColorA colour) {
+#ifdef PIRATES_MODERN
+    if (font->m_unicodeFont) {
+        BuildUnicodeFontText(font, position, text, flags, out, append, colour);
+        return;
+    }
+#endif
+
     float left = position.x;
     float x = position.x;
     float top = position.z;
@@ -551,6 +886,12 @@ void BuildFontText(FFont* font, NiPoint3 position, const char* text, int flags, 
 }
 
 float MeasureText(FFont* font, const char* text, bool firstLineOnly) {
+#ifdef PIRATES_MODERN
+    if (font->m_unicodeFont) {
+        return MeasureUnicodeText(font, text, firstLineOnly);
+    }
+#endif
+
     float widest = 0.0f;
     float width = 0.0f;
     unsigned int length = strlen(text);
@@ -608,6 +949,12 @@ float MeasureTextHeight(const char* text, FFont* font) {
 }
 
 float WrapText(FFont* font, float width, const char* text, char* out) {
+#ifdef PIRATES_MODERN
+    if (font->m_unicodeFont) {
+        return WrapUnicodeText(font, width, text, out);
+    }
+#endif
+
     float lineWidth = 0.0f;
     unsigned int length = strlen(text);
     int outPos = 0;
@@ -822,6 +1169,12 @@ void FFont::SaveFnt(const char* path, const wchar_t* chars) {
 }
 
 unsigned int FFont::CountGlyphs(const char* text) {
+#ifdef PIRATES_MODERN
+    if (m_unicodeFont) {
+        return CountUnicodeGlyphs(this, text);
+    }
+#endif
+
     unsigned int length = strlen(text);
     unsigned int count = 0;
     for (unsigned int i = 0; i < length; i++) {
@@ -847,6 +1200,12 @@ unsigned int FFont::CountGlyphs(const char* text) {
 }
 
 String FFont::VisibleCharacters(const char* text) {
+#ifdef PIRATES_MODERN
+    if (m_unicodeFont) {
+        return VisibleUnicodeCharacters(this, text);
+    }
+#endif
+
     String visible;
     unsigned int length = strlen(text);
     for (unsigned int i = 0; i < length; i++) {
