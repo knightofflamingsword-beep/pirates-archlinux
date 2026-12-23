@@ -125,8 +125,10 @@ def convert(
     # The legacy format stores the final space glyph as an extra record after the character table.
     # SetAt() overwrites an earlier duplicate key, so the converter deliberately keeps the last record.
     mapped: dict[int, tuple[float, ...]] = {}
-    for byte_value, metrics in zip(chars, source_glyphs[:-1]):
-        if encoding == "cp1251":
+    scale_x = source_width / width
+    scale_y = source_height / height
+    for byte_value, source_metrics in zip(chars, source_glyphs[:-1]):
+        if encoding == "cp1251" and byte_value <= 0xFF:
             try:
                 character = bytes((byte_value,)).decode("cp1251", errors="strict")
             except UnicodeDecodeError:
@@ -135,10 +137,21 @@ def convert(
                 continue
             code_point = ord(character)
         else:
+            # Some .fnt files already contain real UTF-16 code points rather than legacy byte IDs.
             code_point = byte_value
+        u, v, glyph_width, u_width, baseline, overhang = source_metrics
+        metrics = (u * scale_x, v * scale_y, glyph_width, u_width * scale_x, baseline, overhang)
         mapped[code_point] = tuple(metrics)
 
-    mapped[0x20] = tuple(source_glyphs[-1])
+    space = source_glyphs[-1]
+    mapped[0x20] = (
+        space[0] * scale_x,
+        space[1] * scale_y,
+        space[2],
+        space[3] * scale_x,
+        space[4],
+        space[5],
+    )
 
     if glyph_map_path is not None:
         extra = json.loads(glyph_map_path.read_text(encoding="utf-8"))
