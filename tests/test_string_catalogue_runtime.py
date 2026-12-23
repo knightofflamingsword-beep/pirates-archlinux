@@ -146,16 +146,8 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
         cpp = Path(cls.temp.name) / "catalogue_harness.cpp"
         cls.exe = Path(cls.temp.name) / "catalogue_harness"
         cpp.write_text(harness, encoding="utf-8")
-        (Path(cls.temp.name) / "shim.h").write_text(STBL_SHORT_WCHAR_SHIM, encoding="utf-8")
-        (Path(cls.temp.name) / "crt_excerpt.cpp").write_text(
-            strnset.group(0) + "\n\n" + wtoi.group(0).replace("PiratesWtoi", "_wtoi") + "\n",
-            encoding="utf-8",
-        )
         result = subprocess.run(
-            [compiler, "-std=c++17", "-fshort-wchar", "-O1", "-w", "-I", str(ROOT / "src"),
-             "-include", str(Path(cls.temp.name) / "shim.h"), str(cpp),
-             str(ROOT / "src/core/String.cpp"), str(Path(cls.temp.name) / "crt_excerpt.cpp"),
-             "-o", str(cls.exe)],
+            [compiler, "-std=c++17", "-O1", "-w", str(cpp), "-o", str(cls.exe)],
             capture_output=True, text=True, timeout=180
         )
         if result.returncode:
@@ -933,7 +925,7 @@ int main(int argc, char** argv) {
         std::printf("%d ", found ? 1 : 0);
         for (int i = 0; i < out.Length(); ++i)
             std::printf("%02x", static_cast<unsigned char>(out.m_chars[i]));
-        std::printf("\\n");
+        std::printf("\n");
         return 0;
     }
     if (mode == "lookup-stbl") {
@@ -945,7 +937,10 @@ int main(int argc, char** argv) {
         table.m_dataOffset = 0;
         table.m_file.data = {3, 0, 0, 0, 'o', 'l', 'd'};
         bool found = table.Lookup(static_cast<unsigned int>(std::strtoul(argv[2], nullptr, 10)), &out);
-        std::printf("%d %s\n", found ? 1 : 0, out.value.c_str());
+        std::printf("%d ", found ? 1 : 0);
+        for (int i = 0; i < out.Length(); ++i)
+            std::printf("%02x", static_cast<unsigned char>(out.m_chars[i]));
+        std::printf("\n");
         return 0;
     }
     if (mode == "read-entry" || mode == "read-entry-wide") {
@@ -962,7 +957,7 @@ int main(int argc, char** argv) {
         if (!found && !table.m_wideChars && printLength > 3) printLength = 3;
         for (int i = 0; i < printLength; ++i)
             std::printf("%02x", static_cast<unsigned char>(out.m_chars[i]));
-        std::printf("\\n");
+        std::printf("\n");
         return 0;
     }
     return 2;
@@ -974,8 +969,16 @@ int main(int argc, char** argv) {
         cpp = Path(cls.temp.name) / "lookup_entry_harness.cpp"
         cls.exe = Path(cls.temp.name) / "lookup_entry_harness"
         cpp.write_text(harness, encoding="utf-8")
+        (Path(cls.temp.name) / "shim.h").write_text(STBL_SHORT_WCHAR_SHIM, encoding="utf-8")
+        (Path(cls.temp.name) / "crt_excerpt.cpp").write_text(
+            strnset.group(0) + "\n\n" + wtoi.group(0).replace("PiratesWtoi", "_wtoi") + "\n",
+            encoding="utf-8",
+        )
         result = subprocess.run(
-            [compiler, "-std=c++17", "-O1", "-w", str(cpp), "-o", str(cls.exe)],
+            [compiler, "-std=c++17", "-fshort-wchar", "-O1", "-w", "-I", str(ROOT / "src"),
+             "-include", str(Path(cls.temp.name) / "shim.h"), str(cpp),
+             str(ROOT / "src/core/String.cpp"), str(Path(cls.temp.name) / "crt_excerpt.cpp"),
+             "-o", str(cls.exe)],
             capture_output=True, text=True, timeout=180
         )
         if result.returncode:
