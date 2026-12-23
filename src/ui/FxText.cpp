@@ -30,6 +30,10 @@ FxText::FxText(const char* text, const char* name, const char* fontPath, int fla
         }
     }
     m_pText = CreateFontText(font, NiPoint3::ZERO, text, flags, color);
+    if (m_pText == NULL || m_pText->m_spRoot == NULL) {
+        m_passThrough = passThrough;
+        return;
+    }
     m_pText->m_spRoot->SetScale(fabsf(scale));
     AttachChild(m_pText->m_spRoot, true);
     UpdateProperties();
@@ -62,6 +66,9 @@ void FxText::SetMouseOver(bool over) {
 }
 
 void FxText::SetText(const char* text) {
+    if (m_pText == NULL || text == NULL) {
+        return;
+    }
     if (strcmp(m_text.m_chars, text) != 0) {
         m_pText->SetText(text);
         m_text = text;
@@ -69,6 +76,9 @@ void FxText::SetText(const char* text) {
 }
 
 void FxText::AppendChar(char c, NiColorA color) {
+    if (m_pText == NULL) {
+        return;
+    }
     char text[2];
     text[0] = c;
     text[1] = '\0';
@@ -77,7 +87,7 @@ void FxText::AppendChar(char c, NiColorA color) {
 }
 
 float FxText::GetTextWidth(int count) {
-    if (strcmp(m_text.m_chars, "") == 0) {
+    if (m_pText == NULL || m_pText->m_font == NULL || strcmp(m_text.m_chars, "") == 0) {
         return 0.0f;
     }
     if (count == FXT_WHOLE_TEXT) {
@@ -103,14 +113,34 @@ float FxText::GetTextWidth(int count) {
 }
 
 void FxText::SetColor(NiColorA color) {
+    if (m_pText == NULL || m_pText->m_font == NULL) {
+        return;
+    }
     m_pText->SetColor(color);
+    String visible = m_pText->m_font->VisibleCharacters(m_text.m_chars);
 #ifdef PIRATES_MODERN
-    // Unicode UTF-8 byte length is not a quad count. The Unicode renderer colours printable scalars uniformly.
     if (m_pText->m_font->IsUnicodeFont()) {
+        // VisibleCharacters is UTF-8 for Unicode fonts: advance the quad index by scalar, not by byte.
+        const std::string_view bytes(visible.m_chars != NULL ? visible.m_chars : "");
+        std::size_t offset = 0;
+        unsigned int quad = 0;
+        const NiColorA white(1.0f, 1.0f, 1.0f, 1.0f);
+        while (offset < bytes.size()) {
+            char32_t codePoint = 0;
+            std::size_t nextOffset = offset;
+            if (Utf8::DecodeNext(bytes, offset, codePoint, nextOffset) != Utf8::DecodeStatus::Success) {
+                codePoint = '?';
+                nextOffset = offset + 1;
+            }
+            if (codePoint < 0x20 || codePoint == 0x7f) {
+                m_pText->SetQuadColor(quad, white);
+            }
+            ++quad;
+            offset = nextOffset;
+        }
         return;
     }
 #endif
-    String visible = m_pText->m_font->VisibleCharacters(m_text.m_chars);
     for (int i = 0; i < visible.Length(); i++) {
         if (!IsPrintChar(visible.m_chars[i])) {
             m_pText->SetQuadColor(i, NiColorA(1.0f, 1.0f, 1.0f, 1.0f));
@@ -119,6 +149,9 @@ void FxText::SetColor(NiColorA color) {
 }
 
 void FxText::SetBackground(NiColorA color) {
+    if (m_pText == NULL || m_pText->m_font == NULL) {
+        return;
+    }
     bool created = false;
     if (m_pBackground == NULL) {
         m_pBackground = new FxPane(NULL, NULL, 0.0f, 0.0f, 0.0f, 1.0f, NULL);
@@ -158,7 +191,9 @@ void FxText::SetBackground(NiColorA color) {
 }
 
 void FxText::SetTextScale(float scale) {
-    m_pText->m_spRoot->SetScale(fabsf(scale));
+    if (m_pText != NULL && m_pText->m_spRoot != NULL) {
+        m_pText->m_spRoot->SetScale(fabsf(scale));
+    }
 }
 
 void FxText::LoadBinary(NiStream& stream) {
@@ -201,6 +236,9 @@ void FxText::SaveBinary(NiStream& stream) {
 
 void FxText::PostLinkObject(NiStream& stream) {
     FxWidget::PostLinkObject(stream);
+    if (m_pText == NULL || m_pText->m_spRoot == NULL) {
+        return;
+    }
     AttachChild(m_pText->m_spRoot, true);
     UpdateProperties();
     Update(0.0f, true);
