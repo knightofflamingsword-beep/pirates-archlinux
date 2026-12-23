@@ -573,7 +573,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         (directory / "shim.h").write_text(SHIM, encoding="utf-8")
         (directory / "driver.cpp").write_text(
             DRIVER_TEMPLATE.replace("__GET_GLYPH__", get_glyph)
-            .replace("__HELPERS__", helpers + "\n\n" + pad_helpers + "\n\n" + math_helpers)
+            .replace("__HELPERS__", math_helpers + "\n\n" + pad_helpers + "\n\n" + helpers)
             .replace("__PRODUCTION_METHODS__", production_methods),
             encoding="utf-8",
         )
