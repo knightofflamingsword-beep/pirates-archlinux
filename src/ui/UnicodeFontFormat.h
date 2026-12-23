@@ -15,8 +15,7 @@ namespace UnicodeFontFormat {
 //
 // Header (24 bytes):
 //   magic[4] = "UFNT", u16 version, u16 header_size,
-//   u32 glyph_count, u32 texture_width, u32 texture_height,
-//   f32 line_height, u32 reserved_flags (must be zero).
+//   u32 glyph_count, u32 texture_width, u32 texture_height, f32 line_height.
 //
 // Each 28-byte record contains u32 Unicode scalar value followed by the six
 // f32 FontGlyph metrics in their existing order: u, v, width, uWidth,
@@ -130,8 +129,7 @@ inline bool Decode(const std::uint8_t* data, std::size_t size, FontData& output)
     if (data == nullptr || size < kHeaderSize ||
         std::memcmp(data, "UFNT", 4) != 0 ||
         ReadU16(data + 4) != kVersion ||
-        ReadU16(data + 6) != kHeaderSize ||
-        ReadU32(data + 20) != 0) {
+        ReadU16(data + 6) != kHeaderSize) {
         return false;
     }
 
@@ -146,7 +144,7 @@ inline bool Decode(const std::uint8_t* data, std::size_t size, FontData& output)
     FontData candidate;
     candidate.textureWidth = ReadU32(data + 12);
     candidate.textureHeight = ReadU32(data + 16);
-    candidate.lineHeight = ReadF32(data + 20 - 4);
+    candidate.lineHeight = ReadF32(data + 20);
     candidate.glyphs.reserve(count);
 
     const std::uint8_t* record = data + kHeaderSize;
