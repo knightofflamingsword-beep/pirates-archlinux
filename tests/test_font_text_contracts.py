@@ -211,6 +211,9 @@ public:
     FontGlyphMap* m_glyphMap = NULL;
     FontGlyph* m_glyphs = NULL;
     bool m_unicodeFont = false;
+    bool m_loaded = true;
+
+    bool IsLoaded() const { return m_loaded; }
 
 __GET_GLYPH__
 
