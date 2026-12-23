@@ -203,7 +203,7 @@ These are constraints inferred from the received audits, not a final implementat
 | Text input | Agent report received on older baseline | Revalidate SDL3 text input, Windows WM_CHAR/code-page behavior and active NewGame flow |
 | Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
 | Text-file encoding/import | Task assigned; report pending | Audit TextFileStream, BOM/no-BOM handling, text asset inventory and active readers |
-| String/WideString API semantics | Task assigned; report pending | Map byte-oriented API assumptions and high-impact consumer groups |
+| String/WideString API semantics | Report received on 448b6a9; source audit complete, runtime harness not completed | Revalidate key call sites and CRT behavior on current main; resolve %S policy and buffer-safety prerequisites |
 | Localization system | Report received; findings recorded below (baseline `448b6a9`, resources `9670b87`) | Revalidate critical runtime paths on current main; resolve scope gaps caused by the truncated audit brief |
 | Unified test plan | Pending | Merge recommendations from all reports into one prioritized regression plan |
 
@@ -532,4 +532,147 @@ Useful baseline links:
 - [StringTable.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/StringTable.cpp)
 - [AssetIndex.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/AssetIndex.cpp)
 - [Localization README](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/localization/README.md)
+
+
+
+## 12. String and WideString API semantics audit
+
+**Agent report received:** 2026-12-23  
+**Main repository baseline:** 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6  
+**Scope:** src/core/String.h, src/core/String.cpp, CRT/winshim conversion paths, and source-level consumer inventory.  
+**Audit mode:** read-only. The auditor reports that no production code, tests, resources, documentation, branches, commits, or PRs were changed.  
+**Evidence qualification:** findings marked verified were derived from the source at the exact baseline. The auditor attempted to build an empirical harness, but its run did not complete. No runtime measurements are claimed. Existing tests were inspected, not reported as executed in this audit.  
+**Relationship to PR #79:** deliberately excluded. This audit describes the pre-PR-#79 state in which StringTable had not yet adopted the shared UTF-8 decoder.  
+**Prior document note:** the agent found docs/string-usage-audit.md tied to a different commit (d8ce9db8…) and treated it as an unverified secondary source; the findings below are attributed to independent source inspection at this baseline.
+
+### 12.1. Storage and API contract
+
+Verified by the agent in String.h / String.cpp:
+- String is BasicString<char>; WideString is BasicString<wchar_t>. Both use the same template implementation and a preceding allocation header containing capacity and length.
+- Length and capacity are measured in stored elements. For narrow String, this means bytes; for WideString, it means wchar_t code units.
+- The underlying m_chars buffer is public. The agent counted roughly 905 source-tree references, making direct buffer access the main route through which byte-oriented assumptions leak into consumers.
+- There are no move operations, no implicit conversion to const char* or standard string types, and no direct String/WideString conversion operator. Bridges to std::string are written manually at call sites.
+- InitFormat assigns the shared empty buffer without freeing an earlier allocation and is documented for uninitialized storage. Assign and AssignSub handle exact self-aliasing as a no-op, but do not provide general overlapping-source semantics.
+- The report notes that the shared empty block is used by both narrow and wide specializations. This implementation detail should be retained in mind during any allocator or storage refactor.
+
+### 12.2. Narrow String semantics
+
+The narrow API is byte-oriented, not Unicode-aware:
+- Constructors, append, copy, length, capacity, buffer access, slicing, insertion/deletion, replacement, tokenization, trimming, searching, comparison, and word wrapping all operate on bytes or NUL-terminated byte strings.
+- Mid, Left, Right, Delete, and Insert can split a UTF-8 sequence when used with byte offsets.
+- Find, FindOneOf, and ReverseFind return byte positions. ReverseFind temporarily writes a NUL in the buffer from a const method; its before boundary is exclusive.
+- AppendChar('\0') is a no-op. ReleaseBuffer(-1) derives length using strlen, so embedded NUL terminates the logical string.
+- Trim, FindWord, and punctuation/word-boundary decisions use CRT byte classification. The Linux build deliberately holds the C locale for narrow comparisons/classification, so Cyrillic bytes are not treated as letters by these CRT routines.
+- WordWrap(width) interprets width in bytes, operates on ASCII spaces, and has byte-oriented punctuation logic. It is not a display-width or code-point-width API.
+- Unescape converts hexadecimal/octal escapes to one byte. Encrypt/Decrypt add/subtract one from each byte and are transforms, not encoding conversions.
+- Equality is strcmp: deterministic byte comparison, with no case folding or Unicode normalization. The class itself has no Unicode case-conversion or collation API.
+- FormatV estimates an output buffer and then calls vsprintf; the report found no effective bound in the Linux winshim path.
+
+The agent also reports that Replace(const char*, const char*) has a scan advancement based on strlen(start)+1 that may move beyond the logical string. The audit did not confirm an out-of-bounds read by runtime execution; treat this as a source-level concern requiring a focused follow-up, not as a reproduced defect.
+
+### 12.3. WideString and conversion semantics
+
+Verified at this baseline:
+- Linux builds use -fshort-wchar; Windows x64 MSVC also uses 16-bit wchar_t. The report therefore identifies WideString as a sequence of UTF-16 code units on both platforms.
+- The Linux compatibility layer substitutes project-specific wide CRT functions; using the native glibc wide-character ABI with this short-wchar build would be incompatible.
+- Wide length, slicing, append, and comparisons are code-unit operations. Surrogate pairs are not combined into Unicode scalar values by the reported wide CRT paths. Wide case folding is limited to ASCII A–Z.
+- Linux narrow/wide conversion explicitly interprets narrow bytes as CP1251 and maps unsupported wide units to '?'. A UTF-8 byte sequence passed to WideString::AssignNarrow is therefore interpreted as multiple CP1251 characters rather than decoded as UTF-8.
+- Wide-to-narrow conversion processes 16-bit units independently; a supplementary-plane character represented by a surrogate pair is reported to become two '?' bytes in the audited path.
+- On Windows, the corresponding %S conversion goes through the MS CRT and depends on the active C locale / ANSI code page. The agent therefore identified a platform-dependent conversion contract, unlike the explicit CP1251 behavior in the Linux shim.
+- The conversion path is not a lossless UTF-8 bridge. The policy for unsupported characters and surrogate pairs remains unspecified.
+
+### 12.4. High-impact consumer groups
+
+The agent's source inventory identified these areas as the most exposed to byte/code-unit assumptions:
+- **Pedia alphabet navigation:** the alphabet is treated as one byte per letter; indexing and one-element slicing will fail for multibyte UTF-8 letters.
+- **Text truncation and wrapping:** code paths remove the final byte, use byte-based width limits, and copy through fixed buffers. A cut can leave an invalid UTF-8 prefix.
+- **Name editing:** existing delete-last-character paths in NewGame operate on a byte offset.
+- **Subtitles and formatted text:** width and capacity calculations use byte counts, while destination arrays are bounded or copied with C string functions.
+- **Map city lists:** sorting and fixed-size name buffers are byte-based.
+- **Pedia style ranges and token processing:** stored offsets and token boundaries are byte offsets. ASCII token syntax is much safer than arbitrary localized text.
+- **Resource paths and persistent identifiers:** AssetIndex name hashing/CRC and encrypted FPK names are byte-sensitive. INI .pse data also uses the byte-wise transform.
+- **CRT and platform boundaries:** narrow case folding, ctype, %S, ANSI Win32 paths, and the Linux winshim define important encoding boundaries.
+
+The report gives approximate regex occurrence counts across src/** (including comments): m_chars 905, Length() 242, Format/InitFormat/FormatV 97, WideString 66, GetBuffer/ReleaseBuffer 33, plus multiple additional search/trim/printf/conversion families. These are inventory indicators, not verified counts of distinct live call sites.
+
+### 12.5. UTF-8 migration classification
+
+The agent proposed the following source-level classification:
+
+| Class | Examples | Migration interpretation |
+|---|---|---|
+| Safe for valid UTF-8 when restricted to ASCII syntax | Byte equality, ASCII delimiters in tokenization/splitting, ASCII token-name comparison, raw byte append/copy, and the pre-translation hash over ASCII source strings | UTF-8 is self-synchronizing and ASCII bytes do not occur inside multibyte sequences. This does not make these operations Unicode-aware. |
+| Needs review | Word-boundary and punctuation logic, trimming, case-insensitive map-name sorting, final-text hash behavior, and parsing helpers | Results can differ for non-ASCII text or by platform/locale even when byte sequences are valid. |
+| Must change for UTF-8 user-visible text | Pedia alphabet iteration, text truncation by final byte, name deletion by byte, width/length assumptions, formatting buffer estimates, and fixed-buffer copies | These rely directly on one byte per character or on byte lengths as user-visible character limits. |
+| Legacy byte boundary | FPK names and hashes, .pse encryption, CP1251 conversion tables, the one-byte ellipsis, and existing font keys | These bytes are part of existing resource/file identity or rendering contracts. Do not silently convert them with the runtime text representation. |
+
+One reported safe island is especially relevant to localization: the translation hash is calculated from expanded English source text with numbered placeholders. As long as that input remains ASCII and the expansion order is unchanged, changing the storage encoding of translated output does not by itself change that lookup key. By contrast, the post-format pirate-day hash and AssetIndex name CRC are over final/name bytes and can change when byte representation changes.
+
+### 12.6. Formatting and buffer-safety blocker
+
+The most significant migration blocker reported by this audit is the interaction between String::FormatV and the current %S conversion:
+- The format-length estimator counts wide input using wcslen, i.e. 16-bit code units.
+- At the audited baseline, the Linux %S path emits one CP1251 byte per wide unit, so that estimate matches the current output model.
+- If %S is changed to emit UTF-8, the estimate can undercount output by up to several bytes per unit. The report's example is six Cyrillic wide units: six estimated bytes versus twelve UTF-8 bytes.
+- The formatter then passes the estimate to GetBuffer and calls vsprintf. The audited Linux winshim passes INT_MAX to its formatter, so it does not restore a meaningful destination bound.
+
+**Do not change the %S encoding contract in isolation.** First define whether %S remains a legacy CP1251 boundary or becomes an explicit UTF-8 conversion, then make the estimator count the actual encoded output length and use a genuinely bounded formatting implementation. This finding is a source-derived risk; the auditor did not complete a runtime reproduction.
+
+### 12.7. Existing tests and reported gaps
+
+The agent inspected existing coverage in:
+- tests/test_string_class.py
+- tests/test_string_wide_16.py
+- tests/test_cp1251_compat.py
+- tests/test_utf8_primitives.py
+- tests/test_text_wrap_contracts.py
+- tests/test_string_catalogue_runtime.py
+- linux/tests/crtcheck.cpp
+
+The report says existing narrow-string tests intentionally treat UTF-8 as opaque bytes, and the wide tests stabilize some ASCII conversion behavior. The following gaps were identified for future regression work (recommendations, not implementation decisions):
+1. UTF-8 fixtures for narrow WordWrap, Trim, FindWord, and CollapseRuns.
+2. Non-ASCII case/search coverage for Ё/ё and European diacritics, on narrow and wide paths.
+3. Explicit supplementary-plane/surrogate-pair behavior and malformed UTF-8 policy.
+4. Real CP1251 table conversion tests for narrow/wide round trips rather than ASCII-only stubs.
+5. Tests proving formatter capacity is sufficient for the actual encoded %S output.
+6. Long localized text through g_strBuffer, formatter output, map-name arrays, and code-point-safe truncation.
+7. Locale-difference tests for C locale and relevant legacy Windows code pages.
+8. Mixed narrow/wide empty-string allocation tests.
+
+No test execution result is attributed to this audit.
+
+### 12.8. Migration recommendations and unresolved decisions
+
+The agent recommended this order; it is recorded as a proposal, not an approved implementation plan:
+1. Define separate contracts for UTF-8 text, legacy CP1251 byte blobs, and byte-oriented identifiers.
+2. Resolve and harden formatting boundaries before changing %S; replace unbounded formatting and make size estimation reflect encoded byte output.
+3. Add explicit narrow/wide conversion adapters and an explicit policy for unmappable characters.
+4. Make text buffers and truncation code safe for multibyte sequences.
+5. Migrate text-facing indexing/slicing and Pedia alphabet operations to code-point-aware APIs, keeping byte operations available for identifiers.
+6. Only then change the runtime text source/storage encoding.
+7. Preserve byte-sensitive FPK, .pse, CRC/hash, and legacy font-key contracts unless a separately versioned format is designed.
+
+Open design questions retained from the report:
+- Should %S remain a CP1251 compatibility boundary, or become UTF-8?
+- What should wide-to-narrow conversion do with unmappable characters: reject, replace, or deliberately allow lossy output?
+- Are surrogate pairs supported in WideString, or is a documented BMP-only contract intended?
+- Is the absence of Cyrillic case folding under the Linux C locale an intentional limitation or a defect to fix independently?
+- Should WordWrap(width) remain byte-based for legacy callers, or should text layout receive a separate display-width API?
+- What encoding/shape will the Pedia alphabet resource use after migration?
+- Should the InitFormat uninitialized-storage precondition be formalized with tests or assertions?
+- The reported Replace(const char*, const char*) scan advancement needs an isolated bounds review.
+
+### 12.9. Required revalidation
+
+Before treating these findings as current-main facts or implementing migration work, re-check:
+- String.h / String.cpp and all formatting estimator/CRT call paths after PR #79 and later changes.
+- Linux winshim and Windows CRT conversion semantics, especially %S, locale use, and buffer bounds.
+- High-impact Pedia, NewGame, TextWrap, subtitle, map-list, and TextFormatter consumers.
+- Whether the source inventory counts still correspond to live consumers on current main.
+
+Useful baseline links:
+- [String API audit baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/commit/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6)
+- [String.h at audited baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/String.h)
+- [String.cpp at audited baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/String.cpp)
+- [Linux CRT compatibility implementation](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/linux/winshim/crt.cpp)
 
