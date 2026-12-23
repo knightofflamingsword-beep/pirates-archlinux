@@ -656,8 +656,11 @@ bool FFont::Load(const char* path) {
             return false;
         }
         size_t stemLength = static_cast<size_t>(extension - path);
-        if (stemLength >= 8 && _stricmp(path + stemLength - 8, "_unicode") == 0) {
-            stemLength -= 8;
+        static const char pairedFontSuffix[] = "_unicode";
+        const size_t pairedFontSuffixLength = sizeof(pairedFontSuffix) - 1;
+        if (stemLength >= pairedFontSuffixLength &&
+            memcmp(path + stemLength - pairedFontSuffixLength, pairedFontSuffix, pairedFontSuffixLength) == 0) {
+            stemLength -= pairedFontSuffixLength;
         }
         char fallbackPath[512];
         if (stemLength + sizeof(".fnt") > sizeof(fallbackPath)) {
