@@ -146,8 +146,10 @@ DRIVER_TEMPLATE = r"""
 #include <cstring>
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 #include "core/String.h"
+#include "core/Utf8.h"
 
 enum { FTF_LEFT = 1, FTF_RIGHT = 2, FTF_CENTRED = 4, FTF_MIDDLE = 8, FTF_ADDITIVE = 0x10 };
 enum { PAD_BUTTON_COUNT = 19 };
@@ -187,14 +189,14 @@ public:
 };
 class FontGlyphMap {
 public:
-    std::map<unsigned short, FontGlyph*> entries;
-    bool GetAt(unsigned short key, FontGlyph*& output) {
-        std::map<unsigned short, FontGlyph*>::iterator found = entries.find(key);
+    std::map<unsigned int, FontGlyph*> entries;
+    bool GetAt(unsigned int key, FontGlyph*& output) {
+        std::map<unsigned int, FontGlyph*>::iterator found = entries.find(key);
         if (found == entries.end()) { output = NULL; return false; }
         output = found->second;
         return true;
     }
-    void SetAt(unsigned short key, FontGlyph* value) { entries[key] = value; }
+    void SetAt(unsigned int key, FontGlyph* value) { entries[key] = value; }
 };
 
 class FFont {
@@ -208,13 +210,24 @@ public:
     NiColorA m_markupColor;
     FontGlyphMap* m_glyphMap = NULL;
     FontGlyph* m_glyphs = NULL;
+    bool m_unicodeFont = false;
 
 __GET_GLYPH__
+
+    FontGlyph* GetGlyphCodePoint(unsigned int codePoint) {
+        FontGlyph* glyph = NULL;
+        m_glyphMap->GetAt(codePoint, glyph);
+        return glyph;
+    }
 
     unsigned int ParseMarkup(const char* text, unsigned int pos, bool measureOnly);
     unsigned int CountGlyphs(const char* text);
     String VisibleCharacters(const char* text);
 };
+
+int ParsePadButtonTag(const char* text, unsigned int* length);
+float GetPadGlyphAdvance(const FFont* font);
+float GetPadGlyphSize(const FFont* font);
 
 class FFontText {
 public:
@@ -269,7 +282,7 @@ class FontFixture {
 public:
     FFont font;
     FontGlyphMap map;
-    std::map<unsigned short, FontGlyph> storage;
+    std::map<unsigned int, FontGlyph> storage;
 
     FontFixture() {
         font.m_glyphMap = &map;
@@ -279,12 +292,15 @@ public:
         font.m_spacing = 1.0f;
         for (unsigned int c = 0x20; c <= 0xff; ++c) {
             if (c == 0x7f) continue;  // A deliberately absent glyph for the '?' fallback contract.
-            AddGlyph(static_cast<unsigned short>(c));
+            AddGlyph(c);
         }
         AddGlyph(0x0e);  // the font's reference pad-button cell
+        AddGlyph(0x0416);  // Cyrillic Zhe
+        AddGlyph(0x0436);  // lowercase Cyrillic Zhe
+        AddGlyph(0x1f642); // supplementary-plane test glyph
     }
 
-    void AddGlyph(unsigned short code) {
+    void AddGlyph(unsigned int code) {
         FontGlyph glyph;
         glyph.u = static_cast<float>(code % 100) / 1000.0f;
         glyph.v = static_cast<float>(code % 10) / 100.0f;
@@ -295,6 +311,9 @@ public:
         if (code == '?') glyph.width = 4.0f;
         if (code == ' ') glyph.width = 3.0f;
         if (code == 0x0e) glyph.width = 5.0f;
+        if (code == 0x0416) glyph.width = 12.0f;
+        if (code == 0x0436) glyph.width = 9.0f;
+        if (code == 0x1f642) glyph.width = 14.0f;
         glyph.uWidth = glyph.width / 100.0f;
         glyph.baseline = code == ' ' ? 0.0f : 2.0f;
         glyph.overhang = code == 'A' ? 1.0f : 0.0f;
@@ -333,6 +352,11 @@ static void PrintHex(const char* text, size_t length) {
 int main(int argc, char** argv) {
     if (argc < 2) return 2;
     const std::string operation = argv[1];
+    std::string action = operation;
+    const bool unicodeMode = operation.rfind("unicode-", 0) == 0;
+    if (unicodeMode) {
+        action = operation.substr(8);
+    }
     const std::string encoded = ReadAll();
     std::string decoded;
     if (!DecodeHex(encoded, &decoded)) return 3;
@@ -341,7 +365,8 @@ int main(int argc, char** argv) {
 
     FontFixture fixture;
     FFont& font = fixture.font;
-    if (operation == "metrics") {
+    font.m_unicodeFont = unicodeMode;
+    if (action == "metrics") {
         String visible = font.VisibleCharacters(text);
         std::printf("%u\t%.3f\t%.3f\t%.3f\t", font.CountGlyphs(text), MeasureText(&font, text, false),
                     MeasureText(&font, text, true), MeasureTextHeight(text, &font));
@@ -349,11 +374,11 @@ int main(int argc, char** argv) {
         std::printf("\n");
         return 0;
     }
-    if (operation == "height-null") {
+    if (action == "height-null") {
         std::printf("%.3f\n", MeasureTextHeight(NULL, &font));
         return 0;
     }
-    if (operation == "markup") {
+    if (action == "markup") {
         const bool measureOnly = argc > 2 ? std::atoi(argv[2]) != 0 : false;
         font.m_textColor = NiColorA(0.2f, 0.3f, 0.4f, 0.5f);
         font.m_markupColor = NiColorA(0.1f, 0.2f, 0.3f, 0.4f);
@@ -362,7 +387,7 @@ int main(int argc, char** argv) {
                     font.m_markupColor.b, font.m_markupColor.a);
         return 0;
     }
-    if (operation == "wrap") {
+    if (action == "wrap") {
         const float width = argc > 2 ? static_cast<float>(std::atof(argv[2])) : 13.0f;
         char output[4096] = {};
         float height = WrapText(&font, width, text, output);
@@ -371,7 +396,7 @@ int main(int argc, char** argv) {
         std::printf("\n");
         return 0;
     }
-    if (operation == "lookup") {
+    if (action == "lookup") {
         const unsigned int value = argc > 2 ? static_cast<unsigned int>(std::strtoul(argv[2], NULL, 0)) : 0;
         FontGlyph* glyph = font.GetGlyph(static_cast<char>(value));
         FontGlyph* lowByte = font.GetGlyph(static_cast<char>(value & 0xff));
@@ -379,7 +404,7 @@ int main(int argc, char** argv) {
                     glyph == lowByte, lowByte != NULL ? lowByte->width : -1.0f);
         return 0;
     }
-    if (operation == "build") {
+    if (action == "build") {
         const int flags = argc > 2 ? std::atoi(argv[2]) : FTF_LEFT;
         const int language = argc > 3 ? std::atoi(argv[3]) : 0;
         g_textFormatter.m_language = language;
@@ -495,6 +520,14 @@ class FFontRuntimeContractTests(unittest.TestCase):
         helper_markers = (
             "static inline bool IsCharacterIn(int c) {",
             "static inline bool IsPrintableTextCharacter(char c) {",
+            "static bool DecodeNextFontCodePoint(",
+            "static FontGlyph* GetUnicodeGlyph(",
+            "static unsigned int CountUnicodeGlyphs(",
+            "static String VisibleUnicodeCharacters(",
+            "static float MeasureUnicodeText(",
+            "static void BuildUnicodeFontText(",
+            "struct UnicodeFontWrapToken {",
+            "static float WrapUnicodeText(",
         )
         method_markers = (
             "unsigned int FFont::ParseMarkup(const char* text, unsigned int pos, bool measureOnly) {",
@@ -555,7 +588,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
                 "-DPIRATES_BUGFIX", "-DPIRATES_MODERN", "-I", str(ROOT / "src"),
                 "-include", str(directory / "shim.h"),
                 str(directory / "driver.cpp"), str(ROOT / "src/core/String.cpp"),
-                str(directory / "crt_excerpt.cpp"), "-o", str(cls.executable),
+                str(ROOT / "src/core/Utf8.cpp"), str(directory / "crt_excerpt.cpp"), "-o", str(cls.executable),
             ],
             capture_output=True, text=True, timeout=180,
         )
@@ -571,6 +604,35 @@ class FFontRuntimeContractTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
         return result.stdout.decode("ascii").splitlines()
+
+
+    def test_unicode_font_counts_and_measures_utf8_by_scalar(self):
+        raw = "Ж😀A\nё".encode("utf-8")
+        count, width, first_line, height, visible = self.run_harness("unicode-metrics", raw)[0].split("\t")
+        self.assertEqual(int(count), 4)
+        self.assertAlmostEqual(float(first_line), 32.0)
+        self.assertAlmostEqual(float(width), 32.0)
+        self.assertAlmostEqual(float(height), 20.0)
+        self.assertEqual(bytes.fromhex(visible), "Ж😀ёA".encode("utf-8"))
+
+    def test_unicode_font_replaces_each_malformed_byte_without_losing_iteration(self):
+        raw = bytes.fromhex("c0af80e282")
+        count, _width, _first, _height, visible = self.run_harness("unicode-metrics", raw)[0].split("\t")
+        self.assertEqual(int(count), len(raw))
+        self.assertEqual(bytes.fromhex(visible), b"?????")
+
+    def test_unicode_font_wraps_only_at_codepoint_boundaries(self):
+        raw = "Ж😀 😀Ж".encode("utf-8")
+        height, wrapped = self.run_harness("unicode-wrap", raw, 24)[0].split("\t")
+        self.assertAlmostEqual(float(height), 10.0)
+        self.assertEqual(bytes.fromhex(wrapped), "Ж😀\n😀Ж".encode("utf-8"))
+
+    def test_unicode_font_builds_one_quad_for_each_unicode_scalar(self):
+        lines = self.run_harness("unicode-build", "Ж😀".encode("utf-8"), 1, 0)
+        header = lines[0].split("|")
+        self.assertEqual(header[1:3], ["2", "2"])
+        self.assertAlmostEqual(float(lines[1].split("|")[13]), 0.065)
+        self.assertAlmostEqual(float(lines[2].split("|")[13]), 0.078)
 
     def test_getglyph_uses_unsigned_byte_keys_and_cannot_accept_a_codepoint(self):
         self.assertEqual(self.run_harness("lookup", b"", 0xdf)[0].split("\t")[0], "1")
