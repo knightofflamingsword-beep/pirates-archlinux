@@ -197,14 +197,107 @@ typedef long long __int64;
 #include <cstring>
 #include <cstdio>
 #include <cstdarg>
+#include <cctype>
 #include <cwctype>
 #include <cwchar>
-static inline int HarnessVswprintf(wchar_t* b, const wchar_t* f, va_list a) { return vswprintf(b, 4096, f, a); }
-static inline int HarnessSwprintf(wchar_t* b, const wchar_t* f, ...) {
-    va_list a; va_start(a, f); int n = HarnessVswprintf(b, f, a); va_end(a); return n;
+#include <climits>
+
+static inline size_t HarnessWcslen(const wchar_t* text) {
+    size_t length = 0;
+    while (text[length] != 0) ++length;
+    return length;
+}
+static inline int HarnessWcscmp(const wchar_t* left, const wchar_t* right) {
+    while (*left != 0 && *left == *right) { ++left; ++right; }
+    return (int)*left - (int)*right;
+}
+static inline int HarnessWcsncmp(const wchar_t* left, const wchar_t* right, size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+        if (left[i] != right[i] || left[i] == 0) return (int)left[i] - (int)right[i];
+    }
+    return 0;
+}
+static inline const wchar_t* HarnessWcschr(const wchar_t* text, wchar_t value) {
+    for (;; ++text) {
+        if (*text == value) return text;
+        if (*text == 0) return NULL;
+    }
+}
+static inline wchar_t* HarnessWcschr(wchar_t* text, wchar_t value) {
+    return const_cast<wchar_t*>(HarnessWcschr(static_cast<const wchar_t*>(text), value));
+}
+static inline int HarnessIswdigit(wint_t value) { return value >= L'0' && value <= L'9'; }
+#define wcslen HarnessWcslen
+#define wcscmp HarnessWcscmp
+#define wcsncmp HarnessWcsncmp
+#define wcschr HarnessWcschr
+#define iswdigit HarnessIswdigit
+
+static inline int HarnessVswprintf(wchar_t* output, const wchar_t* format, va_list args) {
+    if (format[0] == L'%' && format[1] == L'S' && format[2] == 0) {
+        const char* input = va_arg(args, const char*);
+        int length = 0;
+        if (input != NULL) {
+            while (input[length] != 0) {
+                output[length] = static_cast<unsigned char>(input[length]);
+                ++length;
+            }
+        }
+        output[length] = 0;
+        return length;
+    }
+    output[0] = 0;
+    return -1;
+}
+static inline int HarnessSwprintf(wchar_t* output, const wchar_t* format, ...) {
+    va_list args;
+    va_start(args, format);
+    int length = HarnessVswprintf(output, format, args);
+    va_end(args);
+    return length;
+}
+static inline int HarnessVsprintf(char* output, const char* format, va_list args) {
+    if (std::strcmp(format, "%S") == 0) {
+        const wchar_t* input = va_arg(args, const wchar_t*);
+        int length = 0;
+        if (input != NULL) {
+            while (input[length] != 0) {
+                if (input[length] > 0x7f) return -1;
+                output[length] = static_cast<char>(input[length]);
+                ++length;
+            }
+        }
+        output[length] = 0;
+        return length;
+    }
+    if (std::strcmp(format, "%I64d|%S|%hs") == 0) {
+        long long number = va_arg(args, long long);
+        const wchar_t* wide = va_arg(args, const wchar_t*);
+        const char* narrow = va_arg(args, const char*);
+        char numberText[64];
+        int numberLength = std::snprintf(numberText, sizeof(numberText), "%lld", number);
+        if (numberLength < 0) return -1;
+        std::memcpy(output, numberText, static_cast<size_t>(numberLength));
+        int length = numberLength;
+        output[length++] = '|';
+        if (wide != NULL) {
+            while (*wide != 0) {
+                if (*wide > 0x7f) return -1;
+                output[length++] = static_cast<char>(*wide++);
+            }
+        }
+        output[length++] = '|';
+        if (narrow != NULL) {
+            while (*narrow != 0) output[length++] = *narrow++;
+        }
+        output[length] = 0;
+        return length;
+    }
+    return std::vsnprintf(output, 8192, format, args);
 }
 #define vswprintf HarnessVswprintf
 #define swprintf HarnessSwprintf
+#define vsprintf HarnessVsprintf
 extern "C" char* _strnset(char* text, int c, size_t count);
 extern "C" int _wtoi(const wchar_t* text);
 '''
@@ -399,6 +492,16 @@ int main(int argc, char** argv) {
                     d ? 1 : 0, static_cast<unsigned char>(third));
         return 0;
     }
+    if (operation == "write-wide-line") {
+        file.mode = FM_Write;
+        file.m_bWide = 1;
+        WideString line(L"AB");
+        int written = file.WriteWideLine(&line);
+        std::printf("%d %u\t", written, file.GetLength());
+        PrintHex(file.raw.data(), file.raw.size());
+        std::printf("\n");
+        return 0;
+    }
     if (operation == "write-line" || operation == "write-narrow-line" || operation == "write") {
         file.mode = FM_Write;
         String line(input.c_str(), static_cast<int>(input.size()));
@@ -408,6 +511,19 @@ int main(int argc, char** argv) {
         std::printf("%d %u\t", written, file.GetLength());
         PrintHex(file.raw.data(), file.raw.size());
         std::printf("\n");
+        return 0;
+    }
+    if (operation == "wide-file-lines") {
+        Load(&file);
+        if (file.m_bWide != 1) return 4;
+        int count = argc > 2 ? std::atoi(argv[2]) : 0;
+        for (int i = 0; i < count; ++i) {
+            WideString line;
+            int length = file.ReadLineWide(&line);
+            std::printf("%d %d\t", length, file.m_readPos);
+            PrintWide(line);
+            std::printf("\n");
+        }
         return 0;
     }
     if (operation == "wide-lines" || operation == "wide-narrow" || operation == "wide-char-empty" ||
@@ -560,7 +676,7 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
         cls.executable = directory / "text-stream-harness"
         result = subprocess.run(
             [
-                compiler, "-std=gnu++17", "-fno-rtti", "-fno-exceptions", "-w", "-O0",
+                compiler, "-std=gnu++17", "-fshort-wchar", "-fno-rtti", "-fno-exceptions", "-w", "-O0",
                 "-DPIRATES_BUGFIX", "-DPIRATES_MODERN", "-I", str(ROOT / "src"),
                 "-include", str(directory / "shim.h"), str(directory / "driver.cpp"),
                 str(ROOT / "src/core/String.cpp"), str(directory / "crt_excerpt.cpp"),
@@ -646,6 +762,23 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
         header, payload = self.run_stream("write", b"\x00\x80\xff")[0].split("\t")
         count, length = (int(value) for value in header.split())
         self.assertEqual((count, length, bytes.fromhex(payload)), (3, 3, b"\x00\x80\xff"))
+
+    def test_utf16le_file_loads_into_wide_buffer_and_readlinewide(self):
+        raw = b"\xff\xfe" + "one\r\n\r\ntwo".encode("utf-16le")
+        rows = self.run_stream("wide-file-lines", raw, 3)
+        actual = []
+        for row in rows:
+            header, payload = row.split("\t")
+            length, position = (int(value) for value in header.split())
+            text = "".join(chr(int(payload[i:i + 4], 16)) for i in range(0, len(payload), 4))
+            actual.append((length, position, text))
+        self.assertEqual(actual, [(3, 5, "one"), (0, 7, ""), (3, 10, "two")])
+
+    def test_writewideline_writes_utf16_units_and_crlf(self):
+        header, payload = self.run_stream("write-wide-line", b"")[0].split("\t")
+        written, length = (int(value) for value in header.split())
+        self.assertEqual((written, length, bytes.fromhex(payload)),
+                         (2, 4, b"A\x00B\x00\r\x00\n\x00"))
 
     def test_wide_line_reader_uses_wide_positions_and_strips_line_endings(self):
         rows = self.run_stream("wide-lines", b"", 4)

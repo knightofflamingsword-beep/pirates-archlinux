@@ -335,9 +335,7 @@ int main(int argc, char** argv) {
     const std::string encoded = ReadAll();
     std::string decoded;
     if (!DecodeHex(encoded, &decoded)) return 3;
-    // Keep readable zero padding after the C terminator: this lets the legacy malformed-tag parser be
-    // characterized without making the harness itself depend on unrelated memory after the fixture.
-    decoded.resize(decoded.size() + 64, '\0');
+    // Keep the fixture at its actual input length; malformed-tag memory safety is tested separately under ASan.
     const char* text = decoded.c_str();
 
     FontFixture fixture;
@@ -654,13 +652,29 @@ class FFontRuntimeContractTests(unittest.TestCase):
         self.assertEqual(int(reverted[0]), 13)
         self.assertEqual(tuple(map(float, reverted[1:])), (0.2, 0.3, 0.4, 0.5))
 
-    def test_malformed_and_unclosed_tags_keep_the_current_legacy_parser_rules(self):
+    def test_unknown_markup_is_ignored(self):
         malformed = self.run_harness("markup", b"<BOGUS>", 0)[0].split("\t")
         self.assertEqual(int(malformed[0]), 0)
-        unclosed = self.run_harness("markup", b"<COLOR:", 1)[0].split("\t")
-        self.assertEqual(int(unclosed[0]), 11)
-        count = self.run_harness("metrics", b"<COLOR:")[0].split("\t")[0]
-        self.assertEqual(int(count), 0)
+
+    def test_utf8_bytes_are_measured_and_wrapped_around_markup(self):
+        tag = b"<COLOR:255,0,0,255>"
+        russian_pair = "Я Я".encode("utf-8")
+        count, width, _first, _height, visible = self.run_harness("metrics", tag + russian_pair)[0].split("\t")
+        self.assertEqual(int(count), 5)  # two UTF-8 bytes per Cyrillic letter plus one space
+        self.assertEqual(bytes.fromhex(visible), russian_pair)
+        self.assertGreater(float(width), 0.0)
+
+        height, wrapped_hex = self.run_harness("wrap", tag + russian_pair, 12)[0].split("\t")
+        wrapped = bytes.fromhex(wrapped_hex)
+        self.assertAlmostEqual(float(height), 10.0)
+        self.assertTrue(wrapped.startswith(tag))
+        self.assertEqual(wrapped.count(b"\n"), 1)
+        self.assertEqual(wrapped.replace(b"\n", b"").replace(b" ", b""), tag + "ЯЯ".encode("utf-8"))
+
+    def test_wrap_empty_text_returns_zero_height_and_empty_output(self):
+        height, wrapped = self.run_harness("wrap", b"", 13)[0].split("\t")
+        self.assertAlmostEqual(float(height), 0.0)
+        self.assertEqual(bytes.fromhex(wrapped), b"")
 
     def test_buildfonttext_emits_production_quad_positions_uvs_and_triangle_order(self):
         lines = self.run_harness("build", b"AB\nC", 1, 0)
@@ -744,6 +758,65 @@ class FFontRuntimeContractTests(unittest.TestCase):
         centred_first = next(line for line in centred if line.startswith("Q|")).split("|")
         self.assertAlmostEqual(float(right_first[1]), -12.5)
         self.assertAlmostEqual(float(centred_first[1]), -5.5)
+
+
+
+class ParseMarkupAddressSanitizerTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        compiler = next((shutil.which(name) for name in ("c++", "g++", "clang++") if shutil.which(name)), None)
+        if compiler is None:
+            raise unittest.SkipTest("no C++ compiler available")
+        source = (ROOT / "src/ui/FFont.cpp").read_text(encoding="utf-8")
+        helper = _extract_cpp_definition(source, "static inline bool IsCharacterIn(int c) {")
+        parser = _extract_cpp_definition(
+            source, "unsigned int FFont::ParseMarkup(const char* text, unsigned int pos, bool measureOnly) {"
+        )
+        driver = r"""
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+struct NiColorA { float r, g, b, a; };
+class FFont {
+public:
+    NiColorA m_markupColor, m_textColor;
+    unsigned int ParseMarkup(const char* text, unsigned int pos, bool measureOnly);
+};
+__HELPER__
+__PARSER__
+int main() {
+    char* text = static_cast<char*>(std::malloc(8));
+    if (text == NULL) return 2;
+    std::memcpy(text, "<COLOR:", 7);
+    text[7] = 0;
+    FFont font;
+    return static_cast<int>(font.ParseMarkup(text, 0, true));
+}
+"""
+        driver = driver.replace("__HELPER__", helper).replace("__PARSER__", parser)
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
+        cpp = Path(cls.temp.name) / "parse_markup_asan.cpp"
+        cls.executable = Path(cls.temp.name) / "parse-markup-asan"
+        cpp.write_text(driver, encoding="utf-8")
+        build = subprocess.run(
+            [compiler, "-std=gnu++17", "-fsanitize=address", "-fno-omit-frame-pointer", "-O1",
+             str(cpp), "-o", str(cls.executable)],
+            capture_output=True, text=True, timeout=180,
+        )
+        if build.returncode != 0:
+            raise unittest.SkipTest("compiler does not support AddressSanitizer")
+
+    def test_truncated_color_tag_is_confirmed_as_a_current_heap_overread(self):
+        import os
+        environment = os.environ.copy()
+        environment["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=1"
+        result = subprocess.run([str(self.executable)], capture_output=True, text=True,
+                                timeout=30, env=environment)
+        self.assertNotEqual(result.returncode, 0, "the current truncated COLOR tag unexpectedly passed ASan")
+        self.assertIn("AddressSanitizer", result.stderr)
+        self.assertIn("heap-buffer-overflow", result.stderr)
 
 
 if __name__ == "__main__":

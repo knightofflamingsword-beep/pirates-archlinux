@@ -4,8 +4,9 @@ String is the text foundation under the Russian localization: wrapping, searchin
 and the FPK/INI name scramble run through it. The class is CRT-only, so the test
 compiles the real String.cpp with a small stdin/stdout driver, the production flags
 PIRATES_BUGFIX/PIRATES_MODERN, and the real _strnset/_wtoi from linux/winshim/crt.cpp.
-Only narrow (char) paths are exercised; wide paths route to winshim's 16-bit-wchar
-implementations in production and are out of scope. Skipped without a C++ compiler.
+Narrow paths are exercised here. The separate test_string_wide_16.py harness compiles
+the production String.cpp with 16-bit wchar_t for wide assignments and formatting.
+Skipped without a C++ compiler.
 """
 
 import random
@@ -283,15 +284,6 @@ class StringClassTests(unittest.TestCase):
 
     def test_printf_formatting_basics(self):
         self.assertEqual(bytes.fromhex(self.op("format")), b"txt|Q|-7|9|ff|04|1.25|%")
-
-    def test_wide_string_copy_append_and_format(self):
-        # wchar_t width and locale-sensitive narrow/wide conversions are platform-specific.
-        out = self.op("wide")
-        length, terminated, formatted = out.split("\t")
-        self.assertEqual(int(length), 5)
-        self.assertEqual(terminated, "1")
-        self.assertEqual(formatted, "0000006f0000006b0000003a00000037")
-
 
     def test_length_and_repeated_character_constructors(self):
         out = self.op(f"construct\t{self.hx(b'abcdef')}\t3\t90\t5")

@@ -146,8 +146,16 @@ class StringCatalogueRuntimeTests(unittest.TestCase):
         cpp = Path(cls.temp.name) / "catalogue_harness.cpp"
         cls.exe = Path(cls.temp.name) / "catalogue_harness"
         cpp.write_text(harness, encoding="utf-8")
+        (Path(cls.temp.name) / "shim.h").write_text(STBL_SHORT_WCHAR_SHIM, encoding="utf-8")
+        (Path(cls.temp.name) / "crt_excerpt.cpp").write_text(
+            strnset.group(0) + "\n\n" + wtoi.group(0).replace("PiratesWtoi", "_wtoi") + "\n",
+            encoding="utf-8",
+        )
         result = subprocess.run(
-            [compiler, "-std=c++17", "-O1", "-w", str(cpp), "-o", str(cls.exe)],
+            [compiler, "-std=c++17", "-fshort-wchar", "-O1", "-w", "-I", str(ROOT / "src"),
+             "-include", str(Path(cls.temp.name) / "shim.h"), str(cpp),
+             str(ROOT / "src/core/String.cpp"), str(Path(cls.temp.name) / "crt_excerpt.cpp"),
+             "-o", str(cls.exe)],
             capture_output=True, text=True, timeout=180
         )
         if result.returncode:
@@ -710,6 +718,122 @@ int main(int argc, char** argv) {
         self.assertEqual(entries, {1: b"Static"})
 
 
+STBL_SHORT_WCHAR_SHIM = r'''#pragma once
+#define __forceinline inline __attribute__((always_inline))
+#define __declspec(x)
+#define _alloca __builtin_alloca
+typedef long long __int64;
+#include <cstddef>
+#include <cstdlib>
+#include <cstring>
+#include <cstdio>
+#include <cstdarg>
+#include <cctype>
+#include <cwctype>
+#include <cwchar>
+#include <climits>
+
+static inline size_t HarnessWcslen(const wchar_t* text) {
+    size_t length = 0;
+    while (text[length] != 0) ++length;
+    return length;
+}
+static inline int HarnessWcscmp(const wchar_t* left, const wchar_t* right) {
+    while (*left != 0 && *left == *right) { ++left; ++right; }
+    return (int)*left - (int)*right;
+}
+static inline int HarnessWcsncmp(const wchar_t* left, const wchar_t* right, size_t count) {
+    for (size_t i = 0; i < count; ++i) {
+        if (left[i] != right[i] || left[i] == 0) return (int)left[i] - (int)right[i];
+    }
+    return 0;
+}
+static inline const wchar_t* HarnessWcschr(const wchar_t* text, wchar_t value) {
+    for (;; ++text) {
+        if (*text == value) return text;
+        if (*text == 0) return NULL;
+    }
+}
+static inline wchar_t* HarnessWcschr(wchar_t* text, wchar_t value) {
+    return const_cast<wchar_t*>(HarnessWcschr(static_cast<const wchar_t*>(text), value));
+}
+static inline int HarnessIswdigit(wint_t value) { return value >= L'0' && value <= L'9'; }
+#define wcslen HarnessWcslen
+#define wcscmp HarnessWcscmp
+#define wcsncmp HarnessWcsncmp
+#define wcschr HarnessWcschr
+#define iswdigit HarnessIswdigit
+
+static inline int HarnessVswprintf(wchar_t* output, const wchar_t* format, va_list args) {
+    if (format[0] == L'%' && format[1] == L'S' && format[2] == 0) {
+        const char* input = va_arg(args, const char*);
+        int length = 0;
+        if (input != NULL) {
+            while (input[length] != 0) {
+                output[length] = static_cast<unsigned char>(input[length]);
+                ++length;
+            }
+        }
+        output[length] = 0;
+        return length;
+    }
+    output[0] = 0;
+    return -1;
+}
+static inline int HarnessSwprintf(wchar_t* output, const wchar_t* format, ...) {
+    va_list args;
+    va_start(args, format);
+    int length = HarnessVswprintf(output, format, args);
+    va_end(args);
+    return length;
+}
+static inline int HarnessVsprintf(char* output, const char* format, va_list args) {
+    if (std::strcmp(format, "%S") == 0) {
+        const wchar_t* input = va_arg(args, const wchar_t*);
+        int length = 0;
+        if (input != NULL) {
+            while (input[length] != 0) {
+                if (input[length] > 0x7f) return -1;
+                output[length] = static_cast<char>(input[length]);
+                ++length;
+            }
+        }
+        output[length] = 0;
+        return length;
+    }
+    if (std::strcmp(format, "%I64d|%S|%hs") == 0) {
+        long long number = va_arg(args, long long);
+        const wchar_t* wide = va_arg(args, const wchar_t*);
+        const char* narrow = va_arg(args, const char*);
+        char numberText[64];
+        int numberLength = std::snprintf(numberText, sizeof(numberText), "%lld", number);
+        if (numberLength < 0) return -1;
+        std::memcpy(output, numberText, static_cast<size_t>(numberLength));
+        int length = numberLength;
+        output[length++] = '|';
+        if (wide != NULL) {
+            while (*wide != 0) {
+                if (*wide > 0x7f) return -1;
+                output[length++] = static_cast<char>(*wide++);
+            }
+        }
+        output[length++] = '|';
+        if (narrow != NULL) {
+            while (*narrow != 0) output[length++] = *narrow++;
+        }
+        output[length] = 0;
+        return length;
+    }
+    return std::vsnprintf(output, 8192, format, args);
+}
+#define vswprintf HarnessVswprintf
+#define swprintf HarnessSwprintf
+#define vsprintf HarnessVsprintf
+extern "C" char* _strnset(char* text, int c, size_t count);
+extern "C" int _wtoi(const wchar_t* text);
+'''
+
+
 class StringTableLookupAndEntryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -720,6 +844,11 @@ class StringTableLookupAndEntryTests(unittest.TestCase):
 
         source = (ROOT / "src/core/StringTable.cpp").read_text(encoding="utf-8")
         header = (ROOT / "src/core/StringTable.h").read_text(encoding="utf-8")
+        crt_source = (ROOT / "linux/winshim/crt.cpp").read_text(encoding="utf-8")
+        strnset = re.search(r'extern "C" char\* _strnset\(.*?\n\}', crt_source, re.S)
+        wtoi = re.search(r'extern "C" int PiratesWtoi\(.*?\n\}', crt_source, re.S)
+        if strnset is None or wtoi is None:
+            raise AssertionError("String.cpp CRT dependencies were not found")
         enum = re.search(r"enum eStringTableError\s*\{[^}]*\};", header)
         if not enum:
             raise AssertionError("eStringTableError not found")
@@ -740,22 +869,7 @@ static const int FILE_BEGIN = 0;
 static int ReleaseMutex(void*) { return 1; }
 struct Mutex { void* m_handle = nullptr; void Lock() {} };
 static Mutex g_fileMutex;
-class String {
-public:
-    std::string value;
-    const char* c_str() const { return value.c_str(); }
-    void Assign(const char* data, int length) { value.assign(data, static_cast<size_t>(length)); }
-    char* GetBuffer(int length) { value.resize(static_cast<size_t>(length)); return value.data(); }
-    void ReleaseBuffer(int length) { value.resize(static_cast<size_t>(length)); }
-    void AssignWide(const wchar_t*) { value.clear(); }
-};
-class WideString {
-public:
-    std::wstring value;
-    const wchar_t* m_chars = L"";
-    wchar_t* GetBuffer(int length) { value.resize(static_cast<size_t>(length)); return value.data(); }
-    void ReleaseBuffer(int length) { value.resize(static_cast<size_t>(length)); m_chars = value.c_str(); }
-};
+#include "core/String.h"
 class FileStream {
 public:
     bool open = true;
@@ -816,7 +930,10 @@ int main(int argc, char** argv) {
         table.m_isUtf8Catalogue = true;
         table.m_translations[7] = "translated";
         bool found = table.Lookup(static_cast<unsigned int>(std::strtoul(argv[2], nullptr, 10)), &out);
-        std::printf("%d %s\n", found ? 1 : 0, out.value.c_str());
+        std::printf("%d ", found ? 1 : 0);
+        for (int i = 0; i < out.Length(); ++i)
+            std::printf("%02x", static_cast<unsigned char>(out.m_chars[i]));
+        std::printf("\\n");
         return 0;
     }
     if (mode == "lookup-stbl") {
@@ -831,17 +948,21 @@ int main(int argc, char** argv) {
         std::printf("%d %s\n", found ? 1 : 0, out.value.c_str());
         return 0;
     }
-    if (mode == "read-entry") {
+    if (mode == "read-entry" || mode == "read-entry-wide") {
         table.m_count = 1;
         table.m_entrySize = 3;
         table.m_dataOffset = 0;
+        table.m_wideChars = mode == "read-entry-wide" ? 1 : 0;
         table.m_file.data.clear();
         int c;
         while ((c = std::getchar()) != EOF) table.m_file.data.push_back(static_cast<unsigned char>(c));
         bool found = table.ReadEntry(static_cast<unsigned int>(std::strtoul(argv[2], nullptr, 10)), &out);
         std::printf("%d ", found ? 1 : 0);
-        for (unsigned char ch : out.value) std::printf("%02x", ch);
-        std::printf("\n");
+        int printLength = out.Length();
+        if (!found && !table.m_wideChars && printLength > 3) printLength = 3;
+        for (int i = 0; i < printLength; ++i)
+            std::printf("%02x", static_cast<unsigned char>(out.m_chars[i]));
+        std::printf("\\n");
         return 0;
     }
     return 2;
@@ -869,11 +990,11 @@ int main(int argc, char** argv) {
         return result.stdout.decode("ascii").strip()
 
     def test_utf8_catalogue_lookup_returns_translation_and_missing_hash_is_false(self):
-        self.assertEqual(self.run_driver("lookup-utf8", 7), "1 translated")
+        self.assertEqual(self.run_driver("lookup-utf8", 7), "1 7472616e736c61746564")
         self.assertEqual(self.run_driver("lookup-utf8", 8), "0")
 
     def test_legacy_stbl_lookup_uses_hash_index_and_missing_hash_is_false(self):
-        self.assertEqual(self.run_driver("lookup-stbl", 7), "1 old")
+        self.assertEqual(self.run_driver("lookup-stbl", 7), "1 6f6c64")
         self.assertEqual(self.run_driver("lookup-stbl", 8), "0")
 
     def test_read_entry_reads_length_prefixed_payload_at_index(self):
@@ -885,7 +1006,13 @@ int main(int argc, char** argv) {
     def test_read_entry_rejects_truncated_length_and_payload(self):
         import struct
         self.assertEqual(self.run_driver("read-entry", 0, b"\x03\x00"), "0")
-        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<I", 4) + b"abc"), "0 61626300")
+        # Only the three bytes actually read are defined; don't assert anything about the rest of the buffer.
+        self.assertEqual(self.run_driver("read-entry", 0, struct.pack("<I", 4) + b"abc"), "0 616263")
+
+    def test_read_entry_reads_wide_stbl_payload_as_utf16(self):
+        import struct
+        payload = struct.pack("<I", 2) + "AB".encode("utf-16le")
+        self.assertEqual(self.run_driver("read-entry-wide", 0, payload), "1 4142")
 
 
 if __name__ == "__main__":

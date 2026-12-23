@@ -253,7 +253,7 @@ class TextWrapContractTests(unittest.TestCase):
             timeout=60,
         )
         self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
-        status, text_hex = result.stdout.decode("ascii").strip().split("\t", 1)
+        status, text_hex = result.stdout.decode("ascii").rstrip("\n").split("\t", 1)
         return int(status), bytes.fromhex(text_hex)
 
     def test_truncate_to_line_leaves_text_that_fits_unchanged(self):
@@ -294,6 +294,18 @@ class TextWrapContractTests(unittest.TestCase):
         self.assertTrue(result.endswith(b"\n tail"))
         self.assertEqual(" ".join(result.decode("ascii").replace("\n", " ").split()),
                          "first second tail")
+
+    def test_empty_input_is_not_truncated_and_wraps_to_zero_lines(self):
+        changed, result = self.run_text("line", b"", 5)
+        self.assertEqual((changed, result), (0, b""))
+        lines, wrapped = self.run_text("wrap", b"", 5, 0)
+        self.assertEqual((lines, wrapped), (0, b""))
+
+    def test_utf8_truncation_is_characterized_at_a_byte_boundary(self):
+        raw = "Привет".encode("utf-8")
+        changed, result = self.run_text("line", raw, 5)
+        self.assertEqual(changed, 1)
+        self.assertEqual(result, raw[:4] + b"\x85")
 
 
 if __name__ == "__main__":

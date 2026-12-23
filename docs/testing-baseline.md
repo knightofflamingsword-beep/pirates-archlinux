@@ -29,6 +29,42 @@ A green test suite is evidence for the scenarios it runs, not proof that the who
 
 The two files under `tests/pilot/` are examples for the reconstruction gate (`GetCrewHappiness` and `GetShipName`), not a broad gameplay test suite. `tests/toolchain/smoke.cpp` is a dependency/link smoke test, not a game-behaviour test.
 
+## Text subsystem snapshot
+
+This section records the pre-migration state. Passing these tests means that the listed legacy behavior is
+repeatable; it does not mean the current byte-oriented behavior is correct Unicode behavior.
+
+| Area | Production-backed coverage | Remaining boundary |
+|---|---|---|
+| `String` / `WideString` | Narrow string lifecycle, byte indexing, mutation, wrapping and formatting; a separate 16-bit-`wchar_t` harness covers `AssignWide`, `AssignNarrow`, and the `%I64d`, `%S`, and `%hs` path through `String::Format`. | The narrow CRT formatter in the 16-bit harness is a deliberately small adapter for the exercised format; the general Microsoft CRT dialect is covered separately by winshim tests. Conversion tests use ASCII where locale-independent results are required. |
+| `TextFileStream` | BOM detection, byte-preserving UTF-8 loading, narrow reads/writes, UTF-16LE file loading through `LoadText` and `ReadLineWide`, UTF-16-unit `WriteWideLine`, seek and EOF behavior. Wide methods compile with a 16-bit `wchar_t`. | UTF-16BE is detected but byte order is not normalized. `ReadWideChar` has the narrow-buffer bound described below. Host locale conversions are not treated as Unicode acceptance. |
+| `StringTable` / STBL | Production catalogue parsing, hash/index lookup, narrow entries, truncated payload handling, and the `m_wideChars` entry path using a 16-bit `wchar_t` build and production `String.cpp`. | STBL length fields are trusted before allocation; malformed/hostile lengths are not made safe by these characterization tests. Native-endian header/index behavior remains a legacy format constraint. |
+| `FFont` / `.fnt` | Production `FFont::Load` reads each checked-in Russian `.fnt` and builds a glyph map; separate tests characterize glyph lookup, markup, measurement, wrapping and generated quad data. | Texture creation and Gamebryo property submission are stubbed. Glyph-layout tests use a synthetic map. This does not yet test the complete renderer or on-screen rasterization. |
+| Text wrapping / truncation | Production `TextWrap.cpp` functions with real `String.cpp`; empty text, UTF-8 byte truncation, ellipsis, unbroken words and line-tail preservation. `FFont::WrapText` additionally covers markup and UTF-8 byte sequences. | The HUD font-measurement boundary remains deterministic and stubbed in the TextWrap harness. Legacy byte-oriented truncation can split a UTF-8 sequence by design. |
+
+### Known legacy defects and test limitations
+
+- `TextFileStream::ReadWideChar` checks `m_text.Length()` although it reads from `m_wideText`. After a normal UTF-16 `LoadText`, the narrow buffer is empty, so in-memory wide-character reads immediately report EOF. The baseline records this behavior; it is not repaired here.
+- `StringTable::ReadEntry` uses the length read from the STBL file in `GetBuffer(length)` before validating that length against a safe maximum or the remaining file size. A corrupt file can request an excessive allocation. This PR records the risk and does not change the loader.
+- `FFont::ParseMarkup` does not stop parsing a `<COLOR:` tag at the string terminator. The AddressSanitizer reproducer confirms a heap-buffer-overflow for the seven-byte input `<COLOR:`. The ordinary font harness no longer pads the input with extra zero bytes to hide this read. The parser is not changed in this baseline PR.
+- UTF-8 bytes are not Unicode scalar values in the current `String`, `FFont`, and `TextWrap` implementations. Byte positions, byte lengths and legacy bitmap glyph lookups are characterized intentionally.
+- The 16-bit wide harness replaces the host C library's wide-character ABI helpers with small deterministic test adapters. It exercises the production game methods with 16-bit code units, but it is not a full reproduction of Microsoft's CRT or locale-dependent conversions.
+
+### Unicode migration acceptance criteria
+
+The migration is accepted only when all of the following are covered by tests against the production implementation, not by a duplicate test-only algorithm.
+
+1. **Encoding boundaries:** UTF-8 is the canonical runtime text encoding. UTF-8 BOM, no-BOM input, UTF-16LE/BE imports and legacy CP1251 assets have explicit, tested conversion rules. Invalid UTF-8 is handled deterministically (reject or replace according to a documented API contract); it must never be silently treated as unrelated bytes.
+2. **String semantics:** APIs distinguish byte offsets from Unicode-aware positions. Length, slicing, searching, insertion, deletion and iteration are tested with ASCII, 2/3/4-byte UTF-8, combining sequences, supplementary characters, empty strings and malformed sequences. No API may silently return an offset in a different unit from the one its name/documentation promises.
+3. **File streams:** `LoadText`, line/character reads, seeking, writing and round trips are tested for UTF-8 and imported UTF-16. Wide reads use their own buffer length. BOM removal, newline handling, embedded NUL policy and partial reads are explicit.
+4. **Localization/STBL:** Dynamic and static catalogues have a single documented runtime encoding. CP1251 conversion is confined to a clearly named compatibility/import boundary. Narrow and wide STBL entries, truncated files, oversized lengths and integer-overflow cases are tested safely.
+5. **Fonts and layout:** The real font loader is tested with shipped resources. Unicode code points map to suitable glyphs or a documented fallback; missing-glyph behavior is deterministic. Measurement, markup parsing, wrapping and truncation never split a UTF-8 sequence or grapheme cluster, and malformed tags cannot read beyond the input.
+6. **Rendering:** Tests cover glyph advances, combining marks, supplementary characters, bidirectional text where supported, line height, clipping and generated geometry. The final acceptance includes a deterministic renderer smoke test using the real font/texture path, not only synthetic glyphs.
+7. **Compatibility and safety:** Existing save files, catalogues and shipped resources retain a tested migration path. Sanitizer runs cover malformed text, malformed STBL data and markup boundaries. No known out-of-bounds read, unchecked allocation length or encoding-dependent undefined behavior remains.
+8. **Documentation:** Public APIs state whether lengths/offsets are bytes, code points or grapheme clusters. Resource encoding and conversion policy are documented alongside migration fixtures and the expected legacy compatibility behavior.
+
+Do not mark Unicode support complete merely because the source files are UTF-8 or because Cyrillic text appears on screen. Every layer from file loading through string operations, layout, font lookup and rendering must satisfy the contracts above.
+
 ## What the current oracle proves — and what it does not
 
 The logic oracle is the strongest existing behavioural check:
