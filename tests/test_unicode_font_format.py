@@ -26,7 +26,7 @@ static GlyphRecord Glyph(std::uint32_t codePoint, float width, float u) {
     glyph.u = u;
     glyph.v = 0.0f;
     glyph.width = width;
-    glyph.uWidth = width / 256.0f;
+    glyph.uWidth = codePoint == 0x20 ? 0.0f : width / 256.0f;
     glyph.baseline = 8.0f;
     glyph.overhang = 0.0f;
     return glyph;
