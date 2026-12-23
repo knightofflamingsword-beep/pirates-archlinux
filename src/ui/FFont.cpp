@@ -437,6 +437,12 @@ FFont::FFont() {
     m_pNext = g_pFontList;
     g_pFontList = this;
     m_path = NULL;
+    m_glyphMap = NULL;
+    m_glyphs = NULL;
+    m_lineHeight = 0.0f;
+    m_textureWidth = 0;
+    m_textureHeight = 0;
+    m_spacing = 1.0f;
     m_defaultColor = NiColorA::WHITE;
     m_pkGeometryGroup = NULL;
 #ifdef PIRATES_MODERN
@@ -617,6 +623,9 @@ void FFont::Load(const char* path) {
             static_cast<std::size_t>(UnicodeFontFormat::kMaxGlyphCount) * UnicodeFontFormat::kRecordSize;
         if (length < UnicodeFontFormat::kHeaderSize || length > maximumSize) {
             file.Close();
+            String message;
+            message.InitFormat("Invalid Unicode font file %s", descriptorName);
+            NiMessageBox(message.m_chars, "Error", NULL);
             return;
         }
 
@@ -705,11 +714,17 @@ void FFont::Load(const char* path) {
         }
         m_spTexture = static_cast<NiSourceTexture*>(LoadTexture(texturePath, NULL));
         if (!m_spTexture) {
+            String message;
+            message.InitFormat("Missing font texture %s", texturePath);
+            NiMessageBox(message.m_chars, "Error", NULL);
             return;
         }
 #ifdef PIRATES_MODERN
         if (unicodeFile) {
             if (m_spTexture->GetWidth() != madeWidth || m_spTexture->GetHeight() != madeHeight) {
+                String message;
+                message.InitFormat("Unicode font texture size does not match %s", descriptorName);
+                NiMessageBox(message.m_chars, "Error", NULL);
                 m_spTexture = NULL;
                 return;
             }
