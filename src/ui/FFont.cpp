@@ -5,6 +5,11 @@
 #include <NiPixelData.h>
 #include <NiSourceTexture.h>
 #include <ctype.h>
+#ifdef PIRATES_MODERN
+#include <cstdint>
+#include <string_view>
+#include <vector>
+#endif
 #include <limits.h>
 #include <new>
 #include <stdio.h>
@@ -14,6 +19,10 @@
 
 #include "core/AssetIndex.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8.h"
+#include "ui/UnicodeFontFormat.h"
+#endif
 #include "core/MathUtil.h"
 #include "game/GameGlobals.h"
 #include "render/Renderer.h"
@@ -102,6 +111,9 @@ FFont::FFont() {
     m_path = NULL;
     m_defaultColor = NiColorA::WHITE;
     m_pkGeometryGroup = NULL;
+#ifdef PIRATES_MODERN
+    m_unicodeFont = false;
+#endif
 }
 
 FFont::~FFont() {
@@ -192,26 +204,27 @@ void FFont::CreateFromImage(const char* imagePath, const wchar_t* chars, bool sa
 // size, with its mipmaps (at 1024 x 768 the text is drawn at a quarter of the copy's size or less). The .fnt's u, v
 // are fractions of the texture and hold for both. NULL when there is none or it is not such a copy of a madeWidth x
 // madeHeight texture.
-static NiSourceTexture* LoadSharperFontTexture(const char* fntName, unsigned int madeWidth, unsigned int madeHeight) {
+static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned int madeWidth, unsigned int madeHeight) {
     static const char folder[] = "pirates64_assets\\fonts\\";
     static const char suffix[] = "_hd.dds";
     char path[256];
-    size_t length = strlen(fntName);  // "<name>.fnt"
-    if (length < 4 || sizeof(folder) - 1 + length - 4 + sizeof(suffix) > sizeof(path) || madeWidth == 0 ||
-        madeHeight == 0) {
+    const char* extension = strrchr(fontName, '.');
+    size_t stemLength = extension != NULL ? (size_t)(extension - fontName) : strlen(fontName);
+    if (stemLength == 0 || sizeof(folder) - 1 + stemLength + sizeof(suffix) > sizeof(path) ||
+        madeWidth == 0 || madeHeight == 0) {
         return NULL;
     }
-    // Russian ships its own .fnt glyph maps and original atlases. Do not pair them with the generic GOG HD
+    // Russian ships its own glyph maps and original atlases. Do not pair them with the generic GOG HD
     // atlases: their glyph positions differ. A Russian HD copy may be installed under the same virtual path in
     // localization/ru/pirates64_assets/fonts/ when generated.
     if (g_textFormatter.m_language == LANGUAGE_RUSSIAN) {
         char localizedPath[512];
-        sprintf(localizedPath, "localization\\ru\\%s%.*s%s", folder, (int)(length - 4), fntName, suffix);
+        sprintf(localizedPath, "localization\\ru\\%s%.*s%s", folder, (int)stemLength, fontName, suffix);
         if (!DoesPathExist(localizedPath)) {
             return NULL;
         }
     }
-    sprintf(path, "%s%.*s%s", folder, (int)(length - 4), fntName, suffix);
+    sprintf(path, "%s%.*s%s", folder, (int)stemLength, fontName, suffix);
     if (!AssetExists(path)) {
         return NULL;
     }
@@ -236,53 +249,139 @@ static NiSourceTexture* LoadSharperFontTexture(const char* fntName, unsigned int
 // The .fnt: the character count n, the n characters (UTF-16), the texture's width and height and the line height
 // as it was made, then n + 1 FontGlyphs (the last the space).
 void FFont::Load(const char* path) {
+    const char* requestedPath = path;
+    char selectedPath[512];
+    strncpy(selectedPath, path, sizeof(selectedPath) - 1);
+    selectedPath[sizeof(selectedPath) - 1] = '\0';
+
+#ifdef PIRATES_MODERN
+    // Prefer a generated Unicode descriptor next to an existing legacy font. This lets UI resources keep their
+    // original .fnt references while the modern build opts into UTF-8 only when the .ufnt asset is present.
+    const size_t requestedLength = strlen(selectedPath);
+    if (requestedLength >= 4 && _stricmp(selectedPath + requestedLength - 4, ".fnt") == 0) {
+        char unicodePath[512];
+        strcpy(unicodePath, selectedPath);
+        strcpy(unicodePath + requestedLength - 4, ".ufnt");
+        if (AssetExists(unicodePath)) {
+            strncpy(selectedPath, unicodePath, sizeof(selectedPath) - 1);
+            selectedPath[sizeof(selectedPath) - 1] = '\0';
+        }
+    }
+#endif
+
     char fullPath[512];
-    if (strrchr(path, '\\') == NULL && strrchr(path, '/') == NULL) {
-        m_path = new char[strlen(path) + 1];
-        strcpy(m_path, path);
-        strcpy(fullPath, path);
+    if (strrchr(selectedPath, '\\') == NULL && strrchr(selectedPath, '/') == NULL) {
+        strcpy(fullPath, selectedPath);
         for (unsigned int i = 0; i < g_assetSearchDirCount; i++) {
-            sprintf(fullPath, "%s%s", g_assetSearchDirs[i], path);
+            sprintf(fullPath, "%s%s", g_assetSearchDirs[i], selectedPath);
             if (AssetExists(fullPath)) {
                 break;
             }
         }
     } else {
-        strcpy(fullPath, path);
-        path = SkipDirectory(path);
-        m_path = new char[strlen(path) + 1];
-        strcpy(m_path, path);
+        strcpy(fullPath, selectedPath);
     }
 
+    const char* requestedName = SkipDirectory(requestedPath);
+    m_path = new char[strlen(requestedName) + 1];
+    strcpy(m_path, requestedName);
+
+    const char* descriptorName = SkipDirectory(selectedPath);
+    const char* descriptorExtension = strrchr(descriptorName, '.');
+#ifdef PIRATES_MODERN
+    const bool unicodeFile = descriptorExtension != NULL && _stricmp(descriptorExtension, ".ufnt") == 0;
+#else
+    const bool unicodeFile = false;
+#endif
+
+    unsigned int madeWidth = 0;
+    unsigned int madeHeight = 0;
     AssetStream file;
     file.Open(fullPath, FM_Read, FF_None, 0x8000);
-    unsigned int count;
-    file.AssetStream::Read(&count, 4);
-    wchar_t* chars = new wchar_t[count + 1];
-    file.AssetStream::Read(chars, count * sizeof(wchar_t));
-    m_glyphs = new FontGlyph[count + 1];
-    chars[count] = 0;
-    unsigned int madeWidth;
-    unsigned int madeHeight;
-    file.AssetStream::Read(&madeWidth, 4);
-    file.AssetStream::Read(&madeHeight, 4);
-    file.AssetStream::Read(&m_lineHeight, 4);
-    file.AssetStream::Read(m_glyphs, (count + 1) * sizeof(FontGlyph));
-    file.Close();
 
-    m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
-    for (unsigned int i = 0; i < count; i++) {
-        m_glyphMap->SetAt(chars[i], &m_glyphs[i]);
+#ifdef PIRATES_MODERN
+    if (unicodeFile) {
+        const DWORD length = file.GetLength();
+        const std::size_t maximumSize = UnicodeFontFormat::kHeaderSize +
+            static_cast<std::size_t>(UnicodeFontFormat::kMaxGlyphCount) * UnicodeFontFormat::kRecordSize;
+        if (length < UnicodeFontFormat::kHeaderSize || length > maximumSize) {
+            file.Close();
+            String message;
+            message.InitFormat("Invalid Unicode font file %s", descriptorName);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return;
+        }
+
+        std::vector<std::uint8_t> bytes(static_cast<std::size_t>(length));
+        const DWORD read = file.AssetStream::Read(bytes.data(), length);
+        file.Close();
+        UnicodeFontFormat::FontData decoded;
+        if (read != length || !UnicodeFontFormat::Decode(bytes.data(), bytes.size(), decoded)) {
+            String message;
+            message.InitFormat("Invalid Unicode font file %s", descriptorName);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return;
+        }
+
+        m_textureWidth = decoded.textureWidth;
+        m_textureHeight = decoded.textureHeight;
+        madeWidth = decoded.textureWidth;
+        madeHeight = decoded.textureHeight;
+        m_lineHeight = decoded.lineHeight;
+        m_glyphs = new FontGlyph[decoded.glyphs.size()];
+        m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
+        for (std::size_t i = 0; i < decoded.glyphs.size(); ++i) {
+            const UnicodeFontFormat::GlyphRecord& record = decoded.glyphs[i];
+            FontGlyph& glyph = m_glyphs[i];
+            glyph.u = record.u;
+            glyph.v = record.v;
+            glyph.width = record.width;
+            glyph.uWidth = record.uWidth;
+            glyph.baseline = record.baseline;
+            glyph.overhang = record.overhang;
+            m_glyphMap->SetAt(record.codePoint, &glyph);
+        }
+        m_unicodeFont = true;
+    } else
+#endif
+    {
+        unsigned int count;
+        file.AssetStream::Read(&count, 4);
+        wchar_t* chars = new wchar_t[count + 1];
+        file.AssetStream::Read(chars, count * sizeof(wchar_t));
+        m_glyphs = new FontGlyph[count + 1];
+        chars[count] = 0;
+        file.AssetStream::Read(&madeWidth, 4);
+        file.AssetStream::Read(&madeHeight, 4);
+        file.AssetStream::Read(&m_lineHeight, 4);
+        file.AssetStream::Read(m_glyphs, (count + 1) * sizeof(FontGlyph));
+        file.Close();
+
+        m_textureWidth = madeWidth;
+        m_textureHeight = madeHeight;
+        m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
+        for (unsigned int i = 0; i < count; i++) {
+            m_glyphMap->SetAt(static_cast<unsigned int>(chars[i]), &m_glyphs[i]);
+        }
+        m_glyphMap->SetAt(' ', &m_glyphs[count]);
+        delete[] chars;
+#ifdef PIRATES_MODERN
+        m_unicodeFont = false;
+#endif
     }
-    m_glyphMap->SetAt(' ', &m_glyphs[count]);
 
     char texturePath[256];
-    strcpy(texturePath, path);
-    size_t length = strlen(texturePath);
+    strncpy(texturePath, descriptorName, sizeof(texturePath) - 1);
+    texturePath[sizeof(texturePath) - 1] = '\0';
+    char* extension = strrchr(texturePath, '.');
+    if (extension != NULL) {
+        strcpy(extension, ".dds");
+    } else {
+        strcat(texturePath, ".dds");
+    }
+
 #ifdef PIRATES_MODERN
-    // Sharp text: our denser copy of the texture when there is one. The glyphs' sizes stay the .fnt's, in the
-    // original texture's pixels, so the layout is the original's to the bit; only the texels are finer.
-    NiSourceTexture* sharper = LoadSharperFontTexture(texturePath, madeWidth, madeHeight);
+    NiSourceTexture* sharper = LoadSharperFontTexture(descriptorName, madeWidth, madeHeight);
     if (sharper != NULL) {
         m_spTexture = sharper;
         m_textureWidth = madeWidth;
@@ -290,19 +389,28 @@ void FFont::Load(const char* path) {
     } else
 #endif
     {
-        strcpy(&texturePath[length - 3], "dds");
         if (!AssetExists(texturePath)) {
-            strcpy(&texturePath[length - 3], "tga");
+            char* textureExtension = strrchr(texturePath, '.');
+            if (textureExtension != NULL) {
+                strcpy(textureExtension, ".tga");
+            }
         }
         m_spTexture = static_cast<NiSourceTexture*>(LoadTexture(texturePath, NULL));
-        m_textureHeight = m_spTexture->GetHeight();
-        m_textureWidth = m_spTexture->GetWidth();
+        if (!m_spTexture) {
+            String message;
+            message.InitFormat("Missing font texture %s", texturePath);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return;
+        }
+        if (madeWidth == 0 || madeHeight == 0) {
+            m_textureHeight = m_spTexture->GetHeight();
+            m_textureWidth = m_spTexture->GetWidth();
+        }
     }
+
     m_spTexturing = new NiTexturingProperty;
     m_spTexturing->SetBaseTexture(m_spTexture);
 #ifdef PIRATES_MODERN
-    // Sharp text: the denser copy is drawn at a quarter of its size or less and needs its mipmaps whatever the
-    // Texture Filtering setting (Bilinear remaps FILTER_TRILERP's mip filter).
     m_spTexturing->SetBaseFilterMode(sharper != NULL ? NiTexturingProperty::FILTER_TRILERP_ALWAYS
                                                      : NiTexturingProperty::FILTER_TRILERP);
 #else
@@ -315,12 +423,8 @@ void FFont::Load(const char* path) {
     SetFontBlend(m_spAlpha[0], NiAlphaProperty::ALPHA_INVSRCALPHA);
     m_spAlpha[1] = new NiAlphaProperty;
     SetFontBlend(m_spAlpha[1], NiAlphaProperty::ALPHA_ONE);
-    if (chars != NULL) {
-        delete[] chars;
-    }
     m_spacing = 1.0f;
 }
-
 FFontText* CreateFontText(FFont* font, NiPoint3 position, const char* text, int flags, NiColorA colour) {
     if (colour.r == -1.0f && colour.g == -1.0f && colour.b == -1.0f && colour.a == -1.0f) {
         colour = font->m_defaultColor;
