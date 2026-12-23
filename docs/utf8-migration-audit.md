@@ -3,7 +3,7 @@
 **Status:** living audit; not an implementation specification yet  
 **Last updated:** 2026-12-23  
 **Main at the time of this revision:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
-**Latest shared audit baseline:** `448b6a9bbf8aca4a883a82b876ca8fd37a23c1d6`  
+**Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
 
 This document consolidates the UTF-8 migration findings received so far. It is intentionally a working record: verified source facts, agent-reported findings that still need revalidation, recommendations, and open questions are kept separate. Update it when additional audit reports arrive.
@@ -204,7 +204,7 @@ These are constraints inferred from the received audits, not a final implementat
 | Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
 | Text-file encoding/import | Revalidated on `c0a4d94`; report received and recorded in §16 | English `Assets/lang0` text assets are UTF-8 BOM, not UTF-16 LE; `TextFileStream` still preserves narrow bytes without UTF-8 decoding/validation; hardening and consumer migration remain pending |
 | String/WideString API semantics | Revalidated on `c0a4d94`; report received and recorded in §16 | Byte-oriented `String`, UTF-16-code-unit `WideString`, legacy CRT conversion and unsafe formatter sizing are confirmed; hardening is separate from UTF-8 API design |
-| Localization system | Report received; findings recorded below (baseline `448b6a9`, resources `9670b87`) | Revalidate critical runtime paths on current main; resolve scope gaps caused by the truncated audit brief |
+| Localization system | Runtime-path revalidation and exact TSV count/hash checks on `c0a4d94` recorded in §17; no fresh test run | Source-less row recovery, full call-site/overlay validation, and cross-platform hash signedness remain open |
 | Cross-audit migration plan | Drafted in §14 from all six received reports | Revalidate older-baseline findings and settle the design decisions in §14.8 before implementation |
 
 ## 9. Sources and relevant merged changes
@@ -255,7 +255,7 @@ The code declares 11 language IDs:
 | Brazilian Portuguese | 31 |
 | Spanish | 36 |
 
-The enum and `localization/README.md` describe the language scheme, not proof that all translations are shipped. In the audited main-repository tree, the only actual localization directory is `localization/ru`. The resources repository contains the English source assets under `Assets/lang0`; only one `.STR` file was found in the complete resource tree: `Assets/lang0/str_enc.str`, reported to contain five Canadian-English entries.
+The enum and `localization/README.md` describe the language scheme, not proof that all translations are shipped. In the audited main-repository tree, the only actual localization directory is `localization/ru`. The resources repository contains the English source assets under `Assets/lang0`. The loose resource tree contains `Assets/lang0/str_enc.str` (428 bytes), reported to contain five Canadian-English entries. A later scan of all nine `AssetManifests/Pak0..Pak8.json` manifests (15,105 entries in total) found no `.str` entries. This rules out `.str` files listed in those pinned package manifests, but does not establish what may exist in users' external installations.
 
 Actual audited situation:
 - English US (ID 6) is the source language; source strings are embedded in code and no separate runtime translation table is required.
@@ -351,7 +351,7 @@ Header fields: `hash`, `source`, `translation`, `source_encoding`.
 | Empty translations | 0 |
 | Duplicate hashes | 0 |
 
-There is one record whose translation consists only of a newline/whitespace. It is not an empty TSV field and should not be automatically treated as an invalid empty translation. Nine records have identical source and translation; examples include interface labels such as `Ctrl` and `Shift`, which may intentionally remain unchanged.
+There is one record whose translation consists only of a newline/whitespace. It is not an empty TSV field and should not be automatically treated as an invalid empty translation. Nine records have identical source and translation; examples include interface labels such as `Ctrl` and `Shift`, which may intentionally remain unchanged. A current-main reparse of the exact catalogue blobs confirmed these counts and all source/hash pairs; see §17.5.
 
 **Important limitation:** 12,852 static translations lack their source phrase. For those rows, automatic tooling cannot verify semantic correctness, original placeholder counts, source/hash consistency, or whether the translation still corresponds to the current game string.
 
@@ -504,8 +504,8 @@ Blind spots:
 
 ### 11.9. Follow-up items
 
-- Revalidate `SelectDefaultLanguage`, locale mapping, overlay precedence, StringTable loading and missing-key behavior on current main.
-- Decide whether the 12,852 source-less static rows can be linked back to source phrases or runtime call sites.
+- Current-main selection, overlay mounting, table-open and missing-key paths were revalidated in §17.2. The actual `AssetIndex` conflict-resolution order under every loose/archive combination and a complete sweep of all `SetText`/`AppendText` call sites remain outside the completed check.
+- The current count of 12,852 source-less static rows and their exporter provenance are confirmed in §17.5–§17.6; recovering their original phrases or proving runtime usage remains open.
 - Consider a report-only/runtime extraction tool for collecting the actual expanded strings and their call sites; do not alter the existing key algorithm during UTF-8 work.
 - Preserve dynamic-catalogue generation inputs from localized `text.ini` values.
 - Keep the separate resource overlay and its fallback behavior intact.
@@ -1109,7 +1109,7 @@ The next step is **targeted current-main revalidation**, not immediate implement
 1. **Font/render + text-input revalidation — complete:** the read-only report in §15 verified the high-impact paths on c0a4d94 and records corrected/superseded findings. No source or test changes were made.
 2. **String + TextFileStream revalidation — complete:** the read-only current-main report is recorded in §16. It confirms legacy byte/code-unit semantics, exposes formatter sizing and TextFileStream short-read/truncated-UTF-16 risks, and corrects the English resource inventory from UTF-16 LE to UTF-8 BOM. PR #79's scope is confirmed as StringTable-only; implementation and hardening remain separate work.
 3. **Serialization closure:** resolve only the open compatibility questions needed for a design decision: NiBinaryStream byte order, exact .pse/asset-name byte contracts, FxText/NIF reachability, and a safe versioned save-extension location compatible with the fight-chunk patcher.
-4. **Localization closure:** revalidate runtime overlay and formatter paths on current main, and decide how to recover or validate the 12,852 static entries without source text. Do not change the translation hash algorithm as part of this work.
+4. **Localization closure — runtime and data revalidation complete in part:** §17 rechecks language selection, formatter/token flow, hash semantics, current TSV counts and all source-bearing hash pairs. Source-less phrase recovery, exact external 1C/GOG source provenance, full call-site coverage and end-to-end overlay tests remain open. Do not change the translation hash algorithm as part of this work.
 
 Each task should be read-only unless explicitly assigned to add tests or documentation. Reports must state exact source/resource baselines and distinguish verified-current facts from historical findings and assumptions.
 
@@ -1492,3 +1492,195 @@ Separate follow-up work remains:
 4. **Separate Windows verification:** establish the native CRT behavior under a defined ACP or make the project contract independent of ACP.
 
 These are candidate implementation/hardening packages, not changes made by this audit. Serialization and localization remain the other current-main audit-closure tasks.
+
+
+## 17. Current-main localization revalidation and catalogue integrity
+
+**Revalidation report received:** read-only source audit against main c0a4d94c4c967ed23c275f7974c677265fa2eb77, compared with the earlier localization baseline 448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6. The pinned resources revision is 9670b872380232611887a65837e1841314b07fe7.
+
+**Work completed for this section:** source/runtime-path review, re-reading the exact current-main TSV blobs, independent record/hash checks, and scanning all nine pinned package manifests. No project files, tests, resources, branches or commits were modified. The submitted auditor could not run tests in its environment; no new local test run is claimed here.
+
+### 17.1. Revisions and change scope
+
+The current main remains c0a4d94; the resources submodule remains pinned at 9670b872. Comparing 448b6a9 to c0a4d94 shows only four changed paths:
+- src/core/StringTable.cpp;
+- tests/test_string_catalogue_runtime.py;
+- docs/testing-baseline.md;
+- docs/utf8-migration-audit.md.
+
+The localization data files, src/core/TextFormat.cpp, and the overlay's runtime files did not change in that range. PR #79 (2652aafb86fd52621cdc445b8f03fa15b1489471) accounts for the StringTable/test change; the following c0a4d94 commit only added the audit documentation.
+
+The document header metadata had a mistyped character in the 448b6a9 SHA; it is corrected in this update.
+
+### 17.2. Current language selection and overlay behavior
+
+The source review confirms the following path in TextFormat.cpp:
+
+1. SelectDefaultLanguage maps the system language to a game language ID.
+2. It mounts the language's loose-file overlay before checking the string table.
+3. HasStringTable returns true when the localization directory exists, even if its STR/TSV table is absent. The source comment explicitly allows a locale to provide text.ini and loose text files without a compiled string table.
+4. SetLanguage opens the selected table if present. If opening fails, it clears the active table (g_pStringTable = NULL); it does not unmount the already mounted loose-file overlay.
+
+This allows a mixed state: localized loose resources can remain active while code-embedded strings fall back to their original expanded text because there is no active lookup table. This is an observable capability of the current design; whether it is intended for every locale or is too permissive for Russian remains a policy question, not a proven defect.
+
+PiratesTextFormatter::GetStringTableName deliberately clears the table name for English US, so English US is the built-in source language. Russian maps to strings.tsv; GetLanguageCode returns enu for Russian so that overlay files keep the original GOG _ENU resource names.
+
+The code declares the language IDs listed in §11.1, but the only full overlay directory in the checked main tree is localization/ru. The checked resources loose tree contains str_enc.str (428 bytes). All nine AssetManifests/Pak0..Pak8.json files were scanned: together they contain 15,105 entries and none lists a .str resource. Thus the checked package manifests do not provide evidence of an English-US STBL. This scan does not cover third-party or user-installed packages not represented by the pinned manifests.
+
+The actual AssetIndex conflict-resolution order for every possible loose/archive combination was not exhaustively integration-tested during this revalidation.
+
+### 17.3. Current runtime formatting and token expansion
+
+The current-main source confirms the order:
+
+ExpandTokens → Translate → ResolvePlaceholders → OnTextFormatted
+
+The runtime path starts with SetText / AppendText and TextFormatter::FormatV. ExpandTokens processes the input before translation; Translate computes the key from the expanded string; ResolvePlaceholders substitutes captured call arguments into the translated template; postprocessing runs afterward.
+
+Important current behaviors:
+
+- Token names are matched case-insensitively. Variables are sorted by descending name length before lookup, so longer token names are considered before shorter prefixes.
+- Unknown tokens retain their literal @ and remaining text.
+- __VAR list values are inserted directly into the expanded lookup text before hashing. In the Russian locale these values come from the CP1251 text.ini overlay.
+- __NUM value 1 is inserted literally as 1; other numbers are represented with numbered placeholders.
+- __STR, __CHAR, and gender/name tokens are deferred through placeholders and resolved after lookup.
+- OnTextFormatted performs additional byte-oriented postprocessing, including Canadian-English and special-day behavior.
+
+This explains why the dynamic catalogue is a distinct lookup population: __VAR values are part of the pre-lookup string, so different localized values create different runtime hashes from the same source template.
+
+ResolvePlaceholders reads the placeholder index as a single decimal digit and does not check it against the captured argument array bounds. The catalogue validator compares placeholder names/counts but does not prove that each numeric index is in range for every real call site. Indices 10 and above cannot be represented correctly by the current one-digit resolver, and an in-range digit that exceeds the actual captured argument count can access outside the array. This requires dedicated validation against call-site argument counts.
+
+### 17.4. Hash algorithm and byte contract
+
+The runtime Translate implementation computes a 32-bit rolling hash over the bytes of the expanded string:
+
+hash = hash * 33 + *c
+
+The authoring/validation tools implement the same recurrence after encoding the source using the row's explicit source_encoding (cp1252 by default, or cp1251 for dynamic strings containing localized token values). Bytes from 0x80 through 0xFF contribute as signed 8-bit values in the reference implementation.
+
+The runtime loader reads the hash and translation columns. It does not recompute the hash from source or inspect source_encoding; those columns support validation/editing and documentation. Therefore a mismatch between authoring-time encoding and runtime bytes can silently orphan a translation.
+
+For ASCII-only input, CP1251, CP1252 and UTF-8 bytes are identical. For non-ASCII input, the same visual text encoded in a different byte encoding produces a different hash. Moving the runtime lookup input from legacy CP1251/CP1252 bytes to UTF-8 would therefore break existing non-ASCII keys, including dynamic keys whose __VAR text is Russian.
+
+The runtime expression uses plain C++ char; the signedness of plain char is implementation-defined. Current x86 builds are consistent with the checked Python signed-byte reference, and all current source-bearing keys match it, but the audit did not execute a cross-architecture comparison. The report's specific suggestion that AArch64 defaults to unsigned char was not independently established here and remains a portability hypothesis. Add a test on every supported ABI or make the signed-byte conversion explicit before treating this as a cross-platform invariant.
+
+### 17.5. Exact current-main TSV inventory and source/hash checks
+
+This integration re-read the exact Git blobs at c0a4d94 and independently parsed the quoted TSV records. The resulting counts reproduce the prior §11.3 inventory:
+
+| File | Records | Unique keys | Non-empty source | Empty source | Empty translation | Duplicate keys |
+|---|---:|---:|---:|---:|---:|---:|
+| strings.tsv | 18,397 | 18,397 | 5,545 | 12,852 | 0 | 0 |
+| strings-dynamic.tsv | 6,843 | 6,843 | 6,843 | 0 | 0 | 0 |
+| catalogue.tsv | 662 | 662 resource/key pairs | 662 | 0 | 0 | 0 |
+
+For source-bearing rows, the declared encoding distribution and exact hash verification are:
+
+| File | source_encoding | Rows | Source/hash mismatches |
+|---|---|---:|---:|
+| strings.tsv | cp1251 | 5,211 | 0 |
+| strings.tsv | cp1252 | 334 | 0 |
+| strings-dynamic.tsv | cp1251 | 6,819 | 0 |
+| strings-dynamic.tsv | cp1252 | 24 | 0 |
+
+The hash check used the same signed-byte, 32-bit multiply-by-33 recurrence as the project Python reference functions. All 12,388 rows with source text reproduce the stored hash under their declared encoding. The static and dynamic hash sets have zero intersection, yielding 25,240 unique runtime hash keys in total.
+
+catalogue.tsv contains 636 text.ini entries, 17 opening-sequence-one subtitle entries, and 9 opening-sequence-two subtitle entries. No duplicate (resource, key) pair or empty translation was found. The static strings.tsv also retains the previously noted nine source-equals-translation rows and one whitespace-only (not empty) translation.
+
+The exact current-main blob IDs checked were:
+- strings.tsv: 4e244cd41c1c9e1bf416dfed169af35a1ab6a932;
+- strings-dynamic.tsv: a8f4d7614c3911345ad1b5747f432fc15ef0848c;
+- catalogue.tsv: c5469a8672ff95a9cbbf8c51b2ddb6611f9890ff.
+
+These checks validate the current table inventory and all rows that contain source text. They do not validate the semantic correctness of translations whose source is absent, prove that all hashes are used in game, or prove that every source text is current.
+
+### 17.6. Source-less rows: provenance and recovery limits
+
+The exporter tools/localization/export_string_catalog.py explicitly writes legacy STBL entries that are not present in the curated catalogue with:
+- the existing 32-bit hash;
+- source set to an empty string;
+- the translation decoded from CP1251;
+- source_encoding set to an empty string.
+
+This confirms the mechanism that creates source-less imported rows. The Russian localization README also describes blank source fields as imported 1C entries that preserve only the original hash. The current exact count is 12,852.
+
+The repository history was reported as a five-commit squashed chain beginning at f5c5e45; no pre-squash versions of the catalogue are available in the checked Git history. Therefore ordinary git log recovery of the missing source phrases is not a viable route.
+
+No source phrase was restored or guessed in this pass. The source-code literal sweep, full resource-source sweep and lookup against a retail/1C English STBL were not performed. Potential sources remain:
+- C++ string literals passed to SetText / AppendText; templates without tokens may be directly hashable, while token-bearing strings require reproducing ExpandTokens;
+- the companion pirates-archlinux-rus repository's Assets/ALLFILES, mentioned by project documentation but not verified as an original English source;
+- an English STBL from the same 1C/retail edition that generated the imported hashes.
+
+The checked Pak0..Pak8 manifests contain no .str entries, and the 428-byte str_enc.str is the Canadian-English resource, not a complete English-US source catalogue. Until a candidate phrase reproduces an existing hash under the correct encoding and exact runtime expansion, it is not a recovered source.
+
+The number of confirmed restorations in this pass is zero because no recovery sweep was run. This must not be interpreted as proof that no rows can be recovered. The main open risk is edition drift: the 1C source strings may differ in punctuation, spacing or wording from the GOG source embedded in this repository.
+
+### 17.7. Catalogue loading behavior and corrections to the submitted report
+
+The current StringTable code confirms:
+- TSV static and dynamic catalogues are loaded into the same unordered_map.
+- Any repeated hash across the two files returns STE_DUPLICATE_HASH, so the combined catalogue fails to open rather than applying a static/dynamic precedence rule.
+- A missing strings-dynamic.tsv sidecar is ignored; an existing zero-length sidecar is a format error.
+- Empty translation fields are accepted and stored. Lookup returns true for that key with an empty string; TextFormatter::Translate therefore does not take the missing-key fallback path. The displayed result can be empty. This behavior is tested, but whether it is intended should be decided explicitly.
+- The runtime loader consumes the hash and translation fields; source/hash correctness is established by the Python-side validator, not by runtime loading.
+
+One warning in the submitted report is not current: LoadDynamicCatalogue uses find_last_of with both slash and backslash separators. A full Windows-style path does not disable sidecar discovery for that reason. The current dynamic-catalogue harness also constructs paths with both separators and tests missing, empty, merged, duplicate, and non-strings.tsv cases.
+
+The authoring tool tools/localization/build_overlay.py::decode_source does use heuristic decoding: UTF-8 BOM first, then an attempt at UTF-8, then CP1252 fallback. This is a build-time source-import heuristic, not runtime decoding. It should be replaced or constrained by explicit source-encoding metadata if the input set expands; the runtime output encoder writes CP1251 and normalizes selected characters for the existing bitmap fonts.
+
+### 17.8. PR #79 and current test coverage
+
+PR #79 (2652aafb86fd52621cdc445b8f03fa15b1489471) replaced StringTable's local UTF-8 decoder with the shared Utf8::DecodeNext, linked production Utf8.cpp into the catalogue harnesses, and documented the CP1251 runtime boundary. It did not change the hash recurrence, hash keys, source encodings, placeholder behavior, fallback, token expansion or CP1251 translation storage.
+
+The tests currently present include:
+- production-linked StringTable catalogue parsing and UTF-8/CP1251 conversion cases;
+- real strings.tsv and strings-dynamic.tsv validation against the Python reference;
+- static/dynamic duplicate-hash rejection;
+- missing, empty, merged and non-applicable dynamic sidecar cases;
+- exporter and validator tests;
+- placeholder multiset checks for rows with source text.
+
+The revalidation agent did not run tests because its environment was unavailable. The existing CI run #111 for exact baseline c0a4d94 was previously reported successful; that is prior CI evidence, not a new test execution for this audit.
+
+Remaining test gaps include:
+- actual runtime TextFormatter integration from token expansion through lookup and placeholder resolution;
+- argument-index bounds and any use of more than ten arguments of one placeholder kind;
+- explicit empty-translation policy;
+- overlay-only locale with missing/invalid strings.tsv;
+- char signedness and hash equality on every supported architecture;
+- source-less row usage/recovery;
+- full AssetIndex overlay conflict resolution and all actual SetText/AppendText call sites.
+
+### 17.9. Consolidated status and remaining decisions
+
+| Finding | Current status |
+|---|---|
+| Only localization/ru is a full overlay in the checked main tree | Confirmed current |
+| English US uses built-in source text and no separate table name | Confirmed current |
+| Russian overlay retains _ENU resource suffixes | Confirmed current |
+| Overlay directory is mounted before the string table is opened | Confirmed current |
+| Existing locale directory alone makes HasStringTable return true | Confirmed current; whether mixed mode is desirable is unresolved |
+| Static and dynamic TSV counts are 18,397 and 6,843 | Recomputed and confirmed at c0a4d94 |
+| 12,852 static rows have blank source | Recomputed and confirmed; exporter provenance is confirmed |
+| All 12,388 source-bearing rows match their hashes under declared encodings | Recomputed; zero mismatches |
+| Static/dynamic hash overlap | Recomputed; zero |
+| No .str entry in pinned Pak0..Pak8 manifests | Confirmed by scanning all nine manifests |
+| Exact original source phrase for every imported 1C row | Unresolved; recovery sweep not performed |
+| Runtime hash is portable across architectures with different plain-char signedness | Unresolved; specific AArch64 concern remains a hypothesis |
+| Empty translation should suppress fallback | Current behavior confirmed; policy unresolved |
+| Build-time source encoding is always declared explicitly | Incorrect; decode_source uses heuristic fallback |
+| LoadDynamicCatalogue fails on Windows backslash paths | Incorrect; both separators are handled |
+
+The localization runtime/data revalidation is now complete to the extent described above. The broader recovery and integration work is not complete and should remain a separate task. Do not change the hash algorithm or rewrite the imported catalogue as part of UTF-8 migration.
+
+### 17.10. Recommended next steps
+
+1. Keep all existing runtime hashes and their legacy byte inputs stable. Preserve the current source encoding declarations and use explicit adapters at any future UTF-8 boundary.
+2. Decide whether an empty translation intentionally means “display nothing”; add a test documenting the selected policy.
+3. Decide whether a locale directory without a valid string table should be a valid overlay-only locale or should trigger a language fallback.
+4. Add checked placeholder argument indexes using real SetText / AppendText call-site argument counts; do not rely only on placeholder-name multisets.
+5. Perform a bounded source-recovery sweep: first parse C++ string literals and reproduce token expansion, then inspect candidate original STBL/package sources. Require exact hash equality before accepting any phrase.
+6. Verify char signedness on every supported target or make the signed-byte behavior explicit in the runtime hash implementation.
+7. Keep the build-time source-encoding policy explicit; do not silently broaden the current UTF-8/CP1252 heuristic.
+
+These steps are recommendations. No localization implementation or data changes were performed by this audit.
