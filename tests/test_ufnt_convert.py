@@ -68,8 +68,8 @@ class UfntConverterTests(unittest.TestCase):
             self.assertEqual(size, 24 + len(records) * 28)
             glyphs = {record[0]: record[1:] for record in records}
             self.assertIn(0x0410, glyphs)  # CP1251 0xC0 is CYRILLIC CAPITAL LETTER A.
-            self.assertIn(0x040C, glyphs)  # CP1251 0x8C maps to U+040C.
-            self.assertEqual(glyphs[0x040C][2], 9.0)  # duplicate key uses the last legacy record
+            self.assertIn(0x040A, glyphs)  # CP1251 0x8C maps to U+040C.
+            self.assertEqual(glyphs[0x040A][2], 9.0)  # duplicate key uses the last legacy record
             self.assertIn(0x20, glyphs)
             self.assertEqual(glyphs[0x20][2], 3.0)
             self.assertNotIn(0x98, glyphs)  # undefined CP1251 byte is omitted
