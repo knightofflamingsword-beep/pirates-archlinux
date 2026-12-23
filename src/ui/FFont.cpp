@@ -588,14 +588,108 @@ static NiSourceTexture* LoadSharperFontTexture(const char* fontName, unsigned in
 
 // The .fnt: the character count n, the n characters (UTF-16), the texture's width and height and the line height
 // as it was made, then n + 1 FontGlyphs (the last the space).
-void FFont::Load(const char* path) {
-    char selectedPath[512];
-    strncpy(selectedPath, path, sizeof(selectedPath) - 1);
-    selectedPath[sizeof(selectedPath) - 1] = '\0';
+#ifdef PIRATES_MODERN
+bool FFont::Load(const char* path) {
+    if (path == NULL) {
+        return false;
+    }
 
+    const char* requestedName = SkipDirectory(path);
+    char selectedPath[512];
+    const size_t pathLength = strlen(path);
+    if (pathLength >= sizeof(selectedPath)) {
+        return false;
+    }
+    memcpy(selectedPath, path, pathLength + 1);
+
+    const char* descriptorName = SkipDirectory(selectedPath);
+    const char* descriptorExtension = strrchr(descriptorName, '.');
+    const bool unicodeFile = descriptorExtension != NULL && _stricmp(descriptorExtension, ".ufnt") == 0;
+
+    const auto clearLoadedData = [this]() {
+        if (m_glyphs != NULL) {
+            delete[] m_glyphs;
+            m_glyphs = NULL;
+        }
+        if (m_glyphMap != NULL) {
+            delete m_glyphMap;
+            m_glyphMap = NULL;
+        }
+        m_spTexture = NULL;
+        m_spTexturing = NULL;
+        m_spVertexColor = NULL;
+        m_spAlpha[0] = NULL;
+        m_spAlpha[1] = NULL;
+        if (m_path != NULL) {
+#ifdef PIRATES_BUGFIX
+            delete[] m_path;
+#else
+            delete m_path;
+#endif
+            m_path = NULL;
+        }
+        m_lineHeight = 0.0f;
+        m_textureWidth = 0;
+        m_textureHeight = 0;
+        m_spacing = 1.0f;
+        m_unicodeFont = false;
+        m_loaded = false;
+    };
+
+    const auto setRequestedName = [this, requestedName]() {
+        if (m_path != NULL) {
+#ifdef PIRATES_BUGFIX
+            delete[] m_path;
+#else
+            delete m_path;
+#endif
+        }
+        m_path = new char[strlen(requestedName) + 1];
+        strcpy(m_path, requestedName);
+    };
+
+    const auto tryLegacyFallback = [this, path, requestedName, unicodeFile, &clearLoadedData,
+                                    &setRequestedName]() -> bool {
+        clearLoadedData();
+        if (!unicodeFile) {
+            return false;
+        }
+
+        const char* extension = strrchr(path, '.');
+        if (extension == NULL || _stricmp(extension, ".ufnt") != 0) {
+            return false;
+        }
+        size_t stemLength = static_cast<size_t>(extension - path);
+        if (stemLength >= 8 && _stricmp(path + stemLength - 8, "_unicode") == 0) {
+            stemLength -= 8;
+        }
+        char fallbackPath[512];
+        if (stemLength + sizeof(".fnt") > sizeof(fallbackPath)) {
+            return false;
+        }
+        memcpy(fallbackPath, path, stemLength);
+        strcpy(fallbackPath + stemLength, ".fnt");
+
+        if (Load(fallbackPath)) {
+            setRequestedName();
+            return true;
+        }
+        if (_stricmp(fallbackPath, "NewFontWithButtons_150.fnt") != 0 &&
+            Load("NewFontWithButtons_150.fnt")) {
+            setRequestedName();
+            return true;
+        }
+        clearLoadedData();
+        return false;
+    };
+
+    clearLoadedData();
 
     char fullPath[512];
     if (strrchr(selectedPath, '\\') == NULL && strrchr(selectedPath, '/') == NULL) {
+        if (strlen(selectedPath) >= sizeof(fullPath)) {
+            return tryLegacyFallback();
+        }
         strcpy(fullPath, selectedPath);
         for (unsigned int i = 0; i < g_assetSearchDirCount; i++) {
             sprintf(fullPath, "%s%s", g_assetSearchDirs[i], selectedPath);
@@ -607,32 +701,34 @@ void FFont::Load(const char* path) {
         strcpy(fullPath, selectedPath);
     }
 
-    const char* requestedName = SkipDirectory(path);
-    m_path = new char[strlen(requestedName) + 1];
-    strcpy(m_path, requestedName);
-
-    const char* descriptorName = SkipDirectory(selectedPath);
-#ifdef PIRATES_MODERN
-    const char* descriptorExtension = strrchr(descriptorName, '.');
-    const bool unicodeFile = descriptorExtension != NULL && _stricmp(descriptorExtension, ".ufnt") == 0;
-#endif
+    AssetStream file;
+    if (!file.Open(fullPath, FM_Read, FF_None, 0x8000)) {
+        if (tryLegacyFallback()) {
+            return true;
+        }
+        String message;
+        message.InitFormat("Unable to load font %s", requestedName);
+        NiMessageBox(message.m_chars, "Error", NULL);
+        return false;
+    }
 
     unsigned int madeWidth = 0;
     unsigned int madeHeight = 0;
-    AssetStream file;
-    file.Open(fullPath, FM_Read, FF_None, 0x8000);
+    NiSourceTexture* sharper = NULL;
 
-#ifdef PIRATES_MODERN
     if (unicodeFile) {
         const DWORD length = file.GetLength();
         const std::size_t maximumSize = UnicodeFontFormat::kHeaderSize +
             static_cast<std::size_t>(UnicodeFontFormat::kMaxGlyphCount) * UnicodeFontFormat::kRecordSize;
         if (length < UnicodeFontFormat::kHeaderSize || length > maximumSize) {
             file.Close();
+            if (tryLegacyFallback()) {
+                return true;
+            }
             String message;
-            message.InitFormat("Invalid Unicode font file %s", descriptorName);
+            message.InitFormat("Invalid Unicode font file %s", requestedName);
             NiMessageBox(message.m_chars, "Error", NULL);
-            return;
+            return false;
         }
 
         std::vector<std::uint8_t> bytes(static_cast<std::size_t>(length));
@@ -640,10 +736,13 @@ void FFont::Load(const char* path) {
         file.Close();
         UnicodeFontFormat::FontData decoded;
         if (read != length || !UnicodeFontFormat::Decode(bytes.data(), bytes.size(), decoded)) {
+            if (tryLegacyFallback()) {
+                return true;
+            }
             String message;
-            message.InitFormat("Invalid Unicode font file %s", descriptorName);
+            message.InitFormat("Invalid Unicode font file %s", requestedName);
             NiMessageBox(message.m_chars, "Error", NULL);
-            return;
+            return false;
         }
 
         m_textureWidth = decoded.textureWidth;
@@ -665,20 +764,48 @@ void FFont::Load(const char* path) {
             m_glyphMap->SetAt(record.codePoint, &glyph);
         }
         m_unicodeFont = true;
-    } else
-#endif
-    {
-        unsigned int count;
-        file.AssetStream::Read(&count, 4);
+    } else {
+        DWORD length = file.GetLength();
+        unsigned int count = 0;
+        if (length < 4 || file.AssetStream::Read(&count, 4) != 4 ||
+            count < 2 || count > UnicodeFontFormat::kMaxGlyphCount) {
+            file.Close();
+            String message;
+            message.InitFormat("Invalid font file %s", requestedName);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return false;
+        }
+        const std::size_t expectedLength = 4 + static_cast<std::size_t>(count) * 2 + 12 +
+            (static_cast<std::size_t>(count) + 1) * sizeof(FontGlyph);
+        if (length != expectedLength) {
+            file.Close();
+            String message;
+            message.InitFormat("Invalid font file %s", requestedName);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return false;
+        }
+
         wchar_t* chars = new wchar_t[count + 1];
-        file.AssetStream::Read(chars, count * sizeof(wchar_t));
         m_glyphs = new FontGlyph[count + 1];
-        chars[count] = 0;
-        file.AssetStream::Read(&madeWidth, 4);
-        file.AssetStream::Read(&madeHeight, 4);
-        file.AssetStream::Read(&m_lineHeight, 4);
-        file.AssetStream::Read(m_glyphs, (count + 1) * sizeof(FontGlyph));
+        const DWORD charBytes = count * sizeof(wchar_t);
+        const DWORD glyphBytes = (count + 1) * sizeof(FontGlyph);
+        if (file.AssetStream::Read(chars, charBytes) != charBytes ||
+            file.AssetStream::Read(&madeWidth, 4) != 4 ||
+            file.AssetStream::Read(&madeHeight, 4) != 4 ||
+            file.AssetStream::Read(&m_lineHeight, 4) != 4 ||
+            file.AssetStream::Read(m_glyphs, glyphBytes) != glyphBytes) {
+            delete[] chars;
+            file.Close();
+            if (tryLegacyFallback()) {
+                return true;
+            }
+            String message;
+            message.InitFormat("Invalid font file %s", requestedName);
+            NiMessageBox(message.m_chars, "Error", NULL);
+            return false;
+        }
         file.Close();
+        chars[count] = 0;
 
         m_textureWidth = madeWidth;
         m_textureHeight = madeHeight;
@@ -688,30 +815,29 @@ void FFont::Load(const char* path) {
         }
         m_glyphMap->SetAt(' ', &m_glyphs[count]);
         delete[] chars;
-#ifdef PIRATES_MODERN
         m_unicodeFont = false;
-#endif
     }
 
-    char texturePath[256];
-    strncpy(texturePath, descriptorName, sizeof(texturePath) - 1);
-    texturePath[sizeof(texturePath) - 1] = '\0';
-    char* extension = strrchr(texturePath, '.');
-    if (extension != NULL) {
-        strcpy(extension, ".dds");
-    } else {
-        strcat(texturePath, ".dds");
+    char texturePath[512];
+    const size_t descriptorLength = strlen(descriptorName);
+    const size_t descriptorStemLength = descriptorExtension != NULL
+        ? static_cast<size_t>(descriptorExtension - descriptorName) : descriptorLength;
+    const char* textureSuffix = unicodeFile ? "_ufnt.dds" : ".dds";
+    if (descriptorStemLength + strlen(textureSuffix) >= sizeof(texturePath)) {
+        if (tryLegacyFallback()) {
+            return true;
+        }
+        return false;
     }
+    memcpy(texturePath, descriptorName, descriptorStemLength);
+    strcpy(texturePath + descriptorStemLength, textureSuffix);
 
-#ifdef PIRATES_MODERN
-    NiSourceTexture* sharper = LoadSharperFontTexture(descriptorName, madeWidth, madeHeight);
+    sharper = LoadSharperFontTexture(descriptorName, madeWidth, madeHeight, unicodeFile);
     if (sharper != NULL) {
         m_spTexture = sharper;
         m_textureWidth = madeWidth;
         m_textureHeight = madeHeight;
-    } else
-#endif
-    {
+    } else {
         if (!AssetExists(texturePath)) {
             char* textureExtension = strrchr(texturePath, '.');
             if (textureExtension != NULL) {
@@ -719,24 +845,27 @@ void FFont::Load(const char* path) {
             }
         }
         m_spTexture = static_cast<NiSourceTexture*>(LoadTexture(texturePath, NULL));
-        if (!m_spTexture) {
+        if (m_spTexture == NULL) {
+            if (tryLegacyFallback()) {
+                return true;
+            }
             String message;
             message.InitFormat("Missing font texture %s", texturePath);
             NiMessageBox(message.m_chars, "Error", NULL);
-            return;
+            return false;
         }
-#ifdef PIRATES_MODERN
+
         if (unicodeFile) {
             if (m_spTexture->GetWidth() != madeWidth || m_spTexture->GetHeight() != madeHeight) {
+                if (tryLegacyFallback()) {
+                    return true;
+                }
                 String message;
-                message.InitFormat("Unicode font texture size does not match %s", descriptorName);
+                message.InitFormat("Unicode font texture size does not match %s", requestedName);
                 NiMessageBox(message.m_chars, "Error", NULL);
-                m_spTexture = NULL;
-                return;
+                return false;
             }
-        } else
-#endif
-        {
+        } else {
             // Preserve the legacy loader's texture-derived layout dimensions.
             m_textureHeight = m_spTexture->GetHeight();
             m_textureWidth = m_spTexture->GetWidth();
@@ -745,7 +874,91 @@ void FFont::Load(const char* path) {
 
     m_spTexturing = new NiTexturingProperty;
     m_spTexturing->SetBaseTexture(m_spTexture);
+    m_spTexturing->SetBaseFilterMode(sharper != NULL ? NiTexturingProperty::FILTER_TRILERP_ALWAYS
+                                                     : NiTexturingProperty::FILTER_TRILERP);
+    m_spVertexColor = new NiVertexColorProperty;
+    m_spVertexColor->SetSourceMode(NiVertexColorProperty::SOURCE_EMISSIVE);
+    m_spVertexColor->SetLightingMode(NiVertexColorProperty::LIGHTING_E);
+    m_spAlpha[0] = new NiAlphaProperty;
+    SetFontBlend(m_spAlpha[0], NiAlphaProperty::ALPHA_INVSRCALPHA);
+    m_spAlpha[1] = new NiAlphaProperty;
+    SetFontBlend(m_spAlpha[1], NiAlphaProperty::ALPHA_ONE);
+
+    m_path = new char[strlen(requestedName) + 1];
+    strcpy(m_path, requestedName);
+    m_spacing = 1.0f;
+    m_loaded = true;
+    return true;
+}
+#else
+void FFont::Load(const char* path) {
+    char fullPath[512];
+    if (strrchr(path, '\\') == NULL && strrchr(path, '/') == NULL) {
+        m_path = new char[strlen(path) + 1];
+        strcpy(m_path, path);
+        strcpy(fullPath, path);
+        for (unsigned int i = 0; i < g_assetSearchDirCount; i++) {
+            sprintf(fullPath, "%s%s", g_assetSearchDirs[i], path);
+            if (AssetExists(fullPath)) {
+                break;
+            }
+        }
+    } else {
+        strcpy(fullPath, path);
+        path = SkipDirectory(path);
+        m_path = new char[strlen(path) + 1];
+        strcpy(m_path, path);
+    }
+
+    AssetStream file;
+    file.Open(fullPath, FM_Read, FF_None, 0x8000);
+    unsigned int count;
+    file.AssetStream::Read(&count, 4);
+    wchar_t* chars = new wchar_t[count + 1];
+    file.AssetStream::Read(chars, count * sizeof(wchar_t));
+    m_glyphs = new FontGlyph[count + 1];
+    chars[count] = 0;
+    unsigned int madeWidth;
+    unsigned int madeHeight;
+    file.AssetStream::Read(&madeWidth, 4);
+    file.AssetStream::Read(&madeHeight, 4);
+    file.AssetStream::Read(&m_lineHeight, 4);
+    file.AssetStream::Read(m_glyphs, (count + 1) * sizeof(FontGlyph));
+    file.Close();
+
+    m_glyphMap = new FontGlyphMap(FONT_GLYPH_HASH_SIZE);
+    for (unsigned int i = 0; i < count; i++) {
+        m_glyphMap->SetAt(chars[i], &m_glyphs[i]);
+    }
+    m_glyphMap->SetAt(' ', &m_glyphs[count]);
+
+    char texturePath[256];
+    strcpy(texturePath, path);
+    size_t length = strlen(texturePath);
 #ifdef PIRATES_MODERN
+    // Sharp text: our denser copy of the texture when there is one. The glyphs' sizes stay the .fnt's, in the
+    // original texture's pixels, so the layout is the original's to the bit; only the texels are finer.
+    NiSourceTexture* sharper = LoadSharperFontTexture(texturePath, madeWidth, madeHeight);
+    if (sharper != NULL) {
+        m_spTexture = sharper;
+        m_textureWidth = madeWidth;
+        m_textureHeight = madeHeight;
+    } else
+#endif
+    {
+        strcpy(&texturePath[length - 3], "dds");
+        if (!AssetExists(texturePath)) {
+            strcpy(&texturePath[length - 3], "tga");
+        }
+        m_spTexture = static_cast<NiSourceTexture*>(LoadTexture(texturePath, NULL));
+        m_textureHeight = m_spTexture->GetHeight();
+        m_textureWidth = m_spTexture->GetWidth();
+    }
+    m_spTexturing = new NiTexturingProperty;
+    m_spTexturing->SetBaseTexture(m_spTexture);
+#ifdef PIRATES_MODERN
+    // Sharp text: the denser copy is drawn at a quarter of its size or less and needs its mipmaps whatever the
+    // Texture Filtering setting (Bilinear remaps FILTER_TRILERP's mip filter).
     m_spTexturing->SetBaseFilterMode(sharper != NULL ? NiTexturingProperty::FILTER_TRILERP_ALWAYS
                                                      : NiTexturingProperty::FILTER_TRILERP);
 #else
@@ -758,8 +971,14 @@ void FFont::Load(const char* path) {
     SetFontBlend(m_spAlpha[0], NiAlphaProperty::ALPHA_INVSRCALPHA);
     m_spAlpha[1] = new NiAlphaProperty;
     SetFontBlend(m_spAlpha[1], NiAlphaProperty::ALPHA_ONE);
+    if (chars != NULL) {
+        delete[] chars;
+    }
     m_spacing = 1.0f;
 }
+
+#endif
+
 FFontText* CreateFontText(FFont* font, NiPoint3 position, const char* text, int flags, NiColorA colour) {
     if (colour.r == -1.0f && colour.g == -1.0f && colour.b == -1.0f && colour.a == -1.0f) {
         colour = font->m_defaultColor;
