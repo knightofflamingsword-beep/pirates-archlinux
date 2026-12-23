@@ -220,6 +220,9 @@ void FxText::LoadBinary(NiStream& stream) {
 }
 
 void FxText::SaveBinary(NiStream& stream) {
+    if (m_pText == NULL || m_pText->m_font == NULL || m_pText->m_spRoot == NULL) {
+        return;
+    }
     DetachChild(m_pText->m_spRoot);
     FxWidget::SaveBinary(stream);
     float version = 1.0f;
