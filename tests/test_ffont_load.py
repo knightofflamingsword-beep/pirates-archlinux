@@ -38,6 +38,7 @@ static const int FR_OpenFailed = 1;
 static const unsigned int FONT_GLYPH_HASH_SIZE = 257;
 static const int LANGUAGE_RUSSIAN = 1;
 static bool g_allowUnicodeHd = false;
+static bool g_badUnicodeHd = false;
 static bool g_failBaseTexture = false;
 static std::string g_texturePath;
 
@@ -127,7 +128,9 @@ static bool DoesPathExist(const char*) { return true; }
 static void* LoadTexture(const char* path, void*) {
     g_texturePath = path;
     if (g_failBaseTexture && std::strstr(path, "_ufnt.") != NULL) return NULL;
-    if (std::strstr(path, "_ufnt_hd.dds") != NULL) return new NiSourceTexture(256, 256);
+    if (std::strstr(path, "_ufnt_hd.dds") != NULL) {
+        return new NiSourceTexture(256, g_badUnicodeHd ? 128 : 256);
+    }
     return new NiSourceTexture(64, 64);
 }
 static void SetFontBlend(NiAlphaPropertyPtr&, NiAlphaProperty::AlphaFunction) {}
@@ -167,7 +170,9 @@ __LOAD_METHOD__
 
 int main(int argc, char** argv) {
     if (argc < 2) return 2;
-    g_allowUnicodeHd = argc > 2 && std::strcmp(argv[2], "hd") == 0;
+    g_allowUnicodeHd = argc > 2 &&
+        (std::strcmp(argv[2], "hd") == 0 || std::strcmp(argv[2], "bad-hd") == 0);
+    g_badUnicodeHd = argc > 2 && std::strcmp(argv[2], "bad-hd") == 0;
     g_failBaseTexture = argc > 2 && std::strcmp(argv[2], "missing-texture") == 0;
     FFont font;
     const bool loaded = font.Load(argv[1]);
@@ -326,6 +331,15 @@ class FFontLoadTests(unittest.TestCase):
             fields = self.run_loader(path, "hd")
             self.assertEqual(fields[0], "1")
             self.assertEqual(fields[-1], "pirates64_assets\\fonts\\unicode_unicode_ufnt_hd.dds")
+
+    def test_wrongly_scaled_unicode_hd_atlas_is_ignored(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "unicode_unicode.ufnt"
+            make_unicode_font(path)
+            fields = self.run_loader(path, "bad-hd")
+            self.assertEqual(fields[0], "1")
+            self.assertEqual(fields[6], "1")
+            self.assertEqual(fields[-1], "unicode_unicode_ufnt.tga")
 
     def test_invalid_unicode_font_falls_back_to_its_paired_legacy_font(self):
         with tempfile.TemporaryDirectory() as temporary:
