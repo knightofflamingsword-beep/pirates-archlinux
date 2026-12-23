@@ -767,6 +767,30 @@ class ParseMarkupAddressSanitizerTests(unittest.TestCase):
         compiler = next((shutil.which(name) for name in ("c++", "g++", "clang++") if shutil.which(name)), None)
         if compiler is None:
             raise unittest.SkipTest("no C++ compiler available")
+
+        cls.temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temp.cleanup)
+        directory = Path(cls.temp.name)
+        environment = __import__("os").environ.copy()
+        environment["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=1"
+
+        # Prove both ASan compilation and runtime before testing the production parser.
+        probe = directory / "asan_probe.cpp"
+        probe_exe = directory / "asan-probe"
+        probe.write_text("int main() { volatile int value = 1; return value != 1; }\n", encoding="utf-8")
+        probe_build = subprocess.run(
+            [compiler, "-std=gnu++17", "-fsanitize=address", "-fno-omit-frame-pointer", "-O1",
+             str(probe), "-o", str(probe_exe)],
+            capture_output=True, text=True, timeout=180,
+        )
+        if probe_build.returncode:
+            raise unittest.SkipTest("compiler does not support AddressSanitizer")
+        probe_run = subprocess.run(
+            [str(probe_exe)], capture_output=True, text=True, timeout=30, env=environment,
+        )
+        if probe_run.returncode:
+            raise unittest.SkipTest("AddressSanitizer runtime is unavailable in this runner")
+
         source = (ROOT / "src/ui/FFont.cpp").read_text(encoding="utf-8")
         helper = _extract_cpp_definition(source, "static inline bool IsCharacterIn(int c) {")
         parser = _extract_cpp_definition(
@@ -791,29 +815,34 @@ int main() {
     std::memcpy(text, "<COLOR:", 7);
     text[7] = 0;
     FFont font;
-    return static_cast<int>(font.ParseMarkup(text, 0, true));
+    (void)font.ParseMarkup(text, 0, true);
+    std::free(text);
+    return 0;
 }
 """
         driver = driver.replace("__HELPER__", helper).replace("__PARSER__", parser)
-        cls.temp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.temp.cleanup)
-        cpp = Path(cls.temp.name) / "parse_markup_asan.cpp"
-        cls.executable = Path(cls.temp.name) / "parse-markup-asan"
+        cpp = directory / "parse_markup_asan.cpp"
+        cls.executable = directory / "parse-markup-asan"
         cpp.write_text(driver, encoding="utf-8")
         build = subprocess.run(
             [compiler, "-std=gnu++17", "-fsanitize=address", "-fno-omit-frame-pointer", "-O1",
              str(cpp), "-o", str(cls.executable)],
             capture_output=True, text=True, timeout=180,
         )
-        if build.returncode != 0:
-            raise unittest.SkipTest("compiler does not support AddressSanitizer")
+        # ASan support has already been confirmed. A broken extraction or production harness is a test error,
+        # not a reason to report the check as skipped.
+        if build.returncode:
+            raise AssertionError("failed to compile the production ParseMarkup ASan harness:\n" + build.stderr)
 
-    def test_truncated_color_tag_is_confirmed_as_a_current_heap_overread(self):
+    def test_unterminated_color_tag_currently_overreads_heap(self):
         import os
         environment = os.environ.copy()
         environment["ASAN_OPTIONS"] = "detect_leaks=0:abort_on_error=1"
-        result = subprocess.run([str(self.executable)], capture_output=True, text=True,
-                                timeout=30, env=environment)
+        result = subprocess.run(
+            [str(self.executable)], capture_output=True, text=True, timeout=30, env=environment,
+        )
+        # This is intentionally a pre-fix characterization. Once ParseMarkup is repaired,
+        # replace this expected-overflow assertion with a successful parse/no-ASan-error assertion.
         self.assertNotEqual(result.returncode, 0, "the current truncated COLOR tag unexpectedly passed ASan")
         self.assertIn("AddressSanitizer", result.stderr)
         self.assertIn("heap-buffer-overflow", result.stderr)

@@ -5,7 +5,7 @@ and the FPK/INI name scramble run through it. The class is CRT-only, so the test
 compiles the real String.cpp with a small stdin/stdout driver, the production flags
 PIRATES_BUGFIX/PIRATES_MODERN, and the real _strnset/_wtoi from linux/winshim/crt.cpp.
 Narrow paths are exercised here. The separate test_string_wide_16.py harness compiles
-the production String.cpp with 16-bit wchar_t for wide assignments and formatting.
+the production String.cpp with 16-bit wchar_t and the production winshim formatter.
 Skipped without a C++ compiler.
 """
 
@@ -89,7 +89,6 @@ int main(){ std::string line; int ch;
         else if(op=="between"){ String s(a.c_str()); int pos=0; String part=s.Between(&pos,(char)std::stoi(p[2]),(char)std::stoi(p[3])); std::printf("%d\t",pos); PH(part); std::printf("\n"); }
         else if(op=="formatv"){ String s; CallFormatV(s,"%s:%02d","v",42); PH(s); std::printf("\t"); String init; init.InitFormat("%s:%d","init",7); PH(init); std::printf("\n"); }
         else if(op=="format"){ String s; s.Format("%s|%c|%d|%u|%x|%02d|%.2f|%%","txt",'Q',-7,9u,255u,4,1.25); PH(s); std::printf("\n"); }
-        else if(op=="wide"){ WideString s(L"wide"); s+=L"!"; WideString copy(s); WideString f; f.Format(L"%ls:%d",L"ok",7); std::printf("%d\t%d\t",copy.Length(),copy.m_chars[copy.Length()]==0); for(int i=0;i<f.Length();i++)std::printf("%08x",(unsigned int)f.m_chars[i]); std::printf("\n"); }
         else std::printf("ERR\n");
         std::fflush(stdout);
     } return 0; }
