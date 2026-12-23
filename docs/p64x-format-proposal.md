@@ -108,7 +108,7 @@ The current P64X reader in `P64XSaveExtension::Read()`:
 Duplicate policy is also tag-specific:
 
 - **Tag 4:** any second occurrence marks the UTF-8 names payload rejected. No tag-4 names are published, even if one occurrence was valid; legacy CP1251 names remain in use.
-- **Tags 1–3:** the parser does not reject duplicates. It invokes the legacy handler for each occurrence in file order. For each recognized, correctly sized and valid chunk, the later applicable chunk overwrites the corresponding earlier state (tag 1 applies per city only where the legacy byte still matches; tag 2 replaces the Iron Man save-name state; tag 3 replaces the fight state only when its payload passes validation). Invalid-sized or invalid-content chunks may have no effect.
+- **Tags 1–3:** the parser does not reject duplicates. It invokes the legacy handler for each occurrence in file order. Tag 1 is not generally last-wins. For each city, the handler clamps the value from the chunk to `CITY_BYTE_POPULATION_MAX` for the comparison, and applies the original 16-bit value only when the city's current population equals that clamped value. If an earlier tag-1 chunk raises a city's population above `CITY_BYTE_POPULATION_MAX`, a later tag-1 chunk cannot replace that value: its clamped comparison value is lower than the current population. In other cases, each occurrence is evaluated against the current city state, so the result is conditional rather than a blanket first-wins or last-wins rule. For tags 2 and 3, each correctly sized and valid occurrence replaces the corresponding state, so the last applicable chunk wins. Invalid-sized or invalid-content chunks may have no effect.
 
 At the save-game integration layer, tag-4 failure falls back to names reconstructed from the legacy CP1251 fields. A malformed or absent extension does not invalidate the already loaded legacy game core, but malformed structure does not undo legacy chunks already applied.
 
@@ -204,8 +204,8 @@ This proposal does not authorize implementation of a new format version. If the 
 1. **Contract tests:** add byte-level fixtures for the current P64X envelope, exact chunk order, endianness, missing END, truncated headers/payloads, unknown tags, duplicate known tags, and old saves without tag 4.
 2. **Documented tag registry:** add a small source-level or documentation registry for tag IDs and their duplicate/required/optional policies. Avoid an abstraction framework unless more tags make it necessary.
 3. **Atomic save writing:** investigate and, if justified, implement temp-file writing and atomic replacement independently of format changes. Preserve Iron Man behavior and test interrupted writes.
-5. **New payload only when needed:** add a new chunk with its own versioned codec, limits, validation and tests. Do not change tags 1–4.
-6. **Envelope v2 only with a concrete requirement:** write a separate design and compatibility test matrix before implementation.
+4. **New payload only when needed:** add a new chunk with its own versioned codec, limits, validation and tests. Do not change tags 1–4.
+5. **Envelope v2 only with a concrete requirement:** write a separate design and compatibility test matrix before implementation.
 
 ## 10. Required test matrix for future changes
 
@@ -221,8 +221,9 @@ This proposal does not authorize implementation of a new format version. If the 
 | Unsupported tag-4 schema/encoding | Tag 4 is rejected; legacy fallback is used |
 | Truncated chunk header or payload after valid legacy chunks | Parser returns `Invalid`; valid legacy core remains loaded and earlier tag-1/2/3 effects remain applied; tag-4 names are not published |
 | Missing or non-empty END after valid legacy chunks | Parser returns `Invalid`; earlier tag-1/2/3 effects remain applied; tag-4 names are not published |
-| Duplicate tag 1, 2 or 3 | Each occurrence is processed in file order; the last applicable valid chunk wins for the state it updates |
-| Duplicate tag 4 | Tag-4 names are rejected as a whole; legacy fallback is used |
+| Duplicate tag 1 (two chunks; the first value raises a city above `CITY_BYTE_POPULATION_MAX`) | The first extended population value remains; the later chunk cannot replace it because the current value no longer matches the later chunk's clamped comparison value |
+| Duplicate tag 2 or 3 | Each correctly sized and valid occurrence is processed in file order; the last applicable chunk wins |
+
 | Excessive declared payload length | Rejected before unbounded allocation |
 | Save after loading legacy data | Existing legacy layout plus current extension is written |
 | Original game resaves a modern save | Legacy core remains usable; P64X-only data is lost |
