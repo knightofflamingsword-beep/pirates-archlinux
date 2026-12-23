@@ -105,10 +105,13 @@ inline bool IsValid(const FontData& font) {
             !std::isfinite(glyph.width) || !std::isfinite(glyph.uWidth) ||
             !std::isfinite(glyph.baseline) || !std::isfinite(glyph.overhang) ||
             glyph.u < 0.0f || glyph.v < 0.0f ||
-            glyph.width <= 0.0f || glyph.uWidth < 0.0f ||
+            glyph.width <= 0.0f || glyph.width > static_cast<float>(font.textureWidth) ||
+            glyph.uWidth < 0.0f ||
             (glyph.codePoint != 0x20u && glyph.uWidth == 0.0f) ||
             glyph.u > 1.0f || glyph.v >= 1.0f ||
             glyph.uWidth > 1.0f || glyph.u + glyph.uWidth > 1.001f ||
+            glyph.u + glyph.width / static_cast<float>(font.textureWidth) > 1.001f ||
+            glyph.v + font.lineHeight / static_cast<float>(font.textureHeight) > 1.001f ||
             glyph.baseline < -font.lineHeight ||
             glyph.baseline > font.lineHeight * 2.0f ||
             glyph.overhang < 0.0f) {
