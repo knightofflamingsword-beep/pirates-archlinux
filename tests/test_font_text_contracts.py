@@ -661,7 +661,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         russian_pair = "Я Я".encode("utf-8")
         count, width, _first, _height, visible = self.run_harness("metrics", tag + russian_pair)[0].split("\t")
         self.assertEqual(int(count), 4)  # two UTF-8 bytes per Cyrillic letter; spaces do not count as glyphs
-        self.assertEqual(bytes.fromhex(visible), russian_pair)
+        self.assertEqual(bytes.fromhex(visible), "ЯЯ".encode("utf-8"))  # spaces are omitted
         self.assertGreater(float(width), 0.0)
 
         height, wrapped_hex = self.run_harness("wrap", tag + russian_pair, 12)[0].split("\t")
