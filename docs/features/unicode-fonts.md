@@ -37,7 +37,7 @@ For `.ufnt`, glyph-map keys are full 32-bit Unicode scalar values. The `GetGlyph
 
 The renderer's UTF-8 path is used consistently for glyph counts, visible-character extraction, measurement, alignment, wrapping, and geometry construction. Wrapping only cuts at decoded code-point boundaries and retains existing color and gamepad-button tags. `FxText::GetTextWidth(count)` interprets `count` as a code-point count for Unicode fonts and as the old byte count for legacy fonts.
 
-`VisibleCharacters()` returns a byte string. For a Unicode font that byte length is not a geometry-quad count, so `FxText::SetColor()` does not index quads with those byte offsets.
+`VisibleCharacters()` returns a UTF-8 byte string. For a Unicode font, `FxText::SetColor()` decodes it by scalar and advances the geometry-quad index once per scalar; non-printable glyph quads are restored to white.
 
 ## Asset conversion
 
