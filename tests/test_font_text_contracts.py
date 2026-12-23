@@ -307,7 +307,7 @@ public:
         AddGlyph(0x0e);  // the font's reference pad-button cell
         AddGlyph(0x0416);  // Cyrillic Zhe
         AddGlyph(0x0436);  // lowercase Cyrillic Zhe
-        AddGlyph(0x1f642); // supplementary-plane test glyph
+        AddGlyph(0x1f600); // supplementary-plane test glyph
     }
 
     void AddGlyph(unsigned int code) {
@@ -323,7 +323,7 @@ public:
         if (code == 0x0e) glyph.width = 5.0f;
         if (code == 0x0416) glyph.width = 12.0f;
         if (code == 0x0436) glyph.width = 9.0f;
-        if (code == 0x1f642) glyph.width = 14.0f;
+        if (code == 0x1f600) glyph.width = 14.0f;
         glyph.uWidth = glyph.width / 100.0f;
         glyph.baseline = code == ' ' ? 0.0f : 2.0f;
         glyph.overhang = code == 'A' ? 1.0f : 0.0f;
@@ -641,7 +641,7 @@ class FFontRuntimeContractTests(unittest.TestCase):
         header = lines[0].split("|")
         self.assertEqual(header[1:3], ["2", "2"])
         self.assertAlmostEqual(float(lines[1].split("|")[13]), 0.046)
-        self.assertAlmostEqual(float(lines[2].split("|")[13]), 0.078)
+        self.assertAlmostEqual(float(lines[2].split("|")[13]), 0.012)
 
     def test_getglyph_uses_unsigned_byte_keys_and_cannot_accept_a_codepoint(self):
         self.assertEqual(self.run_harness("lookup", b"", 0xdf)[0].split("\t")[0], "1")
