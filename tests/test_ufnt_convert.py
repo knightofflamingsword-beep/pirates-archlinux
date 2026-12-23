@@ -238,7 +238,7 @@ class RealRussianFontConversionTests(unittest.TestCase):
                         timeout=30,
                     )
                     self.assertEqual(decoded.returncode, 0, decoded.stdout + decoded.stderr)
-                    self.assertEqual(len(decoded.stdout.strip().split("\\t")), 4)
+                    self.assertEqual(len(decoded.stdout.strip().split("\t")), 4)
 
 
 if __name__ == "__main__":
