@@ -223,7 +223,6 @@ This proposal does not authorize implementation of a new format version. If the 
 | Missing or non-empty END after valid legacy chunks | Parser returns `Invalid`; earlier tag-1/2/3 effects remain applied; tag-4 names are not published |
 | Duplicate tag 1 (two chunks; the first value raises a city above `CITY_BYTE_POPULATION_MAX`) | The first extended population value remains; the later chunk cannot replace it because the current value no longer matches the later chunk's clamped comparison value |
 | Duplicate tag 2 or 3 | Each correctly sized and valid occurrence is processed in file order; the last applicable chunk wins |
-
 | Excessive declared payload length | Rejected before unbounded allocation |
 | Save after loading legacy data | Existing legacy layout plus current extension is written |
 | Original game resaves a modern save | Legacy core remains usable; P64X-only data is lost |
