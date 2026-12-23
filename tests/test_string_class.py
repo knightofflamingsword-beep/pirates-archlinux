@@ -50,6 +50,7 @@ static bool HX(const std::string& l, std::string* o){ if(l.size()%2)return false
 static void PH(const String& s){ for(int i=0;i<s.Length();i++) std::printf("%02x",(unsigned char)s.m_chars[i]); }
 static std::vector<std::string> SP(const std::string& l){ std::vector<std::string> p; std::string c;
     for(char ch:l){ if(ch=='\t'){p.push_back(c);c.clear();} else c.push_back(ch);} p.push_back(c); return p; }
+static void CallFormatV(String& s,const char* format,...){ va_list args; va_start(args,format); s.FormatV(format,args); va_end(args); }
 int main(){ std::string line; int ch;
     while(true){ line.clear(); while((ch=std::fgetc(stdin))!=EOF && ch!='\n'){ if(ch!='\r')line.push_back((char)ch);}
         if(line.empty()){ if(std::feof(stdin))break; continue; }
@@ -69,6 +70,25 @@ int main(){ std::string line; int ch;
         else if(op=="ext"){ String s(a.c_str()); String r=s.Extension(); PH(r); std::printf("\n"); }
         else if(op=="unescape"){ String s(a.c_str()); s.Unescape(); PH(s); std::printf("\n"); }
         else if(op=="cap"){ std::printf("%d\n", String::CapacityFor(std::stoi(p[1]))); }
+        else if(op=="construct"){ String sized(a.c_str(),std::stoi(p[2])); String repeated((char)std::stoi(p[3]),std::stoi(p[4])); PH(sized); std::printf("\t%d\t",sized.Length()); PH(repeated); std::printf("\t%d\n",repeated.Length()); }
+        else if(op=="concat"){ String lhs(a.c_str()),rhs(b.c_str()); String joined=lhs+rhs; String withChar=lhs+'!'; PH(joined); std::printf("\t"); PH(withChar); std::printf("\n"); }
+        else if(op=="long"){ String s(a.c_str()); std::printf("%d\t%d\t%d\t",s.Length(),s.Capacity(),s.m_chars[s.Length()]==0); PH(s); std::printf("\n"); }
+        else if(op=="life"){ String s(a.c_str()); String copy(s); String assigned; assigned=copy; assigned+=b.c_str(); assigned.AppendChar('!'); std::printf("%d\t%d\t%d\t",assigned.Length(),assigned.Capacity(),assigned.m_chars[assigned.Length()]==0); PH(copy); std::printf("\t"); PH(assigned); std::printf("\t"); assigned.Clear(); assigned.AppendChar('R'); std::printf("%d\t",assigned.Length()); PH(assigned); std::printf("\n"); }
+        else if(op=="insertc"){ String s(a.c_str()); s.Insert(std::stoi(p[2]),(char)std::stoi(p[3])); PH(s); std::printf("\n"); }
+        else if(op=="inserts"){ String s(a.c_str()); s.Insert(std::stoi(p[2]),c.c_str()); PH(s); std::printf("\n"); }
+        else if(op=="delete"){ String s(a.c_str()); s.Delete(std::stoi(p[2]),std::stoi(p[3])); PH(s); std::printf("\n"); }
+        else if(op=="erase"){ String s(a.c_str()); s.EraseAll(b.c_str()); PH(s); std::printf("\n"); }
+        else if(op=="replacec"){ String s(a.c_str()); int n=s.Replace((char)std::stoi(p[2]),(char)std::stoi(p[3])); std::printf("%d\t",n); PH(s); std::printf("\n"); }
+        else if(op=="replaces"){ String s(a.c_str()); int n=s.Replace(b.c_str(),c.c_str()); std::printf("%d\t",n); PH(s); std::printf("\n"); }
+        else if(op=="collapse"){ String s(a.c_str()); int n=s.CollapseRuns((char)std::stoi(p[2])); std::printf("%d\t",n); PH(s); std::printf("\n"); }
+        else if(op=="trimspace"){ String s(a.c_str()); s.TrimStart(); s.TrimEnd(); PH(s); std::printf("\n"); }
+        else if(op=="trim"){ String s(a.c_str()); s.Trim((char)std::stoi(p[2])); PH(s); std::printf("\n"); }
+        else if(op=="trimset"){ String s(a.c_str()); s.TrimStart(b.c_str()); s.TrimEnd(c.c_str()); PH(s); std::printf("\n"); }
+        else if(op=="token"){ String s(a.c_str()); int pos=0; bool first=true; while(pos>=0){ String part=s.Tokenize(&pos,(char)std::stoi(p[2])); if(!first)std::printf("\t"); first=false; PH(part); } std::printf("\n"); }
+        else if(op=="between"){ String s(a.c_str()); int pos=0; String part=s.Between(&pos,(char)std::stoi(p[2]),(char)std::stoi(p[3])); std::printf("%d\t",pos); PH(part); std::printf("\n"); }
+        else if(op=="formatv"){ String s; CallFormatV(s,"%s:%02d","v",42); PH(s); std::printf("\t"); String init; init.InitFormat("%s:%d","init",7); PH(init); std::printf("\n"); }
+        else if(op=="format"){ String s; s.Format("%s|%c|%d|%u|%x|%02d|%.2f|%%","txt",'Q',-7,9u,255u,4,1.25); PH(s); std::printf("\n"); }
+        else if(op=="wide"){ WideString s(L"wide"); s+=L"!"; WideString copy(s); WideString f; f.Format(L"%ls:%d",L"ok",7); std::printf("%d\t%d\t",copy.Length(),copy.m_chars[copy.Length()]==0); for(int i=0;i<f.Length();i++)std::printf("%08x",(unsigned int)f.m_chars[i]); std::printf("\n"); }
         else std::printf("ERR\n");
         std::fflush(stdout);
     } return 0; }
@@ -196,6 +216,141 @@ class StringClassTests(unittest.TestCase):
         for length in (0, 1, 30, 31, 32, 100):
             expected = ((((length + 1) + 31) & ~31)) - 1
             self.assertEqual(self.op(f"cap\t{length}"), str(expected))
+
+
+    def test_lifecycle_copy_append_clear_and_terminator(self):
+        out = self.op("life\t" + self.hx(b"base") + "\t" + self.hx(b"+tail"))
+        length, capacity, terminated, copied, assigned, cleared_length, reused = out.split("\t")
+        self.assertEqual(bytes.fromhex(copied), b"base")
+        self.assertEqual(bytes.fromhex(assigned), b"base+tail!")
+        self.assertEqual(int(length), len(b"base+tail!"))
+        self.assertGreaterEqual(int(capacity), int(length))
+        self.assertEqual(terminated, "1")
+        self.assertEqual(cleared_length, "1")
+        self.assertEqual(bytes.fromhex(reused), b"R")
+
+    def test_legacy_utf8_indices_are_byte_offsets(self):
+        raw = "AéB".encode("utf-8")
+        self.assertEqual(self.op(f"find\t{self.hx(raw)}\t{self.hx(b'B')}\t0"), "3")
+        self.assertEqual(self.op(f"mid\t{self.hx(raw)}\t1\t2"), self.hx("é".encode("utf-8")))
+        self.assertEqual(self.op(f"mid\t{self.hx(raw)}\t1\t1"), self.hx("é".encode("utf-8")[:1]))
+        self.assertEqual(self.op(f"left\t{self.hx(raw)}\t2"), self.hx(raw[:2]))
+        self.assertEqual(self.op(f"right\t{self.hx(raw)}\t2"), self.hx(raw[-2:]))
+
+    def test_legacy_utf8_multibyte_samples_are_opaque_bytes(self):
+        samples = ["é", "Я", "€", "中", "🦜", "é", "Hello, мир! 中文"]
+        for value in samples:
+            raw = value.encode("utf-8")
+            self.assertEqual(self.op(f"mid\t{self.hx(raw)}\t0\t{len(raw)}"), self.hx(raw))
+            self.assertEqual(self.op(f"mid\t{self.hx(raw)}\t0\t{len(raw)-1}"), self.hx(raw[:-1]))
+        for raw in (b"\xc0\xaf", b"\x80", b"\xe2\x82"):
+            self.assertEqual(self.op(f"mid\t{self.hx(raw)}\t0\t{len(raw)}"), self.hx(raw))
+
+    def test_insert_and_delete_boundaries(self):
+        source = self.hx(b"abcd")
+        self.assertEqual(self.op(f"insertc\t{source}\t-2\t88"), self.hx(b"Xabcd"))
+        self.assertEqual(self.op(f"insertc\t{source}\t2\t88"), self.hx(b"abXcd"))
+        self.assertEqual(self.op(f"insertc\t{source}\t99\t88"), self.hx(b"abcdX"))
+        self.assertEqual(self.op(f"inserts\t{source}\t2\t{self.hx(b'XY')}"), self.hx(b"abXYcd"))
+        self.assertEqual(self.op(f"delete\t{source}\t-2\t2"), self.hx(b"cd"))
+        self.assertEqual(self.op(f"delete\t{source}\t2\t99"), self.hx(b"ab"))
+        self.assertEqual(self.op(f"delete\t{source}\t99\t2"), self.hx(b"abcd"))
+
+    def test_erase_replace_and_collapse_runs(self):
+        self.assertEqual(self.op(f"erase\t{self.hx(b'one--two--three')}\t{self.hx(b'--')}"), self.hx(b'onetwothree'))
+        out = self.op(f"replacec\t{self.hx(b'banana')}\t97\t111")
+        count, result = out.split("\t")
+        self.assertEqual(count, "3")
+        self.assertEqual(bytes.fromhex(result), b"bonono")
+        out = self.op(f"replaces\t{self.hx(b'aaaa--aaaa')}\t{self.hx(b'aa')}\t{self.hx(b'x')}")
+        count, result = out.split("\t")
+        self.assertEqual(count, "4")
+        self.assertEqual(bytes.fromhex(result), b"xx--xx")
+        out = self.op(f"collapse\t{self.hx(b'aa///bb////cc')}\t47")
+        removed, result = out.split("\t")
+        self.assertEqual(bytes.fromhex(result), b"aa/bb/cc")
+        self.assertEqual(int(removed), 5)
+
+    def test_trim_tokenize_and_between(self):
+        self.assertEqual(self.op(f"trim\t{self.hx(b'...text...')}\t46"), self.hx(b"text"))
+        self.assertEqual(self.op(f"trimset\t{self.hx(b'***value!!!')}\t{self.hx(b'*')}\t{self.hx(b'!')}"), self.hx(b"value"))
+        tokens = self.op(f"token\t{self.hx(b'a,b,c')}\t44").split("\t")
+        self.assertEqual([bytes.fromhex(x) for x in tokens], [b"a", b"b", b"c"])
+        out = self.op(f"between\t{self.hx(b'x[inside]y')}\t91\t93")
+        pos, value = out.split("\t")
+        self.assertEqual(int(pos), 9)
+        self.assertEqual(bytes.fromhex(value), b"inside")
+
+    def test_printf_formatting_basics(self):
+        self.assertEqual(bytes.fromhex(self.op("format")), b"txt|Q|-7|9|ff|04|1.25|%")
+
+    def test_wide_string_copy_append_and_format(self):
+        # wchar_t width and locale-sensitive narrow/wide conversions are platform-specific.
+        out = self.op("wide")
+        length, terminated, formatted = out.split("\t")
+        self.assertEqual(int(length), 5)
+        self.assertEqual(terminated, "1")
+        self.assertEqual(formatted, "0000006f0000006b0000003a00000037")
+
+
+    def test_length_and_repeated_character_constructors(self):
+        out = self.op(f"construct\t{self.hx(b'abcdef')}\t3\t90\t5")
+        sized, sized_length, repeated, repeated_length = out.split("\t")
+        self.assertEqual(bytes.fromhex(sized), b"abc")
+        self.assertEqual(sized_length, "3")
+        self.assertEqual(bytes.fromhex(repeated), b"ZZZZZ")
+        self.assertEqual(repeated_length, "5")
+
+    def test_concatenation_operators(self):
+        joined, with_char = self.op(f"concat\t{self.hx(b'left')}\t{self.hx(b'right')}").split("\t")
+        self.assertEqual(bytes.fromhex(joined), b"leftright")
+        self.assertEqual(bytes.fromhex(with_char), b"left!")
+
+    def test_long_string_growth_and_high_byte_copy(self):
+        raw = (b"A\xc3\xa9\xff" * 100)
+        length, capacity, terminated, value = self.op(f"long\t{self.hx(raw)}").split("\t")
+        self.assertEqual(int(length), len(raw))
+        self.assertGreaterEqual(int(capacity), len(raw))
+        self.assertEqual(terminated, "1")
+        self.assertEqual(bytes.fromhex(value), raw)
+
+    def test_word_wrap_legacy_utf8_bytes_tabs_and_existing_newlines(self):
+        raw = "é B".encode("utf-8")
+        count, wrapped = self.op(f"wrap\t{self.hx(raw)}\t3").split("\t")
+        self.assertEqual(int(count), 2)
+        self.assertEqual(bytes.fromhex(wrapped), "é\nB".encode("utf-8"))
+        tabs = self.op(f"wrap\t{self.hx(b'a\t\tb')}\t2").split("\t")
+        self.assertEqual(int(tabs[0]), 2)
+        self.assertEqual(bytes.fromhex(tabs[1]), b"a\nb")
+        existing = self.op(f"wrap\t{self.hx(b'aa\nbb')}\t2").split("\t")
+        self.assertEqual(int(existing[0]), 2)
+        self.assertEqual(bytes.fromhex(existing[1]), b"aa\nbb")
+
+    def test_zero_length_and_empty_edit_operations(self):
+        source = self.hx(b"abc")
+        self.assertEqual(self.op(f"delete\t{source}\t1\t0"), source)
+        self.assertEqual(self.op(f"inserts\t{source}\t1\t{self.hx(b'')}"), source)
+        self.assertEqual(self.op(f"erase\t{source}\t{self.hx(b'')}"), source)
+        self.assertEqual(self.op(f"replacec\t{source}\t97\t97").split("\t")[0], "0")
+
+
+    def test_formatv_and_initformat(self):
+        formatted, initialized = self.op("formatv").split("\t")
+        self.assertEqual(bytes.fromhex(formatted), b"v:42")
+        self.assertEqual(bytes.fromhex(initialized), b"init:7")
+
+
+
+    def test_findoneof_count_and_reversefind_use_utf8_byte_positions(self):
+        raw = "éB".encode("utf-8")
+        self.assertEqual(self.op(f"oneof\t{self.hx(raw)}\t{self.hx(raw[1:2])}\t0"), "1")
+        self.assertEqual(self.op(f"count\t{self.hx(raw)}\t{self.hx(raw[:1])}\t0"), "1")
+        self.assertEqual(self.op(f"rfind\t{self.hx(raw)}\t{self.hx(raw[1:2])}\t2"), "1")
+
+    def test_default_trim_and_trailing_empty_token(self):
+        self.assertEqual(self.op(f"trimspace\t{self.hx(b' \tvalue \t')}"), self.hx(b"value"))
+        tokens = self.op(f"token\t{self.hx(b'a,b,')}\t44").split("\t")
+        self.assertEqual([bytes.fromhex(x) for x in tokens], [b"a", b"b", b""])
 
 
 if __name__ == "__main__":
