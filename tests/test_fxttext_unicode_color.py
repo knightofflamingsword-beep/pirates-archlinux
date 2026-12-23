@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = r"""
+#define PIRATES_MODERN 1
 #include <cctype>
 #include <cstdio>
 #include <string>
