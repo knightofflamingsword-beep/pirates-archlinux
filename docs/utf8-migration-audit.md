@@ -2,7 +2,7 @@
 
 **Status:** living audit; not an implementation specification yet  
 **Last updated:** 2026-12-23  
-**Current repository main:** `2652aafb86fd52621cdc445b8f03fa15b1489471`  
+**Main at the time of this revision:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca4a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font audit:** `9670b872380232611887a65837e1841314b07fe7`
 
@@ -204,7 +204,7 @@ These are constraints inferred from the received audits, not a final implementat
 | Save-game / binary serialization | Agent report received on `448b6a9`; critical paths spot-checked | Finish NiBinaryStream byte-order, asset hash, .pse, and NIF/FxText consumer questions |
 | Text-file encoding/import | Task assigned; report pending | Audit TextFileStream, BOM/no-BOM handling, text asset inventory and active readers |
 | String/WideString API semantics | Task assigned; report pending | Map byte-oriented API assumptions and high-impact consumer groups |
-| Localization system | Task assigned; report pending | Catalogue inventory, key/fallback behavior, placeholder compatibility and packaging |
+| Localization system | Report received; findings recorded below (baseline `448b6a9`, resources `9670b87`) | Revalidate critical runtime paths on current main; resolve scope gaps caused by the truncated audit brief |
 | Unified test plan | Pending | Merge recommendations from all reports into one prioritized regression plan |
 
 ## 9. Sources and relevant merged changes
@@ -225,3 +225,311 @@ When a new audit arrives:
 4. Add high-impact findings to the relevant section and update the status table.
 5. Record any superseded conclusions instead of silently deleting them.
 6. Keep implementation decisions out of this audit until the cross-audit migration plan is agreed.
+
+
+## 11. Localization system and translation compatibility audit
+
+**Agent report received:** 2026-12-23  
+**Main repository baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
+**Resources repository baseline:** `9670b872380232611887a65837e1841314b07fe7`  
+**Submodule relation:** the `resources` gitlink in the main repository baseline points exactly to the resources commit above.  
+**Audit mode:** read-only; no source, test, or resource changes were made.
+
+The following records the findings delivered by the agent. They are attributed to that baseline and are not automatically claims about later code. The agent noted that the audit task text it received was truncated in the middle of its original section 4; the delivered report nevertheless covers localization architecture, catalogue inventory, formatting/token behavior, hash-key context, validation, and migration implications. Requirements not visible in the received brief must not be assumed to have been exhaustively audited.
+
+### 11.1. Actual language/resource inventory
+
+The code declares 11 language IDs:
+
+| Language | ID |
+|---|---:|
+| Dutch | 4 |
+| English US | 6 |
+| English UK | 7 |
+| English Canada | 9 |
+| French | 13 |
+| German | 17 |
+| Italian | 23 |
+| Russian | 25 |
+| Portuguese | 30 |
+| Brazilian Portuguese | 31 |
+| Spanish | 36 |
+
+The enum and `localization/README.md` describe the language scheme, not proof that all translations are shipped. In the audited main-repository tree, the only actual localization directory is `localization/ru`. The resources repository contains the English source assets under `Assets/lang0`; only one `.STR` file was found in the complete resource tree: `Assets/lang0/str_enc.str`, reported to contain five Canadian-English entries.
+
+Actual audited situation:
+- English US (ID 6) is the source language; source strings are embedded in code and no separate runtime translation table is required.
+- Russian (ID 25) is the only full localized overlay in the audited repository tree.
+- English Canada (ID 9) has a small dialect table, not a complete language catalogue.
+- The other declared languages have IDs/documentation entries, but no corresponding language overlay or full `.STR` catalogue was found in the two audited repositories.
+
+The main language enum is in `src/core/TextFormat.h`; the declared folder scheme is in `localization/README.md`.
+
+### 11.2. Localization architecture
+
+Localization is composed of multiple mechanisms, not one uniform catalogue:
+
+| Subsystem | Source/resource | Role |
+|---|---|---|
+| Code-embedded strings | `strings.tsv` | Translations for strings passed through `g_textFormatter` |
+| Dynamic strings | `strings-dynamic.tsv` | Translations for strings formed after localized `text.ini` values have been expanded |
+| Runtime tokens | `text.ini` | Token names, argument types, and variant values |
+| Legacy string table | `.STR` | Indexed legacy translation format |
+| Loose-file overlay | `localization/<tag>/` | Replaces selected original game resources |
+| Timed subtitles | `piratesopening*_enu.txt` | Intro-video subtitle records |
+| Name lists | City/ship/pirate names and related files | Localized names and name data |
+| Long text | `opedia_<lang>.txt`, `Credits_<lang>.txt` | Pirateopedia and credits |
+| Pedia presentation assets | Language-suffixed assets | Localized helper images/assets |
+
+The architectural center is the global `PiratesTextFormatter g_textFormatter`, defined in `src/core/TextFormat.cpp`. Important files are `src/core/TextFormat.h/.cpp` and `src/core/StringTable.h/.cpp`.
+
+#### Language selection
+
+The report traces selection through `TextFormatter::SelectDefaultLanguage()`, called from `InitEngine()` in `src/platform/WinMain.cpp` after the base asset index has been created.
+
+Reported selection sequence:
+1. Create the base `AssetIndex` for `resources/Assets`.
+2. Read the system language.
+3. Map it to a game language ID.
+4. Mount the corresponding language loose-file overlay, when present.
+5. Check for the translation table/locale resources.
+6. Call `SetLanguage()`.
+7. Load token definitions from `text.ini`.
+
+Windows uses `GetUserDefaultLangID()`. On Linux, the shim checks `LC_ALL`, then `LC_MESSAGES`, then `LANG`, defaulting to `en_US` when unset. The report notes that the shim recognizes additional locales such as Japanese, Korean, Chinese, Traditional Chinese and Polish, while the game's language-selection switch has no matching branches for them; the game therefore falls back to English US.
+
+No general `Language` setting was found in the game's `Config.ini`, and the Options menu has no general language selector. The separate `Canuck` flag relates to Canadian-English behavior, not arbitrary language selection. Language is selected at startup; changing the system locale and restarting is the normal route described by the audit.
+
+#### Overlay precedence
+
+The reported `AssetIndex` behavior searches additional mounted indexes from newest to oldest, then searches the base index. Thus a localized overlay can replace a subset of resources while missing files fall through to the original English assets.
+
+This permits an incomplete overlay without requiring a full copy of every original resource. It also means overlay order is part of the localization contract and must not be changed casually.
+
+#### Runtime table loading and missing-translation behavior
+
+Two translation-table mechanisms coexist:
+- UTF-8 TSV catalogues are read eagerly into the runtime lookup map. Loading `strings.tsv` also loads `strings-dynamic.tsv` into the same map.
+- Legacy `.STR` data uses a separate indexed/lazy path with cached record loading.
+
+For an absent hash entry, the reported `TextFormatter::Translate()` behavior keeps the input string after token expansion. It does not search another language catalogue. If the table cannot be opened, translation is disabled and original strings remain usable.
+
+Because localized `text.ini` values may already have been expanded, an untranslated sentence can combine original English wording with Russian token values. This is a consequence of the current formatting order, not a secondary-language fallback mechanism.
+
+### 11.3. TSV catalogue inventory and statistics
+
+The agent parsed quoted, tab-separated, and multiline fields rather than treating physical lines as individual records.
+
+| File | Records | Unique keys | Empty translations |
+|---|---:|---:|---:|
+| `strings.tsv` | 18,397 | 18,397 hash keys | 0 |
+| `strings-dynamic.tsv` | 6,843 | 6,843 hash keys | 0 |
+| `catalogue.tsv` | 662 | 662 composite `resource + key` pairs | 0 |
+
+The two runtime hash catalogues contain 25,240 unique keys in total, with no overlap between static and dynamic files and no duplicate hashes reported.
+
+`catalogue.tsv` is a different mechanism: it is used to generate translations for separate resources, not for direct runtime hash lookup.
+
+| Resource in `catalogue.tsv` | Records |
+|---|---:|
+| `text.ini` | 636 |
+| `piratesopening1_enu.txt` | 17 |
+| `piratesopening2_enu.txt` | 9 |
+| **Total** | **662** |
+
+#### Static `strings.tsv`
+
+Header fields: `hash`, `source`, `translation`, `source_encoding`.
+
+| Property | Count |
+|---|---:|
+| Total records | 18,397 |
+| Non-empty `source` | 5,545 |
+| Missing `source` | 12,852 |
+| `source_encoding=cp1251` | 5,211 |
+| `source_encoding=cp1252` | 334 |
+| Empty translations | 0 |
+| Duplicate hashes | 0 |
+
+There is one record whose translation consists only of a newline/whitespace. It is not an empty TSV field and should not be automatically treated as an invalid empty translation. Nine records have identical source and translation; examples include interface labels such as `Ctrl` and `Shift`, which may intentionally remain unchanged.
+
+**Important limitation:** 12,852 static translations lack their source phrase. For those rows, automatic tooling cannot verify semantic correctness, original placeholder counts, source/hash consistency, or whether the translation still corresponds to the current game string.
+
+#### Dynamic `strings-dynamic.tsv`
+
+| Property | Count |
+|---|---:|
+| Total records | 6,843 |
+| Records with `source` | 6,843 |
+| `source_encoding=cp1251` | 6,819 |
+| `source_encoding=cp1252` | 24 |
+| Empty translations | 0 |
+| Duplicate hashes | 0 |
+
+Dynamic source phrases may already contain localized token expansions. For example, an English sentence template can contain a Russian city-type value after `__VAR` expansion. Therefore this catalogue is not a redundant copy of ordinary English source phrases; it describes expanded strings created at runtime.
+
+#### `text.ini` structure
+
+The source and Russian overlay were reported to have the same structural totals:
+- 72 groups in each file.
+- 72 `Type` declarations.
+- 636 `Value` entries.
+- Type distribution: 1 `__NUM`, 1 `__CHAR`, 5 `__MALE`, 2 `__PER`, and 63 `__VAR`.
+- No missing `Type` declarations and no empty `__VAR` value lists were reported.
+
+Equal structure/counts do not establish that every translation is semantically correct or that all individual source values still match.
+
+#### Limits of source-vs-Russian catalogue comparison
+
+No complete English US runtime hash catalogue was found in the audited repositories. English US source strings live in code. The five-entry Canadian `.STR` file is not an English reference catalogue.
+
+Consequently, the audit cannot truthfully calculate the complete set of missing Russian hashes, extra/unused Russian hashes, or all stale translations by comparing against an English hash table. The 12,852 source-less rows also cannot be classified as used/unused based on the TSV data alone.
+
+### 11.4. Token expansion, placeholders, and formatting contract
+
+The runtime translation mechanism is not a general printf-placeholder substitution system. `SetText()` and `AppendText()` accept game-specific tokens; `ExpandTokens()` reads token types and values from `text.ini`.
+
+Reported token types include:
+- `__NUM` — numeric argument, represented during translation by placeholders such as `@__NUM0`.
+- `__STR` — string argument.
+- `__CHAR` — character argument.
+- `__VAR` — a value selected from a list in `text.ini`.
+- `__GEN` and `__PER` — gender-aware name/value forms.
+- `__MALE`, `__FEMALE`, `__NEUTER` — explicit gender variants.
+- `__MP`, `__FP`, `__NP` — gendered plural forms.
+- `__SING`, `__PLUR` — singular/plural variants.
+
+Arguments are passed positionally by the caller, but translations may reorder placeholders while retaining their indexes. A translation can therefore change word order without changing the order in which the source code passes arguments.
+
+A special `__NUM` behavior is reported: the value 1 can be inserted literally as `1`, while other numeric arguments remain placeholders. This enables translations to distinguish singular forms from other quantities. Preserve this behavior during any translator refactor.
+
+The reported formatting sequence is:
+
+```text
+SetText / AppendText
+        |
+        v
+ExpandTokens
+        |
+        v
+Translate
+        |
+        v
+ResolvePlaceholders
+        |
+        v
+OnTextFormatted
+```
+
+This order is a compatibility contract:
+- `ExpandTokens` creates the expanded lookup input and captures arguments.
+- `Translate` hashes/looks up that expanded input.
+- `ResolvePlaceholders` inserts the captured values into the translated template.
+- `OnTextFormatted` applies additional postprocessing, including reported Canadian-English and special-day behavior.
+
+A UTF-8 migration must not silently change which byte/string sequence is hashed, move translation before token expansion, or resolve placeholders before lookup.
+
+The translator's runtime placeholders are distinct from printf formats such as `%s`, `%d`, or `%f`. The audit found no separate printf-style placeholder substitution mechanism in the runtime translation path. Other formatting systems in the game remain separate.
+
+### 11.5. Multiline records and resource-specific markup
+
+`ParseTsv()` in `StringTable.cpp` supports quoted fields, doubled quotes, and physical newlines inside quoted fields. A TSV parser that assumes one physical line per record would corrupt valid catalogue entries.
+
+Localization resources also use different grammars; they are not one generic markup format:
+- Game strings use `@TOKEN` and translator placeholders such as `@__NUM0`.
+- Pirateopedia uses article/section markers such as `%Title%`, `%%Section`, image descriptions beginning with `#`, and links such as `<L:target>label</L>`; `PediaText.cpp` has its own parser and formatting behavior.
+- Credits use separate directives of the form `|100|...`; the build tool validates the pipe-delimited structure and numeric parameter.
+- Intro subtitles are timed records; the translated text is the fifth field. The overlay generator checks that the original phrase still matches before replacing it.
+- `text.ini` values may contain escapes that are processed by `Unescape()`.
+
+The shared UTF-8 layer should not require prematurely merging these distinct resource formats or parsers.
+
+### 11.6. Hash keys and contextual limitations
+
+The report states that the runtime lookup key is computed from the expanded string, using a rolling hash equivalent to:
+
+```cpp
+hash = hash * 33 + *c;
+```
+
+Therefore the key is derived from the exact expanded text, not from a stable symbolic identifier such as `MENU_NEW_GAME`.
+
+Consequences:
+- Text, whitespace, punctuation, and newlines affect the key.
+- Changes to token values or expansion order can change dynamic keys.
+- Identical expanded strings in different call sites share one hash and cannot receive different context-specific translations through the current catalogue schema.
+- Small edits to source wording can orphan an existing translation even when the meaning did not change.
+- The TSV schema has no explicit screen/callsite/context namespace.
+
+A full count of repeated call-site phrases cannot be established from the catalogue alone; it requires call-site/runtime instrumentation or systematic extraction of formatter inputs.
+
+### 11.7. Validation already present and remaining blind spots
+
+The audit identified existing validation scripts/tests covering:
+- TSV syntax and duplicate hashes.
+- Translation presence and source-encoding labels.
+- Source hash correctness where a source phrase exists.
+- Placeholder multiset compatibility.
+- Valid token/group references in translations.
+- Gender and plural suffix constraints.
+- Selected numeric agreement rules and known Russian regression cases.
+- Pirateopedia structure and internal links.
+- Credits formatting directives.
+- Name-list structure and gender markers.
+- Required localization resource presence.
+
+Reported placeholder comparison:
+- `strings.tsv`: zero placeholder mismatches among the 5,545 entries with source text.
+- `strings-dynamic.tsv`: zero placeholder mismatches among all 6,843 entries.
+
+The agent also reports checking simple printf-like patterns for source-bearing rows, with no mismatches found; this is not evidence that printf placeholders are part of the runtime translation engine.
+
+Blind spots:
+1. 12,852 static rows have no source phrase, so source/hash and placeholder compatibility cannot be checked for them.
+2. There is no complete English US runtime hash catalogue for set-difference analysis.
+3. Static automation cannot prove semantic quality or that every translated source remains current.
+4. The audit did not run the entire test suite or perform an end-to-end playthrough.
+5. Some text appears only in external resources or rare gameplay situations; a full playthrough is needed to reveal all missing localization coverage.
+
+### 11.8. UTF-8 migration constraints from this audit
+
+1. **Do not change the hash-key algorithm as part of the encoding migration.** Keep the same expanded text as lookup input until a separate, explicit key migration is designed.
+2. **Preserve the order** `ExpandTokens → Translate → ResolvePlaceholders → OnTextFormatted`.
+3. **Preserve the distinction** between static and dynamic catalogues. Dynamic hashes depend on already-expanded localized token values.
+4. **Do not treat the source-less static corpus as validated.** Keep its uncertainty visible; restoring source phrases or establishing actual runtime usage is a separate data-quality task.
+5. **Do not merge resource grammars prematurely.** TSV, `.STR`, INI, timed subtitles, Pirateopedia and Credits have separate structures and consumers.
+6. **Preserve fallback to the original expanded string** when a translation key is absent, unless a separately reviewed localization policy changes this.
+7. Keep existing catalogue files as UTF-8 source data where they already are; the UTF-8 runtime migration need not change their schema by default.
+8. Treat language inventory/packaging separately from the enum: declared language IDs do not prove that translation assets exist.
+
+### 11.9. Follow-up items
+
+- Revalidate `SelectDefaultLanguage`, locale mapping, overlay precedence, StringTable loading and missing-key behavior on current main.
+- Decide whether the 12,852 source-less static rows can be linked back to source phrases or runtime call sites.
+- Consider a report-only/runtime extraction tool for collecting the actual expanded strings and their call sites; do not alter the existing key algorithm during UTF-8 work.
+- Preserve dynamic-catalogue generation inputs from localized `text.ini` values.
+- Keep the separate resource overlay and its fallback behavior intact.
+- Add a dedicated source/usage inventory before attempting to remove apparently unused translations.
+- Confirm language-resource packaging separately from declared language IDs.
+
+### 11.10. Source files and audit references
+
+The agent's report identifies these relevant sources at the audited main baseline:
+- `src/core/TextFormat.h` / `src/core/TextFormat.cpp` — language IDs, token types, formatter lifecycle, translation and placeholder resolution.
+- `src/core/StringTable.h` / `src/core/StringTable.cpp` — TSV parsing, static/dynamic tables, legacy `.STR` loading, lookup.
+- `src/platform/WinMain.cpp` — startup language selection and token loading.
+- `linux/winshim/kernel.cpp` — Linux system-language mapping.
+- `src/core/AssetIndex.cpp` — loose-file overlay mounting and asset lookup priority.
+- `localization/README.md`, `localization/ru/README.md` — documented locales and RU resource notes.
+- `tools/localization/test_full_localization_audit.py`, `tools/localization/test_ru_catalogue_regressions.py` — catalogue/translation regression validation.
+- `PediaText.cpp` and localization build tools — resource-specific Pirateopedia/Credits grammar.
+
+Useful baseline links:
+- [Main audit baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux/commit/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6)
+- [Resources audit baseline](https://github.com/knightofflamingsword-beep/pirates-archlinux-resources/commit/9670b872380232611887a65837e1841314b07fe7)
+- [TextFormat.h](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/TextFormat.h)
+- [TextFormat.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/TextFormat.cpp)
+- [StringTable.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/StringTable.cpp)
+- [AssetIndex.cpp](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/src/core/AssetIndex.cpp)
+- [Localization README](https://github.com/knightofflamingsword-beep/pirates-archlinux/blob/448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6/localization/README.md)
+
