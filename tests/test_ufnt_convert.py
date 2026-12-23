@@ -163,8 +163,8 @@ int main(int argc, char** argv) {
     if (space == font.glyphs.end()) return 5;
     if (space->v != 0.0f || space->uWidth != 0.0f || space->baseline != 0.0f) return 6;
     if (!hasFallback || !hasCyrillic || !hasSpace) return 7;
-    std::cout << font.glyphs.size() << "\\t" << font.textureWidth << "\\t"
-              << font.textureHeight << "\\t" << font.lineHeight << "\\n";
+    std::cout << font.glyphs.size() << "\t" << font.textureWidth << "\t"
+              << font.textureHeight << "\t" << font.lineHeight << "\n";
     return 0;
 }
 """
