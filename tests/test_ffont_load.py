@@ -123,7 +123,7 @@ static bool AssetExists(const char* path) {
 static bool DoesPathExist(const char*) { return true; }
 static void* LoadTexture(const char* path, void*) {
     g_texturePath = path;
-    if (g_failBaseTexture && std::strstr(path, "_ufnt_hd.dds") == NULL) return NULL;
+    if (g_failBaseTexture && std::strstr(path, "_ufnt.") != NULL) return NULL;
     if (std::strstr(path, "_ufnt_hd.dds") != NULL) return new NiSourceTexture(256, 256);
     return new NiSourceTexture(64, 64);
 }
