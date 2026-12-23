@@ -93,6 +93,15 @@ static bool AssetExists(const char*) { return false; }
 static void* LoadTexture(const char*, void*) { return new NiSourceTexture; }
 static void SetFontBlend(NiAlphaPropertyPtr&, NiAlphaProperty::AlphaFunction) {}
 
+class String {
+public:
+    char m_chars[512] = {};
+    void InitFormat(const char* format, const char* value) {
+        std::snprintf(m_chars, sizeof(m_chars), format, value);
+    }
+};
+static void NiMessageBox(const char*, const char*, void*) {}
+
 class FFont {
 public:
     char* m_path = NULL;
