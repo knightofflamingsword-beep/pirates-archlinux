@@ -11,6 +11,7 @@
 #include "core/AssetIndex.h"
 #include "core/Cp1251.h"
 #include "core/String.h"
+#include "core/Utf8.h"
 #include "core/Thread.h"
 #include "game/GameGlobals.h"
 
@@ -101,52 +102,19 @@ static bool Utf8ToCp1251(const std::string& input, std::string* output) {
     output->clear();
     output->reserve(input.size());
 
-    for (size_t i = 0; i < input.size();) {
-        const unsigned char first = static_cast<unsigned char>(input[i]);
-        unsigned int codePoint;
-        size_t continuationCount;
-        unsigned int minimum;
-
-        if (first < 0x80) {
-            codePoint = first;
-            continuationCount = 0;
-            minimum = 0;
-        } else if ((first & 0xE0) == 0xC0) {
-            codePoint = first & 0x1F;
-            continuationCount = 1;
-            minimum = 0x80;
-        } else if ((first & 0xF0) == 0xE0) {
-            codePoint = first & 0x0F;
-            continuationCount = 2;
-            minimum = 0x800;
-        } else if ((first & 0xF8) == 0xF0) {
-            codePoint = first & 0x07;
-            continuationCount = 3;
-            minimum = 0x10000;
-        } else {
+    for (size_t byteOffset = 0; byteOffset < input.size();) {
+        char32_t codePoint;
+        size_t nextByteOffset;
+        if (Utf8::DecodeNext(input, byteOffset, codePoint, nextByteOffset) != Utf8::DecodeStatus::Success) {
             return false;
         }
 
-        if (i + continuationCount >= input.size()) {
-            return false;
-        }
-        for (size_t j = 1; j <= continuationCount; j++) {
-            const unsigned char next = static_cast<unsigned char>(input[i + j]);
-            if ((next & 0xC0) != 0x80) {
-                return false;
-            }
-            codePoint = (codePoint << 6) | (next & 0x3F);
-        }
-        if (codePoint < minimum || codePoint > 0x10FFFF ||
-            (codePoint >= 0xD800 && codePoint <= 0xDFFF)) {
-            return false;
-        }
         unsigned char encodedByte;
-        if (!Cp1251::EncodeCodePoint(static_cast<char32_t>(codePoint), &encodedByte)) {
+        if (!Cp1251::EncodeCodePoint(codePoint, &encodedByte)) {
             return false;
         }
         output->push_back(static_cast<char>(encodedByte));
-        i += continuationCount + 1;
+        byteOffset = nextByteOffset;
     }
 
     return true;
