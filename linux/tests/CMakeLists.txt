@@ -44,3 +44,13 @@ add_executable(utf8_text_check utf8_text.cpp ${ROOT}/src/core/Utf8.cpp ${ROOT}/s
 target_include_directories(utf8_text_check PRIVATE ${ROOT}/src)
 add_test(NAME core.utf8_text COMMAND utf8_text_check)
 set_tests_properties(core.utf8_text PROPERTIES LABELS "linux;unit" TIMEOUT 30)
+
+# String::FormatV must size through the same Microsoft-dialect formatter used to write the bytes.
+add_executable(stringformatcheck stringformatcheck.cpp ${ROOT}/src/core/String.cpp)
+target_include_directories(stringformatcheck PRIVATE ${ROOT}/src)
+target_compile_options(stringformatcheck PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(stringformatcheck PRIVATE -Wl,--gc-sections)
+target_link_libraries(stringformatcheck PRIVATE win_compat winshim SDL3::SDL3 pthread dl)
+add_test(NAME core.string_format COMMAND stringformatcheck)
+set_tests_properties(core.string_format PROPERTIES LABELS "linux;unit" TIMEOUT 30)
+

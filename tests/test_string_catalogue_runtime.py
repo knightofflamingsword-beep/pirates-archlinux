@@ -723,6 +723,7 @@ typedef long long __int64;
 #include <cstdlib>
 #include <cstring>
 #include <cstdio>
+#include <string>
 #include <cstdarg>
 #include <cctype>
 #include <cwctype>
@@ -822,6 +823,21 @@ static inline int HarnessVsprintf(char* output, const char* format, va_list args
     }
     return std::vsnprintf(output, 8192, format, args);
 }
+static inline int HarnessVsnprintf(char* output, size_t size, const char* format, va_list args) {
+    va_list copy;
+    va_copy(copy, args);
+    char temporary[8192];
+    int length = HarnessVsprintf(temporary, format, copy);
+    va_end(copy);
+    if (length < 0) return length;
+    if (output != NULL && size != 0) {
+        size_t count = static_cast<size_t>(length) < size - 1 ? static_cast<size_t>(length) : size - 1;
+        std::memcpy(output, temporary, count);
+        output[count] = 0;
+    }
+    return length;
+}
+#define vsnprintf HarnessVsnprintf
 #define vswprintf HarnessVswprintf
 #define swprintf HarnessSwprintf
 #define vsprintf HarnessVsprintf

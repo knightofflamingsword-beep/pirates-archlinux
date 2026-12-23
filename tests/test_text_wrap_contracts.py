@@ -52,7 +52,8 @@ DRIVER = r"""
 #include "core/String.h"
 
 struct FFont {};
-char g_strBuffer[4096];
+struct GameTextBuffer { char text[4096]; char guard[32]; } g_gameTextBuffer;
+#define g_strBuffer g_gameTextBuffer.text
 int g_hudWidth = 0;
 
 // Deterministic substitute for the Gamebryo font measurement boundary.
@@ -95,6 +96,7 @@ int main(int argc, char** argv) {
     const std::string operation = argv[1];
     const std::string input = ReadAll();
     if (input.size() >= sizeof(g_strBuffer)) return 3;
+    std::memset(g_gameTextBuffer.guard, '#', sizeof(g_gameTextBuffer.guard));
     std::memcpy(g_strBuffer, input.data(), input.size());
     g_strBuffer[input.size()] = '\0';
 
@@ -117,6 +119,9 @@ int main(int argc, char** argv) {
         return 2;
     }
 
+    for (char byte : g_gameTextBuffer.guard) {
+        if (byte != '#') return 4;
+    }
     std::printf("%d\t", result);
     PrintHex(g_strBuffer);
     std::printf("\n");
@@ -209,7 +214,10 @@ class TextWrapContractTests(unittest.TestCase):
             "int WordWrapToThreeLines(int width) {",
             "bool TruncateTextToWidth(int maxWidth, FFont* font) {",
         )
-        functions = "\n\n".join(extract_cpp_definition(wrap_source, marker) for marker in markers)
+        copy_helper = extract_cpp_definition(wrap_source, "static void CopyToGameTextBuffer(const char* text) {")
+        functions = copy_helper + "\n\n" + "\n\n".join(
+            extract_cpp_definition(wrap_source, marker) for marker in markers
+        )
 
         strnset = re.search(r'extern "C" char\* _strnset\(.*?\n\}', crt_source, re.S)
         wtoi = re.search(r'extern "C" int PiratesWtoi\(.*?\n\}', crt_source, re.S)
@@ -294,6 +302,11 @@ class TextWrapContractTests(unittest.TestCase):
         self.assertTrue(result.endswith(b"\n tail"))
         self.assertEqual(" ".join(result.decode("ascii").replace("\n", " ").split()),
                          "first second tail")
+
+    def test_indent_expansion_never_overwrites_game_buffer_canary(self):
+        value = ("a " * 2048)[:4095]
+        _, output = self.run_text("wrap", value, 4, 3)
+        self.assertLessEqual(len(output), 4095)
 
     def test_empty_input_is_not_truncated_and_wraps_to_zero_lines(self):
         changed, result = self.run_text("line", b"", 5)

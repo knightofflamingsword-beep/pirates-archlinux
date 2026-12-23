@@ -2,6 +2,7 @@
 
 #include <ctype.h>
 #include <locale.h>
+#include <limits.h>
 #if defined(PIRATES_MACOS)
 #include <malloc/malloc.h>
 #else
@@ -10,6 +11,7 @@
 #include <new>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string>
 #include <string.h>
 #include <wchar.h>
 
@@ -501,165 +503,43 @@ void String::Format(const char* format, ...) {
     va_end(args);
 }
 
-// Sizes the buffer from an upper bound of the formatted length, then prints into it.
+// Measure with the same Microsoft-dialect formatter that writes the result. A hand-maintained estimate cannot
+// account reliably for wide-to-CP1251 conversion, floating-point formats, or dynamic width/precision.
 template <>
 void String::FormatV(const char* format, va_list args) {
-    va_list argsSave;
-    va_copy(argsSave, args);
-    int maxLength = 0;
-    for (const char* p = format; *p != '\0'; p++) {
-        if (*p != '%' || *++p == '%') {
-            maxLength++;
-            continue;
-        }
-        int itemLength = 0;
-        int width = 0;
-        for (; *p != '\0'; p++) {
-            if (*p == '#') {
-                maxLength += 2;
-            } else if (*p == '*') {
-                width = va_arg(args, int);
-            } else if (*p != '-' && *p != '+' && *p != '0' && *p != ' ') {
-                break;
-            }
-        }
-        if (width == 0) {
-            width = atoi(p);
-            for (; *p != '\0' && StringIsDigit(*p); p++) {
-            }
-        }
-        int precision = 0;
-        if (*p == '.') {
-            p++;
-            if (*p == '*') {
-                precision = va_arg(args, int);
-                p++;
-            } else {
-                precision = atoi(p);
-                for (; *p != '\0' && StringIsDigit(*p); p++) {
-                }
-            }
-        }
-        int modifier = 0;
-        if (strncmp(p, "I64", 3) == 0) {
-            p += 3;
-            modifier = FORMAT_INT64;
-        } else {
-            switch (*p) {
-            case 'h':
-                modifier = FORMAT_NARROW;
-                p++;
-                break;
-            case 'l':
-                modifier = FORMAT_WIDE;
-                p++;
-                break;
-            case 'F':
-            case 'N':
-            case 'L':
-                p++;
-                break;
-            }
-        }
-        switch (*p | modifier) {
-        case 'c':
-        case 'C':
-        case 'c' | FORMAT_NARROW:
-        case 'C' | FORMAT_NARROW:
-        case 'c' | FORMAT_WIDE:
-        case 'C' | FORMAT_WIDE:
-            itemLength = 1;
-            va_arg(args, int);
-            break;
-        case 's':
-        case 's' | FORMAT_NARROW:
-        case 'S' | FORMAT_NARROW: {
-            const char* text = va_arg(args, const char*);
-            if (text == NULL) {
-                itemLength = 6;
-            } else {
-                itemLength = (int)strlen(text);
-                if (itemLength < 1) {
-                    itemLength = 1;
-                }
-            }
-            break;
-        }
-        case 'S':
-        case 's' | FORMAT_WIDE:
-        case 'S' | FORMAT_WIDE: {
-            const wchar_t* text = va_arg(args, const wchar_t*);
-            if (text == NULL) {
-                itemLength = 6;
-            } else {
-                itemLength = (int)wcslen(text);
-                if (itemLength < 1) {
-                    itemLength = 1;
-                }
-            }
-            break;
-        }
-        }
-        if (itemLength != 0) {
-            if (precision != 0 && itemLength >= precision) {
-                itemLength = precision;
-            }
-            if (itemLength < width) {
-                itemLength = width;
-            }
-        } else {
-            switch (*p) {
-            case 'd':
-            case 'i':
-            case 'u':
-            case 'x':
-            case 'X':
-            case 'o':
-                if (modifier & FORMAT_INT64) {
-                    va_arg(args, __int64);
-                } else {
-                    va_arg(args, int);
-                }
-                itemLength = 32;
-                if (itemLength < width + precision) {
-                    itemLength = width + precision;
-                }
-                break;
-            case 'e':
-            case 'E':
-            case 'g':
-            case 'G':
-                va_arg(args, double);
-                itemLength = 128;
-                if (itemLength < width + precision) {
-                    itemLength = width + precision;
-                }
-                break;
-            case 'f': {
-                // 312 is the longest fixed-point double: a sign, 309 digits, the point and one more digit.
-                char* temp = (char*)_alloca(width > 312 + precision + 6 ? width : 312 + precision + 6);
-                double value = va_arg(args, double);
-                sprintf(temp, "%*.*f", width, precision + 6, value);
-                itemLength = (int)strlen(temp);
-                break;
-            }
-            case 'p':
-                va_arg(args, void*);
-                itemLength = 32;
-                if (itemLength < width + precision) {
-                    itemLength = width + precision;
-                }
-                break;
-            case 'n':
-                va_arg(args, int*);
-                break;
-            }
-        }
-        maxLength += itemLength;
+    if (format == NULL) {
+        Clear();
+        return;
     }
-    GetBuffer(maxLength);
-    vsprintf(m_chars, format, argsSave);
-    ReleaseBuffer();
+
+    va_list measureArgs;
+    va_copy(measureArgs, args);
+    int needed = vsnprintf(NULL, 0, format, measureArgs);
+    va_end(measureArgs);
+    if (needed < 0 || needed >= INT_MAX) {
+        Clear();
+        return;
+    }
+
+    // Do not write directly into m_chars: a format argument may point into this String (for example,
+    // value.Format("%s!", value.m_chars)). Reallocating the destination before consuming that argument
+    // would leave it dangling. Format into independent storage, then replace the string.
+    char* formatted = (char*)malloc((size_t)needed + 1);
+    if (formatted == NULL) {
+        Clear();
+        return;
+    }
+    va_list outputArgs;
+    va_copy(outputArgs, args);
+    int written = vsnprintf(formatted, (size_t)needed + 1, format, outputArgs);
+    va_end(outputArgs);
+    if (written != needed) {
+        free(formatted);
+        Clear();
+        return;
+    }
+    Assign(formatted, needed);
+    free(formatted);
 }
 
 // Replaces C escape sequences (\n, \", \x41, \101 ...) by the characters they stand for; a backslash before any

@@ -10,6 +10,7 @@
 #else
 #include <malloc.h>
 #endif
+#include <stdint.h>
 #include <string>
 #include <unistd.h>
 #if defined(PIRATES_MACOS)
@@ -836,25 +837,62 @@ extern "C" int PiratesSwprintf(wchar_t* buffer, const wchar_t* format, ...) {
 
 namespace {
 
+// Keep hostile or accidental width/precision values from requesting unbounded temporary allocations.
+// One MiB is far above any game UI/config string while still bounding each conversion and full result.
+static const size_t kMaxFormattedOutput = 1024u * 1024u;
+
 struct Output {
     char* buffer;
     size_t size;
-    size_t length;  // what the whole text needs, whether it fitted or not
+    size_t length;
+    bool overflow;
 
     void Put(const char* text, size_t count) {
+        if (count > kMaxFormattedOutput || length > kMaxFormattedOutput - count) {
+            overflow = true;
+            return;
+        }
         for (size_t i = 0; i < count; ++i) {
-            if (length + 1 < size) {
+            if (buffer != NULL && size != 0 && length < size - 1) {
                 buffer[length] = text[i];
             }
-            ++length;
+            if (length == SIZE_MAX) {
+                overflow = true;
+            } else {
+                ++length;
+            }
         }
     }
 };
 
+// Format one conversion without an arbitrary intermediate-buffer limit.
+static bool FormatOne(std::string* output, const char* format, ...) {
+    va_list args;
+    va_start(args, format);
+    va_list measure;
+    va_copy(measure, args);
+    int needed = vsnprintf(NULL, 0, format, measure);
+    va_end(measure);
+    if (needed < 0 || (size_t)needed > kMaxFormattedOutput) {
+        va_end(args);
+        return false;
+    }
+
+    output->resize((size_t)needed + 1);
+    int made = vsnprintf(&(*output)[0], output->size(), format, args);
+    va_end(args);
+    if (made != needed) {
+        output->clear();
+        return false;
+    }
+    output->resize((size_t)needed);
+    return true;
+}
+
 }  // namespace
 
-static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_list args) {
-    Output out = {buffer, size, 0};
+static int FormatMicrosoftImpl(char* buffer, size_t size, const char* format, va_list args) {
+    Output out = {buffer, size, 0, false};
     while (*format != '\0') {
         if (*format != '%') {
             out.Put(format++, 1);
@@ -865,17 +903,65 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
             out.Put(format++, 1);
             continue;
         }
-        char spec[64] = "%";
-        size_t length = 1;
-        while (*format != '\0' && strchr("-+ #0123456789.*", *format) != NULL && length < 40) {
-            if (*format == '*') {
-                length += (size_t)snprintf(spec + length, sizeof(spec) - length, "%d", va_arg(args, int));
-                ++format;
-            } else {
-                spec[length++] = *format++;
+
+        // Resolve '*' here rather than forwarding it to a one-conversion snprintf. A negative width means
+        // left-justification; a negative precision means that the precision is omitted altogether.
+        std::string flags;
+        while (*format != '\0' && strchr("-+ #0", *format) != NULL) {
+            if (flags.find(*format) == std::string::npos || *format == ' ') {
+                flags += *format;
+            }
+            ++format;
+        }
+
+        std::string widthText;
+        if (*format == '*') {
+            int width = va_arg(args, int);
+            ++format;
+            if (width < 0) {
+                if (width == INT_MIN) return -1;
+                if (flags.find('-') == std::string::npos) flags += '-';
+                width = -width;
+            }
+            if ((size_t)width > kMaxFormattedOutput) return -1;
+            if (width != 0) widthText = std::to_string(width);
+        } else {
+            size_t parsedWidth = 0;
+            while (*format >= '0' && *format <= '9') {
+                unsigned digit = (unsigned)(*format++ - '0');
+                if (parsedWidth > (kMaxFormattedOutput - digit) / 10) return -1;
+                parsedWidth = parsedWidth * 10 + digit;
+                widthText += (char)('0' + digit);
             }
         }
-        spec[length] = '\0';
+
+        std::string precisionText;
+        if (*format == '.') {
+            ++format;
+            if (*format == '*') {
+                int precision = va_arg(args, int);
+                ++format;
+                if (precision >= 0) {
+                    if ((size_t)precision > kMaxFormattedOutput) return -1;
+                    precisionText = "." + std::to_string(precision);
+                }
+            } else {
+                precisionText = ".";
+                size_t parsedPrecision = 0;
+                while (*format >= '0' && *format <= '9') {
+                    unsigned digit = (unsigned)(*format++ - '0');
+                    if (parsedPrecision > (kMaxFormattedOutput - digit) / 10) return -1;
+                    parsedPrecision = parsedPrecision * 10 + digit;
+                    precisionText += (char)('0' + digit);
+                }
+            }
+        }
+
+        std::string spec("%");
+        spec += flags;
+        spec += widthText;
+        spec += precisionText;
+
         enum { SIZE_Default, SIZE_Short, SIZE_Long, SIZE_LongLong, SIZE_Pointer } width = SIZE_Default;
         if (*format == 'h') {
             width = SIZE_Short;
@@ -890,10 +976,10 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         } else if (*format == 'w') {
             width = SIZE_Long;
             ++format;
-        } else if (format[0] == 'I' && format[1] == '6' && format[2] == '4') {
+        } else if (strncmp(format, "I64", 3) == 0) {
             width = SIZE_LongLong;
             format += 3;
-        } else if (format[0] == 'I' && format[1] == '3' && format[2] == '2') {
+        } else if (strncmp(format, "I32", 3) == 0) {
             format += 3;
         } else if (*format == 'I' || *format == 'z' || *format == 't' || *format == 'j') {
             width = SIZE_Pointer;
@@ -901,9 +987,9 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         } else if (*format == 'L') {
             ++format;
         }
+
         char conversion = *format != '\0' ? *format++ : '\0';
-        char text[1024];
-        int made = 0;
+        std::string formatted;
         switch (conversion) {
         case 's':
         case 'S': {
@@ -916,30 +1002,31 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
                     narrowed = "(null)";
                 } else {
                     for (; *wideText != 0; ++wideText) {
+                        if (narrowed.size() >= kMaxFormattedOutput) return -1;
                         narrowed += WideToWindows1251(*wideText);
                     }
                 }
                 value = narrowed.c_str();
             } else {
                 value = va_arg(args, const char*);
-                if (value == NULL) {
-                    value = "(null)";
-                }
+                if (value == NULL) value = "(null)";
             }
-            strcat(spec, "s");
-            int needed = snprintf(NULL, 0, spec, value);
-            if (needed > 0) {
-                std::string formatted((size_t)needed + 1, '\0');
-                snprintf(&formatted[0], formatted.size(), spec, value);
-                out.Put(formatted.data(), (size_t)needed);
-            }
+            spec += 's';
+            int needed = snprintf(NULL, 0, spec.c_str(), value);
+            if (needed < 0 || (size_t)needed > kMaxFormattedOutput) return -1;
+            formatted.resize((size_t)needed + 1);
+            int made = snprintf(&formatted[0], formatted.size(), spec.c_str(), value);
+            if (made != needed) return -1;
+            formatted.resize((size_t)needed);
+            out.Put(formatted.data(), formatted.size());
             continue;
         }
         case 'c':
         case 'C': {
             int value = va_arg(args, int);
-            strcat(spec, "c");
-            made = snprintf(text, sizeof(text), spec, value < 256 ? value : (unsigned char)WideToWindows1251((unsigned int)value));
+            spec += 'c';
+            int narrowed = value < 256 ? value : (unsigned char)WideToWindows1251((unsigned int)value);
+            if (!FormatOne(&formatted, spec.c_str(), narrowed)) return -1;
             break;
         }
         case 'd':
@@ -948,17 +1035,27 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         case 'x':
         case 'X':
         case 'o': {
-            size_t end = strlen(spec);
+            const bool isSigned = conversion == 'd' || conversion == 'i';
             if (width == SIZE_LongLong || width == SIZE_Pointer) {
-                snprintf(spec + end, sizeof(spec) - end, "ll%c", conversion);
-                made = snprintf(text, sizeof(text), spec, va_arg(args, long long));
+                spec += "ll";
+                spec += conversion;
+                if (isSigned) {
+                    if (!FormatOne(&formatted, spec.c_str(), va_arg(args, long long))) return -1;
+                } else {
+                    if (!FormatOne(&formatted, spec.c_str(), va_arg(args, unsigned long long))) return -1;
+                }
             } else if (width == SIZE_Short) {
-                snprintf(spec + end, sizeof(spec) - end, "h%c", conversion);
-                made = snprintf(text, sizeof(text), spec, va_arg(args, int));
+                spec += 'h';
+                spec += conversion;
+                if (!FormatOne(&formatted, spec.c_str(), va_arg(args, int))) return -1;
             } else {
-                // "%ld" is 32-bit on Windows, as the argument the game passes is.
-                snprintf(spec + end, sizeof(spec) - end, "%c", conversion);
-                made = snprintf(text, sizeof(text), spec, va_arg(args, int));
+                // Windows long is 32-bit, as the argument the game passes is.
+                spec += conversion;
+                if (isSigned) {
+                    if (!FormatOne(&formatted, spec.c_str(), va_arg(args, int))) return -1;
+                } else {
+                    if (!FormatOne(&formatted, spec.c_str(), va_arg(args, unsigned int))) return -1;
+                }
             }
             break;
         }
@@ -969,32 +1066,41 @@ static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_lis
         case 'g':
         case 'G':
         case 'a':
-        case 'A': {
-            size_t end = strlen(spec);
-            snprintf(spec + end, sizeof(spec) - end, "%c", conversion);
-            made = snprintf(text, sizeof(text), spec, va_arg(args, double));
+        case 'A':
+            spec += conversion;
+            if (!FormatOne(&formatted, spec.c_str(), va_arg(args, double))) return -1;
             break;
-        }
         case 'p':
             // Microsoft prints pointers as upper-case hexadecimal digits without "0x".
-            made = snprintf(text, sizeof(text), "%016llX", (unsigned long long)(uintptr_t)va_arg(args, void*));
+            if (!FormatOne(&formatted, "%016llX",
+                           (unsigned long long)(uintptr_t)va_arg(args, void*))) return -1;
             break;
         case 'n':
-            *va_arg(args, int*) = (int)out.length;
+            *va_arg(args, int*) = out.length > (size_t)INT_MAX ? INT_MAX : (int)out.length;
             continue;
         default:
             // Not a conversion: the text as written.
             out.Put(start, (size_t)(format - start));
             continue;
         }
-        if (made > 0) {
-            out.Put(text, (size_t)made < sizeof(text) ? (size_t)made : sizeof(text) - 1);
-        }
+        out.Put(formatted.data(), formatted.size());
     }
-    if (size > 0) {
+
+    if (buffer != NULL && size > 0) {
         buffer[out.length < size ? out.length : size - 1] = '\0';
     }
+    if (out.overflow || out.length > (size_t)INT_MAX || out.length > kMaxFormattedOutput) return -1;
     return (int)out.length;
+}
+ 
+// Keep bounded destinations in a valid empty-string state on every formatting error, including
+// early returns while parsing or formatting an individual conversion.
+static int FormatMicrosoft(char* buffer, size_t size, const char* format, va_list args) {
+    int result = FormatMicrosoftImpl(buffer, size, format, args);
+    if (result < 0 && buffer != NULL && size > 0) {
+        buffer[0] = '\0';
+    }
+    return result;
 }
 
 extern "C" int PiratesVsnprintf(char* buffer, size_t size, const char* format, va_list args) {
@@ -1027,8 +1133,15 @@ extern "C" int PiratesVsnprintfMs(char* buffer, size_t size, const char* format,
     va_copy(copy, args);
     int needed = FormatMicrosoft(NULL, 0, format, copy);
     va_end(copy);
+    if (needed < 0 || (size_t)needed > kMaxFormattedOutput) {
+        if (buffer != NULL && size > 0) buffer[0] = '\0';
+        return -1;
+    }
     std::string whole((size_t)needed + 1, '\0');
-    FormatMicrosoft(&whole[0], whole.size(), format, args);
+    int made = FormatMicrosoft(&whole[0], whole.size(), format, args);
+    if (made != needed) {
+        return -1;
+    }
     if (buffer == NULL || size == 0) {
         return needed;
     }

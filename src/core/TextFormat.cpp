@@ -378,12 +378,25 @@ char* TextFormatter::FormatV(const char* format, va_list args, bool append) {
         result = out;
     }
     OnTextFormatted(result);
-    if (m_output != NULL) {
+    if (m_output != NULL && m_outputSize > 0) {
+        const size_t capacity = (size_t)m_outputSize;
+        size_t used = 0;
         if (append) {
-            strncat(m_output, result->m_chars, m_outputSize - strlen(m_output) - 1);
-        } else {
-            strncpy(m_output, result->m_chars, m_outputSize - 1);
+            while (used < capacity && m_output[used] != '\0') {
+                ++used;
+            }
+            if (used == capacity) {
+                m_output[capacity - 1] = '\0';
+                used = capacity - 1;
+            }
         }
+        size_t available = capacity - used - 1;
+        size_t count = strlen(result->m_chars);
+        if (count > available) {
+            count = available;
+        }
+        memmove(m_output + used, result->m_chars, count);
+        m_output[used + count] = '\0';
     }
     return result->m_chars;
 }
