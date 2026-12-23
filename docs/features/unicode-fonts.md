@@ -39,6 +39,21 @@ The renderer's UTF-8 path is used consistently for glyph counts, visible-charact
 
 \`VisibleCharacters()\` returns a byte string. For a Unicode font that byte length is not a geometry-quad count, so \`FxText::SetColor()\` does not index quads with those byte offsets.
 
+## Asset conversion
+
+`tools/assets/ufnt_convert.py` converts a legacy descriptor without changing its atlas image:
+
+```sh
+python tools/assets/ufnt_convert.py \
+    localization/ru/capt\ kidd\ 30pt.fnt \
+    localization/ru/capt\ kidd\ 30pt.ufnt \
+    --encoding cp1251
+```
+
+Use `--encoding latin1` for a descriptor whose legacy IDs already represent Latin-1 code points. A JSON glyph map can add code points from a regenerated atlas; each entry maps a `U+XXXX` key to `[u, v, width, uWidth, baseline, overhang]`, measured against the output atlas. Pass `--texture-width` and `--texture-height` when its dimensions change. If the new image preserves the old glyphs at their original pixel coordinates (for example, by adding a row below them), also pass `--preserve-existing-pixel-coordinates` so their normalized UVs are adjusted. The tool preserves the legacy map's last-entry-wins behavior for duplicate byte IDs and omits undefined CP1251 bytes.
+
+The converter only writes the descriptor. It does not draw or invent glyph pixels: a glyph-map entry is valid only when the corresponding glyph is actually present in the texture.
+
 ## Current atlas coverage
 
 This change establishes the format and renderer path; it does not pretend the current Russian atlases already contain every Unicode glyph. The five checked-in Russian \`.fnt\` maps (\`capt kidd 30pt\`, \`capt kidd 48pt\`, \`newfontwithbuttons_150\`, \`pirateshand\`, \`signupfont_48pt\`) still describe the legacy 186-entry byte repertoire. In particular, they do not contain independent \`Ё\`/\`ё\` glyphs, and they are not a complete extended-Latin repertoire.
