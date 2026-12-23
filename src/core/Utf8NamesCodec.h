@@ -9,7 +9,7 @@
 
 namespace Utf8NamesCodec {
 
-inline constexpr std::uint16_t P64X_TAG_UTF8_NAMES = 4;
+inline constexpr std::uint32_t P64X_TAG_UTF8_NAMES = 4;
 inline constexpr std::uint16_t SCHEMA_VERSION = 1;
 inline constexpr std::uint16_t ENCODING_UTF8 = 1;
 
