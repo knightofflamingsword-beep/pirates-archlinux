@@ -122,7 +122,7 @@ int main(int argc, char** argv) {
     const bool hasSpace = font.m_glyphMap->GetAt(' ', space);
     unsigned short first = 0;
     std::memcpy(&first, font.m_path, 0); // Keep the diagnostic independent of filename encoding.
-    std::printf("%zu\\t%.3f\\t%d\\t%d\\t%.3f\\n", font.m_glyphMap->Size(),
+    std::printf("%zu\t%.3f\t%d\t%d\t%.3f\n", font.m_glyphMap->Size(),
                 font.m_lineHeight, hasAscii ? 1 : 0, hasSpace ? 1 : 0,
                 hasSpace && space != NULL ? space->width : -1.0f);
     return 0;

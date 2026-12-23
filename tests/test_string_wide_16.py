@@ -151,13 +151,13 @@ int main() {
     String formatted;
     formatted.Format("%I64d|%S|%hs", static_cast<__int64>(1234567890123LL), L"Hi", "ok");
 
-    std::printf("%zu\\t", sizeof(wchar_t));
+    std::printf("%zu\t", sizeof(wchar_t));
     PrintNarrow(narrowed);
-    std::printf("\\t");
+    std::printf("\t");
     PrintWide(widened);
-    std::printf("\\t");
+    std::printf("\t");
     PrintNarrow(formatted);
-    std::printf("\\n");
+    std::printf("\n");
     return 0;
 }
 """
