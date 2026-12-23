@@ -97,6 +97,7 @@ def convert(
     glyph_map_path: Path | None = None,
     texture_width: int | None = None,
     texture_height: int | None = None,
+    preserve_pixel_coordinates: bool = False,
 ) -> None:
     data = source.read_bytes()
     if len(data) < LEGACY_HEADER.size:
@@ -125,8 +126,8 @@ def convert(
     # The legacy format stores the final space glyph as an extra record after the character table.
     # SetAt() overwrites an earlier duplicate key, so the converter deliberately keeps the last record.
     mapped: dict[int, tuple[float, ...]] = {}
-    scale_x = source_width / width
-    scale_y = source_height / height
+    scale_x = source_width / width if preserve_pixel_coordinates else 1.0
+    scale_y = source_height / height if preserve_pixel_coordinates else 1.0
     for byte_value, source_metrics in zip(chars, source_glyphs[:-1]):
         if encoding == "cp1251" and byte_value <= 0xFF:
             try:
@@ -188,6 +189,11 @@ def main() -> int:
     parser.add_argument("--glyph-map", type=Path, help="JSON object mapping U+XXXX keys to six float metrics")
     parser.add_argument("--texture-width", type=int, help="new atlas width, when the atlas image was regenerated")
     parser.add_argument("--texture-height", type=int, help="new atlas height, when the atlas image was regenerated")
+    parser.add_argument(
+        "--preserve-existing-pixel-coordinates",
+        action="store_true",
+        help="rescale old UV fractions when the new atlas keeps existing glyph pixels at the same pixel coordinates",
+    )
     args = parser.parse_args()
 
     try:
@@ -198,6 +204,7 @@ def main() -> int:
             args.glyph_map,
             args.texture_width,
             args.texture_height,
+            args.preserve_existing_pixel_coordinates,
         )
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"ufnt_convert: {error}", file=sys.stderr)
