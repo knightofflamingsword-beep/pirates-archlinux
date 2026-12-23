@@ -29,7 +29,7 @@ Each glyph record is `u32 code_point` followed by six `float32` values in this o
 
 The loader rejects malformed headers, unsupported versions, non-exact file lengths, too many glyphs, duplicate scalar values, surrogates, out-of-range values, non-finite metrics, and invalid atlas dimensions or UV extents. A failed parse does not partially publish the new glyph map.
 
-The texture name is the descriptor stem with `.dds`, falling back to `.tga`. The existing `_hd.dds` lookup is also available for `.ufnt`; high-density copies must preserve the descriptor's atlas coordinates and integer scale.
+Unicode descriptors use a separate texture namespace so a new atlas can never replace the legacy `.fnt` atlas. For `name_unicode.ufnt`, the base texture is `name_unicode_ufnt.dds` (falling back to `.tga`) and the optional HD texture is `name_unicode_ufnt_hd.dds`. The legacy descriptor `name.fnt` continues to use `name.dds` and `name_hd.dds`. HD copies must preserve the descriptor's atlas coordinates and integer scale; a mismatched HD scale is rejected.
 
 ## Runtime behavior
 
@@ -46,16 +46,16 @@ The renderer's UTF-8 path is used consistently for glyph counts, visible-charact
 ```sh
 python tools/assets/ufnt_convert.py \
     "localization/ru/capt kidd 30pt.fnt" \
-    "localization/ru/capt kidd 30pt.ufnt" \
+    "localization/ru/capt kidd 30pt_unicode.ufnt" \
     --encoding cp1251
 ```
 
-Use `--encoding latin1` for a descriptor whose legacy IDs already represent Latin-1 code points. A JSON glyph map can add code points from a regenerated atlas; each entry maps a `U+XXXX` key to `[u, v, width, uWidth, baseline, overhang]`, measured against the output atlas. Pass `--texture-width` and `--texture-height` when its dimensions change. If the new image preserves the old glyphs at their original pixel coordinates (for example, by adding a row below them), also pass `--preserve-existing-pixel-coordinates` so their normalized UVs are adjusted. The tool preserves the legacy map's last-entry-wins behavior for duplicate byte IDs and omits undefined CP1251 bytes.
+Use the `_unicode.ufnt` suffix for the descriptor: the loader pairs `capt kidd 30pt_unicode.ufnt` with the unchanged legacy `capt kidd 30pt.fnt` if Unicode loading fails. Put new artwork in `capt kidd 30pt_unicode_ufnt.dds` (or its `.tga` equivalent); do not overwrite `capt kidd 30pt.dds` or `capt kidd 30pt_hd.dds`. Use `--encoding latin1` for a descriptor whose legacy IDs already represent Latin-1 code points. A JSON glyph map can add code points from a regenerated atlas; each entry maps a `U+XXXX` key to `[u, v, width, uWidth, baseline, overhang]`, measured against the output atlas. Pass `--texture-width` and `--texture-height` when its dimensions change. If the new image preserves the old glyphs at their original pixel coordinates (for example, by adding a row below them), also pass `--preserve-existing-pixel-coordinates` so their normalized UVs are adjusted. The tool preserves the legacy map's last-entry-wins behavior for duplicate byte IDs and omits undefined CP1251 bytes.
 
-The converter only writes the descriptor. It does not draw or invent glyph pixels: a glyph-map entry is valid only when the corresponding glyph is actually present in the texture.
+The converter only writes the descriptor. It does not draw or invent glyph pixels: a glyph-map entry is valid only when the corresponding glyph is actually present in the texture. The trailing space record in the shipped legacy descriptors contains uninitialized fields; conversion preserves its advance width and zeros the unused UV/baseline/overhang fields.
 
 ## Current atlas coverage
 
 This change establishes the format and renderer path; it does not pretend the current Russian atlases already contain every Unicode glyph. The five checked-in Russian `.fnt` maps (`capt kidd 30pt`, `capt kidd 48pt`, `newfontwithbuttons_150`, `pirateshand`, `signupfont_48pt`) still describe the legacy 186-entry byte repertoire. In particular, they do not contain independent `Ё`/`ё` glyphs, and they are not a complete extended-Latin repertoire.
 
-A `.ufnt` atlas can only display code points that actually have glyph records and texture pixels; missing characters use `?`. The new Russian/English atlas artwork and regenerated descriptors for `Ё`/`ё`, extended Latin diacritics, and the required punctuation must be produced before switching any existing UI resources to Unicode fonts. Existing `.fnt` assets remain untouched until that artwork and the corresponding text-source migration are ready.
+A `.ufnt` atlas can only display code points that actually have glyph records and texture pixels; missing characters use `?`. The new Russian/English atlas artwork and regenerated descriptors for `Ё`/`ё`, extended Latin diacritics, and the required punctuation must be produced before switching any existing UI resources to Unicode fonts. Existing `.fnt` assets remain untouched until that artwork and the corresponding text-source migration are ready. The game has not yet been switched to request `.ufnt` files: the legacy byte-oriented truncation helpers in `TextWrap.cpp` and UI input consumers still need migration before enabling Unicode descriptors in existing screens.
