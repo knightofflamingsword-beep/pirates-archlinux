@@ -1,0 +1,126 @@
+#pragma once
+#include "core/Cp1251.h"
+#include "core/Utf8.h"
+#include "core/Utf8Text.h"
+#include <cstddef>
+#include <string>
+#include <string_view>
+
+namespace PediaUtf8 {
+inline bool TryCreateDocument(std::string_view raw, Utf8Text& output) {
+    constexpr std::string_view bom("\xEF\xBB\xBF", 3);
+    if (raw.starts_with(bom)) raw.remove_prefix(bom.size());
+    return Utf8Text::TryCreate(raw, output);
+}
+inline bool ReadLine(std::string_view document, std::size_t& position, std::string_view& line) noexcept {
+    if (position >= document.size()) return false;
+    const std::size_t newline = document.find('\n', position);
+    const std::size_t end = newline == std::string_view::npos ? document.size() : newline;
+    line = document.substr(position, end - position);
+    if (!line.empty() && line.back() == '\r') line.remove_suffix(1);
+    position = newline == std::string_view::npos ? document.size() : newline + 1;
+    return true;
+}
+inline bool DecodeAt(std::string_view text, std::size_t byteOffset, char32_t& codePoint, std::size_t& nextOffset) noexcept {
+    return Utf8::DecodeNext(text, byteOffset, codePoint, nextOffset) == Utf8::DecodeStatus::Success;
+}
+inline std::size_t CodePointCount(std::string_view text) noexcept {
+    std::size_t count = 0;
+    return Utf8::CountCodePoints(text, count) ? count : 0;
+}
+inline std::string At(std::string_view text, std::size_t index) {
+    std::size_t start = 0, end = 0;
+    char32_t ignored = 0;
+    if (!Utf8::ByteOffsetForCodePoint(text, index, start) || !DecodeAt(text, start, ignored, end)) return {};
+    return std::string(text.substr(start, end - start));
+}
+inline std::string First(std::string_view text) { return At(text, 0); }
+inline char32_t Lower(char32_t value) noexcept {
+    if (value >= U'A' && value <= U'Z') return value + (U'a' - U'A');
+    if ((value >= 0x00C0 && value <= 0x00D6) || (value >= 0x00D8 && value <= 0x00DE)) return value + 0x20;
+    if (value >= 0x0410 && value <= 0x042F) return value + 0x20;
+    if (value == 0x0401 || value == 0x0451) return 0x0435;
+    return value;
+}
+inline char32_t Upper(char32_t value) noexcept {
+    if (value >= U'a' && value <= U'z') return value - (U'a' - U'A');
+    if ((value >= 0x00E0 && value <= 0x00F6) || (value >= 0x00F8 && value <= 0x00FE)) return value - 0x20;
+    if (value >= 0x0430 && value <= 0x044F) return value - 0x20;
+    if (value == 0x0435) return 0x0415;
+    return value;
+}
+inline std::string CaseFold(std::string_view text) {
+    std::string result;
+    result.reserve(text.size());
+    std::size_t offset = 0;
+    while (offset < text.size()) {
+        char32_t cp = 0;
+        std::size_t next = 0;
+        if (!DecodeAt(text, offset, cp, next) || !Utf8::Encode(Lower(cp), result)) return {};
+        offset = next;
+    }
+    return result;
+}
+inline int CaseCompare(std::string_view left, std::string_view right) noexcept {
+    std::size_t lo = 0, ro = 0;
+    while (lo < left.size() && ro < right.size()) {
+        char32_t lp = 0, rp = 0;
+        std::size_t ln = 0, rn = 0;
+        if (!DecodeAt(left, lo, lp, ln) || !DecodeAt(right, ro, rp, rn)) {
+            const int c = left.compare(right);
+            return c < 0 ? -1 : (c > 0 ? 1 : 0);
+        }
+        lp = Lower(lp); rp = Lower(rp);
+        if (lp != rp) return lp < rp ? -1 : 1;
+        lo = ln; ro = rn;
+    }
+    if (lo == left.size() && ro == right.size()) return 0;
+    return lo == left.size() ? -1 : 1;
+}
+inline bool CaseEqual(std::string_view left, std::string_view right) noexcept { return CaseCompare(left, right) == 0; }
+inline bool FirstEqual(std::string_view left, std::string_view right) noexcept {
+    char32_t lp = 0, rp = 0;
+    std::size_t ln = 0, rn = 0;
+    return DecodeAt(left, 0, lp, ln) && DecodeAt(right, 0, rp, rn) && Lower(lp) == Lower(rp);
+}
+inline int IndexOf(std::string_view alphabet, std::string_view letter) noexcept {
+    const std::size_t count = CodePointCount(alphabet);
+    for (std::size_t i = 0; i < count; ++i) if (CaseEqual(At(alphabet, i), letter)) return static_cast<int>(i);
+    return -1;
+}
+inline std::string FromCp1251(unsigned char byte) {
+    char32_t cp = 0;
+    std::string result;
+    if (Cp1251::DecodeByte(byte, &cp)) (void)Utf8::Encode(cp, result);
+    return result;
+}
+inline std::string DecodeCp1251(std::string_view bytes) {
+    std::string result;
+    result.reserve(bytes.size() * 2);
+    for (unsigned char byte : bytes) {
+        char32_t cp = 0;
+        if (!Cp1251::DecodeByte(byte, &cp) || !Utf8::Encode(cp, result)) return {};
+    }
+    return result;
+}
+inline bool Contains(std::string_view text, std::string_view cp) noexcept {
+    const std::size_t count = CodePointCount(text);
+    for (std::size_t i = 0; i < count; ++i) if (CaseEqual(At(text, i), cp)) return true;
+    return false;
+}
+inline bool PopBack(std::string& text) {
+    if (text.empty()) return false;
+    std::size_t offset = text.size() - 1;
+    while (offset > 0 && (static_cast<unsigned char>(text[offset]) & 0xC0) == 0x80) --offset;
+    text.resize(offset);
+    return true;
+}
+inline std::string UpperFirst(std::string_view text) {
+    char32_t cp = 0;
+    std::size_t next = 0;
+    std::string result;
+    if (!DecodeAt(text, 0, cp, next) || !Utf8::Encode(Upper(cp), result)) return {};
+    result.append(text.substr(next));
+    return result;
+}
+} // namespace PediaUtf8

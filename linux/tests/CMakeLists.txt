@@ -54,3 +54,9 @@ target_link_libraries(stringformatcheck PRIVATE win_compat winshim SDL3::SDL3 pt
 add_test(NAME core.string_format COMMAND stringformatcheck)
 set_tests_properties(core.string_format PROPERTIES LABELS "linux;unit" TIMEOUT 30)
 
+
+# Strict UTF-8 parsing and Unicode-aware Pedia title helpers.
+add_executable(pedia_utf8_check pedia_utf8.cpp ${ROOT}/src/core/Utf8.cpp ${ROOT}/src/core/Utf8Text.cpp)
+target_include_directories(pedia_utf8_check PRIVATE ${ROOT}/src)
+add_test(NAME pedia.utf8_text COMMAND pedia_utf8_check)
+set_tests_properties(pedia.utf8_text PROPERTIES LABELS "linux;unit" TIMEOUT 30)

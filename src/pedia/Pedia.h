@@ -9,7 +9,7 @@
 #include <NiTMap.h>
 
 #include "core/String.h"
-#include "core/TextFile.h"
+#include "core/Utf8Text.h"
 #include "menu/PauseMenu.h"
 #include "render/SceneModel.h"
 #include "ui/FxWidgets.h"
@@ -334,7 +334,7 @@ public:
     }
 
     bool m_bOpen;
-    TextFileStream m_file;                 // the pedia's text, open from Init on
+    Utf8Text m_document;                  // strictly validated UTF-8 Pedia text, loaded from its asset in Init
     StringKeyMap<int> m_titlePositions;    // lower-case title -> the file position after its title line
     NiTArray<String> m_titles;             // as written, in file order
     PediaTopic* m_topics;                  // an empty head node, then m_titles' titles in order
