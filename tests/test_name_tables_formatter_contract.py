@@ -44,7 +44,7 @@ class NameTablesFormatterContractTests(unittest.TestCase):
         primary = extract_function(NAME_TABLES, "static bool ReadUtf8NameTable(")
         fallback = extract_function(NAME_TABLES, "static bool ReadCp1251NameTable(")
         validate = extract_function(NAME_TABLES, "static bool LoadValidatedRussianNameTable(")
-        self.assertIn("ReadUtf8TextAsset(path, document, &failureStage)", primary)
+        self.assertIn("ReadUtf8TextAssetWithDiagnostics(path, document, &failureStage)", primary)
         self.assertIn("NameTableText::DecodeUtf8Lines", primary)
         self.assertIn("OpenNameTextFile(file, resourcePath)", fallback)
         self.assertIn("ReadNameLine(file, line)", fallback)
