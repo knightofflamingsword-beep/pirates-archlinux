@@ -23,6 +23,9 @@
 #include "core/FileStream.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatBuffer.h"
+#endif
 #include "game/GameState.h"
 #include "game/SaveGame.h"
 #include "platform/WinMain.h"
@@ -36,6 +39,20 @@
 #include "render/Sky.h"
 #include "render/Widescreen.h"
 #include "ui/PadGlyphs.h"
+
+#ifdef PIRATES_MODERN
+// The UTF-8 catalogue currently serves the Russian Modern path. Keep the
+// legacy formatter elsewhere so language-specific OnTextFormatted hooks run.
+static bool TrySetUtf8LiteralInGameBuffer(const char* source)
+{
+    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
+        return false;
+    }
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8Literal(source, &formatted)
+        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
+}
+#endif
 
 // ---- World and screen
 
@@ -292,7 +309,13 @@ void DrawHudText(FFont* font, const char* text, int x, int y, int size, unsigned
 }
 
 void DrawPausedText(unsigned int colour) {
+#ifdef PIRATES_MODERN
+    if (!TrySetUtf8LiteralInGameBuffer("Paused")) {
+        g_textFormatter.SetText("Paused");
+    }
+#else
     g_textFormatter.SetText("Paused");
+#endif
     DrawHudText(NULL, g_strBuffer, g_hudWidth / 2, g_hudHeight / 2 - 12, g_hudTextSize, colour,
                 HUD_ALIGN_CENTRED, -1, 0);
 }
