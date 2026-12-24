@@ -2085,7 +2085,7 @@ All engineering work starts from main `25b632e275eaea471c2b851cc80f992e64dff61c`
 
 #### Package A — Typed UTF-8 tokenized TextFormatter (implemented in PR #104)
 
-**Status:** Implemented in PR #104 on this branch; this work package is no longer active and must not be assigned again. It becomes part of `main` when PR #104 merges.
+**Status:** Merged into `main` by PR #104 (merge commit `971694da770040ba4be25d2112b314470dec1553`). This work package is complete and must not be assigned again.
 
 - Added a separate typed Modern-only argument API; no C variadic arguments are used.
 - Supports all existing token kinds, UTF-8 string/character arguments, name gender/plural metadata, numbered placeholders and translation argument reordering.
@@ -2094,14 +2094,15 @@ All engineering work starts from main `25b632e275eaea471c2b851cc80f992e64dff61c`
 - Leaves every legacy formatter entry point and implementation unchanged.
 - Dependencies were merged in PRs #100 and #101.
 
-#### Package B — TextFileStream safety (Agent 2)
+#### Package B — TextFileStream safety (implemented in PR #107)
 
-- Validate BOM reads and actual raw-read counts.
-- Make short reads and truncated UTF-16 explicit failures; never write into a shared zero-length buffer.
-- Reject unsupported UTF-32 and either correctly decode UTF-16 BE or reject it explicitly.
-- Preserve valid legacy UTF-8-byte-preserving, CP1251 and UTF-16 LE behavior where currently promised.
-- Keep the explicit Modern `ReadUtf8TextAsset` path separate; preserve class layout and matching-build compilation.
-- Dependencies: none beyond current main. Existing §16 findings are the implementation reference; do not repeat the audit.
+**Status:** Merged into `main` by PR #107 (merge commit `127238952d6906f9800ae90d0e76251304fdc0f0`). This work package is complete and must not be assigned again.
+
+- The Modern `PIRATES_BUGFIX` path retries positive short reads, rejects zero-progress/impossible reads and failed probes, and stages loaded text before publishing it.
+- Odd-length UTF-16 payloads, UTF-32 BOMs and UTF-16 BE are rejected explicitly; failed loads invalidate representations, close the stream and return `FR_OpenFailed`.
+- Modern UTF-8-BOM metadata is cleared before probing and set only when a UTF-8 BOM is recognized.
+- Matching/original detector and loader behavior remains on its original branch.
+- Production-linked stream and detector tests cover short reads, truncation, BOM policy, and Modern metadata.
 
 #### Package C — Explicit UTF-8 name-table import with a strict legacy boundary (Agent 3)
 
