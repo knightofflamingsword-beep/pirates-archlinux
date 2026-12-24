@@ -144,7 +144,7 @@ class TextEncodingTests(unittest.TestCase):
         cls.executables = {}
         for variant, flags in (("bugfix", ["-DPIRATES_BUGFIX"]), ("modern", ["-DPIRATES_BUGFIX", "-DPIRATES_MODERN"]), ("original", [])):
             helper_block = "#ifdef PIRATES_BUGFIX\n" + helpers + "\n#endif" if variant in ("bugfix", "modern") else ""
-            driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", functions[variant])
+            driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", functions["bugfix" if variant == "modern" else variant])
             (directory / (variant + "-driver.cpp")).write_text(driver, encoding="utf-8")
             executable = directory / ("text-" + variant)
             result = subprocess.run(
@@ -430,12 +430,13 @@ public:
 
 class TextFileStream : public AssetStream {
 public:
-    TextFileStream() : m_bWide(0), m_readPos(0), m_textStart(0) {}
+    TextFileStream() : m_bWide(0), m_readPos(0), m_textStart(0), m_isUtf8(false) {}
     int m_bWide;
     String m_text;
     WideString m_wideText;
     int m_readPos;
     int m_textStart;
+    bool m_isUtf8;
 
     DWORD GetLength();
     void DetectEncoding();
