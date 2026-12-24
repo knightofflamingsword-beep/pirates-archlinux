@@ -3,6 +3,7 @@
 #include "core/Utf8.h"
 #include "core/Utf8Text.h"
 #include <cstddef>
+#include <cstdint>
 #include <string>
 #include <string_view>
 
