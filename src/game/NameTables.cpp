@@ -15,6 +15,7 @@
 #include "game/GameState.h"
 #include "game/ShipSpawn.h"
 #ifdef PIRATES_MODERN
+#include "core/Utf8TextFile.h"
 #include "game/Utf8Names.h"
 #include "game/NameTableStructure.h"
 #include "game/NameTableText.h"
