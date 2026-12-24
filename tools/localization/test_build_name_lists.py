@@ -130,22 +130,20 @@ class NameListBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"U\+0410.*CP1252"):
             encode_runtime_text("Антигуа", "citynames_enu.txt", 1252)
 
-        # U+2014 is representable in both legacy code pages; U+20AC is
-        # representable only in CP1252. Check the actual bytes so the selected
-        # code page cannot silently be mislabeled.
-        expected_cp1252 = "Price € —".encode("cp1252")
-        encoded_cp1252 = encode_runtime_text("Price € —", "sample.txt", 1252)
-        self.assertEqual(encoded_cp1252, expected_cp1252)
-        self.assertEqual(encoded_cp1252.decode("cp1252"), "Price € —")
+        # Both pages represent the em dash and euro sign, but the euro byte
+        # differs (0x88 in CP1251, 0x80 in CP1252). Compare exact output bytes
+        # so using the wrong configured page cannot pass by round-tripping.
+        text = "Price € —"
+        encoded_cp1251 = encode_runtime_text(text, "sample.txt", 1251)
+        encoded_cp1252 = encode_runtime_text(text, "sample.txt", 1252)
+        self.assertEqual(encoded_cp1251, text.encode("cp1251"))
+        self.assertEqual(encoded_cp1252, text.encode("cp1252"))
+        self.assertNotEqual(encoded_cp1251, encoded_cp1252)
 
-        self.assertEqual(
-            encode_runtime_text("Sea — Wolf", "sample.txt", 1251).decode("cp1251"),
-            "Sea — Wolf",
-        )
-        with self.assertRaisesRegex(ValueError, r"U\+03A9"):
-            encode_runtime_text("Pirate Ω", "sample.txt", 1251)
-        with self.assertRaisesRegex(ValueError, r"U\+20AC"):
-            encode_runtime_text("Price €", "sample.txt", 1251)
+        for codepage in (1251, 1252):
+            with self.subTest(codepage=codepage):
+                with self.assertRaisesRegex(ValueError, r"U\+03A9"):
+                    encode_runtime_text("Pirate Ω", "sample.txt", codepage)
 
     def test_strips_1c_markup_and_rejects_control_characters(self):
         source = "^U[Сент]-Киттс, M; ^U[Пор]-^U[де]-Пэ, M\r\n"
