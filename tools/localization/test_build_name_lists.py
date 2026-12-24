@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -197,6 +198,45 @@ class NameListBuilderTests(unittest.TestCase):
             for name, data in previous.items():
                 self.assertEqual((output / name).read_bytes(), data)
             self.assertEqual(sorted(p.name for p in output.iterdir()), sorted(previous))
+
+    def test_mid_publication_failure_restores_the_previous_set(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gog, one_c = self.write_sources(root)
+            output = root / "output"
+            output.mkdir()
+            previous, fallback_previous = {}, {}
+            for name in (
+                "CityNames_UTF8_ENU.txt", "Location_Names_UTF8_ENU.txt",
+                "ShipNames_UTF8_ENU.txt", "PirateNames_UTF8_ENU.txt",
+            ):
+                previous[name] = ("previous:" + name).encode("utf-8")
+                (output / name).write_bytes(previous[name])
+            for name in (
+                "CityNames_ENU.txt", "Location_Names_ENU.txt",
+                "ShipNames_ENU.txt", "PirateNames_ENU.txt",
+            ):
+                fallback_previous[name] = ("fallback:" + name).encode("ascii")
+                (output / name).write_bytes(fallback_previous[name])
+
+            original_replace = os.replace
+            injected = {"published": 0, "failed": False}
+
+            def fail_second_publish_once(source: Path, destination: Path) -> None:
+                if source.parent.name.startswith(".name-tables-") and destination.parent == output:
+                    injected["published"] += 1
+                    if injected["published"] == 2 and not injected["failed"]:
+                        injected["failed"] = True
+                        raise OSError("injected publication failure")
+                original_replace(source, destination)
+
+            with patch.object(os, "replace", fail_second_publish_once):
+                with self.assertRaisesRegex(OSError, "injected publication failure"):
+                    build_name_lists(gog, one_c, output)
+            for name, data in previous.items():
+                self.assertEqual((output / name).read_bytes(), data)
+            for name, data in fallback_previous.items():
+                self.assertEqual((output / name).read_bytes(), data)
 
     def test_rejects_utf16be_and_embedded_nul(self):
         with tempfile.TemporaryDirectory() as directory:
