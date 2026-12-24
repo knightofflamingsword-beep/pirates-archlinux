@@ -36,7 +36,7 @@ class RuntimeTextEncodingTests(unittest.TestCase):
                          "the explicit UTF-8 Pedia loader strips a BOM")
         text = data.decode("utf-8", errors="strict")
         self.assertIn("Порт", text)
-        self.assertNotIn("\\x00", text)
+        self.assertNotIn("\x00", text)
 
     def test_runtime_text_files_are_cp1251_not_utf8(self):
         for relative_path in RUNTIME_TEXT_FILES:
