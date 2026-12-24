@@ -39,7 +39,7 @@ inline char32_t Lower(char32_t value) noexcept {
     if (value >= U'A' && value <= U'Z') return value + (U'a' - U'A');
     if ((value >= 0x00C0 && value <= 0x00D6) || (value >= 0x00D8 && value <= 0x00DE)) return value + 0x20;
     if (value >= 0x0410 && value <= 0x042F) return value + 0x20;
-    if (value == 0x0401 || value == 0x0451) return 0x0435;
+    if (value == 0x0401) return 0x0451;
     return value;
 }
 inline char32_t Upper(char32_t value) noexcept {
@@ -47,6 +47,7 @@ inline char32_t Upper(char32_t value) noexcept {
     if ((value >= 0x00E0 && value <= 0x00F6) || (value >= 0x00F8 && value <= 0x00FE)) return value - 0x20;
     if (value >= 0x0430 && value <= 0x044F) return value - 0x20;
     if (value == 0x0435) return 0x0415;
+    if (value == 0x0451) return 0x0401;
     return value;
 }
 inline std::string CaseFold(std::string_view text) {
@@ -78,14 +79,33 @@ inline int CaseCompare(std::string_view left, std::string_view right) noexcept {
     return lo == left.size() ? -1 : 1;
 }
 inline bool CaseEqual(std::string_view left, std::string_view right) noexcept { return CaseCompare(left, right) == 0; }
+inline char32_t IndexLetter(char32_t value) noexcept {
+    const char32_t lower = Lower(value);
+    return lower == 0x0451 ? 0x0435 : lower; // Ё/ё share the Е index bucket, not title identity.
+}
 inline bool FirstEqual(std::string_view left, std::string_view right) noexcept {
     char32_t lp = 0, rp = 0;
     std::size_t ln = 0, rn = 0;
-    return DecodeAt(left, 0, lp, ln) && DecodeAt(right, 0, rp, rn) && Lower(lp) == Lower(rp);
+    return DecodeAt(left, 0, lp, ln) && DecodeAt(right, 0, rp, rn) && IndexLetter(lp) == IndexLetter(rp);
 }
 inline int IndexOf(std::string_view alphabet, std::string_view letter) noexcept {
+    char32_t target = 0;
+    std::size_t targetNext = 0;
+    if (!DecodeAt(letter, 0, target, targetNext)) return -1;
+    const char32_t targetBucket = IndexLetter(target);
     const std::size_t count = CodePointCount(alphabet);
-    for (std::size_t i = 0; i < count; ++i) if (CaseEqual(At(alphabet, i), letter)) return static_cast<int>(i);
+    for (std::size_t i = 0; i < count; ++i) {
+        char32_t candidate = 0;
+        std::size_t candidateNext = 0;
+        if (DecodeAt(alphabet, 0, candidate, candidateNext)) {
+            std::size_t byteOffset = 0;
+            if (Utf8::ByteOffsetForCodePoint(alphabet, i, byteOffset) &&
+                DecodeAt(alphabet, byteOffset, candidate, candidateNext) &&
+                IndexLetter(candidate) == targetBucket) {
+                return static_cast<int>(i);
+            }
+        }
+    }
     return -1;
 }
 inline std::string FromCp1251(unsigned char byte) {
