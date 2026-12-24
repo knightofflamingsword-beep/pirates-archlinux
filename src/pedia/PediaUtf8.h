@@ -71,8 +71,12 @@ inline int CaseCompare(std::string_view left, std::string_view right) noexcept {
             const int c = left.compare(right);
             return c < 0 ? -1 : (c > 0 ? 1 : 0);
         }
-        lp = Lower(lp); rp = Lower(rp);
-        if (lp != rp) return lp < rp ? -1 : 1;
+        // Unicode code-point order puts Ё after Я; Russian collation places it after Е and before Ж.
+        const std::uint32_t leftWeight = Lower(lp) == 0x0451
+            ? 0x0435u * 2u + 1u : static_cast<std::uint32_t>(Lower(lp)) * 2u;
+        const std::uint32_t rightWeight = Lower(rp) == 0x0451
+            ? 0x0435u * 2u + 1u : static_cast<std::uint32_t>(Lower(rp)) * 2u;
+        if (leftWeight != rightWeight) return leftWeight < rightWeight ? -1 : 1;
         lo = ln; ro = rn;
     }
     if (lo == left.size() && ro == right.size()) return 0;

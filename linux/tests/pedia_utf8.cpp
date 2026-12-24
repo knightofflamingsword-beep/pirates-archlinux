@@ -26,8 +26,11 @@ void TestUnicodeOperations() {
     const std::string title = "Ёжик";
     Require(PediaUtf8::CodePointCount(title) == 4, "count used bytes");
     Require(PediaUtf8::At(title, 0) == "Ё" && PediaUtf8::At(title, 1) == "ж", "code point slicing failed");
-    Require(PediaUtf8::CaseEqual("ЁЖИК", "ежик"), "Cyrillic case folding failed");
+    Require(PediaUtf8::CaseEqual("ЁЖИК", "ёжик"), "Cyrillic case folding failed");
+    Require(!PediaUtf8::CaseEqual("ЁЖИК", "ежик"), "Ё title identity was folded into Е");
     Require(PediaUtf8::CaseCompare("Антигуа", "Барбадос") < 0, "Cyrillic sort failed");
+    Require(PediaUtf8::CaseCompare("Енот", "Ёжик") < 0, "Ё must sort after Е");
+    Require(PediaUtf8::CaseCompare("Ёжик", "Жаба") < 0, "Ё must sort before Ж");
     Require(PediaUtf8::IndexOf("АБВГДЕЖЗ", "д") == 3, "alphabet lookup failed");
     Require(PediaUtf8::IndexOf("АБВГДЕЖЗ", "Ё") == 5, "Ё index bucket failed");
     std::string shortened = title;
