@@ -7,6 +7,7 @@
 #include "input/Input.h"
 #include "menu/PauseMenu.h"
 #include "pedia/PediaScreen.h"
+#include "pedia/PediaUtf8.h"
 #include "render/FAnimation.h"
 #include "render/HudDraw.h"
 
@@ -114,7 +115,7 @@ String Pedia::GetNextTopic(int page) {
         String title;
         for (PediaTopic* topic = m_sortedTopics->m_next; topic != NULL; topic = topic->m_next) {
             title = topic->m_title;
-            if (_stricmp(title.m_chars, m_currentTopic.m_chars) == 0) {
+            if (PediaUtf8::CaseCompare(title.m_chars, m_currentTopic.m_chars) == 0) {
                 PediaTopic* next = topic->m_next;
                 if (next == NULL) {
                     next = m_sortedTopics->m_next;
@@ -124,7 +125,7 @@ String Pedia::GetNextTopic(int page) {
                 }
                 // Skip anything shorter than a title (an index letter), at most a thousand times.
                 int tries = 0;
-                while (next->m_title.Length() < 2 && ++tries <= 1000) {
+                while (PediaUtf8::CodePointCount(next->m_title.m_chars) < 2 && ++tries <= 1000) {
                     next = next->m_next;
                     if (next == NULL) {
                         next = m_sortedTopics->m_next;
@@ -133,7 +134,7 @@ String Pedia::GetNextTopic(int page) {
                         }
                     }
                 }
-                if (next->m_title.Length() > 1) {
+                if (PediaUtf8::CodePointCount(next->m_title.m_chars) > 1) {
                     result = next->m_title;
                 }
                 break;
@@ -148,18 +149,18 @@ String Pedia::GetNextTopic(int page) {
         int count = 0;
         bool atLetter;
         start = m_currentTopic;
-        letter.AssignChar(m_currentTopic.m_chars[0]);
-        if (m_currentTopic.Length() == 1) {
+        letter = PediaUtf8::First(m_currentTopic.m_chars).c_str();
+        if (PediaUtf8::CodePointCount(m_currentTopic.m_chars) == 1) {
             atLetter = true;
-            count = m_letters.Find(letter.m_chars);
-            while (_strnicmp(letter.m_chars, topic->m_title.m_chars, 1) > 0) {
+            count = PediaUtf8::IndexOf(m_letters.m_chars, letter.m_chars);
+            while (PediaUtf8::CaseCompare(PediaUtf8::First(letter.m_chars), PediaUtf8::First(topic->m_title.m_chars)) > 0) {
                 topic = topic->m_next;
                 if (topic == NULL) {
-                    letter.AssignChar(m_letters.m_chars[0]);
+                    letter = PediaUtf8::At(m_letters.m_chars, 0).c_str();
                     topic = m_sortedTopics;
                 }
             }
-            int skipped = m_letters.Find(letter.m_chars) - count;
+            int skipped = PediaUtf8::IndexOf(m_letters.m_chars, letter.m_chars) - count;
             if (skipped < 0) {
                 skipped += m_letterCount;
             }
@@ -167,7 +168,7 @@ String Pedia::GetNextTopic(int page) {
             start = topic->m_title;
         } else {
             atLetter = false;
-            while (_stricmp(start.m_chars, topic->m_title.m_chars) != 0) {
+            while (PediaUtf8::CaseCompare(start.m_chars, topic->m_title.m_chars) != 0) {
                 topic = topic->m_next;
             }
         }
@@ -177,12 +178,12 @@ String Pedia::GetNextTopic(int page) {
             if (topic == NULL) {
                 topic = m_sortedTopics->m_next;
             }
-            topicLetter.AssignChar(topic->m_title.m_chars[0]);
-            if (_strnicmp(letter.m_chars, topicLetter.m_chars, 1) != 0) {
+            topicLetter = PediaUtf8::First(topic->m_title.m_chars).c_str();
+            if (PediaUtf8::CaseCompare(PediaUtf8::First(letter.m_chars), PediaUtf8::First(topicLetter.m_chars)) != 0) {
                 atLetter = true;
-                int from = m_letters.Find(letter.m_chars);
-                _strupr(topicLetter.m_chars);
-                int to = m_letters.Find(topicLetter.m_chars);
+                int from = PediaUtf8::IndexOf(m_letters.m_chars, letter.m_chars);
+                
+                int to = PediaUtf8::IndexOf(m_letters.m_chars, topicLetter.m_chars);
                 int letters = to - from;
                 if (letters < 0) {
                     letters += m_letterCount;
@@ -190,8 +191,7 @@ String Pedia::GetNextTopic(int page) {
                 count += letters;
                 letter = topicLetter;
                 if (count > capacity) {
-                    letter.AssignChar(m_letters.m_chars[(m_letterCount - count + to + capacity) %
-                                      m_letterCount]);
+                    letter = PediaUtf8::At(m_letters.m_chars, static_cast<std::size_t>((m_letterCount - count + to + capacity) % m_letterCount)).c_str();
                     count = capacity;
                 } else if (count < capacity) {
                     count++;
@@ -225,7 +225,7 @@ String Pedia::GetPreviousTopic(int page) {
         PediaTopic* topic = m_sortedTopics->m_next;
         while (topic != NULL) {
             title = topic->m_title;
-            if (previous.Length() != 0 && _stricmp(title.m_chars, m_currentTopic.m_chars) == 0) {
+            if (previous.Length() != 0 && PediaUtf8::CaseCompare(title.m_chars, m_currentTopic.m_chars) == 0) {
                 result = previous;
                 break;
             }
@@ -248,15 +248,15 @@ String Pedia::GetPreviousTopic(int page) {
         PediaTopic* topic;
         bool atLetter;
         start = m_currentTopic;
-        letter.AssignChar(m_currentTopic.m_chars[0]);
+        letter = PediaUtf8::First(m_currentTopic.m_chars).c_str();
         pageLetter = letter;
-        if (m_currentTopic.Length() == 1) {
+        if (PediaUtf8::CodePointCount(m_currentTopic.m_chars) == 1) {
             atLetter = true;
             topic = first;
-            while (_strnicmp(letter.m_chars, topic->m_title.m_chars, 1) > 0) {
+            while (PediaUtf8::CaseCompare(PediaUtf8::First(letter.m_chars), PediaUtf8::First(topic->m_title.m_chars)) > 0) {
                 topic = topic->m_next;
                 if (topic == NULL) {
-                    letter.AssignChar(m_letters.m_chars[0]);
+                    letter = PediaUtf8::At(m_letters.m_chars, 0).c_str();
                     topic = m_sortedTopics;
                 }
             }
@@ -265,13 +265,13 @@ String Pedia::GetPreviousTopic(int page) {
             } else {
                 topic = last;
             }
-            letter.AssignChar(topic->m_title.m_chars[0]);
-            _strupr(letter.m_chars);
+            letter = PediaUtf8::First(topic->m_title.m_chars).c_str();
+            
             start = topic->m_title;
         } else {
             atLetter = false;
             topic = last;
-            while (_stricmp(start.m_chars, topic->m_title.m_chars) != 0) {
+            while (PediaUtf8::CaseCompare(start.m_chars, topic->m_title.m_chars) != 0) {
                 topic = topic->m_prev;
             }
         }
@@ -288,18 +288,18 @@ String Pedia::GetPreviousTopic(int page) {
             if (topic == m_sortedTopics) {
                 topic = last;
             }
-            if (_strnicmp(topic->m_title.m_chars, pageLetter.m_chars, 1) == 0) {
+            if (PediaUtf8::CaseCompare(PediaUtf8::First(topic->m_title.m_chars), PediaUtf8::First(pageLetter.m_chars)) == 0) {
                 if (--remaining == 0) {
                     goto atTitle;
                 }
             } else {
                 String fromLetter = pageLetter;
-                _strupr(fromLetter.m_chars);
-                int from = m_letters.Find(fromLetter.m_chars);
+                
+                int from = PediaUtf8::IndexOf(m_letters.m_chars, fromLetter.m_chars);
                 String toLetter;
-                toLetter.AssignChar(topic->m_title.m_chars[0]);
-                _strupr(toLetter.m_chars);
-                int letters = from - m_letters.Find(toLetter.m_chars);
+                toLetter = PediaUtf8::First(topic->m_title.m_chars).c_str();
+                
+                int letters = from - PediaUtf8::IndexOf(m_letters.m_chars, toLetter.m_chars);
                 if (letters < 0) {
                     letters += m_letterCount;
                 }
@@ -307,7 +307,7 @@ String Pedia::GetPreviousTopic(int page) {
                     remaining--;
                     from = (m_letterCount + from - 1) % m_letterCount;
                     letters--;
-                    pageLetter.AssignChar(m_letters.m_chars[from]);
+                    pageLetter = PediaUtf8::At(m_letters.m_chars, static_cast<std::size_t>(from)).c_str();
                 }
                 if (remaining == 0) {
                     goto atPageLetter;
@@ -321,8 +321,8 @@ String Pedia::GetPreviousTopic(int page) {
         result = FindTitle(topic->m_title);
         return result;
     atPageLetter:
-        _strupr(pageLetter.m_chars);
-        pageLetter.AssignChar(m_letters.m_chars[(m_letters.Find(pageLetter.m_chars, 1) + 1) % m_letterCount]);
+        
+        pageLetter = PediaUtf8::At(m_letters.m_chars, static_cast<std::size_t>((PediaUtf8::IndexOf(m_letters.m_chars, pageLetter.m_chars) + 1) % m_letterCount)).c_str();
         result = pageLetter;
     }
     return result;

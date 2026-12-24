@@ -9,6 +9,7 @@
 #include "input/Input.h"
 #include "menu/PauseMenu.h"
 #include "pedia/PediaPages.h"
+#include "pedia/PediaUtf8.h"
 #include "pedia/PediaScreen.h"
 #include "render/FrameRender.h"
 #include "render/HudDraw.h"
@@ -460,8 +461,9 @@ void Pedia::HandleArticleInput(int input) {
     if (input == MI_Escape && IsLastInputGamepad()) {
         int letter = 0;
         if (m_currentTopic.Length() > 0) {
-            for (int i = 0; i < m_letters.Length(); i++) {
-                if (toupper((unsigned char)m_letters.m_chars[i]) == toupper((unsigned char)m_currentTopic.m_chars[0])) {
+            const std::string currentFirst = PediaUtf8::First(m_currentTopic.m_chars);
+            for (int i = 0; i < m_letterCount; i++) {
+                if (PediaUtf8::CaseEqual(PediaUtf8::At(m_letters.m_chars, static_cast<std::size_t>(i)), currentFirst)) {
                     letter = i;
                     break;
                 }
@@ -469,7 +471,7 @@ void Pedia::HandleArticleInput(int input) {
         }
         m_padIndexTopic = m_currentTopic;
         m_selectedLink.Clear();
-        m_currentTopic.AssignChar(m_letters.m_chars[letter]);
+        m_currentTopic = PediaUtf8::At(m_letters.m_chars, static_cast<std::size_t>(letter)).c_str();
         m_nextPage = PEDIA_PAGE_INDEX;
         m_bArticleShown = false;
         PlayMenuSound(MNS_Back);
@@ -485,7 +487,7 @@ void Pedia::HandleArticleInput(int input) {
             PlayMenuSound(MNS_Select);
             return;
         }
-        if (m_selectedLink.value == -1 || _stricmp(m_selectedLink.text.m_chars, m_links[i].text.m_chars) == 0) {
+        if (m_selectedLink.value == -1 || PediaUtf8::CaseEqual(m_selectedLink.text.m_chars, m_links[i].text.m_chars)) {
             selectionShown = true;
         }
     }
@@ -578,7 +580,7 @@ void Pedia::HandleArticleInput(int input) {
         HistoryForward();
         break;
     case INPUT_KEY_REGION + PEDIA_REGION_INDEX:
-        m_currentTopic.AssignChar(m_letters.m_chars[0]);
+        m_currentTopic = PediaUtf8::At(m_letters.m_chars, 0).c_str();
         m_nextPage = PEDIA_PAGE_INDEX;
         m_bArticleShown = false;
         PlayMenuSound(MNS_Select);
