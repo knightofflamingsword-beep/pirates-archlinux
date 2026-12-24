@@ -12,6 +12,9 @@
 #include "core/AssetIndex.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatBuffer.h"
+#endif
 #include "dance/Dance.h"
 #include "duel/DuelSetup.h"
 #include "game/GameGlobals.h"
@@ -39,6 +42,20 @@
 #include "ui/MessageBox.h"
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
 #include "platform/SdlHost.h"
+#endif
+
+#ifdef PIRATES_MODERN
+// The UTF-8 catalogue is currently the Russian Modern path. Keep the legacy
+// formatter for other languages so its OnTextFormatted decorations remain active.
+static bool TrySetUtf8LiteralInGameBuffer(const char* source)
+{
+    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
+        return false;
+    }
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8Literal(source, &formatted)
+        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
+}
 #endif
 
 enum {
@@ -93,7 +110,9 @@ void SetNavCursor()
 
 void DrawMainMenuTitle()
 {
-    g_textFormatter.SetText("Main Menu");
+    if (!TrySetUtf8LiteralInGameBuffer("Main Menu")) {
+        g_textFormatter.SetText("Main Menu");
+    }
     g_hudTextSize = MENU_TEXT_SIZE;
     DrawHudText(g_fonts[MENU_FONT_TITLE], g_strBuffer, g_hudWidth / 2, MENU_TITLE_Y, MENU_TEXT_SIZE, 0xffffffff,
                 HUD_ALIGN_CENTRED, -1, 0);
@@ -141,8 +160,11 @@ void RunMainMenu()
         int choice;
         if (g_commandLineSaveFile.Length() == 0) {
             LoadMenuFonts();
-            g_textFormatter.SetText("\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
-                              "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n");
+            if (!TrySetUtf8LiteralInGameBuffer("\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
+                                                   "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n")) {
+                g_textFormatter.SetText("\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
+                                       "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n");
+            }
             int width = (int)MeasureTextScaled(NULL, g_strBuffer);
             g_bNoCopyrightNotice = false;
             choice = ShowMessageBox(g_hudWidth / 2 - width / 2, MENU_Y, "pauseMenuBG.dds", 0, g_msInMenu,
@@ -198,7 +220,9 @@ void RunMainMenu()
                 if (Dance(DANCE_TEST_BEAUTY, FALSE, 0) == -1) {
                     break;
                 }
-                g_textFormatter.SetText("Another dance?\n Sure.\n No, thanks.\n");
+                if (!TrySetUtf8LiteralInGameBuffer("Another dance?\n Sure.\n No, thanks.\n")) {
+                    g_textFormatter.SetText("Another dance?\n Sure.\n No, thanks.\n");
+                }
             } while (ShowMessageBox(g_hudWidth / 2 + 28, g_hudHeight / 3, "daughter.pcx", 0,
                                     MESSAGE_BOX_NO_TIMEOUT, NULL, NULL, -1, false, false) == 0);
             break;
@@ -240,7 +264,9 @@ void RunMainMenu()
             break;
         case MMA_Quit:
             QueueStopSound2D(&g_menuMusicSound, S2D_Generic_MenuAmb, -1.0f);
-            g_textFormatter.SetText("Are you sure you want to quit?\n Yes \n No\n");
+            if (!TrySetUtf8LiteralInGameBuffer("Are you sure you want to quit?\n Yes \n No\n")) {
+                g_textFormatter.SetText("Are you sure you want to quit?\n Yes \n No\n");
+            }
             if (ShowMessageBox(g_hudWidth / 4 + 16, g_hudHeight / 4 | 1, "pauseMenuBG.dds", 0,
                                MESSAGE_BOX_NO_TIMEOUT, NULL, NULL, -1, false, false) == 0) {
                 return;
