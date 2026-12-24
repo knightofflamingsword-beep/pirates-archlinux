@@ -97,12 +97,28 @@ int main(int argc, char** argv) {
 
     Utf8NamesStore store(Utf8NamesStore::LegacyEncoding::Windows1251);
     Require(store.ResetFromLegacy(playerLegacy, cities, ships), "legacy-to-UTF-8 name-store reset failed");
-    const auto& stored = store.Get();
-    Require(stored.playerName == "Ёжик", "player UTF-8 value changed");
+    const auto& initialStore = store.Get();
+    Require(initialStore.playerName == "Ёжик", "player UTF-8 value changed");
     for (std::size_t i = 0; i < cityCount; ++i) {
-        Require(stored.cityNames[i] == expectedUtf8[i], "city UTF-8 value changed before P64X");
+        Require(initialStore.cityNames[i] == expectedUtf8[i], "city UTF-8 value changed before P64X");
     }
 
+    // Unchanged legacy snapshots must not overwrite a newer UTF-8-only edit.
+    std::string playerSnapshot = playerLegacy;
+    Utf8NamesStore::CitySnapshots citySnapshots{};
+    Utf8NamesStore::ShipSnapshots shipSnapshots{};
+    for (std::size_t i = 0; i < cities.size(); ++i) citySnapshots[i] = std::string(cities[i]);
+    for (std::size_t i = 0; i < ships.size(); ++i) shipSnapshots[i] = std::string(ships[i]);
+    Utf8NamesCodec::Names edited = store.Get();
+    edited.cityNames[0] += " — UTF8";
+    Require(store.Replace(edited), "could not install newer UTF-8 city value");
+    Require(store.ReconcileFromLegacy(playerLegacy, cities, ships,
+                                      playerSnapshot, citySnapshots, shipSnapshots),
+            "legacy reconciliation failed");
+    Require(store.Get().cityNames[0] == edited.cityNames[0],
+            "stale legacy city bytes overwrote a valid UTF-8 edit");
+
+    const auto& stored = store.Get();
     MemoryStream stream;
     const std::array<std::uint8_t, 4> population = {1, 2, 3, 4};
     const std::array<std::uint8_t, 8> ironManName{};
@@ -120,7 +136,8 @@ int main(int argc, char** argv) {
             "P64X read did not restore the UTF-8 names chunk");
     Require(Equal(stored, restored), "P64X round trip changed UTF-8 name bytes");
     for (std::size_t i = 0; i < cityCount; ++i) {
-        Require(restored.cityNames[i] == expectedUtf8[i], "P64X city name differs from source UTF-8");
+        const std::string& expected = (i == 0) ? edited.cityNames[0] : expectedUtf8[i];
+        Require(restored.cityNames[i] == expected, "P64X city name differs from expected UTF-8");
     }
     return 0;
 }
