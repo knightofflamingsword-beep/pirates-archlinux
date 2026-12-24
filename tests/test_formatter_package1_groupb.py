@@ -263,7 +263,7 @@ class FormatterPackage1GroupBTests(unittest.TestCase):
         cls.executable = directory / "formatter-package1-groupb"
         build = subprocess.run(
             [
-                compiler, "-std=c++17", "-O1", "-Wall", "-Wextra", "-Werror",
+                compiler, "-std=c++17", "-DPIRATES_MODERN", "-O1", "-Wall", "-Wextra", "-Werror",
                 "-I", str(ROOT / "src"),
                 str(directory / "harness.cpp"),
                 str(ROOT / "src/core/Utf8.cpp"),
