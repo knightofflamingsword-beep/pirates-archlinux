@@ -2143,7 +2143,7 @@ This migration-audit update is included in PR #104 alongside the Package A imple
 2. Complete Package C in open PR #106 after correcting its resource names, configured-code-page boundary, transactional structure validation and startup error propagation.
 3. Address the confirmed P64X lifecycle risks in §21.4, starting with silent omission of tag 4 on reconciliation failure and production-level save/load tests.
 4. Migrate existing tokenized formatter consumers in bounded packages, starting with menu/chrome, then information screens with an explicit NameRecord-to-UTF-8 bridge, then town conversations.
-5. Implement native Windows UTF-16/IME input and native Windows tests; this reuses the already compiled UTF-8 editor/store/P64X core. The repository does not maintain a macOS port.
+5. Keep Windows-specific input findings as historical audit material only. Windows is not a supported or planned target for this repository; do not add Windows builds, runtime code, CI, input/IME work, or compatibility requirements. The supported project target is Linux/Arch.
 6. Decide on `.ufnt` adoption only after a complete glyph-demand inventory; a descriptor-only subtitle pilot is optional and does not expand glyph coverage.
 7. Keep original-executable P64X load/save interoperability as a separate oracle experiment; do not claim it from Linux CI.
 
@@ -2204,7 +2204,10 @@ A descriptor-only subtitle pilot reusing the existing Russian default-font atlas
 
 **Unverified items from the font audit:** the per-character frequency scan across all Russian localization resources was not completed; NIF-embedded font-name references were not enumerated; `TextWrap.cpp`, some draw bindings and asset-search ordering were not independently line-reviewed. Keep these as follow-up verification, not established defects.
 
-### 21.3. Windows input: the Modern build still has an ACP-bound name editor
+### 21.3. Windows input audit: historical findings, explicitly out of scope
+
+**Project scope decision (2026-12-24):** `pirates-archlinux` targets Linux/Arch only. There is no Windows environment and there will be no Windows build, runtime, CI, compatibility target, or Windows-specific implementation work. The findings below are retained only as historical audit material; they are not defects to fix, acceptance criteria, or future work. Do not assign Windows input, UTF-16 windowing, IME, clipboard, ACP, or Windows CRT tasks.
+
 
 The Windows audit found the Windows x64 path still uses an ANSI window and an untagged, single-slot `WM_CHAR` latch. The existing name editor is byte-oriented and append/backspace-only. There is no native surrogate-pair assembly, IME composition handling, clipboard support or cursor/selection editing equivalent to SDL/Linux.
 
@@ -2231,7 +2234,7 @@ The audit found the following risks:
 
 | ID | Finding | Confidence / priority |
 |---|---|---|
-| R1 | Windows legacy editor reseeds from the lossy legacy mirror and synchronizes back from that mirror; editing an existing name containing characters not representable in the configured code page can overwrite the authoritative UTF-8 name. | Confirmed by source; high |
+| R1 | Windows legacy-editor reseeding can overwrite the authoritative UTF-8 name through the lossy legacy mirror. | Historical Windows-only finding; explicitly out of scope and not actionable for this Linux/Arch-only project |
 | R2 | If `EnsureUtf8NamesInitialized` or `ReconcileUtf8NamesWithLegacy` fails during save, the whole tag-4 payload is silently omitted. A single invalid legacy byte or a name exceeding the codec limit in any of the 137 records can therefore drop otherwise valid UTF-8 names from that save. The SDL startup path can also fail to seed the editor if initial legacy conversion fails. | Confirmed by source; critical |
 | R3 | A new-career reset happens before world/name-table initialization. Later city-name writes update legacy globals but do not immediately update the UTF-8 city slots; those slots are repaired only by reconciliation on save. | Confirmed sequence; latent |
 | R4 | Reconciliation matches changed ship slots using legacy byte projections. Distinct UTF-8 names that both project to the same replacement byte (for example, '?') can be assigned to the wrong slots after reordering. | Algorithmically confirmed; medium, needs a production scenario test |
@@ -2245,7 +2248,7 @@ The audit also confirms important coverage gaps: current P64X tests exercise cod
 
 ### 21.5. Follow-up work queue
 
-These packages are independent of the pending Package C implementation in PR #106. Do not fold unrelated P64X or Windows changes into that PR.
+These packages are independent of the pending Package C implementation in PR #106. Do not fold unrelated P64X changes into that PR. Windows-specific work is outside this repository's scope.
 
 **Priority 0 — Finish Package C (#106).** Keep the existing agreed specification in §20.4 authoritative. The PR must preserve the old CP1251 file names and Matching path, add explicit `*_UTF8_ENU.txt` Modern resources, use the configured legacy-code-page boundary, stage and validate complete tables before publish, make fallback cover parse/structure/conversion failures, and propagate double-failure to game initialization. Rebase only after the fixes, preserving PR #107.
 
@@ -2253,11 +2256,9 @@ These packages are independent of the pending Package C implementation in PR #10
 
 **Priority 2 — Production lifecycle tests and synchronization fixes.** Add production-linked tests for new-career initialization, city-name loading, reset/reconcile, save-load-save, missing/rejected tag 4, fleet reorder/flagship operations, and duplicate legacy projections. Fix city-store initialization timing and metadata reset only where tests demonstrate the exact intended invariant. Prove or rule out the `MakeFlagship(0)` path. Keep the pipe-delimiter and Hall-of-Fame persistence questions as explicit compatibility decisions.
 
-**Priority 3 — Native Windows Unicode input.** Use §21.3 as the implementation specification. Make the legacy-code-page macro consistent across Windows translation units before enabling the Modern editor. Test under ru-RU, en-US and a DBCS system ACP; ensure committed IME text is never lost by a single-slot latch.
+**Priority 3 — Formatter consumer migration.** Start with Formatter Package 1 from §21.1. Preserve token/hash semantics, `OnTextFormatted` behavior, gamepad markup and scalar-safe buffer limits. Do not migrate SaveGame descriptions in this package.
 
-**Priority 4 — Formatter consumer migration.** Start with Formatter Package 1 from §21.1. Preserve token/hash semantics, `OnTextFormatted` behavior, gamepad markup and scalar-safe buffer limits. Do not migrate SaveGame descriptions in this package.
+**Priority 4 — Font activation and inventory.** Finish the outstanding glyph-demand and NIF/search-path checks first. If desired, create a descriptor-only subtitle pilot as a separate, reversible experiment; do not claim expanded glyph coverage without a new verified atlas.
 
-**Priority 5 — Font activation and inventory.** Finish the outstanding glyph-demand and NIF/search-path checks first. If desired, create a descriptor-only subtitle pilot as a separate, reversible experiment; do not claim expanded glyph coverage without a new verified atlas.
-
-**Global test rule:** Linux CI cannot establish Windows input/CRT behavior or original-executable compatibility. Keep native Windows validation and the original-executable P64X experiment separate.
+**Global platform and test rule:** Linux/Arch is the only supported and planned project target. Do not add Windows builds, runtime code, APIs, CI, compatibility shims, or Windows-specific acceptance tests. Keep the original-executable P64X interoperability experiment separate and claim results only after an actual oracle run.
 
