@@ -18,6 +18,10 @@ DRIVER = r"""
 #include <utility>
 #include "core/Utf8.h"
 
+static const int LANGUAGE_RUSSIAN = 1;
+struct TextFormatterState { int m_language; };
+static TextFormatterState g_textFormatter = { LANGUAGE_RUSSIAN };
+
 struct FontGlyph {
     float u, v, width, uWidth, baseline, overhang;
 };
@@ -86,7 +90,16 @@ int main() {
           "the CP1251 extension slots resolve Ё and ё");
     AddGlyph(legacy, 0x00a3, 99.0f);
     Check(GetUnicodeGlyph(&legacy, 0x00a3)->width == 1.0f,
-          "a non-CP1251 Unicode character never uses an unrelated byte slot");
+          "a non-CP1251 Unicode character never uses an unrelated byte slot in Russian");
+
+    g_textFormatter.m_language = 0; // a Western-European game language uses the original one-byte font slots
+    AddGlyph(legacy, 0x00e9, 17.0f);
+    AddGlyph(legacy, 0x00fc, 19.0f);
+    AddGlyph(legacy, 0x00df, 23.0f);
+    Check(GetUnicodeGlyph(&legacy, 0x00e9)->width == 17.0f &&
+              GetUnicodeGlyph(&legacy, 0x00fc)->width == 19.0f &&
+              GetUnicodeGlyph(&legacy, 0x00df)->width == 23.0f,
+          "Western legacy .fnt resolves é, ü and ß through their original byte slots");
 
     FFont unicode;
     unicode.m_unicodeFont = true;

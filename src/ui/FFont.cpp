@@ -124,6 +124,12 @@ static FontGlyph* GetUnicodeGlyph(FFont* font, unsigned int codePoint) {
         if (legacySlot != 0) {
             glyph = font->GetGlyphCodePoint(legacySlot);
         }
+        // Western legacy .fnt atlases use their original one-byte slots for accented Latin letters
+        // (for example é, ü and ß). In Russian, the same byte values are CP1251 slots and must not
+        // be used for those Unicode code points.
+        if (glyph == NULL && g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
+            glyph = font->GetGlyphCodePoint(codePoint);
+        }
     } else {
         const unsigned int legacySlot = UnicodeToLegacyFontSlot(codePoint);
         if (legacySlot != 0) {
