@@ -80,7 +80,7 @@ static bool ReadUtf8NameTable(const char* path, std::vector<std::string>& lines,
     stage = "open";
     Utf8Text document;
     const char* failureStage = "open";
-    if (!ReadUtf8TextAsset(path, document, &failureStage)) {
+    if (!ReadUtf8TextAssetWithDiagnostics(path, document, &failureStage)) {
         stage = failureStage;
         reason = "ReadUtf8TextAsset failed";
         return false;
