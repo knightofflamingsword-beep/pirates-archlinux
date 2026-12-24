@@ -93,7 +93,7 @@ class NameTableStructureTests(unittest.TestCase):
             source.write_text(DRIVER, encoding="utf-8")
             build = subprocess.run(
                 [compiler, "-std=c++23", "-DPIRATES_LEGACY_CODEPAGE=1251",
-                 "-I", str(ROOT / "src"), str(source), "-o", str(binary)],
+                 "-I", str(ROOT / "src"), str(source), str(ROOT / "src/core/Utf8.cpp"), "-o", str(binary)],
                 capture_output=True, text=True, timeout=60,
             )
             self.assertEqual(build.returncode, 0, build.stdout + build.stderr)
