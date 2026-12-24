@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build CP1251 Pirateopedia and credits overlays from the Russian 1C assets."""
+"""Build a UTF-8 Pirateopedia and CP1251 credits overlay from the Russian 1C assets."""
 
 from __future__ import annotations
 
@@ -122,7 +122,12 @@ def build_long_text(source_dir: Path, output_dir: Path) -> list[Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for source_name, output_name in RESOURCE_FILES.items():
-        data = encode_runtime_text(sources[source_name], source_name)
+        if source_name == "opedia_enu.txt":
+            # Pedia now reads an explicitly validated UTF-8 document; retain Ё/ё and all source text.
+            data = sources[source_name].encode("utf-8")
+        else:
+            # Credits still use the legacy byte-oriented CP1251 renderer.
+            data = encode_runtime_text(sources[source_name], source_name)
         path = output_dir / output_name
         path.write_bytes(data)
         written.append(path)

@@ -16,9 +16,10 @@ RUNTIME_TEXT_FILES = (
     "localization/ru/ShipNames_ENU.txt",
     "localization/ru/lang0/piratesopening1_enu.txt",
     "localization/ru/lang0/piratesopening2_enu.txt",
-    "localization/ru/opedia_ENU.txt",
     "localization/ru/text.ini",
 )
+PEDIA_UTF8 = "localization/ru/opedia_ENU.txt"
+
 RUSSIAN_FONTS = (
     "localization/ru/capt kidd 30pt.fnt",
     "localization/ru/capt kidd 48pt.fnt",
@@ -29,6 +30,14 @@ RUSSIAN_FONTS = (
 
 
 class RuntimeTextEncodingTests(unittest.TestCase):
+    def test_pirateopedia_is_utf8_without_bom(self):
+        data = (ROOT / PEDIA_UTF8).read_bytes()
+        self.assertFalse(data.startswith(bytes.fromhex("efbbbf")),
+                         "the explicit UTF-8 Pedia loader strips a BOM")
+        text = data.decode("utf-8", errors="strict")
+        self.assertIn("Порт", text)
+        self.assertNotIn("\\x00", text)
+
     def test_runtime_text_files_are_cp1251_not_utf8(self):
         for relative_path in RUNTIME_TEXT_FILES:
             with self.subTest(path=relative_path):

@@ -48,18 +48,18 @@ class LongTextBuilderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "malformed"):
             validate_credits("|100;capt kidd 48pt Производство\n")
 
-    def test_builds_root_level_cp1251_resources_without_bom(self):
+    def test_builds_utf8_pedia_and_cp1251_credits_without_bom(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             source = root / "one-c"
             output = root / "locale"
             source.mkdir()
             (source / "credits_enu.txt").write_text(
-                "\ufeff|100|Café\r\nИмя\r\n", encoding="utf-8"
+                "\ufeff|100|Café\\r\\nИмя\\r\\n", encoding="utf-8"
             )
             (source / "opedia_enu.txt").write_text(
-                "\ufeff%Ёж%\r\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\r\n"
-                "Короткий текст с <L:йод>йодом</L>.\r\n",
+                "\ufeff%Ёж%\\r\\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\\r\\n"
+                "Короткий текст с <L:йод>йодом</L>.\\r\\n",
                 encoding="utf-8",
             )
 
@@ -71,11 +71,13 @@ class LongTextBuilderTests(unittest.TestCase):
             )
             credits = (output / "Credits_ENU.txt").read_bytes()
             pedia = (output / "opedia_ENU.txt").read_bytes()
-            self.assertFalse(credits.startswith(b"\xef\xbb\xbf"))
-            self.assertFalse(pedia.startswith(b"\xef\xbb\xbf"))
+            self.assertFalse(credits.startswith(b"\\xef\\xbb\\xbf"))
+            self.assertFalse(pedia.startswith(b"\\xef\\xbb\\xbf"))
             self.assertIn("Cafe".encode("cp1251"), credits)
-            self.assertIn("Еж".encode("cp1251"), pedia)
-            self.assertIn("йод".encode("cp1251"), pedia)
+            decoded_pedia = pedia.decode("utf-8")
+            self.assertIn("Ёж", decoded_pedia)
+            self.assertIn("йод", decoded_pedia)
+            self.assertEqual(decoded_pedia.encode("utf-8"), pedia)
 
 
     def test_build_localizes_english_credit_role_labels(self):
