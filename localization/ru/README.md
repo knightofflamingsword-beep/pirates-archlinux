@@ -15,7 +15,7 @@ python tools/localization/build_overlay.py --unpacked /path/to/fpk/unpacked
 ```
 
 The `--unpacked` path must contain `Pak1/text.ini` and `lang0/` from the locally extracted GOG assets. The
-builder writes runtime files into this directory. Runtime text files are encoded as CP1251, without a UTF-8 BOM.
+builder writes runtime files into this directory. Legacy runtime text files are encoded as CP1251; the Pirateopedia is an explicit UTF-8 exception, without a UTF-8 BOM.
 Edit `catalogue.tsv` in UTF-8 and rebuild; do not edit generated files by hand. The game expects the original
 `_enu` filenames, so those suffixes are intentional.
 

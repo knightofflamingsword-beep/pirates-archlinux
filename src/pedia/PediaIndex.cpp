@@ -3,6 +3,7 @@
 #include <string.h>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "core/AssetIndex.h"
 #include "pedia/PediaUtf8.h"

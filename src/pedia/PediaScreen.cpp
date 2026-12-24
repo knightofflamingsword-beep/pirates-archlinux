@@ -1,6 +1,5 @@
 #include "pedia/PediaScreen.h"
 
-#include <ctype.h>
 #include <string.h>
 #include <string>
 
@@ -29,18 +28,6 @@ const unsigned int PEDIA_HEADING_SHADOW_COLOUR = 0xffc0c0c0;
 const unsigned int PEDIA_HIGHLIGHT_COLOUR = 0xff1d5d90;
 const unsigned int PEDIA_TOOLTIP_SHADOW_COLOUR = 0xff000000;
 const unsigned int PEDIA_TOOLTIP_COLOUR = 0xffff0000;
-
-// The classification functions take only EOF and unsigned char values.
-static bool PediaIsAlpha(int c) {
-    return c >= -128 && c < 256 && isalpha(c & 0xff) != 0;
-}
-
-static int PediaToUpper(int c) {
-    if (c < -128 || c >= 256) {
-        return 0;
-    }
-    return toupper(c & 0xff);
-}
 
 // The index page's input: a letter's region or key opens the index at that letter, a title's region its article; the
 // arrows move the selection, Enter opens it.

@@ -55,11 +55,11 @@ class LongTextBuilderTests(unittest.TestCase):
             output = root / "locale"
             source.mkdir()
             (source / "credits_enu.txt").write_text(
-                "\ufeff|100|Café\\r\\nИмя\\r\\n", encoding="utf-8"
+                "\ufeff|100|Café\r\nИмя\r\n", encoding="utf-8"
             )
             (source / "opedia_enu.txt").write_text(
-                "\ufeff%Ёж%\\r\\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\\r\\n"
-                "Короткий текст с <L:йод>йодом</L>.\\r\\n",
+                "\ufeff%Ёж%\r\n#pedia_hedgehog.dds, 0, 0, 256, 256, 75\r\n"
+                "Короткий текст с <L:йод>йодом</L>.\r\n",
                 encoding="utf-8",
             )
 
