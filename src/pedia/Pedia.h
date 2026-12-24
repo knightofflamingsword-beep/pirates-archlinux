@@ -9,7 +9,11 @@
 #include <NiTMap.h>
 
 #include "core/String.h"
+#ifdef PIRATES_MODERN
 #include "core/Utf8Text.h"
+#else
+#include "core/TextFile.h"
+#endif
 #include "menu/PauseMenu.h"
 #include "render/SceneModel.h"
 #include "ui/FxWidgets.h"
@@ -334,7 +338,11 @@ public:
     }
 
     bool m_bOpen;
+#ifdef PIRATES_MODERN
     Utf8Text m_document;                  // strictly validated UTF-8 Pedia text, loaded from its asset in Init
+#else
+    TextFileStream m_file;                // legacy Pedia stream, preserved for the matching build
+#endif
     StringKeyMap<int> m_titlePositions;    // lower-case title -> the file position after its title line
     NiTArray<String> m_titles;             // as written, in file order
     PediaTopic* m_topics;                  // an empty head node, then m_titles' titles in order

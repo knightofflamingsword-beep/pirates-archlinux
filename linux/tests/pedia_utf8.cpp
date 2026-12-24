@@ -12,6 +12,9 @@ void TestValidation() {
     const std::string legacy1252 = "Caf\xE9 " "\xFC" "ber \x80";
     Require(PediaUtf8::TryCreateDocument(legacy1252, text), "Windows-1252 fallback failed");
     Require(text.Bytes() == "Café über €", "Windows-1252 bytes decoded incorrectly");
+    const std::string legacy1251 = "\\xA8\\xE6";
+    Require(PediaUtf8::TryCreateDocument(legacy1251, text, true), "Russian CP1251 fallback failed");
+    Require(text.Bytes() == "Ёж", "Russian CP1251 bytes were not decoded as CP1251");
     Require(!PediaUtf8::TryCreateDocument(std::string("a\0b", 3), text), "embedded NUL accepted");
     Require(!PediaUtf8::TryCreateDocument(std::string("\xEF\xBB\xBF" "\xC3", 4), text),
             "malformed BOM-marked UTF-8 was reinterpreted as Windows-1252");

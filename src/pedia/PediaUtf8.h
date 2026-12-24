@@ -32,7 +32,9 @@ inline bool TryDecodeWindows1252(std::string_view raw, Utf8Text& output) {
     return Utf8Text::TryCreate(converted, output);
 }
 
-inline bool TryCreateDocument(std::string_view raw, Utf8Text& output) {
+// Select the one-byte compatibility encoding from the active game language.
+// Russian legacy resources are CP1251; original Western-European resources are Windows-1252.
+inline bool TryCreateDocument(std::string_view raw, Utf8Text& output, bool russianLegacyEncoding = false) {
     constexpr std::string_view bom("\xEF\xBB\xBF", 3);
     const bool hasBom = raw.starts_with(bom);
     if (hasBom) {
@@ -46,6 +48,17 @@ inline bool TryCreateDocument(std::string_view raw, Utf8Text& output) {
     // no BOM and invalid UTF-8 take the Windows-1252 compatibility path.
     if (Utf8Text::TryCreate(raw, output)) {
         return true;
+    }
+    if (russianLegacyEncoding) {
+        std::string converted;
+        converted.reserve(raw.size() * 2);
+        for (unsigned char byte : raw) {
+            char32_t codePoint = 0;
+            if (!Cp1251::DecodeByte(byte, &codePoint) || !Utf8::Encode(codePoint, converted)) {
+                return false;
+            }
+        }
+        return Utf8Text::TryCreate(converted, output);
     }
     return TryDecodeWindows1252(raw, output);
 }
