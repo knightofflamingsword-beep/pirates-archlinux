@@ -6,7 +6,7 @@
 #include <string_view>
 #include <utility>
 
-bool ReadUtf8TextAsset(const char* path, Utf8Text& output, const char** failureStage) {
+bool ReadUtf8TextAssetWithDiagnostics(const char* path, Utf8Text& output, const char** failureStage) {
     if (failureStage != nullptr) *failureStage = "open";
     if (path == NULL) {
         return false;
@@ -49,4 +49,8 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output, const char** failureS
     output = std::move(replacement);
     if (failureStage != nullptr) *failureStage = "";
     return true;
+}
+
+bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
+    return ReadUtf8TextAssetWithDiagnostics(path, output, nullptr);
 }
