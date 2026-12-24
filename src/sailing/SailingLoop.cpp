@@ -385,7 +385,10 @@ void PlayCareer(int quickStart)
         city = rand() % MAJOR_CITY_COUNT;
     } while (g_cityStats[city].nation == NAT_Spanish || g_cityStats[city].populationLevel < s_startCityMinPopulation
              || (g_cityStats[city].flags & (CF_Invisible | CF_NoHarbour)));
-    InitializeGameData();
+    if (!InitializeGameData()) {
+        g_bQuitting = 1;
+        return;
+    }
 #ifdef PIRATES_MODERN
     // Iron-man is decided as the career starts (game/Challenge.h); a career loaded below takes its save's instead.
     StartIronManCareer();
