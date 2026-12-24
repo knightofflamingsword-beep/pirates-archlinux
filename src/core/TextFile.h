@@ -60,6 +60,31 @@ public:
 #endif
 };
 
+#ifdef PIRATES_BUGFIX
+__forceinline int TextFileStream::OpenText(const char* path, eFileMode mode, eFileFlags flags, int bufferSize) {
+    int result = AssetStream::Open(path, mode, flags, bufferSize);
+    if (result == FR_Ok) {
+        DetectEncoding();
+        if (m_bWide < 0) {
+            AssetStream::Close();
+            return FR_OpenFailed;
+        }
+        if (m_entry != NULL) {
+            m_textStart = m_entry->position;
+        } else {
+            m_textStart = FileStream::Seek(0, FILE_CURRENT);
+        }
+        if (GetMode() == FM_Read) {
+            LoadText();
+            if (m_bWide < 0) {
+                AssetStream::Close();
+                return FR_OpenFailed;
+            }
+        }
+    }
+    return result;
+}
+#else
 __forceinline int TextFileStream::OpenText(const char* path, eFileMode mode, eFileFlags flags, int bufferSize) {
     int result = AssetStream::Open(path, mode, flags, bufferSize);
     if (result == FR_Ok) {
@@ -75,6 +100,7 @@ __forceinline int TextFileStream::OpenText(const char* path, eFileMode mode, eFi
     }
     return result;
 }
+#endif
 
 // Reads the rest of a text file into lines, one String per line; returns the length of the longest line.
 unsigned int ReadTextLines(NiTArray<String>* lines, TextFileStream* file, bool unescape);

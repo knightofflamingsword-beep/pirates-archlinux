@@ -1,10 +1,9 @@
 """Behavioural tests for TextFileStream::DetectEncoding (src/core/TextFile.cpp).
 
 The BOM detector decides whether a text asset is read as 8-bit or UTF-16. The Vim map ships as UTF-8 with a BOM
-and the WASD map as UTF-16 LE. The test compiles the verbatim production function against an in-memory stream
-fixture in three variants: PIRATES_BUGFIX, PIRATES_BUGFIX plus PIRATES_MODERN, and the original behaviour.
-The Modern variant also verifies UTF-8-BOM metadata. UTF-32 LE shares the
-UTF-16 LE prefix and is therefore intentionally characterized as UTF-16 with a two-byte offset.
+and the WASD map as UTF-16 LE. The test compiles the production detector and its raw-read helpers against an in-memory stream
+fixture in three variants: PIRATES_BUGFIX, PIRATES_BUGFIX plus PIRATES_MODERN, and the matching/original configuration. The Modern variant also verifies UTF-8-BOM metadata. The hardened build rejects UTF-32
+BOMs and UTF-16 BE; the matching build retains the original BOM classification.
 Skipped without a C++ compiler.
 """
 
@@ -29,6 +28,7 @@ typedef long LONG;
 struct AssetStream {
     std::string buf;
     size_t pos = 0;
+    DWORD GetLength() const { return (DWORD)buf.size(); }
     DWORD Seek(LONG distance, DWORD origin) {
         if (origin == FILE_BEGIN) {
             pos = (size_t)distance;
@@ -39,11 +39,18 @@ struct AssetStream {
     }
 };
 
+struct TestTextBuffer {
+    void Free() {}
+};
+
 struct TextFileStream : AssetStream {
     int m_bWide;
     int m_textStart;
+    int m_readPos;
     bool m_isUtf8;
-    TextFileStream() : m_bWide(0), m_textStart(0), m_isUtf8(false) {}
+    TestTextBuffer m_text;
+    TestTextBuffer m_wideText;
+    TextFileStream() : m_bWide(0), m_textStart(0), m_readPos(0), m_isUtf8(false) {}
     void DetectEncoding();
 };
 
@@ -62,6 +69,8 @@ static DWORD ReadRawText(TextFileStream* file, void* destination, DWORD count) {
 static void SeekRawText(TextFileStream* file, DWORD position) {
     file->pos = position;
 }
+
+__HELPERS__
 
 __DETECT__
 
@@ -115,36 +124,39 @@ class TextEncodingTests(unittest.TestCase):
 
         source = (ROOT / "src/core/TextFile.cpp").read_text(encoding="utf-8")
         marker = "void TextFileStream::DetectEncoding() {"
-        start = source.find(marker)
-        if start < 0:
-            raise AssertionError("DetectEncoding not found in TextFile.cpp; update the harness extraction")
-        end = source.find("\n}", start)
-        if end < 0:
-            raise AssertionError("DetectEncoding closing brace not found")
-        function = source[start:end + 2]
+        bugfix_start = source.find("#ifdef PIRATES_BUGFIX\n" + marker)
+        original_start = source.find("#else\n" + marker, bugfix_start)
+        if bugfix_start < 0 or original_start < 0:
+            raise AssertionError("both PIRATES_BUGFIX and matching DetectEncoding branches must exist")
+        functions = {
+            "bugfix": _extract_cpp_definition(source[bugfix_start:], marker),
+            "original": _extract_cpp_definition(source[original_start:], marker),
+        }
+        helper_markers = (
+            "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
+            "static void InvalidateTextLoad(TextFileStream* file) {",
+        )
+        helpers = "\n\n".join(_extract_cpp_definition(source, item) for item in helper_markers)
 
         cls.temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temp.cleanup)
         directory = Path(cls.temp.name)
-        driver = DRIVER_TEMPLATE.replace("__DETECT__", function)
-        (directory / "driver.cpp").write_text(driver, encoding="utf-8")
-
         cls.executables = {}
-        for variant, flags in (
-            ("bugfix", ["-DPIRATES_BUGFIX"]),
-            ("modern", ["-DPIRATES_BUGFIX", "-DPIRATES_MODERN"]),
-            ("original", []),
-        ):
+        for variant, flags in (("bugfix", ["-DPIRATES_BUGFIX"]), ("modern", ["-DPIRATES_BUGFIX", "-DPIRATES_MODERN"]), ("original", [])):
+            helper_block = "#ifdef PIRATES_BUGFIX\n" + helpers + "\n#endif" if variant in ("bugfix", "modern") else ""
+            driver = DRIVER_TEMPLATE.replace("__HELPERS__", helper_block).replace("__DETECT__", functions[variant])
+            (directory / (variant + "-driver.cpp")).write_text(driver, encoding="utf-8")
             executable = directory / ("text-" + variant)
             result = subprocess.run(
-                [compiler, "-std=gnu++17", "-w", "-O0", *flags, str(directory / "driver.cpp"), "-o", str(executable)],
+                [compiler, "-std=gnu++17", "-w", "-O0", *flags,
+                 str(directory / (variant + "-driver.cpp")), "-o", str(executable)],
                 capture_output=True,
                 text=True,
                 timeout=180,
             )
             if result.returncode != 0:
                 raise AssertionError(
-                    "failed to compile the TextFileStream harness (" + variant + "):\n" + result.stderr
+                    "failed to compile the TextFileStream harness (" + variant + "):\\n" + result.stderr
                 )
             cls.executables[variant] = executable
 
@@ -167,46 +179,33 @@ class TextEncodingTests(unittest.TestCase):
             self.assertEqual(self.detect("original", [sample]), [(1, 3, 0)])
 
     def test_modern_utf8_flag_is_set_only_for_utf8_bom(self):
-        samples = (
-            "efbbbf",
-            "efbbbf616263",
-            "fffe61006200",
-            "feff00610062",
-            "0000feff00000061",
-            "616263",
-            "efbb",
-        )
+        samples = ("efbbbf", "efbbbf616263", "fffe61006200", "feff00610062",
+                   "0000feff00000061", "fffe000061000000", "616263", "efbb")
         self.assertEqual(
             self.detect("modern", samples),
-            [
-                (0, 3, 1),
-                (0, 3, 1),
-                (1, 2, 0),
-                (1, 2, 0),
-                (1, 4, 0),
-                (0, 0, 0),
-                (0, 0, 0),
-            ],
+            [(0, 3, 1), (0, 3, 1), (1, 2, 0), (-1, 4, 0),
+             (-1, 4, 0), (-1, 4, 0), (0, 0, 0), (0, 0, 0)],
         )
 
-    def test_utf16_little_and_big_endian_boms_are_wide(self):
-        for sample in ("fffe", "fffe61006200", "feff", "feff00610062"):
+    def test_utf16_little_endian_bom_is_wide(self):
+        for sample in ("fffe", "fffe61006200"):
             self.assertEqual(self.detect("bugfix", [sample]), [(1, 2, 0)])
             self.assertEqual(self.detect("modern", [sample]), [(1, 2, 0)])
             self.assertEqual(self.detect("original", [sample]), [(1, 2, 0)])
 
-    def test_utf32_big_endian_bom_is_wide_and_skips_four_bytes(self):
-        sample = "0000feff00000061"
-        self.assertEqual(self.detect("bugfix", [sample]), [(1, 4, 0)])
-        self.assertEqual(self.detect("modern", [sample]), [(1, 4, 0)])
-        self.assertEqual(self.detect("original", [sample]), [(1, 4, 0)])
-
-    def test_utf32_little_endian_prefix_is_characterized_as_utf16(self):
-        # FF FE 00 00 matches the UTF-16 LE branch first in the current production function.
-        sample = "fffe000061000000"
-        self.assertEqual(self.detect("bugfix", [sample]), [(1, 2, 0)])
-        self.assertEqual(self.detect("modern", [sample]), [(1, 2, 0)])
+    def test_utf16_big_endian_is_rejected_only_in_bugfix_build(self):
+        sample = "feff00610062"
+        self.assertEqual(self.detect("bugfix", [sample]), [(-1, 4, 0)])
+        self.assertEqual(self.detect("modern", [sample]), [(-1, 4, 0)])
         self.assertEqual(self.detect("original", [sample]), [(1, 2, 0)])
+
+    def test_utf32_boms_are_rejected_only_in_bugfix_build(self):
+        self.assertEqual(self.detect("bugfix", ["0000feff00000061"]), [(-1, 4, 0)])
+        self.assertEqual(self.detect("modern", ["0000feff00000061"]), [(-1, 4, 0)])
+        self.assertEqual(self.detect("bugfix", ["fffe000061000000"]), [(-1, 4, 0)])
+        self.assertEqual(self.detect("modern", ["fffe000061000000"]), [(-1, 4, 0)])
+        self.assertEqual(self.detect("original", ["0000feff00000061"]), [(1, 4, 0)])
+        self.assertEqual(self.detect("original", ["fffe000061000000"]), [(1, 2, 0)])
 
     def test_no_bom_is_narrow(self):
         for sample in ("616263", "00", "0061"):
@@ -219,6 +218,7 @@ class TextEncodingTests(unittest.TestCase):
             self.assertEqual(self.detect("bugfix", [sample]), [(0, 0, 0)])
             self.assertEqual(self.detect("modern", [sample]), [(0, 0, 0)])
             self.assertEqual(self.detect("original", [sample]), [(0, 0, 0)])
+
 
 STREAM_SHIM = r'''
 #pragma once
@@ -431,7 +431,6 @@ public:
 class TextFileStream : public AssetStream {
 public:
     TextFileStream() : m_bWide(0), m_readPos(0), m_textStart(0) {}
-    bool m_isUtf8 = false;
     int m_bWide;
     String m_text;
     WideString m_wideText;
@@ -718,6 +717,8 @@ class TextFileStreamRuntimeTests(unittest.TestCase):
         helper_markers = (
             "static void SeekRawText(TextFileStream* file, int offset) {",
             "static DWORD ReadRawText(TextFileStream* file, void* dest, DWORD count) {",
+            "static bool ReadRawTextFully(TextFileStream* file, void* dest, DWORD count) {",
+            "static void InvalidateTextLoad(TextFileStream* file) {",
             "static void StepBackText(TextFileStream* file) {",
         )
         method_markers = (
