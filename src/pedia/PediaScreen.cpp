@@ -10,6 +10,7 @@
 #include "menu/PauseMenu.h"
 #include "pedia/PediaText.h"
 #include "pedia/PediaUtf8.h"
+#include "core/Utf8.h"
 #include "render/HudDraw.h"
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
 #include "platform/SdlHost.h"
@@ -40,8 +41,18 @@ void Pedia::HandleIndexInput(int input) {
         input = INPUT_KEY_VIRTUAL + VK_PRIOR;
     }
 #endif
-    const std::string typedLetter = input >= 0 && input <= 0xFF
-        ? PediaUtf8::FromCp1251(static_cast<unsigned char>(input)) : std::string();
+    std::string typedLetter;
+#if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
+    // SDL text input carries a tagged Unicode scalar, not a legacy CP1251 byte.
+    if (IsTextInputKey(input)) {
+        (void)Utf8::Encode(TextInputCodePoint(input), typedLetter);
+    }
+#else
+    // The Windows legacy WM_CHAR path still supplies the active one-byte code page.
+    if (input >= 0 && input <= 0xFF) {
+        typedLetter = PediaUtf8::FromCp1251(static_cast<unsigned char>(input));
+    }
+#endif
     const int typedLetterIndex = PediaUtf8::IndexOf(m_letters.m_chars, typedLetter);
     for (int i = 0; i < m_letterCount; i++) {
         if (input == INPUT_KEY_REGION + PEDIA_FIRST_LINK + i || typedLetterIndex == i) {
