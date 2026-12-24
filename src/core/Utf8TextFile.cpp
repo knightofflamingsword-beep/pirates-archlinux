@@ -6,7 +6,8 @@
 #include <string_view>
 #include <utility>
 
-bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
+bool ReadUtf8TextAsset(const char* path, Utf8Text& output, const char** failureStage) {
+    if (failureStage != nullptr) *failureStage = "open";
     if (path == NULL) {
         return false;
     }
@@ -18,6 +19,7 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
         return false;
     }
 
+    if (failureStage != nullptr) *failureStage = "read";
     const DWORD byteCount = stream.GetLength();
     std::string bytes(static_cast<std::size_t>(byteCount), '\0');
     DWORD offset = 0;
@@ -30,6 +32,7 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
         offset += read;
     }
 
+    if (failureStage != nullptr) *failureStage = "UTF-8 validation";
     std::string_view text(bytes.data(), bytes.size());
     if (text.size() >= 3 &&
         static_cast<unsigned char>(text[0]) == 0xEF &&
@@ -44,5 +47,6 @@ bool ReadUtf8TextAsset(const char* path, Utf8Text& output) {
     }
 
     output = std::move(replacement);
+    if (failureStage != nullptr) *failureStage = "";
     return true;
 }
