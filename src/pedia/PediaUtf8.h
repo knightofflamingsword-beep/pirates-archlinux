@@ -8,11 +8,48 @@
 #include <string_view>
 
 namespace PediaUtf8 {
+inline constexpr char32_t s_windows1252Special[] = {
+    0x20AC, 0xFFFD, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+    0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0xFFFD, 0x017D, 0xFFFD,
+    0xFFFD, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+    0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0xFFFD, 0x017E, 0x0178,
+};
+
+// Decode a legacy Western-European byte stream as Windows-1252. Undefined
+// Windows-1252 slots become U+FFFD rather than rejecting the entire document.
+inline bool TryDecodeWindows1252(std::string_view raw, Utf8Text& output) {
+    std::string converted;
+    converted.reserve(raw.size() * 2);
+    for (unsigned char byte : raw) {
+        char32_t codePoint = byte;
+        if (byte >= 0x80 && byte <= 0x9F) {
+            codePoint = s_windows1252Special[byte - 0x80];
+        }
+        if (!Utf8::Encode(codePoint, converted)) {
+            return false;
+        }
+    }
+    return Utf8Text::TryCreate(converted, output);
+}
+
 inline bool TryCreateDocument(std::string_view raw, Utf8Text& output) {
     constexpr std::string_view bom("\xEF\xBB\xBF", 3);
-    if (raw.starts_with(bom)) raw.remove_prefix(bom.size());
-    return Utf8Text::TryCreate(raw, output);
+    const bool hasBom = raw.starts_with(bom);
+    if (hasBom) {
+        raw.remove_prefix(bom.size());
+        // A BOM explicitly declares UTF-8. Do not reinterpret a malformed
+        // BOM-marked file as a legacy single-byte code page.
+        return Utf8Text::TryCreate(raw, output);
+    }
+
+    // Prefer UTF-8 whenever the complete document is valid. Only files with
+    // no BOM and invalid UTF-8 take the Windows-1252 compatibility path.
+    if (Utf8Text::TryCreate(raw, output)) {
+        return true;
+    }
+    return TryDecodeWindows1252(raw, output);
 }
+
 inline bool ReadLine(std::string_view document, std::size_t& position, std::string_view& line) noexcept {
     if (position >= document.size()) return false;
     const std::size_t newline = document.find('\n', position);
