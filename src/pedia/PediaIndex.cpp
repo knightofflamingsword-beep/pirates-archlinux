@@ -121,13 +121,19 @@ void Pedia::LoadTitles() {
         return;
     }
     const DWORD byteCount = file.GetLength();
-    std::string raw(byteCount, '\0');
-    const DWORD bytesRead = byteCount == 0 ? 0 : file.Read(raw.data(), byteCount);
-    file.Close();
-    if (bytesRead != byteCount) {
-        m_document = Utf8Text();
-        return;
+    std::string raw(static_cast<std::size_t>(byteCount), '\0');
+    DWORD offset = 0;
+    while (offset < byteCount) {
+        const DWORD remaining = byteCount - offset;
+        const DWORD bytesRead = file.Read(raw.data() + offset, remaining);
+        if (bytesRead == 0 || bytesRead > remaining) {
+            file.Close();
+            m_document = Utf8Text();
+            return;
+        }
+        offset += bytesRead;
     }
+    file.Close();
     Utf8Text document;
     if (!PediaUtf8::TryCreateDocument(raw, document)) {
         m_document = Utf8Text();
