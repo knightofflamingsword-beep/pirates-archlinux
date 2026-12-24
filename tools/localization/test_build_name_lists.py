@@ -129,10 +129,23 @@ class NameListBuilderTests(unittest.TestCase):
     def test_codepage_1252_is_strict_and_does_not_emit_cp1251_bytes(self):
         with self.assertRaisesRegex(ValueError, r"U\+0410.*CP1252"):
             encode_runtime_text("Антигуа", "citynames_enu.txt", 1252)
+
+        # U+2014 is representable in both legacy code pages; U+20AC is
+        # representable only in CP1252. Check the actual bytes so the selected
+        # code page cannot silently be mislabeled.
+        expected_cp1252 = "Price € —".encode("cp1252")
+        encoded_cp1252 = encode_runtime_text("Price € —", "sample.txt", 1252)
+        self.assertEqual(encoded_cp1252, expected_cp1252)
+        self.assertEqual(encoded_cp1252.decode("cp1252"), "Price € —")
+
+        self.assertEqual(
+            encode_runtime_text("Sea — Wolf", "sample.txt", 1251).decode("cp1251"),
+            "Sea — Wolf",
+        )
         with self.assertRaisesRegex(ValueError, r"U\+03A9"):
             encode_runtime_text("Pirate Ω", "sample.txt", 1251)
-        with self.assertRaisesRegex(ValueError, r"U\+2014"):
-            encode_runtime_text("Sea — Wolf", "sample.txt", 1251)
+        with self.assertRaisesRegex(ValueError, r"U\+20AC"):
+            encode_runtime_text("Price €", "sample.txt", 1251)
 
     def test_strips_1c_markup_and_rejects_control_characters(self):
         source = "^U[Сент]-Киттс, M; ^U[Пор]-^U[де]-Пэ, M\r\n"
@@ -185,7 +198,7 @@ class NameListBuilderTests(unittest.TestCase):
                     build_name_lists(gog, one_c, output)
             for name, data in previous.items():
                 self.assertEqual((output / name).read_bytes(), data)
-            self.assertEqual([p.name for p in output.iterdir()], sorted(previous))
+            self.assertEqual(sorted(p.name for p in output.iterdir()), sorted(previous))
 
     def test_rejects_utf16be_and_embedded_nul(self):
         with tempfile.TemporaryDirectory() as directory:
