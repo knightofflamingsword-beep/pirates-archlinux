@@ -56,3 +56,27 @@ The UTF-8 TSV catalogue loader keeps two parallel views of each translation:
 A valid UTF-8 translation that cannot be represented in CP1251 remains available in the UTF-8 view. The legacy lookup does not invent a lossy substitute for such an entry and returns `false`; callers that need the original Unicode text must use `LookupUtf8`. A failed lookup, a null output pointer, or a call against a non-TSV STBL table leaves the output unchanged.
 
 The static/dynamic merge order, duplicate-hash rejection, key hashes, TSV schema and catalogue lookup policy are unchanged.
+
+## UTF-8 literal localization
+
+`TextFormatter::FormatUtf8Literal(std::string_view, Utf8Text*)` is an additive,
+lossless entry point for literal source strings. It is separate from the legacy
+`SetText` / `AppendText` / `FormatV` pipeline.
+
+- The source must pass strict `Utf8Text::TryCreate` validation.
+- Any occurrence of the configured token prefix (normally `@`) is rejected.
+  The method never expands tokens or resolves placeholders.
+- Translation keys are calculated from the exact source bytes using the legacy
+  `hash = hash * 33 + byte` contract. The source is not normalized or re-encoded
+  before hashing.
+- For non-English-US languages with an open string table, lookup uses
+  `StringTable::LookupUtf8`. A missing entry falls back to the exact source text.
+- English-US and no-table calls return the exact source text.
+- Output is updated only after validation and lookup complete successfully.
+- The method does not call `OnTextFormatted(String*)` or copy into the legacy
+  output buffer; those interfaces remain byte-oriented.
+
+The API is intentionally literal-only. Tokenized text must continue through the
+existing legacy formatter until a separately specified UTF-8 token/placeholder
+contract is implemented. The method is compiled only for `PIRATES_MODERN`; the
+matching build retains the original `TextFormatter` interface and implementation.

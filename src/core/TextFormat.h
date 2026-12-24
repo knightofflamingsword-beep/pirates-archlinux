@@ -3,12 +3,17 @@
 
 #include <stdarg.h>
 
+#if defined(PIRATES_MODERN)
+#include <string_view>
+#endif
+
 #include <NiTArray.h>
 
 #include "core/String.h"
 #include "game/GameTypes.h"
 
 class StringTable;
+class Utf8Text;
 
 // ---- The text formatter
 
@@ -97,6 +102,11 @@ public:
     void SetLanguage(int language, bool useBlockCache);
     bool HasStringTable(int language);
     int FindVariable(const char* text);
+#if defined(PIRATES_MODERN)
+    // Translate a literal UTF-8 source string. This does not expand @ tokens or run legacy String hooks.
+    // The source must be valid UTF-8 and contain no token-prefix character. On failure, output is unchanged.
+    bool FormatUtf8Literal(std::string_view source, Utf8Text* output) const;
+#endif
     // Deletes the tokens LoadTokens read.
     void ClearVariables();
     // Empties the names, strings, tokens and numbers and deletes the string table.
