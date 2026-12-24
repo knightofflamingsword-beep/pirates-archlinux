@@ -1,0 +1,46 @@
+{
+  "shipnames_enu.txt": [
+    {
+      "section": "#FRENCH MERCHANT SHIPS",
+      "name": "Порядочность",
+      "source_gender": "M",
+      "gender": "F"
+    },
+    {
+      "section": "#FRENCH MERCHANT SHIPS",
+      "name": "Сердце дуба",
+      "source_gender": "M",
+      "gender": "N"
+    },
+    {
+      "section": "#FRENCH WARSHIPS",
+      "name": "Весталка",
+      "source_gender": "M",
+      "gender": "F"
+    },
+    {
+      "section": "#DUTCH MERCHANT SHIPS",
+      "name": "Южное море",
+      "source_gender": "M",
+      "gender": "N"
+    },
+    {
+      "section": "#DUTCH WARSHIPS",
+      "name": "Тревога",
+      "source_gender": "M",
+      "gender": "F"
+    },
+    {
+      "section": "#DUTCH PIRATES",
+      "name": "Гадюка",
+      "source_gender": "M",
+      "gender": "F"
+    },
+    {
+      "section": "#PIRATE MERCHANT SHIPS",
+      "name": "Победа",
+      "source_gender": "M",
+      "gender": "F"
+    }
+  ]
+}

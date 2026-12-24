@@ -16,7 +16,7 @@ python tools/localization/build_overlay.py --unpacked /path/to/fpk/unpacked
 
 The `--unpacked` path must contain `Pak1/text.ini` and `lang0/` from the locally extracted GOG assets. The
 builder writes runtime files into this directory. Russian runtime resources use the encodings in the inventory below:
-legacy name lists and `text.ini` remain CP1251; credits, Pirateopedia and opening subtitles use explicit UTF-8 paths.
+the four Russian name tables use explicit UTF-8 primary resources and the original CP1251 fallback files; `text.ini` remains CP1251; credits, Pirateopedia and opening subtitles use explicit UTF-8 paths.
 Edit `catalogue.tsv` in UTF-8 and rebuild; do not edit generated files by hand. The game expects the original
 `_enu` filenames, so those suffixes are intentional.
 
@@ -28,7 +28,9 @@ Edit `catalogue.tsv` in UTF-8 and rebuild; do not edit generated files by hand. 
 | `Credits_CP1251_ENU.txt` | CP1251, no BOM | Matching builds select this companion for `_ENU` and pass it unchanged to the existing byte-oriented reader/renderer. |
 | `opedia_ENU.txt` | UTF-8, no BOM | Explicit UTF-8 Pirateopedia reader and code-point-aware index/navigation. |
 | `lang0/piratesopening1_enu.txt`, `lang0/piratesopening2_enu.txt` | UTF-8, no BOM | Opening-movie subtitle reader. |
-| `CityNames_ENU.txt`, `Location_Names_ENU.txt`, `PirateNames_ENU.txt`, `ShipNames_ENU.txt`, `text.ini` | CP1251 | Existing legacy readers; unchanged by the credits migration. |
+| `CityNames_UTF8_ENU.txt`, `Location_Names_UTF8_ENU.txt`, `ShipNames_UTF8_ENU.txt`, `PirateNames_UTF8_ENU.txt` | UTF-8, no BOM | Modern primary resources. `ReadUtf8TextAsset()` validates them; names are strictly projected to the selected `PIRATES_LEGACY_CODEPAGE` (1251 or 1252). |
+| `CityNames_ENU.txt`, `Location_Names_ENU.txt`, `ShipNames_ENU.txt`, `PirateNames_ENU.txt` | CP1251, no BOM | Original files retained byte-for-byte. Matching uses these paths through `TextFileStream`; Modern uses them as its strict CP1251 fallback. |
+| `text.ini` | CP1251 | Existing legacy reader; unchanged by the name-table migration. |
 
 This inventory describes runtime resource bytes, not source catalogues: `strings.tsv`,
 `strings-dynamic.tsv` and `catalogue.tsv` remain UTF-8 source data.
@@ -70,20 +72,52 @@ from the project root with:
 ```bash
 python tools/localization/build_name_lists.py \
   --gog-unpacked /path/to/fpk/unpacked \
-  --one-c-source /path/to/pirates-archlinux-rus/Assets/ALLFILES
+  --one-c-source /path/to/pirates-archlinux-rus/Assets/ALLFILES \
+  --legacy-codepage 1251
 ```
 
-The builder compares the line and section layout against the GOG originals in `fpk/unpacked/lang0/`, including
-section labels and entry counts. It validates that the localized lists have valid M/F/N gender markers without
-forcing Russian names to keep the grammatical gender of their English originals. It removes the 1C-only
-`^U[...]` markup (which the game does not parse in name records), converts the UTF-8 files to CP1251, removes
-the UTF-8 BOM and preserves Ё/ё for the dedicated Russian bitmap-font glyphs. It writes these files at the root of
-`localization/ru/`, matching the paths requested by the game:
+Use `--legacy-codepage 1252` when the target build selects `PIRATES_LEGACY_CODEPAGE=1252`. The builder reads
+the 1C source as strict UTF-8 (with an optional BOM) or UTF-16LE with a BOM and compares its line and section
+layout against the GOG originals in `fpk/unpacked/lang0/`, including blank lines, comments, section labels,
+entry counts and order. It validates M/F/N metadata without forcing Russian names to keep the grammatical gender
+of their English originals. The versioned `tools/localization/name_table_metadata_overrides.json` manifest
+preserves seven reviewed Russian ship-name gender corrections; the generator checks section, name, source marker
+and uniqueness before applying them. It removes 1C-only `^U[...]` case markup.
 
-- `CityNames_ENU.txt`
-- `Location_Names_ENU.txt`
-- `ShipNames_ENU.txt`
-- `PirateNames_ENU.txt`
+The generator writes only four explicit UTF-8 resources without a BOM:
+`CityNames_UTF8_ENU.txt`, `Location_Names_UTF8_ENU.txt`, `ShipNames_UTF8_ENU.txt` and
+`PirateNames_UTF8_ENU.txt`. The existing `*_ENU.txt` CP1251 resources are not renamed, rewritten or regenerated.
+They remain the Matching resources and Modern fallback. Before publishing any output, the generator validates
+all four tables and verifies that every scalar can cross the selected legacy-codepage boundary exactly.
+The CP1251 path uses strict byte encoding without the font-oriented dash substitution; the CP1252 path uses
+strict Windows-1252 encoding. If a name cannot be represented in the selected code page, generation stops and
+reports its Unicode code point instead of replacing or transliterating it. All UTF-8 files are staged before
+replacement, and the generator restores the previous set if publication fails. Ё/ё remain supported by the
+Russian bitmap-font glyphs when the selected code page can represent them.
+
+The base `TextFormatter::GetLanguageCode()` returns `enu` for Russian; `PiratesTextFormatter::GetLanguageCode()`
+prefixes an underscore and uppercases it to `_ENU`. Modern selects the explicit `*_UTF8_ENU.txt` resources
+through `ReadUtf8TextAsset()`, retaining normal `AssetStream` archive/loose-file lookup and overlay precedence.
+The legacy `NameRecord`/`String` layout remains byte-oriented. UTF-8 rows are projected strictly to the
+selected `PIRATES_LEGACY_CODEPAGE`: CP1251 uses the exact CP1251 mapping and CP1252 uses `Cp1252::EncodeByte`.
+The original `*_ENU.txt` fallback is read through `TextFileStream`, then converted to that same selected code page;
+a CP1252 build therefore rejects unrepresentable Cyrillic rather than mislabelling CP1251 bytes as CP1252.
+
+Each entire table is parsed into temporary records before any global array is changed. Header names and order,
+per-section record counts, array bounds and name metadata are checked. Any primary open/read, UTF-8 decoding,
+conversion or structure failure triggers the original CP1251 fallback and the same validation. Diagnostics include
+the language suffix, both exact resource paths, the failing stage and its cause. If neither resource passes,
+the loader reports failure and propagates it to game/world initialization instead of exposing empty or partial
+name arrays. Matching retains its original `*_ENU.txt` resource paths and `TextFileStream` loading; there are
+no `_CP1251_ENU` resources or Matching filename overrides. Other languages keep their original routing.
+
+The generated UTF-8 files are placed at the root of `localization/ru/`; the existing CP1251 files stay at their
+original locations:
+
+- `CityNames_UTF8_ENU.txt` (Modern) and `CityNames_ENU.txt` (CP1251 fallback/Matching)
+- `Location_Names_UTF8_ENU.txt` and `Location_Names_ENU.txt`
+- `ShipNames_UTF8_ENU.txt` and `ShipNames_ENU.txt`
+- `PirateNames_UTF8_ENU.txt` and `PirateNames_ENU.txt`
 
 ## Pirateopedia and credits
 

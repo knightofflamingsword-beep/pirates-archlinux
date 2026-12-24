@@ -1,8 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from build_name_lists import build_name_lists
+from build_name_lists import build_name_lists, clean_runtime_text, encode_runtime_text, read_text
 
 
 class NameListBuilderTests(unittest.TestCase):
@@ -11,135 +12,190 @@ class NameListBuilderTests(unittest.TestCase):
         one_c = root / "one-c"
         (gog / "lang0").mkdir(parents=True)
         one_c.mkdir(parents=True)
-
         originals = {
             "citynames_enu.txt": "#CITY_NAMES\nAntigua, M\nBarbados, M\n",
             "location_names_enu.txt": "#SPANISH VILLAGE NAMES\nHavana, M\nAlbuquerque-Nuevo, M\n",
-            "shipnames_enu.txt": "#SPANISH MERCHANT SHIPS\nNina, M\nAntonio, M\n",
+            "shipnames_enu.txt": (
+                "#FRENCH MERCHANT SHIPS\nIntegrity, M\nOak Heart, M\n"
+                "#DUTCH MERCHANT SHIPS\nSouth Sea, M\n"
+                "#DUTCH WARSHIPS\nAlarm, M\n"
+                "#FRENCH WARSHIPS\nVestal, M\n"
+                "#DUTCH PIRATES\nViper, M\n"
+                "#PIRATE MERCHANT SHIPS\nVictory, M\n"
+            ),
             "piratenames_enu.txt": "; Names stay in this order\n#TOP10\nHenry Morgan\nCaptain Kidd\n",
         }
         for name, original in originals.items():
-            (gog / "lang0" / name).write_text(original, encoding="utf-8-sig")
+            (gog / "lang0" / name).write_text(original, encoding="utf-8-sig", newline="")
             value = (translated or {}).get(name)
             if value is None:
-                value = (
-                    original.replace("Antigua", "Антигуа")
-                    .replace("Barbados", "Барбадос")
-                    .replace("Havana", "Гавана")
-                    .replace("Albuquerque-Nuevo", "Альбукерке-Нуэво")
-                    .replace("Nina", "Нинья")
-                    .replace("Antonio", "Антонио")
-                    .replace("Henry Morgan", "Генри Морган")
-                    .replace("Captain Kidd", "Кэп Инкогнито")
-                )
-            (one_c / name).write_text(value, encoding="utf-8-sig")
+                if name == "shipnames_enu.txt":
+                    value = (
+                        "#FRENCH MERCHANT SHIPS\nПорядочность, M\nСердце дуба, M\n"
+                        "#DUTCH MERCHANT SHIPS\nЮжное море, M\n"
+                        "#DUTCH WARSHIPS\nТревога, M\n"
+                        "#FRENCH WARSHIPS\nВесталка, M\n"
+                        "#DUTCH PIRATES\nГадюка, M\n"
+                        "#PIRATE MERCHANT SHIPS\nПобеда, M\n"
+                    )
+                else:
+                    value = (
+                        original.replace("Antigua", "Антигуа")
+                        .replace("Barbados", "Барбадос")
+                        .replace("Havana", "Гавана")
+                        .replace("Albuquerque-Nuevo", "Альбукерке-Нуэво")
+                        .replace("Henry Morgan", "Генри Морган")
+                        .replace("Captain Kidd", "Кэп Инкогнито")
+                    )
+            (one_c / name).write_text(value, encoding="utf-8-sig", newline="")
         return gog, one_c
 
-    def test_builds_four_root_level_cp1251_files_without_bom(self):
+    def test_generates_four_explicit_utf8_files_and_preserves_cp1251_fallbacks(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gog, one_c = self.write_sources(root)
             output = root / "output"
+            output.mkdir()
+            old_cp1251 = {}
+            for stem in ("CityNames", "Location_Names", "ShipNames", "PirateNames"):
+                path = output / f"{stem}_ENU.txt"
+                old_cp1251[path.name] = f"pinned-{stem}".encode("ascii")
+                path.write_bytes(old_cp1251[path.name])
+            written = build_name_lists(gog, one_c, output, 1251)
+            self.assertEqual([p.name for p in written], [
+                "CityNames_UTF8_ENU.txt", "Location_Names_UTF8_ENU.txt",
+                "ShipNames_UTF8_ENU.txt", "PirateNames_UTF8_ENU.txt",
+            ])
+            for name, expected in old_cp1251.items():
+                self.assertEqual((output / name).read_bytes(), expected)
+            utf8 = (output / "CityNames_UTF8_ENU.txt").read_bytes()
+            self.assertFalse(utf8.startswith(b"\xef\xbb\xbf"))
+            self.assertIn("Антигуа".encode("utf-8"), utf8)
+            self.assertEqual(utf8.decode("utf-8"), "#CITY_NAMES\nАнтигуа, M\nБарбадос, M\n")
 
-            written = build_name_lists(gog, one_c, output)
-
-            self.assertEqual(
-                [path.name for path in written],
-                [
-                    "CityNames_ENU.txt",
-                    "Location_Names_ENU.txt",
-                    "ShipNames_ENU.txt",
-                    "PirateNames_ENU.txt",
-                ],
-            )
-            data = (output / "CityNames_ENU.txt").read_bytes()
-            self.assertFalse(data.startswith(b"\xef\xbb\xbf"))
-            self.assertIn("Антигуа".encode("cp1251"), data)
-
-            expected_names = {
-                "Location_Names_ENU.txt": "Альбукерке-Нуэво",
-                "PirateNames_ENU.txt": "Кэп Инкогнито",
-                "ShipNames_ENU.txt": "Антонио",
-            }
-            for filename, expected in expected_names.items():
-                runtime_data = (output / filename).read_bytes()
-                self.assertIn(expected.encode("cp1251"), runtime_data)
-                self.assertEqual(
-                    runtime_data.decode("cp1251").encode("cp1251"),
-                    runtime_data,
-                )
-                self.assertFalse(runtime_data.startswith(b"\xef\xbb\xbf"))
-
-    def test_generated_name_lists_preserve_yo_letters(self):
+    def test_reads_utf16le_source_and_writes_bomless_utf8_variant(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            gog, one_c = self.write_sources(
-                root,
-                {"citynames_enu.txt": "#CITY_NAMES\nЁж, M\nёлка, F\n"},
+            gog, one_c = self.write_sources(root)
+            source = one_c / "citynames_enu.txt"
+            source.write_bytes("#CITY_NAMES\r\nЁж, M\r\nёлка, F\r\n".encode("utf-16"))
+            (gog / "lang0" / "citynames_enu.txt").write_bytes(
+                "#CITY_NAMES\r\nCity, M\r\nTree, F\r\n".encode("utf-16")
             )
             output = root / "output"
-
             build_name_lists(gog, one_c, output)
+            utf8 = (output / "CityNames_UTF8_ENU.txt").read_bytes()
+            self.assertFalse(utf8.startswith(b"\xef\xbb\xbf"))
+            self.assertEqual(utf8.decode("utf-8"), "#CITY_NAMES\r\nЁж, M\r\nёлка, F\r\n")
 
-            data = (output / "CityNames_ENU.txt").read_bytes()
-            self.assertIn("Ёж".encode("cp1251"), data)
-            self.assertIn("ёлка".encode("cp1251"), data)
-            self.assertEqual(data.decode("cp1251").encode("cp1251"), data)
+    def test_generated_utf8_preserves_yo_letters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gog, one_c = self.write_sources(root, {"citynames_enu.txt": "#CITY_NAMES\nЁж, M\nёлка, F\n"})
+            output = root / "output"
+            build_name_lists(gog, one_c, output)
+            self.assertIn("Ёж".encode("utf-8"), (output / "CityNames_UTF8_ENU.txt").read_bytes())
 
-    def test_allows_russian_grammatical_gender_to_differ_from_english(self):
+    def test_gender_metadata_overrides_are_preserved(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gog, one_c = self.write_sources(root)
-            path = one_c / "citynames_enu.txt"
-            path.write_text(
-                "#CITY_NAMES\nАнтигуа, F\nБарбадос, M\n", encoding="utf-8-sig"
-            )
+            output = root / "output"
+            build_name_lists(gog, one_c, output)
+            text = (output / "ShipNames_UTF8_ENU.txt").read_text(encoding="utf-8")
+            for row in (
+                "Порядочность, F", "Сердце дуба, N", "Весталка, F",
+                "Южное море, N", "Тревога, F", "Гадюка, F", "Победа, F",
+            ):
+                with self.subTest(row=row):
+                    self.assertEqual(text.count(row), 1)
 
-            written = build_name_lists(gog, one_c, root / "output")
-
-            self.assertEqual(len(written), 4)
-            self.assertIn(
-                "Антигуа, F".encode("cp1251"),
-                (root / "output" / "CityNames_ENU.txt").read_bytes(),
-            )
-
-    def test_rejects_a_different_section_layout(self):
+    def test_rejects_a_different_section_layout_and_invalid_gender(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gog, one_c = self.write_sources(root)
-            path = one_c / "shipnames_enu.txt"
-            path.write_text("#FRENCH MERCHANT SHIPS\nНинья, F\n", encoding="utf-8-sig")
-
+            (one_c / "shipnames_enu.txt").write_text("#OTHER\nНинья, F\n", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "structure"):
-                build_name_lists(gog, one_c, root / "output")
-
-    def test_rejects_an_invalid_gender_marker(self):
+                build_name_lists(gog, one_c, root / "out")
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gog, one_c = self.write_sources(root)
-            path = one_c / "citynames_enu.txt"
-            path.write_text("#CITY_NAMES\nАнтигуа, X\nБарбадос, M\n", encoding="utf-8-sig")
-
+            (one_c / "citynames_enu.txt").write_text(
+                "#CITY_NAMES\nАнтигуа, X\nБарбадос, M\n", encoding="utf-8"
+            )
             with self.assertRaisesRegex(ValueError, "M/F/N"):
-                build_name_lists(gog, one_c, root / "output")
+                build_name_lists(gog, one_c, root / "out")
 
-    def test_strips_1c_uppercase_markup_from_names(self):
-        from build_name_lists import encode_runtime_text
+    def test_codepage_1252_is_strict_and_does_not_emit_cp1251_bytes(self):
+        with self.assertRaisesRegex(ValueError, r"U\+0410.*CP1252"):
+            encode_runtime_text("Антигуа", "citynames_enu.txt", 1252)
+        with self.assertRaisesRegex(ValueError, r"U\+03A9"):
+            encode_runtime_text("Pirate Ω", "sample.txt", 1251)
+        with self.assertRaisesRegex(ValueError, r"U\+2014"):
+            encode_runtime_text("Sea — Wolf", "sample.txt", 1251)
 
-        result = encode_runtime_text(
-            "^U[Сент]-Киттс, M; ^U[Пор]-^U[де]-Пэ, M",
-            "citynames_enu.txt",
-        )
-        self.assertEqual(
-            result.decode("cp1251"),
-            "Сент-Киттс, M; Пор-де-Пэ, M",
-        )
+    def test_strips_1c_markup_and_rejects_control_characters(self):
+        source = "^U[Сент]-Киттс, M; ^U[Пор]-^U[де]-Пэ, M\r\n"
+        self.assertEqual(clean_runtime_text(source), "Сент-Киттс, M; Пор-де-Пэ, M\r\n")
+        self.assertEqual(encode_runtime_text(source, "citynames_enu.txt").decode("cp1251"),
+                         "Сент-Киттс, M; Пор-де-Пэ, M\r\n")
+        for value in ("name\tmetadata", "name\x85text"):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "control character"):
+                    encode_runtime_text(value, "sample.txt")
 
-    def test_rejects_characters_outside_cp1251(self):
-        from build_name_lists import encode_runtime_text
+    def test_conversion_error_does_not_publish_any_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gog, one_c = self.write_sources(root)
+            pirate_file = one_c / "piratenames_enu.txt"
+            pirate_file.write_text(
+                pirate_file.read_text(encoding="utf-8").replace("Кэп Инкогнито", "Кэп Инкогнито Ω"),
+                encoding="utf-8", newline=""
+            )
+            output = root / "output"
+            output.mkdir()
+            with self.assertRaisesRegex(ValueError, r"U\+03A9"):
+                build_name_lists(gog, one_c, output)
+            self.assertEqual(list(output.iterdir()), [])
 
-        with self.assertRaisesRegex(ValueError, "cannot be represented"):
-            encode_runtime_text("Pirate Ω", "sample.txt")
+    def test_staging_write_error_keeps_previous_output_set_unchanged(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            gog, one_c = self.write_sources(root)
+            output = root / "output"
+            output.mkdir()
+            previous = {}
+            for name in (
+                "CityNames_UTF8_ENU.txt", "Location_Names_UTF8_ENU.txt",
+                "ShipNames_UTF8_ENU.txt", "PirateNames_UTF8_ENU.txt",
+            ):
+                previous[name] = ("old:" + name).encode("utf-8")
+                (output / name).write_bytes(previous[name])
+            original = Path.write_bytes
+            calls = {"count": 0}
+            def fail_during_stage(path: Path, data: bytes) -> int:
+                if path.parent.name.startswith(".name-tables-"):
+                    calls["count"] += 1
+                    if calls["count"] == 2:
+                        raise OSError("injected staging failure")
+                return original(path, data)
+            with patch.object(Path, "write_bytes", fail_during_stage):
+                with self.assertRaisesRegex(OSError, "injected staging failure"):
+                    build_name_lists(gog, one_c, output)
+            for name, data in previous.items():
+                self.assertEqual((output / name).read_bytes(), data)
+            self.assertEqual([p.name for p in output.iterdir()], sorted(previous))
+
+    def test_rejects_utf16be_and_embedded_nul(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.txt"
+            path.write_bytes(b"\xfe\xff" + "text".encode("utf-16-be"))
+            with self.assertRaisesRegex(ValueError, "UTF-16BE"):
+                read_text(path)
+            path.write_bytes(b"a\x00b")
+            with self.assertRaisesRegex(ValueError, "embedded NUL"):
+                read_text(path)
 
 
 if __name__ == "__main__":

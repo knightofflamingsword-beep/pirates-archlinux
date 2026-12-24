@@ -8,11 +8,19 @@ from validate_string_catalog import read_bitmap_font_glyphs
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNTIME_TEXT_FILES_CP1251 = (
+RUNTIME_NAME_TABLES_UTF8 = (
+    "localization/ru/CityNames_UTF8_ENU.txt",
+    "localization/ru/Location_Names_UTF8_ENU.txt",
+    "localization/ru/PirateNames_UTF8_ENU.txt",
+    "localization/ru/ShipNames_UTF8_ENU.txt",
+)
+RUNTIME_NAME_TABLES_CP1251 = (
     "localization/ru/CityNames_ENU.txt",
     "localization/ru/Location_Names_ENU.txt",
     "localization/ru/PirateNames_ENU.txt",
     "localization/ru/ShipNames_ENU.txt",
+)
+RUNTIME_TEXT_FILES_CP1251 = RUNTIME_NAME_TABLES_CP1251 + (
     "localization/ru/text.ini",
 )
 CREDITS_UTF8 = "localization/ru/Credits_ENU.txt"
@@ -38,11 +46,29 @@ class RuntimeTextEncodingTests(unittest.TestCase):
             with self.subTest(path=relative_path):
                 data = (ROOT / relative_path).read_bytes()
                 self.assertFalse(data.startswith(bytes.fromhex("efbbbf")))
-                with self.assertRaises(UnicodeDecodeError,
-                                       msg=f"{relative_path} unexpectedly became UTF-8"):
+                with self.assertRaises(
+                    UnicodeDecodeError,
+                    msg=f"{relative_path} unexpectedly became UTF-8",
+                ):
                     data.decode("utf-8")
                 decoded = data.decode("cp1251")
                 self.assertRegex(decoded, r"[А-Яа-я]")
+
+    def test_name_tables_have_identical_utf8_and_cp1251_runtime_resources(self):
+        for utf8_path, cp1251_path in zip(
+            RUNTIME_NAME_TABLES_UTF8, RUNTIME_NAME_TABLES_CP1251
+        ):
+            with self.subTest(path=utf8_path):
+                utf8_data = (ROOT / utf8_path).read_bytes()
+                cp1251_data = (ROOT / cp1251_path).read_bytes()
+                for data in (utf8_data, cp1251_data):
+                    self.assertFalse(data.startswith(bytes.fromhex("efbbbf")))
+                    self.assertNotIn(b"\x00", data)
+                utf8_text = utf8_data.decode("utf-8", errors="strict")
+                cp1251_text = cp1251_data.decode("cp1251", errors="strict")
+                self.assertEqual(utf8_text, cp1251_text)
+                self.assertRegex(utf8_text, r"[А-Яа-я]")
+                self.assertEqual(utf8_text.count("\r\n"), cp1251_text.count("\r\n"))
 
     def test_credits_utf8_and_cp1251_resources_have_identical_text(self):
         utf8_data = (ROOT / CREDITS_UTF8).read_bytes()
@@ -70,7 +96,7 @@ class RuntimeTextEncodingTests(unittest.TestCase):
                          "the explicit UTF-8 Pedia loader strips a BOM")
         text = data.decode("utf-8", errors="strict")
         self.assertIn("Порт", text)
-        self.assertNotIn("\\x00", text)
+        self.assertNotIn("\x00", text)
 
     def test_opening_movie_subtitles_are_valid_utf8_without_bom(self):
         for relative_path in OPENING_SUBTITLE_FILES_UTF8:
@@ -89,15 +115,20 @@ class RuntimeTextEncodingTests(unittest.TestCase):
         supported = set.intersection(*glyph_tables)
         ignored = set(b" \t\r\n")
         all_runtime_files = (
-            RUNTIME_TEXT_FILES_CP1251
+            RUNTIME_NAME_TABLES_UTF8
+            + RUNTIME_TEXT_FILES_CP1251
             + (CREDITS_UTF8, CREDITS_CP1251)
             + OPENING_SUBTITLE_FILES_UTF8
         )
         for relative_path in all_runtime_files:
             data = (ROOT / relative_path).read_bytes()
-            if relative_path == CREDITS_UTF8 or relative_path in OPENING_SUBTITLE_FILES_UTF8:
-                # Modern rendering maps UTF-8 scalars to legacy font slots; subtitle behaviour is unchanged.
-                data = data.decode("utf-8").encode("cp1251")
+            if (
+                relative_path in RUNTIME_NAME_TABLES_UTF8
+                or relative_path == CREDITS_UTF8
+                or relative_path in OPENING_SUBTITLE_FILES_UTF8
+            ):
+                # Modern runtime paths decode UTF-8 scalars before mapping them to legacy font slots.
+                data = data.decode("utf-8", errors="strict").encode("cp1251", errors="strict")
             # Vertical bars in either credits file delimit formatting directives; they are not drawn glyphs.
             if relative_path in (CREDITS_UTF8, CREDITS_CP1251):
                 ignored.add(ord("|"))

@@ -69,6 +69,23 @@ target_link_libraries(pirates64 PRIVATE win_compat
   -static-libstdc++ -static-libgcc)
 set_target_properties(pirates64 PROPERTIES BUILD_RPATH "\$ORIGIN/lib" INSTALL_RPATH "\$ORIGIN/lib")
 
+
+# Compile the unchanged legacy name-table loader path without PIRATES_MODERN.
+# This catches accidental Modern-only dependencies or Matching regressions in NameTables.cpp.
+if(BUILD_TESTING)
+  add_library(name_tables_matching_compile OBJECT ${ROOT}/src/game/NameTables.cpp)
+  target_include_directories(name_tables_matching_compile PRIVATE
+    ${ROOT}/src
+    ${CMAKE_CURRENT_BINARY_DIR}/generated
+    ${GAMEBRYO_INCLUDE_DIRS}
+    ${CMAKE_CURRENT_LIST_DIR}/miles/include
+    ${CMAKE_CURRENT_LIST_DIR}/bink/include)
+  target_compile_definitions(name_tables_matching_compile PRIVATE PIRATES_BUGFIX)
+  target_compile_options(name_tables_matching_compile PRIVATE
+    -fno-rtti -fexceptions -Wno-everything -Werror=non-pod-varargs)
+  target_link_libraries(name_tables_matching_compile PRIVATE win_compat)
+endif()
+
 if(BUILD_TESTING)
   add_subdirectory(tests)
 endif()

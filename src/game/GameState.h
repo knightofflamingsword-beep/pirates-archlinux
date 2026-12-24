@@ -48,7 +48,7 @@ inline void ApplyAttackDiplomacy(int nation) {
     }
 }
 
-void InitializeGameData();
+bool InitializeGameData();
 int GetDayOfMonth(int ticks);
 int GetCrewHappiness();
 int GetAgeLevel();
