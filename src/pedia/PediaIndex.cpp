@@ -62,7 +62,7 @@ void Pedia::Init() {
     m_lastCursorY = -1;
     LoadTitles();
     g_textFormatter.SetText("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
-    m_letters = PediaUtf8::DecodeCp1251(std::string_view(g_strBuffer.m_chars, g_strBuffer.Length())).c_str();
+    m_letters = PediaUtf8::DecodeCp1251(std::string_view(g_strBuffer)).c_str();
     m_currentTopic = PediaUtf8::At(m_letters.m_chars, 0).c_str();
     m_letterCount = static_cast<int>(PediaUtf8::CodePointCount(m_letters.m_chars));
     m_spacedLetters.Clear();
