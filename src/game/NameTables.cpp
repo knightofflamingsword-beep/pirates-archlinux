@@ -77,13 +77,15 @@ static __forceinline void ReadNameLine(TextFileStream& file, String& line)
 static bool ReadUtf8NameTable(const char* path, std::vector<std::string>& lines,
                               const char*& stage, std::string& reason)
 {
-    stage = "read";
+    stage = "open";
     Utf8Text document;
-    if (!ReadUtf8TextAsset(path, document)) {
-        reason = "asset open/read or strict UTF-8 validation failed";
+    const char* failureStage = "open";
+    if (!ReadUtf8TextAsset(path, document, &failureStage)) {
+        stage = failureStage;
+        reason = "ReadUtf8TextAsset failed";
         return false;
     }
-    stage = "UTF-8 conversion";
+    stage = "legacy code-page conversion";
     if (!NameTableText::DecodeUtf8Lines(document.Bytes(), lines)) {
         reason = "invalid UTF-8, control character, or scalar not representable in the selected legacy code page";
         return false;
