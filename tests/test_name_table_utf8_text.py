@@ -51,7 +51,7 @@ int main() {
     if (unchanged != "sentinel") return 12;
 
 #if PIRATES_LEGACY_CODEPAGE == 1251
-    if (NameTableText::Utf8ToLegacy("dash —", unchanged)) return 13;
+    if (NameTableText::Utf8ToLegacy("dash Ω", unchanged)) return 13;
     if (unchanged != "sentinel") return 14;
 #endif
     std::vector<std::string> preserved = {"sentinel"};
