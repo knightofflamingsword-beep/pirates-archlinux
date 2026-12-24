@@ -157,7 +157,7 @@ static bool LoadValidatedRussianNameTable(
     }
 
     std::fprintf(stderr,
-        "[NameTables] warning: language=%s primary='%s' stage='%s' cause='%s'; retrying fallback='%s'\\n",
+        "[NameTables] warning: language=%s primary='%s' stage='%s' cause='%s'; retrying fallback='%s'\n",
         suffix.m_chars, primaryPath, stage, reason.c_str(), fallbackPath);
 
     lines.clear();
@@ -168,7 +168,7 @@ static bool LoadValidatedRussianNameTable(
         parsed = NameTableStructure::ParsedTable{};
         if (NameTableStructure::Parse(kind, lines, parsed, reason)) {
             std::fprintf(stderr,
-                "[NameTables] warning: language=%s fallback='%s' passed all checks\\n",
+                "[NameTables] warning: language=%s fallback='%s' passed all checks\n",
                 suffix.m_chars, fallbackPath);
             output = std::move(parsed);
             return true;
@@ -176,7 +176,7 @@ static bool LoadValidatedRussianNameTable(
     }
 
     std::fprintf(stderr,
-        "[NameTables] error: language=%s primary='%s' failed; fallback='%s' stage='%s' cause='%s'\\n",
+        "[NameTables] error: language=%s primary='%s' failed; fallback='%s' stage='%s' cause='%s'\n",
         suffix.m_chars, primaryPath, fallbackPath, stage, reason.c_str());
     return false;
 }
