@@ -16,7 +16,8 @@ def function_source(name: str) -> str:
 
 class NameTableSourceModeTests(unittest.TestCase):
     def test_modern_reader_uses_utf8_primary_and_original_cp1251_fallback(self):
-        self.assertIn("ReadUtf8TextAsset", SOURCE)
+        self.assertIn("ReadUtf8TextAsset(path, document, &failureStage)", SOURCE)
+        self.assertIn("stage = failureStage;", SOURCE)
         self.assertIn("NameTableText::DecodeUtf8Lines", SOURCE)
         self.assertIn("GetRussianNameTableResourcePath", SOURCE)
         self.assertIn("GetRussianNameTableCp1251FallbackResourcePath", SOURCE)
