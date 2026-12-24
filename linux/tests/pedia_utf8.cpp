@@ -9,7 +9,7 @@ void TestValidation() {
     Require(PediaUtf8::TryCreateDocument("\xEF\xBB\xBF" "Привет", text), "BOM document rejected");
     Require(text.Bytes() == "Привет", "BOM not removed");
     Require(PediaUtf8::TryCreateDocument("Пират", text), "UTF-8 without BOM rejected");
-    const std::string legacy1252 = "Caf\xE9 \xFCber \x80";
+    const std::string legacy1252 = "Caf\xE9 " "\xFC" "ber \x80";
     Require(PediaUtf8::TryCreateDocument(legacy1252, text), "Windows-1252 fallback failed");
     Require(text.Bytes() == "Café über €", "Windows-1252 bytes decoded incorrectly");
     Require(!PediaUtf8::TryCreateDocument(std::string("a\0b", 3), text), "embedded NUL accepted");
