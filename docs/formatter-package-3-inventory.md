@@ -733,7 +733,7 @@ The compatibility contract is docs/formatter-compatibility-audit.md. Relevant po
 
 ## 8. Recommended implementation grouping
 
-Package 3 implementation must wait until Package 2 integration is complete.
+Package 2 is complete (PRs #123, #124). Package 3 implementation is now unblocked. Use this existing read-only inventory as the source of truth; do not repeat the 325-operation audit.
 
 1. **3A — bounded independent labels:** TradeScreen labels and Shipwright labels/prompts. Keep prize-ship dialogue out of this group.
 2. **3B — TownMenu town-card composition:** description/options/leave plus recruit, governor, merchant and mutiny notifications. Preserve choice order and branch semantics.
