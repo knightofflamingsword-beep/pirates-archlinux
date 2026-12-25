@@ -69,7 +69,7 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 - Inventory: 84 operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - Full evidence: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md).
 - B1 is closed for unmodified stock-game reachability; no active `MT_NationAttacksTown` `DeliveryMission` producer is established. External edited/modded record semantics remain unknown; OOB is not confirmed.
-- 37-scenario production-linked test matrix is proposed, not executed. No implementation task is authorized. Any later migration must first resolve or explicitly disposition B1 and pass the project-wide analytical exit gate.
+- 37-scenario production-linked test matrix is proposed, not executed. No implementation task is authorized. B1 is already resolved for unmodified stock-game reachability; a later migration must preserve defensive behavior without inventing a field contract for external edited/modded records, and must pass the project-wide owner-approval gate.
 
 ### Stage 3E — Governor
 
