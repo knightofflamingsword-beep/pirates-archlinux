@@ -1225,13 +1225,9 @@ bool InitEngine(HWND hWnd, int width, int height, bool fullscreen, bool lockable
         {
             String caption;
             String text;
-#if defined(PIRATES_MODERN) && (defined(PIRATES_LINUX) || defined(PIRATES_MACOS))
             if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Initialization Error", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("Initialization Error");
             }
-#else
-            g_textFormatter.SetText("Initialization Error");
-#endif
             caption = g_strBuffer;
 #ifdef PIRATES_MODERN
             // Direct3D 9 is DXVK (d3d9x64.dll beside the exe), which needs Vulkan; there is no fallback to Windows' own.
