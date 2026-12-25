@@ -17,20 +17,19 @@ Package 3 starts from the historical inventory of **325 raw formatter operations
 | Package 3B — TownMenu::VisitTown | 20 | Complete, PR #131 |
 | Package 3C — TownLeaders | 58 | Read-only audit accepted; not implemented |
 | Package 3C — TownGossip | 10 | Read-only audit accepted; not implemented |
-| Package 3D — Tavern | 84 | Audit pending |
+| Package 3D — Tavern | 84 | Read-only audit accepted; B1 persisted-data contract unresolved |
 | Package 3E — Governor | 83 | Audit pending |
-| **Separately scoped residuals** | **35** | Audit / disposition pending |
+| Package 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Read-only audit accepted; not implemented |
+| **Remaining separately scoped residuals** | **2** | Audit / disposition pending |
 
 The remaining raw count is **270** (325 − 55). This is an inventory count, not a claim that all 270 calls must be migrated.
 
-The 35 separately scoped residual operations are:
-- TownMenu::VisitMerchant: 3;
-- TownMenu::DivideLoot: 20;
-- TradeScreen prize-ship panel: 10;
-- separate "Your fleet is full" message: 1;
+Package 3F has an accepted read-only audit for 33 operations: TownMenu::VisitMerchant (3), TownMenu::DivideLoot (20), and the TradeScreen prize-ship panel (10). See [the full Package 3F audit](formatter-package-3f-exceptional-dialogues-audit.md).
+The two remaining separately scoped operations are:
+- separate TradeScreen "Your fleet is full" message: 1;
 - Shipwright refusal: 1.
 
-These residuals are not marked complete or permanently excluded by this roadmap. Their eventual disposition must be supported by read-only analysis and an explicit owner decision.
+Package 3F is analytically accepted but not implemented. The two remaining residuals are not marked complete or permanently excluded; their disposition must be supported by read-only analysis and an explicit owner decision.
 
 ## 2. Mandatory analytical closure — before implementation
 
@@ -39,7 +38,7 @@ The following work remains read-only:
 1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
 2. **Package 3D — Tavern (84 operations): read-only audit accepted.** The complete audit is recorded in [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). Historical `DeliveryMission::ship` contract for a persisted `MT_NationAttacksTown` record remains unresolved (B1): locate authoritative legacy producer/save evidence or keep dependency explicitly open. The audit and 37-scenario test proposal do not authorize implementation.
 3. **Analyze Package 3E — Governor (83 operations).** Trace complete caller/callee chains, dynamic producers, token argument contracts, shared output consumers, hooks, wrapping and state/action semantics. Identify interactions with already analyzed TownLeaders functions without expanding the migration scope silently.
-4. **Resolve the 35 residual operations.** Produce a documented disposition for each group. Either retain it as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Do not infer that an inventory exclusion is a permanent architectural decision.
+4. **Resolve the two remaining residual operations.** Produce a documented disposition for the separate TradeScreen `Your fleet is full` message and Shipwright refusal. Either retain each as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Package 3F (33 operations) is already accepted analytically; do not repeat its audit.
 5. **Consolidate the cross-package findings.** Update the inventory and UTF-8 audit with exact source baselines, counts, dependencies, shared helpers, confirmed invariants, unresolved questions, proposed tests and accepted exclusions.
 
 Each audit must distinguish source facts from hypotheses and static reachability from runtime-proven behavior. Existing accepted audits should be reused; do not repeat them without a specific missing question.
@@ -85,7 +84,7 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 
 ### Separately scoped residuals
 
-The 35 residual operations are not silently folded into 3C/3D/3E. Their analysis must decide whether they remain deliberate legacy exclusions or become their own cohesive migration package(s). The decision and test requirements must be recorded before implementation.
+The two remaining residual operations are not silently folded into 3C/3D/3E/3F. Their analysis must decide whether they remain deliberate legacy exclusions or become their own cohesive migration package(s). Package 3F's 33-operation audit is accepted and recorded separately. The decision and test requirements must be recorded before implementation.
 
 ## 4. Shared implementation contract
 

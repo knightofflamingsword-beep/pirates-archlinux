@@ -44,3 +44,13 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Corrected B1 withdraws the unsupported claim that `DeliveryMission::ship` is proven to be a ship-slot index for `MT_NationAttacksTown`. `Mission` and `DeliveryMission` are separate; the current baseline does not establish the historical writer/value domain for that persisted record. OOB is not confirmed.
 - New-game reset and whole-array save/load are established; `LaunchDeliveryShip()` only assigns `ship` for selected existing delivery types and is not used by the `MT_NationAttacksTown` gossip case.
 - Proposed 37-scenario production-linked test matrix is not executed. No implementation task was issued. B1, Package 3E, 35 residuals and the project-wide analytical gate remain open.
+
+## 2026-12-25 — Formatter Package 3F accepted
+
+- Accepted the corrected read-only Package 3F audit at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5.
+- Scope: TownMenu::VisitMerchant (3 operations), TownMenu::DivideLoot (20), TradeScreen prize-ship panel (10); total 33 operations. Not implemented.
+- Fleet prefix invariant is confirmed for normal gameplay by tracing initialization, CaptureShip, removal/compaction callers, MakeFlagship and the separate NPC ship-slot range. LoadOrSaveGameCore does not repair malformed saves; the conclusion is scoped to штатные состояния and valid saves.
+- Corrected the Sail Damage byte sequence and retained only the proper ASCII bytes and manual hash 3410C5D8.
+- Canonical full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](audits/formatter-package-3f-exceptional-dialogues.md).
+- No runtime formatter check, game run or tests were executed. Proposed scenarios are not evidence of execution.
+- Remaining separately scoped residuals: TradeScreen "Your fleet is full" (1) and Shipwright refusal (1). Package 3E (83) is still pending. Overall implementation gate remains closed.

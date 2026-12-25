@@ -46,3 +46,12 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - The previous `MT_NationAttacksTown` ship-index/OOB conclusion was withdrawn. `SpawnDeliveryMission()` and `MarkDeliveryMissionShip()` operate on `Mission`; `LaunchDeliveryShip()` assigns `DeliveryMission::ship` only for selected other types. New-game initialization resets `g_deliveryMissions`; save/load persists the array. Historical producer/value domain for an `MT_NationAttacksTown` delivery record remains unresolved. No OOB is confirmed.
 - Section 10 implementation assignment was removed. The 37-scenario matrix remains proposed only; no tests, game run or visual validation were executed.
 - Overall analytical gate remains open: B1 provenance, Package 3E, 35 residuals and consolidated dependency/test review remain outstanding.
+
+### 2026-12-25 — Formatter Package 3F accepted; corrections closed
+
+- Accepted corrected read-only Package 3F at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5: VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10), 33 operations total.
+- The final slot-invariant follow-up proves the normal-play prefix layout through new-game initialization, capture, compaction/removal paths, MakeFlagship and separation of NPC ship slots. The save loader does not normalize malformed saves; this caveat is explicit in the report.
+- Corrected the Sail Damage 1% ASCII byte sequence; hash 3410C5D8 is a manual computation, not runtime formatter evidence.
+- Full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](audits/formatter-package-3f-exceptional-dialogues.md).
+- No code/tests/assets/configuration/runtime changed; no tests or game run were performed. Package 3F acceptance does not authorize implementation.
+- The remaining separately scoped residuals are only TradeScreen Your fleet is full (1) and Shipwright refusal (1). Package 3E Governor remains pending; the project-wide analytical gate remains open.

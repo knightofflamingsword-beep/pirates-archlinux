@@ -24,16 +24,15 @@ Complete a read-only audit of all 83 operations:
 - identify overlaps with accepted TownLeaders functions without silently expanding scope;
 - propose production-linked test boundaries.
 
-## 3. Separately scoped residuals (35 operations)
+## 3. Package 3F — exceptional dialogue chains (33 operations): accepted
 
-Provide a documented disposition for each group:
-- TownMenu::VisitMerchant: 3;
-- TownMenu::DivideLoot: 20;
-- TradeScreen prize-ship panel: 10;
-- separate TradeScreen Your fleet is full message: 1;
+The read-only audit is accepted and recorded in [the full report](../docs/formatter-package-3f-exceptional-dialogues-audit.md) and [digest](audits/formatter-package-3f-exceptional-dialogues.md). Do not repeat the 33-operation audit without a concrete discrepancy. It is not implemented and does not authorize implementation.
+
+Only two separately scoped residual operations remain:
+- separate TradeScreen "Your fleet is full" message: 1;
 - Shipwright refusal: 1.
 
-Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
+Provide a documented disposition for these two operations. Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
 
 ## 4. Consolidation and exit gate
 

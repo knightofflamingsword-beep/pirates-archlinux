@@ -33,7 +33,8 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 | 3C — TownGossip | 10 | Accepted | Not implemented |
 | 3D — Tavern | 84 | Accepted read-only audit; B1 persisted-data contract unresolved | Not started |
 | 3E — Governor | 83 | Pending | Not started |
-| Separately scoped residuals | 35 | Pending disposition | Not started |
+| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Accepted read-only audit | Not implemented |
+| Separately scoped residuals | 2 | Pending disposition | Not started |
 
 Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
 
@@ -45,6 +46,17 @@ See [full accepted audit](../docs/formatter-package-3d-tavern-audit.md) and [com
 - Dialogue/helper chains, argument sources, token kinds, buffer boundaries, side effects and proposed production-linked test matrix are documented.
 - B1 is unresolved: no active `g_deliveryMissions.type/targetCity` writer was identified in the checked baseline; the historical `ship` contract for a persisted `MT_NationAttacksTown` record is unknown. This is not a confirmed OOB.
 - The audit is accepted as read-only analysis; no implementation assignment or test execution is claimed. The overall project analysis gate remains open.
+
+### Accepted Package 3F findings
+
+See [full accepted audit](../docs/formatter-package-3f-exceptional-dialogues-audit.md) and [compact digest](audits/formatter-package-3f-exceptional-dialogues.md).
+
+- 33 operations: VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10); accepted read-only, not implemented.
+- VisitMerchant refusal selection, six static refusal literals, general player-allegiance fallback and distinct window geometry are documented.
+- DivideLoot share formulas, fragment-level message chains, morale fix, aging/career choice semantics and repeated RNG condition are documented. Fallback must not replay gameplay side effects or RNG.
+- Prize-ship panel's fleetSize - 1 contract is supported by the normal-play fleet prefix invariant. Initialization, capture, compaction/removal, MakeFlagship and NPC slot separation were traced. Save loading does not normalize malformed slot layouts.
+- Manual hash/catalogue findings are explicitly distinguished from runtime lookup. Proposed tests remain unexecuted.
+- The only remaining separate residual operations are TradeScreen Your fleet is full and Shipwright refusal (one each). Overall analysis gate remains open.
 
 ### Accepted TownGossip findings
 
@@ -94,7 +106,7 @@ Before implementation:
 1. Resolve or explicitly disposition Package 3D B1: find the historical `DeliveryMission` producer/authoritative legacy source or a provenance-confirmed save with `MT_NationAttacksTown`; establish the `ship` field domain and whether the shared `SF_Rumoured` postlude applies. If evidence cannot be found, keep the dependency explicitly unresolved; do not invent a contract.
 
 2. Complete Package 3E Governor (83 operations).
-3. Decide all 35 separately scoped residual operations.
+3. Decide the two remaining separately scoped residual operations: the separate TradeScreen Your fleet is full message and Shipwright refusal. Package 3F's 33 operations are already accepted analytically.
 4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.
 5. Consolidate production-linked test requirements and evidence limits.
 6. Present the complete analysis for owner review.

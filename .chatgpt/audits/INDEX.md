@@ -29,6 +29,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 - [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
 - [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md)
 - [Package 3D Tavern accepted audit](formatter-package-3d-tavern.md)
+- [Package 3F exceptional dialogue chains accepted audit](formatter-package-3f-exceptional-dialogues.md)
 
 ## A. UTF-8 text and localization audit corpus
 
@@ -61,18 +62,18 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Refusal-literal consumers, token dependencies, formatter/rendering paths, proposed L/M/W scenarios and remaining analyst/harness/product questions. |
 | Package 3D — Tavern | 84 operations; read-only audit accepted; B1 persisted-data contract unresolved; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 is not a confirmed OOB; implementation remains blocked by the unresolved historical record contract and project-wide analysis gate. |
 | Package 3E — Governor | 83 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
-| Package 3 residuals | 35 operations; disposition pending. | See residual groups below and [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; read-only audit accepted; not implemented. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
+| Package 3 residuals | 2 operations; disposition pending. | Separate TradeScreen Your fleet is full message and Shipwright refusal; see [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
 
 ### Package 3 residual inventory
 
 These are separately scoped and remain unresolved until read-only analysis records a disposition:
 
-- TownMenu::VisitMerchant — 3 operations.
-- TownMenu::DivideLoot — 20 operations.
-- TradeScreen prize-ship panel — 10 operations.
 - Separate TradeScreen “Your fleet is full” message — 1 operation.
 - Shipwright refusal — 1 operation.
+
+VisitMerchant (3), DivideLoot (20) and the TradeScreen prize-ship panel (10) are covered by the accepted Package 3F audit; they are not implemented.
 
 Do not infer permanent exclusion from their separation in the inventory.
 
@@ -97,8 +98,17 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - All 58 are migration candidates; no 54+4 deferred split.
 - Accepted analytically, not implemented.
 
+### Package 3F — exceptional dialogue chains
+- Accepted read-only audit at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5: 33 operations — VisitMerchant (3), DivideLoot (20), prize-ship panel (10).
+- VisitMerchant's six static refusal literals and general NATIONALITY fallback are mapped; g_textIndianNoRisk is correctly excluded from this consumer.
+- DivideLoot's fragment chains, share calculation, morale fix, age/career choices, repeated RNG condition and side-effect boundaries are documented.
+- Prize ship analysis confirms the normal-play fleet prefix invariant [0,nShips), the fleetSize - 1 prize index, crew accounting and Keep/Sink side effects. Invalid manually modified saves are not normalized by the loader.
+- Manual dynamic-key hashes and correct Sail Damage: 1% bytes are recorded; these are not runtime formatter checks.
+- Proposed test matrix is not executed. No code/tests/runtime changes and no implementation authorization.
+- Full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](formatter-package-3f-exceptional-dialogues.md).
+
 ### Tavern (Package 3D)
-- 84 direct formatter operations in `VisitTavern`: 55 SetText + 29 AppendText.
+- 84 direct formatter operations in VisitTavern: 55 SetText + 29 AppendText.
 - Read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; not implemented.
 - Corrected B1 separates `Mission` from `DeliveryMission`. Historical producer and persisted `ship` semantics for an `MT_NationAttacksTown` `DeliveryMission` remain unresolved. OOB is not confirmed.
 - The 37-scenario test matrix is proposed, not executed. No implementation assignment was issued; Package 3E and 35 residuals remain outstanding.
