@@ -2,7 +2,7 @@
 
 **Status:** living migration record; current implementation status and next work packages are maintained in §20  
 **Last updated:** 2026-12-25  
-**Current main at this update:** `3633002de7babedabe6c00bdb3363a232d1f5a2e`  
+**Current main at this update:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2046,7 +2046,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 | Save-game persistence | PRs #84, #86 | Modern saves use the optional P64X tag 4 UTF-8 names payload (schema v1) for player, city, and player-ship names. The authoritative UTF-8 store is separate from legacy String fields; legacy core bytes and old-format fallback remain. Original-executable load/save interoperability is not experimentally verified. |
 | Explicit UTF-8 file import | PRs #95, #96, #99 | A strict UTF-8 asset reader exists. Opening subtitles, Pirateopedia and Russian credits have dedicated Modern UTF-8 paths. Credits additionally have a generated strict CP1251 companion selected for matching builds. These changes are resource-family-specific, not a general TextFileStream migration. |
 | Localization catalogue lookup | PR #100 | StringTable::LookupUtf8 provides lossless access to validated static/dynamic TSV translations while retaining the legacy CP1251 lookup. |
-| UTF-8 formatting and consumer migration | PRs #101, #104, #115, #119, #117, #121, #123 and #124 | The typed tokenized formatter and shared bounded buffer adapters are available; the lossless NameRecord bridge preserves gender/plural metadata. Formatter Package 1 is complete (146 active migrations); Package 2 is complete (209 active migrations across seven files). Legacy formatter calls remain as compatibility fallbacks; Package 3 is inventoried but not implemented. |
+| UTF-8 formatting and consumer migration | PRs #101, #104, #115, #117, #119, #121, #123, #124, #131 and #133 | The typed tokenized formatter, bounded buffer adapters and lossless NameRecord bridge are available. Package 1 is complete (146 active migrations); Package 2 is complete (209); Package 3A is complete (35 active migrations in TradeScreen and Shipwright, PR #133); Package 3B is complete (20 VisitTown operations, PR #131). Legacy formatter calls remain as compatibility fallbacks. Packages 3C–3E and separately scoped exception chains remain pending. |
 | Russian name-table import | PR #111 (merged; main `f5ee0c5a`) | Modern Russian loads four explicit `*_UTF8_ENU.txt` resources, validates full tables transactionally, converts strictly at the `NameRecord::text` compatibility boundary, and retries the preserved CP1251 resource on failure. Other locales retain their declared existing routes. This is a resource/import migration, not yet UTF-8 in-memory storage for every name table. |
 | P64X save failure propagation | PR #109 (merged; merge commit `6915e39e`) | Modern save preparation validates/reconciles the UTF-8 name set before opening the destination for writing; failure refuses the save instead of silently omitting tag 4. P64X schema and legacy core bytes are unchanged. |
 
@@ -2069,7 +2069,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 - New-game player and ship name entry on SDL platforms: UTF-8 editor and P64X name-store synchronization.
 - Formatter Package 1 consumers are migrated in PRs #115 and #119: 146 active operations across nine files, with 13 specified legacy/frozen candidates retained.
 - Formatter Package 2 consumers are migrated in PRs #123 and #124: 209 active operations across seven files. The migration uses the lossless NameRecord bridge from PR #117 and shared append-buffer adapter from PR #121. Three source operations remain intentionally excluded; additional checked UTF-8 separator/space/newline appends protect complete output chains.
-- Formatter Package 3 has a read-only source inventory in docs/formatter-package-3-inventory.md (PR #122): 325 formatter operations (200 SetText, 125 AppendText) across seven src/town/ files. Its implementation has not started.
+- Formatter Package 3 has a read-only source inventory in `docs/formatter-package-3-inventory.md` (PR #122): 325 raw operations across seven `src/town/` files. PR #133 completes Package 3A with 17 TradeScreen and 18 Shipwright operations (35 total); PR #131 completes Package 3B with 20 `TownMenu::VisitTown` operations. 270 raw operations remain across Packages 3C–3E and separately scoped chains; see §23 and the inventory addendum.
 - Font/layout UTF-8 support is implemented, but existing screen/font-resource adoption is not complete.
 
 ### 20.3. Remaining compatibility bridges and limitations
@@ -2086,7 +2086,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 
 ### 20.4. Active work packages
 
-All engineering work starts from the current `main` (at this audit update: `a05d63a941c7492c67ca2f8c78060ab9ae71b803`) or a later main commit. Agents must rebase/reconcile against the current main before opening a PR; the listed SHA is the minimum common baseline, not a requirement to branch from an outdated snapshot. These packages are intentionally bounded and must not change global `String` / `WideString` semantics.
+All engineering work starts from the current `main` (at this status update: `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`) or a later main commit. Agents must rebase/reconcile against the current main before opening a PR; the listed SHA is the minimum common baseline, not a requirement to branch from an outdated snapshot. These packages are intentionally bounded and must not change global `String` / `WideString` semantics.
 
 #### Package A — Typed UTF-8 tokenized TextFormatter (implemented in PR #104)
 
@@ -2146,7 +2146,7 @@ This specification was originally documented with Package A in PR #104. Package 
 
 ### 20.5. Recommended sequence after the consumer migrations
 
-This queue reflects main at `3633002de7babedabe6c00bdb3363a232d1f5a2e`. PR #129 extends the production-linked name-lifecycle harness with collision regressions; its exact scope and limitations are recorded below and in `docs/name-lifecycle-audit.md`.
+This queue reflects main at `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. PR #129's production-linked name-lifecycle collision regressions remain complete; formatter consumer progress through PRs #131–#133 is recorded below.
 
 #### Production-linked name-lifecycle coverage
 
@@ -2169,7 +2169,7 @@ R3 is verified at the final reconciliation boundary, not as an assertion that no
 #### Recommended sequence
 
 1. **R4 wrapper-contract regression — complete in PR #129.** Production-linked tests cover `RemoveShipFromFleet(0)` and `MakeFlagship(2)` with distinct UTF-8 names sharing a CP1251 projection; both pass. Keep the wrapper invariant documented and tested. Do not change reconciliation unless a future production path bypassing the wrappers demonstrates a real identity loss.
-2. **Formatter Package 3 implementation.** Use the completed PR #122 inventory. Package 2 is complete (#123, #124); split implementation into 3A (TradeScreen/Shipwright) and 3B (VisitTown), retaining the separately scoped prize-ship, refusal-string and DivideLoot work.
+2. **Remaining Formatter Package 3 implementation.** Packages 3A (TradeScreen/Shipwright, 35 operations; PR #133) and 3B (VisitTown, 20 operations; PR #131) are complete. Continue with 3C (TownLeaders + TownGossip, 68 operations), 3D (Tavern, 84) and 3E (Governor, 83). Keep the separately scoped 35-operation exception set outside those groups: VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10), `Your fleet is full` (1), and Shipwright refusal (1).
 3. **Remaining lifecycle decisions.** Define R3 publication timing, R6 second-career metadata, R7 champion persistence and R9 failed-load caller behavior before changing production contracts.
 4. **Remaining text groups and full name-table storage.** Keep EventLog, quests, combat/minigames, narrative intro dialogue and universal typed table storage as separate packages. Do not fold SaveGame description formatting into formatter packages.
 5. **Fonts and original-executable interoperability.** Keep the current legacy `.fnt` path unless a missing-glyph requirement is demonstrated. Treat P64X compatibility with the original executable as a separate oracle experiment.
@@ -2198,37 +2198,45 @@ The following remain mandatory throughout the remaining work:
 **Resources baseline:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Scope:** four read-only audits covering formatter consumers, Unicode fonts, Windows text input, and the production UTF-8-name/P64X lifecycle. No audit changed source code. Findings below distinguish confirmed source observations from risks requiring runtime reproduction.
 
-### 21.1. Tokenized formatter: Packages 1 and 2 migrated; Package 3 inventoried
+### 21.1. Tokenized formatter: Packages 1, 2, 3A and 3B migrated; IntroScene 4A complete
 
-The pre-consumer-migration inventory counted **1,431 g_textFormatter.SetText / AppendText call sites across 64 source files**. That number is a historical static inventory, not a live remaining-work count: migrated call sites retain their legacy formatter calls as compatibility fallbacks, so a mechanical scan still finds those calls. Track logical migrated operations and intentionally excluded sites separately.
+The pre-consumer-migration inventory counted **1,431** `g_textFormatter.SetText` / `AppendText` call sites across 64 source files. That is a historical static inventory, not a live remaining-work count: migrated call sites retain legacy formatter calls as compatibility fallbacks. Track logical migrated operations and intentionally excluded sites separately.
 
 **Formatter Package 1 is complete:** 146 active migrations across nine files (PRs #115 and #119); 13 candidate sites remain legacy/frozen by design.
 
-**Formatter Package 2 is complete:** 209 active migrations across seven files in PRs #123 and #124. Group A migrated 118 active operations from 120 raw source calls in CareerScreen.cpp, StatusScreen.cpp, FleetStatusScreen.cpp and MapScreen.cpp. Group B migrated 91 active operations from 92 raw source calls in RetirementScreen.cpp, HallOfFame.cpp and OverworldHud.cpp. Three source operations remain intentionally excluded. Six additional checked buffer appends handle Map space/newline fragments and Hall of Fame paragraph separators; these are output-safety operations, not additional migrated source calls.
+**Formatter Package 2 is complete:** 209 active migrations across seven files in PRs #123 and #124. Three source operations remain intentionally excluded. Checked UTF-8 separator/space/newline appends are output-safety operations, not additional migrated source calls.
 
-**Formatter Package 3 is inventoried, not implemented:** PR #122 records 325 raw operations (200 SetText, 125 AppendText) across seven town files. Package 2 is complete (PRs #123, #124), so Package 3 is no longer blocked by Package 2; implementation can proceed from the existing inventory.
+**Formatter Package 3A is complete:** PR #133 migrates 17 TradeScreen and 18 Shipwright operations (35 total). Its production-linked target exercises actual consumer paths and registers 15 CTest scenarios.
 
-The formatter's translation contract has constraints that must survive migration:
+**Formatter Package 3B is complete:** PR #131 migrates 20 `TownMenu::VisitTown` operations: 12 town-card composition operations and 8 notification operations. Its production-linked target registers 15 CTest scenarios.
 
-- Catalogue lookup hashes the expanded source in the configured legacy code page using the existing signed-byte recurrence. Do not hash the UTF-8 display bytes.
-- `__VAR` values are expanded before source-key hashing. The Russian catalogue includes dynamic variants; fragment-by-fragment `AppendText` calls also matter because each fragment is translated independently.
-- `Utf8FormatArgument::Name` requires a deliberate CP1251/CP1252-to-UTF-8 bridge from `NameRecord::text`, preserving `gender` and `plural`. Do not use the font-oriented `Cp1251::EncodeCodePoint` as a display decoder or fold Ё/ё.
-- `OnTextFormatted` runs only in the legacy formatter. A migration must preserve or explicitly replace pirate-day and Canadian-English decorations.
-- Save-slot descriptions are persisted in legacy save headers and restored through a pipe-delimited parser. Keep SaveGame description formatting on the legacy path until a separate compatibility design exists.
-- **Output-buffer contract:** `FormatUtf8` and `FormatUtf8Literal` return owning UTF-8 output but do not mirror it to `g_strBuffer` or `m_output`. Consumers that draw/measure `g_strBuffer` must perform an explicit bounded, NUL-terminated copy before use; preserve `g_savedStrBuffer` save/restore and do not change `WinMain.cpp:1190-1192` wiring.
-- **Literal API contract:** use `FormatUtf8Literal` only for ASCII literals with no `@`. For non-ASCII literals use `FormatUtf8(source, {}, out)` because the literal API hashes raw UTF-8 bytes while the real catalogue uses the configured legacy-code-page key. The new APIs reject stray `@` tokens where the legacy path passed them through.
-- **Side effects:** new APIs do not call `OnTextFormatted`; explicitly preserve legacy English pirate-day and Canadian-English decorations where applicable. Russian is unaffected by these English-only decorations.
-- **Other compatibility differences:** new resolver is stricter about argument-kind mismatches and list bounds; it supports reusable multi-digit placeholders where legacy handling was single-use/single-digit. `LookupUtf8` is TSV-specific; do not assume it translates legacy `.STR` catalogues for other locales.
+**IntroScene Package 4A is complete:** PR #132 migrates six narrative captions. Its regression test exercises production shared caption/formatter helpers but does not compile the complete engine-heavy `IntroScene.cpp` translation unit.
 
-The original rollout plan has now been partly completed:
+The original Package 3 inventory contains 325 raw operations (200 `SetText`, 125 `AppendText`). After the 55 active migrations in #131 and #133, **270 raw operations remain**:
 
-| Package | Scope | Result | Remaining risk |
-|---|---|---|---|
-| Formatter 1 | Options/menu chrome across nine files | **Complete:** 146 active migrations; 13 candidate sites remain legacy/frozen (PRs #115, #119) | Retained compatibility fallbacks and frozen save/markup/shared sites |
-| Formatter 2 | Career/status/fleet/map/retirement/Hall of Fame/top-pirate screens | **Complete:** 209 active migrations across seven files (PRs #123, #124) | Visual runtime smoke test remains outstanding; legacy NameRecord is still the source at the compatibility boundary |
-| Formatter 3 | Town menu, governor, tavern, town leaders, shipwright, trade and gossip | **Inventory complete:** 325 raw source operations across seven files (PR #122); implementation unblocked after Package 2 (#123, #124) | Higher; long conversations, fragment hashing, menu-line parsing and append-chain behavior |
+| Remaining group | Operations | Current scope |
+|---|---:|---|
+| Package 3C | 68 | TownLeaders (58) + TownGossip (10) |
+| Package 3D | 84 | Tavern |
+| Package 3E | 83 | Governor |
+| Separately scoped chains/exclusions | 35 | TownMenu VisitMerchant (3), TownMenu DivideLoot (20), TradeScreen prize-ship panel (10), TradeScreen `Your fleet is full` (1), Shipwright shared refusal (1) |
+| **Total remaining** | **270** | |
 
-Defer EventLog (148 calls; fragment hashing and 72-column wrapping), quests, combat/minigame text and SaveGame descriptions until Package 3 is stable. The audit also identified nine residual legacy Pirateopedia chrome sites; the migrated article path does not imply every Pedia label has moved.
+The TradeScreen residual count is specifically **10 prize-ship panel operations plus one separate `Your fleet is full` operation**. Do not combine these into an 11-operation prize-ship panel.
+
+The formatter compatibility constraints remain binding:
+
+- Catalogue lookup hashes expanded source text in the configured legacy code page using the existing signed-byte recurrence; never hash UTF-8 display bytes.
+- `__VAR` values are expanded before source-key hashing. Do not split a logical translated chain into independent fragments unless the original code does so.
+- `Utf8FormatName::TryCreate` preserves `NameRecord` gender/plural metadata. Do not use the font-oriented CP1251 encoder as a display decoder or fold Ё/ё.
+- New formatter APIs do not call `OnTextFormatted`; preserve English pirate-day and Canadian-English decorations where applicable. IntroScene #132 handles its required hook explicitly.
+- `FormatUtf8` / `FormatUtf8Literal` do not publish into `g_strBuffer` or `m_output`. Consumers drawing/measuring `g_strBuffer` require an explicit bounded NUL-terminated publication and correct `g_savedStrBuffer` save/restore.
+- `FormatUtf8Literal` is restricted to ASCII literals with no `@`; use `FormatUtf8(source, {}, out)` for non-ASCII literals because the literal API hashes raw UTF-8 bytes.
+- On any failure inside a logical chain, discard staged UTF-8 fragments and replay the complete chain through the legacy formatter. Do not mix CP1251 and UTF-8 fragments.
+- Preserve choice order, click/action semantics, intermediate `WordWrap` / message consumption timing and UI state. Linux/Arch only; no Windows work.
+- Do not change global `String` / `WideString`, save/P64X layout, resource hashes, FPK IDs/CRCs or catalogue schema as part of a consumer package.
+
+**Current package status:** 3A and 3B are complete; 3C–3E and the 35 separately scoped operations remain. See `docs/formatter-package-3-inventory.md` for the per-file operation ledger and production test commands.
 
 ### 21.2. Unicode fonts: no shipped or requested `.ufnt` assets at the audited pin
 
@@ -2288,23 +2296,23 @@ The remaining name-lifecycle coverage gaps are outside the R4 fleet paths: full 
 
 ### 21.5. Current follow-up work queue
 
-This queue is updated for main at `3633002de7babedabe6c00bdb3363a232d1f5a2e`. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Package 1 (#115, #119), Formatter Package 2 (#123, #124), the production-linked name-lifecycle harness (#116), and the R4 collision regressions (#129) are merged. Formatter Package 3 has a merged read-only inventory (#122); implementation assignments 3A, 3B and the separate IntroScene package are now in progress.
+This queue is updated for main at `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Packages 1 and 2 (#115, #119, #123, #124), name-lifecycle coverage (#116) and R4 collision regressions (#129) are complete. Formatter Package 3A (#133), Package 3B (#131) and IntroScene Package 4A (#132) are also complete.
 
-**R4 collision regression — complete.** PR #129 is merged. Both production-linked collision cases pass; the tests verify the current wrapper contract without changing the reconciliation algorithm. Any future fleet mutation that bypasses the matching UTF-8 wrapper must add equivalent production-path coverage.
+**Priority 1 — Formatter Package 3C–3E.** Continue with TownLeaders + TownGossip (68 operations), Tavern (84) and Governor (83), using the existing source inventory and the analyst reports. Do not repeat the 325-operation inventory.
 
-**Priority 1 — Formatter Package 3 implementation.** Package 2 is complete (PRs #123, #124). Use the existing PR #122 inventory and the finalized 3A/3B specifications; keep prize-ship dialogue, shared refusal strings and DivideLoot separately scoped.
+**Priority 2 — Separately scoped Package 3 chains.** Keep TownMenu VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10), the separate `Your fleet is full` message (1) and Shipwright refusal (1) outside completed 3A/3B. Their producer/caller ownership and complete-chain fallback must be audited before implementation.
 
-**Priority 2 — Remaining lifecycle decisions.** Define the R3 city publication invariant, R6 second-career metadata, R7 champion persistence and R9 failed-load caller contract before changing production behavior. Keep the R5 pre-existing-save delimiter case as a compatibility characterization, not a reintroduction of the already-fixed new-entry input bug.
+**Priority 3 — Remaining lifecycle decisions.** Define the R3 city publication invariant, R6 second-career metadata, R7 champion persistence and R9 failed-load caller contract before changing production behavior. Keep the R5 pre-existing-save delimiter case as a compatibility characterization, not a reintroduction of the already-fixed new-entry input bug.
 
 **Priority 4 — Full UTF-8 name-table runtime migration.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. Inventory every affected reader, writer, formatter, gameplay consumer and persistence boundary before introducing typed UTF-8 table storage or removing the `NameRecord::text` compatibility projection.
 
-**Deferred / no current implementation work:** new font-format adoption (current legacy `.fnt` path remains preferred); Windows input/IME/ACP (out of scope); original-executable P64X interoperability (separate oracle experiment); EventLog, quests, combat/minigames and narrative intro text (separate consumer packages).
+**Deferred / no current implementation work:** new font-format adoption; Windows input/IME/ACP (out of scope); original-executable P64X interoperability (separate oracle experiment); EventLog, quests and combat/minigames. Six IntroScene narrative captions have already migrated in PR #132; any other narrative text requires a separate inventory.
 
 **Global platform and test rule:** Linux/Arch is the only supported project target. Preserve legacy save core bytes, P64X tag 0–4 meanings/schema, runtime hashes, token order, `String`/`WideString` semantics and transactional publication.
 
 ## 22. Consolidated findings from the four follow-up reports
 
-**Current main baseline:** `3633002de7babedabe6c00bdb3363a232d1f5a2e` (includes merged R4 regression PR #129).  
+**Current main baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` (includes merged formatter PRs #131–#133).  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Project target:** Linux/Arch only.  
 **Detailed evidence:** `docs/name-lifecycle-audit.md`, `docs/formatter-package-1-inventory.md`, `docs/formatter-package-3-inventory.md`, `docs/formatter-compatibility-audit.md`, `docs/unicode-font-audit.md`.
@@ -2319,10 +2327,13 @@ This queue is updated for main at `3633002de7babedabe6c00bdb3363a232d1f5a2e`. Pa
 | Russian UTF-8 name-table resource import | Complete | #111 |
 | Formatter Package 1 consumers | Complete: 146 active migrations; 13 candidate sites retained legacy/frozen | #115, #119 |
 | Formatter Package 2 consumers | Complete: 209 active migrations across seven files; three source exclusions retained | #123, #124 |
-| Formatter Package 3 source inventory | Complete: read-only inventory of 325 operations across seven town files; implementation assignments 3A/3B in progress | #122 |
+| Formatter Package 3 source inventory | Complete: 325 raw operations across seven town files | #122 |
+| Formatter Package 3A | Complete: 17 TradeScreen + 18 Shipwright operations (35 total); 15 production-linked CTest scenarios | #133 |
+| Formatter Package 3B | Complete: 20 TownMenu::VisitTown operations; 15 production-linked CTest scenarios | #131 |
+| IntroScene Package 4A | Complete: six narrative caption operations; shared production helper test, not full IntroScene.cpp TU | #132 |
 | R4 name-projection collision regression | Complete: production-linked RemoveShipFromFleet and MakeFlagship scenarios; wrapper invariant verified | #129 |
 
-Do not reassign the completed implementation packages. The Package 3 inventory is complete, but its implementation remains open; other remaining work concerns production-level coverage or new migration stages.
+The 325-operation Package 3 inventory remains the source-of-truth baseline. Packages 3A and 3B account for 55 active migrations; 270 raw operations remain in 3C–3E and separately scoped chains. Do not treat the inventory itself as a live count of only unmigrated operations.
 
 ### 22.2. Current name-storage and persistence model
 
@@ -2351,21 +2362,25 @@ The detailed lifecycle audit proposes T1–T14. Tests should compile and execute
 
 ### 22.4. Formatter consumer migration contract
 
-- The pre-consumer-migration static inventory counted **1,431** g_textFormatter.SetText/AppendText call sites across **64 files**. Do not subtract migrated counts from this static total mechanically: old calls remain in the code as legacy compatibility fallbacks.
-- **Formatter Package 1 — complete:** 159 candidate operations across nine files; 146 active migrations, 13 intentionally legacy/frozen. Group A is OptionsMenu.cpp (114 active); Group B is MainMenu.cpp, WinMain.cpp, Gamepad.cpp, LogScreen.cpp, LoadSaveMenu.cpp, MessageBox.cpp and HudDraw.cpp (32 active). Frozen/shared sites include save-entangled calls and PauseMenu.cpp.
-- **Formatter Package 2 — complete:** seven files, 212 raw source formatter operations, 209 active migrations and three intentional exclusions. Group A: CareerScreen.cpp (50/51), StatusScreen.cpp (15/15), FleetStatusScreen.cpp (14/15), MapScreen.cpp (39/39). Group B: RetirementScreen.cpp (30/31), HallOfFame.cpp (43/43), OverworldHud.cpp (18/18). The extra checked appends in Map and Hall of Fame are buffer-safety separators, not new migrated source operations. The migration uses Utf8FormatName::TryCreate to preserve name gender/plural metadata.
-- **Formatter Package 3 — inventoried:** 325 source operations (200 SetText, 125 AppendText) across TownMenu.cpp (43), TradeScreen.cpp (28), Tavern.cpp (84), Governor.cpp (83), Shipwright.cpp (19), TownGossip.cpp (10) and TownLeaders.cpp (58). PR #122 is documentation-only; implementation remains pending.
-- IntroScene.cpp (6 narrative sites), EventLog, quests, combat/minigame text, residual Pirateopedia chrome and SaveGame description formatting remain separate scopes.
+- The pre-consumer-migration static inventory counted **1,431** `g_textFormatter.SetText` / `AppendText` call sites across **64 files**. Do not subtract migrated counts mechanically: old calls remain as legacy compatibility fallbacks.
+- **Formatter Package 1 — complete:** 146 active migrations across nine files; 13 candidate sites remain legacy/frozen (PRs #115, #119).
+- **Formatter Package 2 — complete:** 209 active migrations across seven files; three source operations remain intentionally excluded (PRs #123, #124).
+- **Formatter Package 3A — complete:** TradeScreen 17 + Shipwright 18 = 35 active migrations (PR #133).
+- **Formatter Package 3B — complete:** TownMenu::VisitTown 20 active migrations: 12 town-card composition + 8 notifications (PR #131).
+- **Formatter Package 3 remaining:** TownLeaders 58 + TownGossip 10 (3C), Tavern 84 (3D), Governor 83 (3E), plus 35 separately scoped operations: VisitMerchant 3, DivideLoot 20, TradeScreen prize-ship panel 10, separate `Your fleet is full` 1 and Shipwright refusal 1.
+- **IntroScene Package 4A — complete:** six narrative caption operations (PR #132). This is separate from the 325-operation Package 3 inventory.
+- The original TradeScreen count was 28; after 17 migrations, its 11 remaining calls are **10 prize-ship panel operations and one separate `Your fleet is full` message**. Do not label all 11 as prize-ship dialogue.
 
 Binding constraints:
 
 1. New formatter APIs do not update `g_strBuffer` or `m_output`. Explicitly copy UTF-8 output into `g_strBuffer` using bounded, NUL-terminated logic before drawing/measuring. Preserve `g_savedStrBuffer` save/restore. Do not change `WinMain.cpp:1190-1192`.
 2. `FormatUtf8Literal` is for ASCII-only literals with no `@`. For non-ASCII literals use `FormatUtf8(source, {}, out)`; the literal API hashes raw UTF-8 bytes while the actual catalogue uses the configured legacy-code-page key.
-3. `FormatUtf8` has strict failure behavior. Check its return value and provide deliberate fallback; never publish partial output.
-4. New APIs do not call `OnTextFormatted`. Preserve English pirate-day and Canadian-English decorations if a migrated consumer depends on them.
-5. Preserve `<A>`/`<B>` pad markup verbatim. Do not change `ChoosePrompt`, `PauseMenu.cpp`, `PadGlyphs.h`, renderer encoding detection or `text.ini` in Package 1.
-6. Do not mix UTF-8 formatter output with legacy `strcat` fragments or save-description/key buffers. Keep all 13 specified legacy sites byte-compatible.
+3. `FormatUtf8` has strict failure behavior. Check its return value and provide deliberate fallback; never publish partial output. For a logical chain, discard all staged UTF-8 fragments and replay the complete chain through legacy formatting on failure.
+4. New APIs do not call `OnTextFormatted`. Preserve English pirate-day and Canadian-English decorations where applicable; the six IntroScene captions migrated in #132 handle the required hook explicitly.
+5. Preserve choice order, click/action semantics, `<A>` / `<B>` pad markup, control bytes, leading spaces, newline behavior and intermediate consumer timing.
+6. Do not mix UTF-8 formatter output with legacy `strcat` fragments or save-description/key buffers. Keep save-format behavior outside these packages.
 7. `LookupUtf8` is TSV-specific; do not assume it replaces legacy `.STR` translation for other locales.
+8. No global `String`/`WideString` changes, save/P64X schema changes, runtime hash/token changes, FPK ID/CRC changes or Windows-specific work.
 
 ### 22.5. Font and rendering decision
 
@@ -2398,3 +2413,55 @@ Binding constraints:
 | `docs/unicode-font-audit.md` | Active font/glyph findings and recommendation to defer `.ufnt` |
 
 The detailed reports and package inventories are preserved separately with baseline notes where needed. This section is the maintainer synthesis; use each report for source references, test cases and exact file ownership.
+
+## 23. Current formatter migration update — 2026-12-25
+
+**Verified current main:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.
+
+This addendum records the formatter consumer work merged after the earlier status snapshots. Historical audit baselines and source evidence above are intentionally retained.
+
+| PR | Merge commit | Scope | Merged result |
+|---|---|---|---|
+| #131 | `85e92e20597d7266fa0edb57574692ca4df85c02` | Package 3B — TownMenu::VisitTown | 20 operations: 12 town-card composition + 8 notifications |
+| #132 | `a5cf424d6045f2dbe7f4e2105e65862afdd22f42` | IntroScene Package 4A | Six narrative captions |
+| #133 | `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` | Package 3A — TradeScreen + Shipwright | TradeScreen 17 + Shipwright 18 = 35 operations |
+
+Package-specific production-linked test commands:
+
+```sh
+cmake --build build/linux --target formatter_package_3a_check
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3a\\.'
+
+cmake --build build/linux --target townmenu_visit_utf8_check
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3b\\.visit_town\\.'
+
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_4a\\.intro_caption_formatter$'
+```
+
+The 3A and 3B groups each register 15 CTest scenarios. Package 3A links the real TradeScreen/Shipwright consumer paths with production formatter, StringTable, wrapping, file readers and relevant crew/commerce logic; headless seams isolate rendering/engine dependencies. Package 3B executes the real VisitTown consumer path with deterministic UI boundaries. Package 4A exercises production shared caption/formatter helpers; it does **not** compile the full engine-heavy `IntroScene.cpp` translation unit.
+
+### Remaining Package 3 operation ledger
+
+| Source file / chain | Original operations | Completed in #131/#133 | Remaining |
+|---|---:|---:|---:|
+| TownMenu.cpp — VisitTown | Included in file total 43 | 20 | 0 for this function |
+| TownMenu.cpp — VisitMerchant | 3 | 0 | 3 |
+| TownMenu.cpp — DivideLoot | 20 | 0 | 20 |
+| TradeScreen.cpp | 28 | 17 | 11: prize-ship panel 10 + separate `Your fleet is full` 1 |
+| Shipwright.cpp | 19 | 18 | 1 shared refusal |
+| TownLeaders.cpp | 58 | 0 | 58 |
+| TownGossip.cpp | 10 | 0 | 10 |
+| Tavern.cpp | 84 | 0 | 84 |
+| Governor.cpp | 83 | 0 | 83 |
+| **Total Package 3** | **325** | **55** | **270** |
+
+The 35 remaining exception-chain operations are not part of 3C–3E and must remain independently scoped. Do not recount the original 325 sites unless a source change makes the pinned inventory obsolete.
+
+### CI record
+
+- **#131:** PR-level run #622 succeeded (Python and Linux/native test path); post-merge push run #623 was cancelled.
+- **#132:** PR-level run #617 succeeded, including Package build; post-merge push run #624 succeeded with Package build skipped.
+- **#133:** PR-level run #625 succeeded, including Package build; post-merge push run #626 succeeded with Package build and artifact upload skipped. The integrated main run still passed tool tests, localization validation, Russian catalogue checks, Linux build and native CTest.
+
+The consumer tests add concrete production-path coverage. They do not close every formatter-core gap listed in `docs/formatter-compatibility-audit.md`; use that document's current-status addendum for the remaining parity, hook, buffer and legacy-quirk gaps.

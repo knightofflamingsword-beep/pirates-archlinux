@@ -9,6 +9,28 @@
 > The legacy/UTF-8 compatibility contracts below remain relevant to Package 3. This historical audit is not a current-main call-site inventory.
 
 
+> **Current-status addendum — 2026-12-25 (not part of the historical audit above):** current main is `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. PR #133 completed Package 3A (TradeScreen 17 + Shipwright 18 = 35 operations); PR #131 completed Package 3B (TownMenu::VisitTown, 20 operations); PR #132 separately completed six IntroScene narrative captions (Package 4A). The original compatibility findings and baseline below remain historical evidence and have not been rewritten.
+
+**What the new consumer tests establish:**
+
+- Package 3A registers 15 production-linked CTest scenarios through `formatter_package_3a_check`; it exercises real TradeScreen and Shipwright consumer paths, the production formatter, StringTable, wrapping and Russian catalogue data, including whole-chain legacy fallback cases.
+- Package 3B registers 15 production-linked CTest scenarios through `townmenu_visit_utf8_check`; it exercises the real `TownMenu::VisitTown` path, including town-card composition and notification branches.
+- IntroScene Package 4A exercises six captions through production shared caption/formatter helpers. It does not compile the full engine-heavy `IntroScene.cpp` translation unit.
+- These consumer tests are meaningful integration evidence, but they are not a general formatter-core parity suite and do not prove complete visual/runtime behavior.
+
+**Remaining compatibility gaps after #131–#133:**
+
+| Historical gap | Current status |
+|---|---|
+| 1. Side-by-side legacy/new parity on the same inputs | **Open.** Package 3A/3B tests exercise migrated consumers and expected results, but do not constitute a reusable core harness that drives both formatter pipelines over the same matrix and compares output. |
+| 2. `OnTextFormatted` divergence tests | **Open at formatter-core level.** IntroScene #132 explicitly handles its required hook, but this does not characterize all legacy/new English pirate-day and Canadian-English differences. |
+| 3. `m_output` / `g_strBuffer` integration contract | **Partially covered at consumer level.** #131/#133 exercise selected consumer publication and fallback paths; a dedicated reusable core test for the general mirror/buffer contract remains open. |
+| 4. Real-catalogue non-ASCII `FormatUtf8Literal` test | **Open.** The synthetic-table test does not resolve the raw-UTF-8 versus legacy-code-page hash asymmetry. |
+| 5. Legacy-quirk characterization | **Open.** No dedicated characterization suite pins stray-`@` passthrough, single-digit placeholder limits and single-use placeholder behavior in the legacy implementation. |
+| 6. Invalid CP1251 `__VAR` value end-to-end | **Open.** The current catalogue is clean, but a negative production-linked fixture has not been added. |
+
+Do not describe the Package 3 consumer tests as closing all six historical gaps. Preserve the original test matrix and implementation constraints below; the addendum only updates what later merged consumer work demonstrates.
+
 **Analyst 3 — UTF-8 Formatter Semantic and Compatibility Audit**
 Read-only analysis. No source, tests, resources, docs or CI were modified; no branch or PR created.
 

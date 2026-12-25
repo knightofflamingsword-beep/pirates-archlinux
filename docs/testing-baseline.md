@@ -97,3 +97,23 @@ There is also no focused regression suite yet for the resource system's contract
 ## Rule for the refactor
 
 Do not start a domain refactor until its baseline tests pass and its known limitations are written down. When adding a test, demonstrate that it detects a deliberate change to the contract where practical. Do not "fix" a failing baseline by changing game behaviour during the characterization pass; first determine whether the failure is an existing bug, a harness problem or an incorrect expectation, and record that distinction.
+
+## Formatter consumer-migration regression checks
+
+**Status baseline:** main `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` (2026-12-25). These are production-linked consumer tests added by PRs #131–#133.
+
+| Package | What it exercises | Command | Limits |
+|---|---|---|---|
+| Formatter Package 3A — TradeScreen + Shipwright | Production `TradeScreen::Run/Draw`, `Shipwright::Run`, formatter, StringTable, wrapping, file readers and relevant crew/commerce paths; real Russian catalogue fixtures; UTF-8 success and whole-chain legacy fallback. | `cmake --build build/linux --target formatter_package_3a_check && ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3a\\.'` | 15 CTest scenarios. Headless compile-time boundaries isolate renderer, assets and engine services. Prize-ship panel (10 raw formatter operations), separate `Your fleet is full` message (1) and Shipwright refusal (1) are not migrated by #133. |
+| Formatter Package 3B — TownMenu::VisitTown | Production `TownMenu::VisitTown` path; 12 town-card composition and 8 notification operations; deterministic UI boundaries and UTF-8/legacy fallback assertions. | `cmake --build build/linux --target townmenu_visit_utf8_check && ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3b\\.visit_town\\.'` | 15 CTest scenarios. Does not imply that other TownMenu functions are migrated: VisitMerchant (3) and DivideLoot (20) remain separate. |
+| IntroScene Package 4A | Six narrative captions through production shared caption/formatter helpers. | `ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_4a\\.intro_caption_formatter$'` | Does not compile the complete engine-heavy `IntroScene.cpp` translation unit or prove the full scene/rendering lifecycle. |
+
+### CI evidence for PRs #131–#133
+
+| PR | PR-level workflow | Post-merge workflow | Interpretation |
+|---|---|---|---|
+| #131 | [Run #622](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51760791983) — success | #623 — cancelled | PR-level Python and Linux/native checks succeeded. |
+| #132 | [Run #617](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51758890227) — success, Package build included | [Run #624](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51763222533) — success, Package build skipped | The PR-level run is the one that exercised the Package build. |
+| #133 | [Run #625](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51763720438) — success, Package build included | [Run #626](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51764600008) — success, Package build and artifact upload skipped | The integrated main run passed tool tests, localization, Russian catalogue validation, Linux build and native CTest. Do not report skipped steps as passed. |
+
+The Package 3A and 3B groups each register 15 CTest scenarios. These tests improve production-path consumer coverage; they do not establish full visual parity or close every formatter-core compatibility gap. See `docs/formatter-compatibility-audit.md` for the remaining parity, `OnTextFormatted`, buffer-contract, literal-hashing and legacy-quirk gaps.

@@ -733,15 +733,15 @@ The compatibility contract is docs/formatter-compatibility-audit.md. Relevant po
 
 ## 8. Recommended implementation grouping
 
-Package 2 is complete (PRs #123, #124). Package 3 implementation is now unblocked. Use this existing read-only inventory as the source of truth; do not repeat the 325-operation audit.
+Package 2 is complete (PRs #123, #124). Packages 3A and 3B are now complete in PRs #133 and #131. Use this existing read-only inventory as the source of truth; do not repeat the 325-operation audit.
 
-1. **3A — bounded independent labels:** TradeScreen labels and Shipwright labels/prompts. Keep prize-ship dialogue out of this group.
-2. **3B — TownMenu town-card composition:** description/options/leave plus recruit, governor, merchant and mutiny notifications. Preserve choice order and branch semantics.
-3. **3C — TownLeaders + TownGossip helpers:** nearby-colony lists, villain gossip, upgrade/property variants and caller-owned formatter state.
-4. **3D — Tavern narrative state machines:** bartender, villain, quest, daughter and reward chains. Group by dialogue state, not line range.
-5. **3E — Governor dialogue:** diplomatic lists, war/treaty, standing/reward, daughter and marriage sequences. Last due to branch density and side effects.
+1. **3A — complete in PR #133:** 17 TradeScreen + 18 Shipwright operations (35 total). The prize-ship panel and Shipwright refusal remain excluded.
+2. **3B — complete in PR #131:** 20 TownMenu::VisitTown operations (12 town-card composition + 8 notifications). VisitMerchant and DivideLoot remain excluded.
+3. **3C — pending:** TownLeaders (58) + TownGossip (10), 68 operations. Preserve helper-owned append chains and caller-owned formatter state.
+4. **3D — pending:** Tavern (84) narrative state-machine operations. Group by dialogue state, not line range.
+5. **3E — pending:** Governor (83) dialogue operations. Keep its dense branch/state transitions independently scoped.
 
-Each group must migrate complete chains, retain Matching fallback, explicitly publish UTF-8 output to the required consumer buffer, and add production-linked parity tests.
+Each pending group must migrate complete logical chains, retain the complete legacy fallback, explicitly publish UTF-8 output to the required consumer buffer, and add production-linked tests.
 
 ## 9. Production-linked test plan
 
@@ -790,3 +790,69 @@ Tests must compile and execute production formatter and consumer code. Source gr
 Package 3 contains **325 raw formatter operations**: **200 SetText** and **125 AppendText**. The principal migration risks are complete chain ownership, branch-dependent formats, correct list/name/character typing, dialogue choice semantics, and legacy output-buffer side effects.
 
 This audit implements nothing and does not approve isolated AppendText migration. Package 3 work should begin only after Package 2 integration and after unresolved dynamic producers and caller-owned chains are resolved.
+
+## 12. Current migration status — 2026-12-25
+
+**Current main:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.
+
+This is a status addendum; the original lexical inventory and its exact audited baseline remain unchanged.
+
+### 12.1. Completed operation groups
+
+| Group | PR | Production source operations migrated | Production-linked test registration |
+|---|---|---:|---|
+| 3A — TradeScreen + Shipwright | #133 | 17 + 18 = **35** | `formatter_package_3a_check`; 15 CTest scenarios |
+| 3B — TownMenu::VisitTown | #131 | **20** (12 town-card composition + 8 notifications) | `townmenu_visit_utf8_check`; 15 CTest scenarios |
+
+Package 3A command:
+
+```sh
+cmake --build build/linux --target formatter_package_3a_check
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3a\\.'
+```
+
+Package 3B command:
+
+```sh
+cmake --build build/linux --target townmenu_visit_utf8_check
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3b\\.visit_town\\.'
+```
+
+The test targets execute production consumer and formatter code. Their headless boundaries isolate engine/rendering dependencies; these tests are not a substitute for full visual runtime review.
+
+### 12.2. Remaining operations
+
+The original inventory is 325 raw operations. PRs #131 and #133 migrated 55; **270 remain**.
+
+| Group | Source | Remaining operations |
+|---|---|---:|
+| 3C | TownLeaders + TownGossip | 58 + 10 = 68 |
+| 3D | Tavern | 84 |
+| 3E | Governor | 83 |
+| Separate TownMenu chains | VisitMerchant (3) + DivideLoot (20) | 23 |
+| Separate TradeScreen chains | Prize-ship panel (10) + `Your fleet is full` (1) | 11 |
+| Separate Shipwright chain | Shared refusal | 1 |
+| **Total** | | **270** |
+
+**Important TradeScreen classification:** after 17 of the original 28 operations were migrated, 11 remain. They consist of **10 operations inside the prize-ship panel** and **one separate `Your fleet is full` message outside that panel**. Do not describe all 11 as prize-ship dialogue. The Shipwright refusal is one additional, separate operation.
+
+### 12.3. Separate IntroScene Package 4A
+
+PR #132 migrated six IntroScene narrative captions. The registered test is:
+
+```sh
+ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_4a\\.intro_caption_formatter$'
+```
+
+It exercises production shared caption/formatter helpers. It does not compile the complete engine-heavy `IntroScene.cpp` translation unit and is separate from the 325-operation Package 3 inventory.
+
+### 12.4. Merge and CI record
+
+| PR | Merge commit | PR-level run | Post-merge push run |
+|---|---|---|---|
+| #131 | `85e92e20597d7266fa0edb57574692ca4df85c02` | #622 — success | #623 — cancelled |
+| #132 | `a5cf424d6045f2dbe7f4e2105e65862afdd22f42` | #617 — success, Package build included | #624 — success, Package build skipped |
+| #133 | `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` | #625 — success, Package build included | #626 — success, Package build and artifact upload skipped |
+
+Integrated main run #626 passed tool tests, localization, Russian catalogue validation, Linux build and native CTest. The skipped steps are stated explicitly rather than described as passed.
