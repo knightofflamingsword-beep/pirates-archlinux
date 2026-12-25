@@ -130,3 +130,12 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Preserve WordWrap 48, MessageBox contract, scene callback and immediate return. Separate Headless=false helper-test design remains unimplemented.
 - Canonical report: [Shipwright refusal consumer audit](../docs/formatter-package-3-shipwright-refusal-audit.md). Russian translation scope remains owner/product decision.
 - No source/test/build/runtime changes or checks performed; overall analytical exit gate remains closed pending full consolidation and owner approval.
+
+
+### Formatter Package 3 — consolidated analytical closeout
+- Consolidated the accepted read-only Package 3 audits at source baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; original inventory baseline remains `d25baaae555ede05294f90f3c19cca7d2d2b918a`.
+- Reconciled 325 raw operations: 55 merged through #131/#133; all remaining 270 have accepted package audits or separate residual dispositions. None of those 270 is implemented by this work.
+- Added the canonical owner-review synthesis [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md), and aligned the current UTF-8 ledger, inventory, test baseline, compatibility audit, project state, next steps, index and roadmap. The stale Package 3D B1 status was corrected to stock-game-unreachable on the established producer path, with edited/modded record semantics explicitly unknown.
+- Both residuals are accepted as UTF-8 candidates: TradeScreen fleet-full via existing literal helper; Shipwright PirateHunter/CaptainGrudge via Russian literal path with legacy pirate-day guard. The latter needs the separate Headless=false helper harness; neither is implemented.
+- Remaining decisions: Russian translation coverage for the nine shared refusal literals; owner disposition of six general formatter-core compatibility gaps; explicit acceptance of the consolidated analysis before any implementation.
+- No source, test, CMake or asset changes; no fresh build, CTest, game or visual run. Overall implementation gate remains closed.
