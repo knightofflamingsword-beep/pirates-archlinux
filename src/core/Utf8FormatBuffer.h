@@ -4,7 +4,10 @@
 #if defined(PIRATES_MODERN)
 #include <cstddef>
 #include <cstring>
+#include <initializer_list>
+#if defined(PIRATES_MODERN)
 #include <string_view>
+#include <vector>
 
 #include "core/Utf8Text.h"
 
@@ -69,5 +72,54 @@ inline bool AppendUtf8TextToBuffer(
 }
 
 #endif  // defined(PIRATES_MODERN)
+
+template <typename Formatter>
+inline bool TryFormatUtf8LiteralToBuffer(
+    Formatter& formatter, int utf8Language, const char* source,
+    char* destination, std::size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (source == nullptr || formatter.m_language != utf8Language) return false;
+    Utf8Text formatted;
+    return formatter.FormatUtf8Literal(source, &formatted)
+        && CopyUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)formatter; (void)utf8Language; (void)source; (void)destination; (void)capacity;
+    return false;
+#endif
+}
+
+template <typename Formatter, typename Argument>
+inline bool TryFormatUtf8TokensToBuffer(
+    Formatter& formatter, int utf8Language, const char* source,
+    std::initializer_list<Argument> arguments, char* destination, std::size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (source == nullptr || formatter.m_language != utf8Language) return false;
+    const std::vector<Argument> values(arguments);
+    Utf8Text formatted;
+    return formatter.FormatUtf8(source, values, &formatted)
+        && CopyUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)formatter; (void)utf8Language; (void)source; (void)arguments; (void)destination; (void)capacity;
+    return false;
+#endif
+}
+
+template <typename Formatter>
+inline bool TryAppendUtf8LiteralToBuffer(
+    Formatter& formatter, int utf8Language, const char* source,
+    char* destination, std::size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (source == nullptr || formatter.m_language != utf8Language) return false;
+    Utf8Text formatted;
+    return formatter.FormatUtf8Literal(source, &formatted)
+        && AppendUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)formatter; (void)utf8Language; (void)source; (void)destination; (void)capacity;
+    return false;
+#endif
+}
 
 #endif  // CORE_UTF8FORMATBUFFER_H

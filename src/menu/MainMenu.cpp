@@ -12,9 +12,7 @@
 #include "core/AssetIndex.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
-#ifdef PIRATES_MODERN
 #include "core/Utf8FormatBuffer.h"
-#endif
 #include "dance/Dance.h"
 #include "duel/DuelSetup.h"
 #include "game/GameGlobals.h"
@@ -44,19 +42,7 @@
 #include "platform/SdlHost.h"
 #endif
 
-#ifdef PIRATES_MODERN
-// The UTF-8 catalogue is currently the Russian Modern path. Keep the legacy
-// formatter for other languages so its OnTextFormatted decorations remain active.
-static bool TrySetUtf8LiteralInGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-#endif
+
 
 enum {
     MAIN_MENU_CHOICE_COUNT = 16,  // choices past the table are ignored
@@ -110,7 +96,7 @@ void SetNavCursor()
 
 void DrawMainMenuTitle()
 {
-    if (!TrySetUtf8LiteralInGameBuffer("Main Menu")) {
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Main Menu", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("Main Menu");
     }
     g_hudTextSize = MENU_TEXT_SIZE;
@@ -160,8 +146,8 @@ void RunMainMenu()
         int choice;
         if (g_commandLineSaveFile.Length() == 0) {
             LoadMenuFonts();
-            if (!TrySetUtf8LiteralInGameBuffer("\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
-                                                   "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n")) {
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
+                                                   "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("\n Play Sid Meier's Pirates!\n Load A Game\n Change Your System Options\n Visit The "
                                        "Firaxis Website\n Visit The Hall Of Champions\n View Credits\n Quit\n");
             }
@@ -220,7 +206,7 @@ void RunMainMenu()
                 if (Dance(DANCE_TEST_BEAUTY, FALSE, 0) == -1) {
                     break;
                 }
-                if (!TrySetUtf8LiteralInGameBuffer("Another dance?\n Sure.\n No, thanks.\n")) {
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Another dance?\n Sure.\n No, thanks.\n", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Another dance?\n Sure.\n No, thanks.\n");
                 }
             } while (ShowMessageBox(g_hudWidth / 2 + 28, g_hudHeight / 3, "daughter.pcx", 0,
@@ -264,7 +250,7 @@ void RunMainMenu()
             break;
         case MMA_Quit:
             QueueStopSound2D(&g_menuMusicSound, S2D_Generic_MenuAmb, -1.0f);
-            if (!TrySetUtf8LiteralInGameBuffer("Are you sure you want to quit?\n Yes \n No\n")) {
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Are you sure you want to quit?\n Yes \n No\n", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("Are you sure you want to quit?\n Yes \n No\n");
             }
             if (ShowMessageBox(g_hudWidth / 4 + 16, g_hudHeight / 4 | 1, "pauseMenuBG.dds", 0,

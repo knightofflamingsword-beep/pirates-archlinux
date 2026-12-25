@@ -7,11 +7,7 @@
 #include "audio/GameAudio.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
-#ifdef PIRATES_MODERN
 #include "core/Utf8FormatBuffer.h"
-#include <initializer_list>
-#include <vector>
-#endif
 #include "core/TextWrap.h"
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
@@ -26,42 +22,7 @@
 #include "ui/PadLegend.h"
 #endif
 
-#ifdef PIRATES_MODERN
-// Keep the legacy formatter for languages without the Russian UTF-8 TSV
-// catalogue, including its language-specific post-format decorations.
-static bool TrySetUtf8LiteralInGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
 
-static bool TrySetUtf8TokensInGameBuffer(
-    const char* source,
-    std::initializer_list<Utf8FormatArgument> arguments)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    const std::vector<Utf8FormatArgument> values(arguments);
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8(source, values, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-
-static bool TryAppendUtf8LiteralToGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && AppendUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-#endif
 
 // An entry of the log as the page lays it out.
 struct LogScreenEntry {
@@ -315,7 +276,7 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
         PillarboxFrame();
 #endif
 #ifdef PIRATES_MODERN
-        if (!TrySetUtf8TokensInGameBuffer("@PAUSEMENU", {Utf8FormatArgument::ListIndex(PMP_Log)})) {
+        if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "@PAUSEMENU", {Utf8FormatArgument::ListIndex(PMP_Log)}, g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("@PAUSEMENU", PMP_Log);
         }
 #else
@@ -353,7 +314,7 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
             }
         }
 #ifdef PIRATES_MODERN
-        if (!TrySetUtf8LiteralInGameBuffer("International Relations")) {
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "International Relations", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("International Relations");
         }
 #else
@@ -376,11 +337,11 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
             if (hover >= 0 && hover <= LOG_SCREEN_RELATIONS - 1) {
                 const char* stateText = relations[hover].state == WP_War ? "War" : "Treaty";
 #ifdef PIRATES_MODERN
-                if (!TrySetUtf8TokensInGameBuffer(
+                if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
                         "@NATIONALITY and @NATIONALITY\n",
                         {Utf8FormatArgument::ListIndex(relations[hover].nation1),
-                         Utf8FormatArgument::ListIndex(relations[hover].nation2)})
-                    || !TryAppendUtf8LiteralToGameBuffer(stateText)) {
+                         Utf8FormatArgument::ListIndex(relations[hover].nation2)}, g_strBuffer, sizeof(g_strBuffer))
+                    || !TryAppendUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, stateText, g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("@NATIONALITY and @NATIONALITY\n", relations[hover].nation1,
                                             relations[hover].nation2);
                     g_textFormatter.AppendText(stateText);
@@ -406,7 +367,7 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
                     }
                     if (icon.kind == 0) {
 #ifdef PIRATES_MODERN
-                        if (!TrySetUtf8LiteralInGameBuffer("Gained Fame")) {
+                        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Gained Fame", g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("Gained Fame");
                         }
 #else
@@ -416,11 +377,11 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
                         int nation = icon.kind - s_logIconPleased;
 #ifdef PIRATES_MODERN
                         if (nation == NAT_Pirate) {
-                            if (!TrySetUtf8LiteralInGameBuffer("Pirates Happy")) {
+                            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Pirates Happy", g_strBuffer, sizeof(g_strBuffer))) {
                                 g_textFormatter.SetText("Pirates Happy");
                             }
-                        } else if (!TrySetUtf8TokensInGameBuffer(
-                                       "@NATIONALITY Happy", {Utf8FormatArgument::ListIndex(nation)})) {
+                        } else if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+                                       "@NATIONALITY Happy", {Utf8FormatArgument::ListIndex(nation)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NATIONALITY Happy", nation);
                         }
 #else
@@ -430,11 +391,11 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
                         int nation = icon.kind - s_logIconVeryPleased;
 #ifdef PIRATES_MODERN
                         if (nation == NAT_Pirate) {
-                            if (!TrySetUtf8LiteralInGameBuffer("Pirates Very Happy")) {
+                            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Pirates Very Happy", g_strBuffer, sizeof(g_strBuffer))) {
                                 g_textFormatter.SetText("Pirates Very Happy");
                             }
-                        } else if (!TrySetUtf8TokensInGameBuffer(
-                                       "@NATIONALITY Very Happy", {Utf8FormatArgument::ListIndex(nation)})) {
+                        } else if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+                                       "@NATIONALITY Very Happy", {Utf8FormatArgument::ListIndex(nation)}, g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("@NATIONALITY Very Happy", nation);
                         }
 #else

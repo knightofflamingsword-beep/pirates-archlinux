@@ -11,9 +11,7 @@
 #include "audio/GameAudio.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
-#ifdef PIRATES_MODERN
 #include "core/Utf8FormatBuffer.h"
-#endif
 #include "core/TextWrap.h"
 #include "game/Challenge.h"
 #include "game/GameGlobals.h"
@@ -39,19 +37,7 @@
 #endif
 #include "ui/MessageBox.h"
 
-#ifdef PIRATES_MODERN
-// The UTF-8 catalogue currently serves the Russian Modern path. Keep the
-// legacy formatter elsewhere so language-specific OnTextFormatted hooks run.
-static bool TrySetUtf8LiteralInGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-#endif
+
 
 // The Files tab's two lines (their click regions too), 26 units apart from 40 below a quarter of the screen.
 enum {
@@ -198,7 +184,7 @@ bool RunFilesPage(bool standalone)
             switch (line) {
             case FILES_LINE_LOAD:
 #ifdef PIRATES_MODERN
-                if (!TrySetUtf8LiteralInGameBuffer("Load Game")) {
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Load Game", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Load Game");
                 }
 #else
@@ -207,7 +193,7 @@ bool RunFilesPage(bool standalone)
                 break;
             case FILES_LINE_SAVE:
 #ifdef PIRATES_MODERN
-                if (!TrySetUtf8LiteralInGameBuffer("Save Game")) {
+                if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Save Game", g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Save Game");
                 }
 #else
@@ -296,7 +282,7 @@ static __forceinline void DrawSlotPageFrame(bool standalone, const char* title)
         DrawPauseMenuBackdrop(g_pPauseMenu, true);
     }
 #ifdef PIRATES_MODERN
-    if (!TrySetUtf8LiteralInGameBuffer(title)) {
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, title, g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText(title);
     }
 #else
@@ -377,7 +363,7 @@ static __forceinline void DrawSaveSlotDetails(const SaveSlotInfo& slot, SceneMod
     int y = ScaleToRange(MAP_HEIGHT - slot.y, 0, MAP_HEIGHT, s_slotMapHeight, s_slotMapTop);
     g_hudModelCount += 100;
 #ifdef PIRATES_MODERN
-    if (!TrySetUtf8LiteralInGameBuffer("You are here.")) {
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "You are here.", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("You are here.");
     }
 #else
@@ -392,7 +378,7 @@ static __forceinline void DrawSaveSlotDetails(const SaveSlotInfo& slot, SceneMod
 static __forceinline void DrawSlotPageCancelAndMap(int cancelLine, int cancelId, int colour, SceneModel* xMark)
 {
 #ifdef PIRATES_MODERN
-    if (!TrySetUtf8LiteralInGameBuffer("Cancel")) {
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Cancel", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("Cancel");
     }
 #else
@@ -471,7 +457,7 @@ static bool AskAndDeleteSave(const SaveSlotInfo& slot)
 {
     PlayMenuSound(MNS_Select2);
 #ifdef PIRATES_MODERN
-    if (!TrySetUtf8LiteralInGameBuffer("Are you sure you want to delete this game?\n Yes \n No\n")) {
+    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Are you sure you want to delete this game?\n Yes \n No\n", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("Are you sure you want to delete this game?\n Yes \n No\n");
     }
 #else
@@ -686,7 +672,7 @@ bool RunLoadGamePage(bool standalone)
             break;
         }
 #ifdef PIRATES_MODERN
-        if (!TrySetUtf8LiteralInGameBuffer("You will lose all unsaved progress in the current game. Are you sure?\n Yes \n No\n")) {
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "You will lose all unsaved progress in the current game. Are you sure?\n Yes \n No\n", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("You will lose all unsaved progress in the current game. Are you sure?\n Yes \n No\n");
         }
 #else
@@ -761,7 +747,7 @@ bool RunSaveGamePage(bool standalone)
             if (line >= 0 && line < SAVE_SLOT_COUNT) {
                 if (!slots[line].used) {
 #ifdef PIRATES_MODERN
-                    if (!TrySetUtf8LiteralInGameBuffer("Empty Slot")) {
+                    if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Empty Slot", g_strBuffer, sizeof(g_strBuffer))) {
                         g_textFormatter.SetText("Empty Slot");
                     }
 #else
@@ -781,7 +767,7 @@ bool RunSaveGamePage(bool standalone)
             const char* text;
             if (!slots[line].used && line != SAVE_SLOT_COUNT - 1) {
 #ifdef PIRATES_MODERN
-                text = TrySetUtf8LiteralInGameBuffer("Empty Slot")
+                text = TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Empty Slot", g_strBuffer, sizeof(g_strBuffer))
                     ? g_strBuffer
                     : g_textFormatter.SetText("Empty Slot");
 #else

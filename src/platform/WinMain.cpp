@@ -16,9 +16,7 @@
 #include "core/Remarks.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
-#if defined(PIRATES_MODERN) && (defined(PIRATES_LINUX) || defined(PIRATES_MACOS))
 #include "core/Utf8FormatBuffer.h"
-#endif
 #include "dance/Dance.h"
 #include "duel/Duel.h"
 #include "game/Challenge.h"
@@ -55,19 +53,7 @@
 #include "platform/SdlHost.h"
 #endif
 
-#if defined(PIRATES_MODERN) && (defined(PIRATES_LINUX) || defined(PIRATES_MACOS))
-// Keep legacy formatting for non-Russian catalogues so OnTextFormatted
-// behavior is unchanged. Early startup messages are passed to SDL as UTF-8.
-static bool TrySetUtf8LiteralInGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-#endif
+
 
 PiratesApp g_app;
 char g_windowTitle[] = "Sid Meier's ~ Pirates!";
@@ -1214,8 +1200,8 @@ bool InitEngine(HWND hWnd, int width, int height, bool fullscreen, bool lockable
         if (directXVersion < DIRECTX_VERSION_9_0C) {
 #if defined(PIRATES_LINUX) || defined(PIRATES_MACOS)
 #if defined(PIRATES_MODERN)
-            if (!TrySetUtf8LiteralInGameBuffer(
-                    "Pirates! requires DirectX 9.0c.  Please Install and try again.")) {
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+                    "Pirates! requires DirectX 9.0c.  Please Install and try again.", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("Pirates! requires DirectX 9.0c.  Please Install and try again.");
             }
             SdlMessageBox(g_strBuffer, NULL, MB_OK);
@@ -1240,7 +1226,7 @@ bool InitEngine(HWND hWnd, int width, int height, bool fullscreen, bool lockable
             String caption;
             String text;
 #if defined(PIRATES_MODERN) && (defined(PIRATES_LINUX) || defined(PIRATES_MACOS))
-            if (!TrySetUtf8LiteralInGameBuffer("Initialization Error")) {
+            if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Initialization Error", g_strBuffer, sizeof(g_strBuffer))) {
                 g_textFormatter.SetText("Initialization Error");
             }
 #else

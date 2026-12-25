@@ -7,12 +7,12 @@
 #include "audio/GameAudio.h"
 #include "core/String.h"
 #include "core/TextFormat.h"
+#include "core/Utf8FormatBuffer.h"
 #include "core/TextWrap.h"
 #ifdef PIRATES_MODERN
 #include <string_view>
 #include "core/TextInput.h"
 #include "core/Utf8.h"
-#include "core/Utf8FormatBuffer.h"
 #endif
 #include "game/GameGlobals.h"
 #include "game/ShipSpawn.h"
@@ -39,19 +39,7 @@
 #include "ui/PadLegend.h"
 #endif
 
-#ifdef PIRATES_MODERN
-// The UTF-8 catalogue currently serves the Russian Modern path. Keep the
-// legacy formatter elsewhere so language-specific OnTextFormatted hooks run.
-static bool TrySetUtf8LiteralInGameBuffer(const char* source)
-{
-    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN) {
-        return false;
-    }
-    Utf8Text formatted;
-    return g_textFormatter.FormatUtf8Literal(source, &formatted)
-        && CopyUtf8TextToBuffer(formatted, g_strBuffer, sizeof(g_strBuffer));
-}
-#endif
+
 
 // Lines of a box's text.
 static const int s_messageBoxMaxLines = 64;
@@ -479,7 +467,7 @@ void DrawContinueButton(int y, bool noHover, int x, int regionId)
     if (g_continueButtonAnimation == s_continueHoverAnimation) {
         memmove(g_savedStrBuffer, g_strBuffer, sizeof(g_strBuffer));
 #ifdef PIRATES_MODERN
-        if (!TrySetUtf8LiteralInGameBuffer("Continue")) {
+        if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Continue", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("Continue");
         }
 #else

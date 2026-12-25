@@ -1,11 +1,6 @@
-"""Production-linked tests for the Package 1 UTF-8 consumer adapters.
+"""Regression tests for shared Package 1 UTF-8 formatter adapters."""
 
-The test extracts the exact static adapter definitions from production UI .cpp
-files, then compiles them with the production Utf8Text and buffer helper code.
-The TextFormatter itself is a deterministic test double: formatter API behavior
-is covered by test_textformatter_utf8*.py.
-"""
-
+import re
 import shutil
 import subprocess
 import tempfile
@@ -14,282 +9,186 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-HARNESS = r"""
-#include <cstdio>
+MODERN_HARNESS = r"""
 #include <cstring>
-#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <vector>
-
-#include "core/Utf8Text.h"
 #include "core/Utf8FormatBuffer.h"
 
-static constexpr int LANGUAGE_ENGLISH_US = 6;
 static constexpr int LANGUAGE_RUSSIAN = 25;
+static constexpr int LANGUAGE_ENGLISH_US = 6;
 
-class Utf8FormatArgument {
-public:
-    enum Kind { NumberKind, ListIndexKind };
+struct TestArgument { int value; };
 
-    static Utf8FormatArgument Number(int value) {
-        Utf8FormatArgument result;
-        result.kind = NumberKind;
-        result.number = value;
-        return result;
-    }
-
-    static Utf8FormatArgument ListIndex(std::size_t value) {
-        Utf8FormatArgument result;
-        result.kind = ListIndexKind;
-        result.listIndex = value;
-        return result;
-    }
-
-    Kind kind = NumberKind;
-    int number = 0;
-    std::size_t listIndex = 0;
-};
-
-class TextFormatter {
+class TestFormatter {
 public:
     int m_language = LANGUAGE_RUSSIAN;
     std::string literalResponse;
     std::string tokenResponse;
     bool failLiteral = false;
     bool failTokens = false;
-    mutable int literalCalls = 0;
-    mutable int tokenCalls = 0;
-    mutable std::size_t lastArgumentCount = 0;
-    mutable Utf8FormatArgument::Kind lastArgumentKind = Utf8FormatArgument::NumberKind;
-    mutable int lastNumber = 0;
-    mutable std::size_t lastListIndex = 0;
+    mutable int lastArgument = -1;
 
     bool FormatUtf8Literal(std::string_view, Utf8Text* output) const {
-        ++literalCalls;
         if (failLiteral) return false;
-        return Utf8Text::TryCreate(literalResponse, *output);
+        return Utf8Text::TryCreate(literalResponse, output);
     }
 
-    bool FormatUtf8(
-        std::string_view,
-        const std::vector<Utf8FormatArgument>& arguments,
-        Utf8Text* output) const {
-        ++tokenCalls;
-        lastArgumentCount = arguments.size();
-        if (!arguments.empty()) {
-            lastArgumentKind = arguments[0].kind;
-            lastNumber = arguments[0].number;
-            lastListIndex = arguments[0].listIndex;
-        }
+    bool FormatUtf8(std::string_view, const std::vector<TestArgument>& arguments, Utf8Text* output) const {
         if (failTokens) return false;
-        return Utf8Text::TryCreate(tokenResponse, *output);
+        if (!arguments.empty()) lastArgument = arguments.front().value;
+        return Utf8Text::TryCreate(tokenResponse, output);
     }
 };
 
-TextFormatter g_textFormatter;
-char g_strBuffer[4096] = {};
-
-__LITERAL_ADAPTER__
-
-__TOKEN_ADAPTER__
-
-__APPEND_ADAPTER__
-
-static int failures = 0;
-
-static void Check(bool condition, const char* label) {
-    std::printf("%s: %s\n", condition ? "ok" : "FAIL", label);
-    failures += !condition;
-}
-
-static std::string Buffer() {
-    return std::string(g_strBuffer);
-}
-
 int main() {
-    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
-    g_textFormatter.literalResponse = "Перевод";
-    std::strcpy(g_strBuffer, "old contents");
-    Check(TrySetUtf8LiteralInGameBuffer("Source"), "Russian literal adapter succeeds");
-    Check(Buffer() == "Перевод", "Russian literal adapter copies the exact UTF-8 result");
+    TestFormatter formatter;
+    char buffer[64] = "old";
+    formatter.literalResponse = "Перевод";
+    if (!TryFormatUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "Source", buffer, sizeof(buffer))) return 1;
+    if (std::string(buffer) != "Перевод") return 2;
 
-    g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
-    std::strcpy(g_strBuffer, "keep this");
-    const int literalCallsBeforeEnglish = g_textFormatter.literalCalls;
-    Check(!TrySetUtf8LiteralInGameBuffer("Source"), "non-Russian literal uses legacy fallback");
-    Check(Buffer() == "keep this", "non-Russian fallback leaves the destination untouched");
-    Check(g_textFormatter.literalCalls == literalCallsBeforeEnglish,
-          "non-Russian path does not call the UTF-8 formatter");
+    formatter.m_language = LANGUAGE_ENGLISH_US;
+    std::strcpy(buffer, "legacy sentinel");
+    if (TryFormatUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "Source", buffer, sizeof(buffer))) return 3;
+    if (std::string(buffer) != "legacy sentinel") return 4;
 
-    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
-    g_textFormatter.failLiteral = true;
-    std::strcpy(g_strBuffer, "unchanged after failure");
-    Check(!TrySetUtf8LiteralInGameBuffer("Source"), "formatter failure is propagated");
-    Check(Buffer() == "unchanged after failure", "formatter failure leaves destination untouched");
-    g_textFormatter.failLiteral = false;
+    formatter.m_language = LANGUAGE_RUSSIAN;
+    formatter.failLiteral = true;
+    if (TryFormatUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "Source", buffer, sizeof(buffer))) return 5;
+    if (std::string(buffer) != "legacy sentinel") return 6;
+    formatter.failLiteral = false;
 
-    g_textFormatter.literalResponse.assign(4096, 'x');
-    std::strcpy(g_strBuffer, "small destination remains");
-    Check(!TrySetUtf8LiteralInGameBuffer("Source"), "oversized formatted text is rejected");
-    Check(Buffer() == "small destination remains", "oversize copy is failure-atomic");
+    formatter.literalResponse.assign(sizeof(buffer), 'x');
+    if (TryFormatUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "Source", buffer, sizeof(buffer))) return 7;
+    if (std::string(buffer) != "legacy sentinel") return 8;
 
-    g_textFormatter.tokenResponse = "Нация";
-    std::strcpy(g_strBuffer, "old");
-    Check(TrySetUtf8TokensInGameBuffer("@NATIONALITY", {Utf8FormatArgument::ListIndex(3)}),
-          "typed list-token adapter succeeds");
-    Check(Buffer() == "Нация", "typed list-token output is copied");
-    Check(g_textFormatter.lastArgumentCount == 1, "one typed list argument is forwarded");
-    Check(g_textFormatter.lastArgumentKind == Utf8FormatArgument::ListIndexKind,
-          "NATIONALITY uses a list-index argument");
-    Check(g_textFormatter.lastListIndex == 3, "list index is preserved");
+    formatter.tokenResponse = "Port 3";
+    if (!TryFormatUtf8TokensToBuffer(formatter, LANGUAGE_RUSSIAN, "@NUM",
+            {TestArgument{3}}, buffer, sizeof(buffer))) return 9;
+    if (std::string(buffer) != "Port 3" || formatter.lastArgument != 3) return 10;
 
-    g_textFormatter.tokenResponse = "Port 2";
-    Check(TrySetUtf8TokensInGameBuffer("@NUM", {Utf8FormatArgument::Number(2)}),
-          "typed numeric-token adapter succeeds");
-    Check(g_textFormatter.lastArgumentKind == Utf8FormatArgument::NumberKind,
-          "NUM uses a number argument");
-    Check(g_textFormatter.lastNumber == 2, "numeric argument is preserved");
+    formatter.failTokens = true;
+    std::strcpy(buffer, "token sentinel");
+    if (TryFormatUtf8TokensToBuffer(formatter, LANGUAGE_RUSSIAN, "@NUM",
+            {TestArgument{4}}, buffer, sizeof(buffer))) return 11;
+    if (std::string(buffer) != "token sentinel") return 12;
+    formatter.failTokens = false;
 
-    g_textFormatter.failTokens = true;
-    std::strcpy(g_strBuffer, "token failure sentinel");
-    Check(!TrySetUtf8TokensInGameBuffer("@NUM", {Utf8FormatArgument::Number(2)}),
-          "token formatter failure is propagated");
-    Check(Buffer() == "token failure sentinel", "token formatter failure leaves destination untouched");
-    g_textFormatter.failTokens = false;
+    formatter.literalResponse = "мир";
+    std::strcpy(buffer, "Привет ");
+    if (!TryAppendUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "world",
+            buffer, sizeof(buffer))) return 13;
+    if (std::string(buffer) != "Привет мир") return 14;
 
-    g_textFormatter.literalResponse = "мир";
-    std::strcpy(g_strBuffer, "Привет ");
-    Check(TryAppendUtf8LiteralToGameBuffer("world"), "UTF-8 append adapter succeeds");
-    Check(Buffer() == "Привет мир", "UTF-8 append preserves and extends the existing text");
+    std::memset(buffer, 'x', sizeof(buffer));
+    buffer[sizeof(buffer) - 1] = '\0';
+    const std::string full(buffer);
+    formatter.literalResponse = "ё";
+    if (TryAppendUtf8LiteralToBuffer(formatter, LANGUAGE_RUSSIAN, "letter",
+            buffer, sizeof(buffer))) return 15;
+    if (std::string(buffer) != full) return 16;
+    return 0;
+}
+"""
 
-    std::memset(g_strBuffer, 'x', sizeof(g_strBuffer));
-    g_strBuffer[sizeof(g_strBuffer) - 1] = '\0';
-    const std::string fullBuffer = Buffer();
-    g_textFormatter.literalResponse = "ё";
-    Check(!TryAppendUtf8LiteralToGameBuffer("letter"), "append exceeding capacity is rejected");
-    Check(Buffer() == fullBuffer, "failed append does not partially modify the destination");
-
-    return failures == 0 ? 0 : 1;
+MATCHING_HARNESS = r"""
+#include <cstring>
+#include "core/Utf8FormatBuffer.h"
+struct MatchingFormatter { int m_language = 25; };
+int main() {
+    MatchingFormatter formatter;
+    char buffer[32] = "unchanged";
+    if (TryFormatUtf8LiteralToBuffer(formatter, 25, "Source", buffer, sizeof(buffer))) return 1;
+    return std::strcmp(buffer, "unchanged") == 0 ? 0 : 2;
 }
 """
 
 
-def extract_cpp_function(source: str, marker: str) -> str:
-    start = source.find(marker)
-    if start < 0:
-        raise AssertionError(f"production adapter not found: {marker}")
-    opening = source.find("{", start)
-    if opening < 0:
-        raise AssertionError(f"opening brace not found: {marker}")
-
-    depth = 0
-    state = "code"
-    escaped = False
-    index = opening
-    while index < len(source):
-        char = source[index]
-        following = source[index + 1] if index + 1 < len(source) else ""
-        if state == "line_comment":
-            if char == "\n":
-                state = "code"
-        elif state == "block_comment":
-            if char == "*" and following == "/":
-                state = "code"
-                index += 1
-        elif state in ("string", "character"):
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif (state == "string" and char == '"') or (
-                state == "character" and char == "'"
-            ):
-                state = "code"
+def compile_and_run(source: str, modern: bool) -> None:
+    compiler = next(
+        (shutil.which(name) for name in ("c++", "g++", "clang++") if shutil.which(name)),
+        None,
+    )
+    if compiler is None:
+        raise unittest.SkipTest("no C++ compiler available")
+    with tempfile.TemporaryDirectory() as temp:
+        directory = Path(temp)
+        harness = directory / "harness.cpp"
+        executable = directory / "harness"
+        harness.write_text(source, encoding="utf-8")
+        command = [compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-I", str(ROOT / "src")]
+        if modern:
+            command += ["-DPIRATES_MODERN", str(harness), str(ROOT / "src/core/Utf8.cpp"),
+                        str(ROOT / "src/core/Utf8Text.cpp")]
         else:
-            if char == "/" and following == "/":
-                state = "line_comment"
-                index += 1
-            elif char == "/" and following == "*":
-                state = "block_comment"
-                index += 1
-            elif char == '"':
-                state = "string"
-            elif char == "'":
-                state = "character"
-            elif char == "{":
-                depth += 1
-            elif char == "}":
-                depth -= 1
-                if depth == 0:
-                    return source[start:index + 1]
-        index += 1
-    raise AssertionError(f"closing brace not found: {marker}")
+            command += [str(harness)]
+        command += ["-o", str(executable)]
+        build = subprocess.run(command, capture_output=True, text=True, timeout=180)
+        if build.returncode != 0:
+            raise AssertionError("C++ harness compilation failed:\n" + build.stdout + build.stderr)
+        run = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30)
+        if run.returncode != 0:
+            raise AssertionError(f"C++ harness failed with {run.returncode}:\n{run.stdout}{run.stderr}")
+
+
+def modern_token_calls_are_guarded(source: str) -> bool:
+    stack = []
+    for line in source.splitlines():
+        directive = line.strip()
+        if directive.startswith("#ifdef PIRATES_MODERN") or re.match(
+            r"#if\s+.*defined\s*\(\s*PIRATES_MODERN\s*\)", directive
+        ):
+            stack.append(["modern", True])
+        elif directive.startswith("#ifndef PIRATES_MODERN"):
+            stack.append(["not_modern", True])
+        elif directive.startswith("#if") or directive.startswith("#ifdef"):
+            stack.append(["other", True])
+        elif directive.startswith("#else") and stack:
+            if stack[-1][0] in ("modern", "not_modern"):
+                stack[-1][1] = not stack[-1][1]
+        elif directive.startswith("#elif") and stack:
+            if "PIRATES_MODERN" in directive:
+                stack[-1] = ["modern", True]
+            else:
+                stack[-1] = ["other", True]
+        elif directive.startswith("#endif") and stack:
+            stack.pop()
+
+        if "TryFormatUtf8TokensToBuffer(" in line:
+            positive = any(kind == "modern" and active for kind, active in stack)
+            negative = any(kind == "not_modern" and active for kind, active in stack)
+            if not positive or negative:
+                return False
+    return True
 
 
 class FormatterPackage1GroupBTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        compiler = next(
-            (shutil.which(name) for name in ("c++", "g++", "clang++") if shutil.which(name)),
-            None,
-        )
-        if compiler is None:
-            raise unittest.SkipTest("no C++ compiler available")
+    def test_shared_adapters_on_modern_path(self):
+        compile_and_run(MODERN_HARNESS, modern=True)
 
-        main_menu = (ROOT / "src/menu/MainMenu.cpp").read_text(encoding="utf-8")
-        gamepad = (ROOT / "src/platform/Gamepad.cpp").read_text(encoding="utf-8")
-        log_screen = (ROOT / "src/ui/LogScreen.cpp").read_text(encoding="utf-8")
+    def test_shared_header_compiles_for_matching_without_modern_definitions(self):
+        compile_and_run(MATCHING_HARNESS, modern=False)
 
-        literal = extract_cpp_function(
-            main_menu, "static bool TrySetUtf8LiteralInGameBuffer(const char* source)"
-        )
-        tokens = extract_cpp_function(
-            gamepad, "static bool TrySetUtf8TokensInGameBuffer("
-        )
-        append = extract_cpp_function(
-            log_screen, "static bool TryAppendUtf8LiteralToGameBuffer(const char* source)"
-        )
+    def test_adapters_are_centralized_and_typed_calls_are_modern_guarded(self):
+        files = [
+            "src/menu/MainMenu.cpp", "src/platform/Gamepad.cpp", "src/platform/WinMain.cpp",
+            "src/ui/LogScreen.cpp", "src/menu/LoadSaveMenu.cpp",
+            "src/ui/MessageBox.cpp", "src/render/HudDraw.cpp",
+        ]
+        sources = {path: (ROOT / path).read_text(encoding="utf-8") for path in files}
+        for path, source in sources.items():
+            self.assertIn('#include "core/Utf8FormatBuffer.h"', source, path)
+            self.assertNotRegex(source, r"static\s+bool\s+Try(?:Set|Append)Utf8")
+            self.assertNotIn("TrySetUtf8LiteralInGameBuffer", source)
+            self.assertNotIn("TrySetUtf8TokensInGameBuffer", source)
+            self.assertNotIn("TryAppendUtf8LiteralToGameBuffer", source)
+            self.assertTrue(modern_token_calls_are_guarded(source), path)
 
-        cls.temp = tempfile.TemporaryDirectory()
-        cls.addClassCleanup(cls.temp.cleanup)
-        directory = Path(cls.temp.name)
-        driver = (
-            HARNESS.replace("__LITERAL_ADAPTER__", literal)
-            .replace("__TOKEN_ADAPTER__", tokens)
-            .replace("__APPEND_ADAPTER__", append)
-        )
-        (directory / "harness.cpp").write_text(driver, encoding="utf-8")
-        cls.executable = directory / "formatter-package1-groupb"
-        build = subprocess.run(
-            [
-                compiler, "-std=c++17", "-DPIRATES_MODERN", "-O1", "-Wall", "-Wextra", "-Werror",
-                "-I", str(ROOT / "src"),
-                str(directory / "harness.cpp"),
-                str(ROOT / "src/core/Utf8.cpp"),
-                str(ROOT / "src/core/Utf8Text.cpp"),
-                "-o", str(cls.executable),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=180,
-        )
-        if build.returncode != 0:
-            raise AssertionError(
-                "failed to compile production Package 1 adapters:\n"
-                + build.stdout
-                + build.stderr
-            )
-
-    def test_production_adapters(self):
-        run = subprocess.run(
-            [str(self.executable)],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
-        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertNotIn("FAIL:", run.stdout)
+        self.assertEqual(sum(s.count("TryFormatUtf8LiteralToBuffer(") for s in sources.values()), 24)
+        self.assertEqual(sum(s.count("TryFormatUtf8TokensToBuffer(") for s in sources.values()), 7)
+        self.assertEqual(sum(s.count("TryAppendUtf8LiteralToBuffer(") for s in sources.values()), 1)
 
 
 if __name__ == "__main__":
