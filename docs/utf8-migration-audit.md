@@ -1,8 +1,8 @@
 # UTF-8 Migration Audit
 
 **Status:** living migration record; current implementation status and next work packages are maintained in §20  
-**Last updated:** 2026-12-24  
-**Current main at this update:** `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`  
+**Last updated:** 2026-12-25  
+**Current main at this update:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34`  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2046,7 +2046,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 | Save-game persistence | PRs #84, #86 | Modern saves use the optional P64X tag 4 UTF-8 names payload (schema v1) for player, city, and player-ship names. The authoritative UTF-8 store is separate from legacy String fields; legacy core bytes and old-format fallback remain. Original-executable load/save interoperability is not experimentally verified. |
 | Explicit UTF-8 file import | PRs #95, #96, #99 | A strict UTF-8 asset reader exists. Opening subtitles, Pirateopedia and Russian credits have dedicated Modern UTF-8 paths. Credits additionally have a generated strict CP1251 companion selected for matching builds. These changes are resource-family-specific, not a general TextFileStream migration. |
 | Localization catalogue lookup | PR #100 | StringTable::LookupUtf8 provides lossless access to validated static/dynamic TSV translations while retaining the legacy CP1251 lookup. |
-| UTF-8 formatting | PRs #101 and #104 (merged; #104 merge base `971694da`) | `TextFormatter::FormatUtf8Literal` remains the literal-only API. `TextFormatter::FormatUtf8` adds typed tokenized formatting, placeholder translation/reordering, UTF-8 arguments and legacy-codepage lookup hashing. Runtime migration of existing `SetText` / `AppendText` consumers has not started. |
+| UTF-8 formatting and consumer migration | PRs #101, #104, #115, #119, #117, #121, #123 and #124 | The typed tokenized formatter and shared bounded buffer adapters are available; the lossless NameRecord bridge preserves gender/plural metadata. Formatter Package 1 is complete (146 active migrations); Package 2 is complete (209 active migrations across seven files). Legacy formatter calls remain as compatibility fallbacks; Package 3 is inventoried but not implemented. |
 | Russian name-table import | PR #111 (merged; main `f5ee0c5a`) | Modern Russian loads four explicit `*_UTF8_ENU.txt` resources, validates full tables transactionally, converts strictly at the `NameRecord::text` compatibility boundary, and retries the preserved CP1251 resource on failure. Other locales retain their declared existing routes. This is a resource/import migration, not yet UTF-8 in-memory storage for every name table. |
 | P64X save failure propagation | PR #109 (merged; merge commit `6915e39e`) | Modern save preparation validates/reconciles the UTF-8 name set before opening the destination for writing; failure refuses the save instead of silently omitting tag 4. P64X schema and legacy core bytes are unchanged. |
 
@@ -2067,7 +2067,9 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 - Russian credits: Modern UTF-8 resource loading, with a matching-build CP1251 companion.
 - Russian name tables: Modern uses four explicit UTF-8 name-list resources for cities, locations, ships and pirates; validates and stages each complete table, then strictly converts into the existing byte-oriented `NameRecord::text`. Original CP1251 files remain the fallback. Other locales are not migrated by PR #111.
 - New-game player and ship name entry on SDL platforms: UTF-8 editor and P64X name-store synchronization.
-- `TextFormatter::FormatUtf8` is available for tokenized Modern text, but existing token-heavy game screens have not yet been migrated to call it; the API's presence does not itself change their behavior.
+- Formatter Package 1 consumers are migrated in PRs #115 and #119: 146 active operations across nine files, with 13 specified legacy/frozen candidates retained.
+- Formatter Package 2 consumers are migrated in PRs #123 and #124: 209 active operations across seven files. The migration uses the lossless NameRecord bridge from PR #117 and shared append-buffer adapter from PR #121. Three source operations remain intentionally excluded; additional checked UTF-8 separator/space/newline appends protect complete output chains.
+- Formatter Package 3 has a read-only source inventory in docs/formatter-package-3-inventory.md (PR #122): 325 formatter operations (200 SetText, 125 AppendText) across seven src/town/ files. Its implementation has not started.
 - Font/layout UTF-8 support is implemented, but existing screen/font-resource adoption is not complete.
 
 ### 20.3. Remaining compatibility bridges and limitations
@@ -2142,21 +2144,20 @@ For the un-inventoried language/resource pairs, “preserve the legacy reader”
 
 This specification was originally documented with Package A in PR #104. Package C was subsequently implemented in PR #111. The full in-memory UTF-8 migration of name consumers is a separate future package and must not be confused with this completed resource-import boundary.
 
-### 20.5. Recommended sequence after Packages A–C
+### 20.5. Recommended sequence after the consumer migrations
 
-The earlier sequence below the initial audit baseline is historical. The following is the current queue after PRs #104, #107, #109 and #111 have merged and the four follow-up audits have been reconciled.
+This is the current queue on main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. The original migration sequence is retained above only as historical planning context.
 
-1. **Production name-lifecycle coverage and minimal correctness fixes.** Compile and exercise the real `Utf8Names.cpp`, `GameState.cpp`, `NameTables.cpp` and `SaveGame.cpp` call paths. Start with the reachable `|` delimiter issue in Modern player-name input (R5); test city-name initialization timing (R3); then cover fleet moves, flagship promotion, rename, second career and full save/load/save/load. Do not change the failed-load contract or reconciliation algorithm without the tests and compatibility decisions in `docs/name-lifecycle-audit.md`.
-2. **Formatter Package 1.** Migrate 146 of the 159 candidate call sites across nine files. Group A owns only `menu/OptionsMenu.cpp` (114 sites); Group B owns seven other files (32 sites). Keep 13 sites legacy/frozen, including `menu/PauseMenu.cpp` (four shared sites). Follow buffer, hashing, markup and side-effect constraints in `docs/formatter-compatibility-audit.md` and `docs/formatter-package-1-inventory.md`.
-3. **Formatter Package 2.** Migrate information screens and top-pirate/sailing HUD consumers only after defining a lossless `NameRecord`-to-UTF-8 bridge that preserves gender/plural metadata. `sailing/OverworldHud.cpp` belongs with this package, not Package 1.
-4. **Formatter Package 3.** Migrate town menus, trade, tavern, governor, shipwright and gossip/dialogue consumers after Packages 1 and 2 establish the shared API and tests.
-5. **Remaining text groups.** EventLog, quests, combat/minigames, narrative intro dialogue and residual Pirateopedia chrome remain separate work. Do not fold SaveGame description formatting into formatter packages.
-6. **Full UTF-8 name-table storage.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. Plan typed-storage migration only after all affected readers, writers, formatters, gameplay consumers and persistence boundaries are inventoried and tested. Keep `NameRecord::text` compatibility until consumers are migrated.
-7. **Fonts.** Continue using the five active legacy `.fnt` families and Unicode-aware CP1251 font-slot bridge (Option A). Do not wire `.ufnt` or create new atlases for current Russian/English scope without a demonstrated missing-glyph requirement. Keep grapheme/shaping limitations and validator constraints documented.
-8. **Original-executable interoperability.** Keep P64X compatibility with the original executable as a separate oracle experiment. Do not infer it from Linux CI.
+1. **Production name-lifecycle coverage and minimal correctness fixes.** Compile and exercise the real Utf8Names.cpp, GameState.cpp, NameTables.cpp and SaveGame.cpp call paths. Start with the reachable pipe-delimiter issue in Modern player-name input (R5); test city-name initialization timing (R3); then cover fleet moves, flagship promotion, rename, second career and full save/load/save/load. Do not change the failed-load contract or reconciliation algorithm without the tests and compatibility decisions in docs/name-lifecycle-audit.md.
+2. **Formatter Package 3 implementation.** Use the completed read-only inventory in docs/formatter-package-3-inventory.md (PR #122). It covers 325 source formatter operations (200 SetText, 125 AppendText) across TownMenu.cpp, TradeScreen.cpp, Tavern.cpp, Governor.cpp, Shipwright.cpp, TownGossip.cpp and TownLeaders.cpp. The inventory is not an implementation; classify frozen/dead sites and preserve full conversation/append-chain semantics before splitting implementation ownership.
+3. **Remaining text groups.** EventLog, quests, combat/minigames, narrative intro dialogue and residual Pirateopedia chrome remain separate work. Do not fold SaveGame description formatting into formatter packages.
+4. **Full UTF-8 name-table storage.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. Plan typed-storage migration only after all affected readers, writers, formatters, gameplay consumers and persistence boundaries are inventoried and tested. Keep NameRecord::text compatibility until consumers are migrated.
+5. **Production name-lifecycle follow-ups.** Continue the R4/R6/R8/R9 work only with the tests and compatibility decisions in docs/name-lifecycle-audit.md; preserve the current disposition of each finding until reachability and expected behavior are established.
+6. **Fonts.** Continue using the five active legacy .fnt families and Unicode-aware CP1251 font-slot bridge (Option A). Do not wire .ufnt or create new atlases for current Russian/English scope without a demonstrated missing-glyph requirement. Keep grapheme/shaping limitations and validator constraints documented.
+7. **Original-executable interoperability.** Keep P64X compatibility with the original executable as a separate oracle experiment. Do not infer it from Linux CI.
 
-`docs/utf8-migration-audit.md` is the current ledger; the four detailed reports in `docs/` preserve source-level evidence and test plans.
-### 20.6. Migration invariants
+docs/utf8-migration-audit.md is the current ledger; the detailed reports in docs/ preserve source-level evidence and test plans.
+
 
 The following remain mandatory throughout the remaining work:
 
@@ -2177,9 +2178,15 @@ The following remain mandatory throughout the remaining work:
 **Resources baseline:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Scope:** four read-only audits covering formatter consumers, Unicode fonts, Windows text input, and the production UTF-8-name/P64X lifecycle. No audit changed source code. Findings below distinguish confirmed source observations from risks requiring runtime reproduction.
 
-### 21.1. Tokenized formatter: the API exists, but no game consumer uses it yet
+### 21.1. Tokenized formatter: Packages 1 and 2 migrated; Package 3 inventoried
 
-The current-main inventory counted **1,431 `g_textFormatter.SetText` / `AppendText` call sites across 64 source files**. Formatter Package 1 contains **159 candidate sites across nine files**: **146 migratable** and **13 legacy-only/frozen**. It found no runtime consumer of `TextFormatter::FormatUtf8` or `FormatUtf8Literal`: both APIs are present, but every existing tokenized screen still enters the legacy `FormatV` pipeline.
+The pre-consumer-migration inventory counted **1,431 g_textFormatter.SetText / AppendText call sites across 64 source files**. That number is a historical static inventory, not a live remaining-work count: migrated call sites retain their legacy formatter calls as compatibility fallbacks, so a mechanical scan still finds those calls. Track logical migrated operations and intentionally excluded sites separately.
+
+**Formatter Package 1 is complete:** 146 active migrations across nine files (PRs #115 and #119); 13 candidate sites remain legacy/frozen by design.
+
+**Formatter Package 2 is complete:** 209 active migrations across seven files in PRs #123 and #124. Group A migrated 118 active operations from 120 raw source calls in CareerScreen.cpp, StatusScreen.cpp, FleetStatusScreen.cpp and MapScreen.cpp. Group B migrated 91 active operations from 92 raw source calls in RetirementScreen.cpp, HallOfFame.cpp and OverworldHud.cpp. Three source operations remain intentionally excluded. Six additional checked buffer appends handle Map space/newline fragments and Hall of Fame paragraph separators; these are output-safety operations, not additional migrated source calls.
+
+**Formatter Package 3 is inventoried, not implemented:** PR #122 records 325 raw operations (200 SetText, 125 AppendText) across seven town files. Its migration is the next formatter-consumer implementation package.
 
 The formatter's translation contract has constraints that must survive migration:
 
@@ -2193,15 +2200,15 @@ The formatter's translation contract has constraints that must survive migration
 - **Side effects:** new APIs do not call `OnTextFormatted`; explicitly preserve legacy English pirate-day and Canadian-English decorations where applicable. Russian is unaffected by these English-only decorations.
 - **Other compatibility differences:** new resolver is stricter about argument-kind mismatches and list bounds; it supports reusable multi-digit placeholders where legacy handling was single-use/single-digit. `LookupUtf8` is TSV-specific; do not assume it translates legacy `.STR` catalogues for other locales.
 
-The audit proposes this rollout:
+The original rollout plan has now been partly completed:
 
-| Package | Scope | Approximate call sites | Risk |
-|---|---|---:|---|
-| Formatter 1 | `OptionsMenu.cpp` (114 migratable) plus `MainMenu.cpp`, `WinMain.cpp`, `Gamepad.cpp`, `LogScreen.cpp`, `LoadSaveMenu.cpp`, `MessageBox.cpp`, `HudDraw.cpp` (32 migratable); `PauseMenu.cpp` frozen | 146 migratable / 159 candidate; 13 remain legacy or frozen | Lowest overall; integration hazards are buffer side effects, save boundaries, markup and shared chrome |
-| Formatter 2 | Career/status/fleet/map/retirement/Hall of Fame/top-pirate information screens, with a reusable NameRecord bridge | 203 | Medium; name metadata and placeholder reordering |
-| Formatter 3 | Town menu, governor, tavern, town leaders, shipwright, trade and gossip | 325 | Higher; long conversations, fragment hashing and menu-line parsing |
+| Package | Scope | Result | Remaining risk |
+|---|---|---|---|
+| Formatter 1 | Options/menu chrome across nine files | **Complete:** 146 active migrations; 13 candidate sites remain legacy/frozen (PRs #115, #119) | Retained compatibility fallbacks and frozen save/markup/shared sites |
+| Formatter 2 | Career/status/fleet/map/retirement/Hall of Fame/top-pirate screens | **Complete:** 209 active migrations across seven files (PRs #123, #124) | Visual runtime smoke test remains outstanding; legacy NameRecord is still the source at the compatibility boundary |
+| Formatter 3 | Town menu, governor, tavern, town leaders, shipwright, trade and gossip | **Inventory complete:** 325 raw source operations across seven files (PR #122); implementation not started | Higher; long conversations, fragment hashing, menu-line parsing and append-chain behavior |
 
-Defer EventLog (148 calls; fragment hashing and 72-column wrapping), quests, combat/minigame text and SaveGame descriptions until those three packages are stable. The audit also identified nine residual legacy Pirateopedia chrome sites; the migrated article path does not imply every Pedia label has moved.
+Defer EventLog (148 calls; fragment hashing and 72-column wrapping), quests, combat/minigame text and SaveGame descriptions until Package 3 is stable. The audit also identified nine residual legacy Pirateopedia chrome sites; the migrated article path does not imply every Pedia label has moved.
 
 ### 21.2. Unicode fonts: no shipped or requested `.ufnt` assets at the audited pin
 
@@ -2261,7 +2268,7 @@ The audit also confirms important coverage gaps: current P64X tests exercise cod
 
 ### 21.5. Current follow-up work queue
 
-The old queue below the #107 audit baseline is superseded by the current-main reports. Package C (#111) and P64X save-failure propagation (#109) are complete; neither should be reassigned.
+This queue is updated for main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Package 1 (#115, #119) and Formatter Package 2 (#123, #124) are complete. Formatter Package 3 has a merged read-only inventory (#122), but no implementation PR yet.
 
 **Priority 0 — Fix the reachable player-name pipe delimiter issue (R5).** Reject `|` in the Modern player-name editor before committing the UTF-8 name. Test input filtering and save-description round-trip. Do not change the legacy save layout.
 
@@ -2269,13 +2276,13 @@ The old queue below the #107 audit baseline is superseded by the current-main re
 
 **Priority 2 — Define and test city-name publication semantics (R3).** Decide whether the UTF-8 city store is updated immediately after `PublishCityNames` or intentionally repaired by reconciliation. Prefer making the authoritative store current at publication, but implement only after a production-linked test establishes the invariant. Cover Signup and QuickStart separately.
 
-**Priority 3 — Formatter Package 1 (146 sites).** Use the disjoint whole-file assignment in `docs/formatter-package-1-inventory.md`: Group A `OptionsMenu.cpp` (114); Group B the other seven migratable files (32). Keep 13 legacy/frozen sites unchanged, especially save keys/descriptions and `PauseMenu.cpp`. Apply the constraints in `docs/formatter-compatibility-audit.md`: explicit `g_strBuffer` copy, ASCII-only `FormatUtf8Literal`, non-ASCII via `FormatUtf8`, English decorations, markup preservation and byte-identical save inputs.
+**Priority 3 — Formatter Package 3 implementation (325 source operations).** Start from the completed inventory in docs/formatter-package-3-inventory.md (PR #122), not a fresh count. The seven files are TownMenu.cpp, TradeScreen.cpp, Tavern.cpp, Governor.cpp, Shipwright.cpp, TownGossip.cpp and TownLeaders.cpp. Validate tokens against text.ini, trace dynamic inputs and append chains, and preserve translation fragment hashing and UI/menu parsing. Keep the work split by whole-file ownership and test production formatter/buffer behavior; this package has not started.
 
 **Priority 4 — Remaining lifecycle questions.** Add the red regression for R4 projection collisions, then decide whether crafted/cross-codepage tag-4 names are supported before changing reconciliation. Define gender/plural behavior for second-career reset and flagship promotion before changing metadata. Preserve Hall-of-Fame legacy-only behavior as an explicit limitation unless a separately versioned compatibility design is approved. Do not change the inherited failed-load contract (R9) until caller behavior and original-executable oracle behavior are established. `MakeFlagship(0)` is assessed as unreachable; verify writers/callers with a whole-source search before considering a guard, but do not treat it as an active defect.
 
 **Priority 5 — Full UTF-8 name-table runtime migration.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. A future package must inventory and migrate every affected reader, writer, formatter, gameplay consumer and persistence boundary before introducing typed UTF-8 table storage or removing the `NameRecord::text` compatibility projection.
 
-**Priority 6 — Formatter Packages 2 and 3.** Package 2 requires a lossless `NameRecord` bridge with gender/plural metadata; Package 3 covers town conversations. Defer EventLog, quests, combat/minigames, narrative intro text, residual Pirateopedia chrome and SaveGame description formatting to separate packages.
+**Priority 6 — Remaining formatter/text consumers.** After Package 3, defer EventLog, quests, combat/minigames, narrative intro text, residual Pirateopedia chrome and SaveGame description formatting to separate bounded packages. Do not fold them into the town-conversation migration.
 
 **Deferred / no current implementation work:** `.ufnt` adoption (Analyst 4 recommends current `.fnt` Option A); Windows input/IME/ACP (out of scope); original-executable P64X interoperability (separate oracle experiment).
 
@@ -2283,7 +2290,7 @@ The old queue below the #107 audit baseline is superseded by the current-main re
 
 ## 22. Consolidated findings from the four follow-up reports
 
-**Current source baseline:** `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`.  
+**Current source baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34`.  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Project target:** Linux/Arch only.  
 **Detailed evidence:** `docs/name-lifecycle-audit.md`, `docs/formatter-package-1-inventory.md`, `docs/formatter-compatibility-audit.md`, `docs/unicode-font-audit.md`.
@@ -2296,6 +2303,9 @@ The old queue below the #107 audit baseline is superseded by the current-main re
 | TextFileStream safety | Complete | #107 |
 | P64X save failure propagation | Complete | #109 |
 | Russian UTF-8 name-table resource import | Complete | #111 |
+| Formatter Package 1 consumers | Complete: 146 active migrations; 13 candidate sites retained legacy/frozen | #115, #119 |
+| Formatter Package 2 consumers | Complete: 209 active migrations across seven files; three source exclusions retained | #123, #124 |
+| Formatter Package 3 source inventory | Complete: read-only inventory of 325 operations across seven town files; implementation pending | #122 |
 
 Do not reassign these completed packages. Remaining work concerns downstream consumers, production-level coverage or new migration stages.
 
@@ -2326,12 +2336,11 @@ The detailed lifecycle audit proposes T1–T14. Tests should compile and execute
 
 ### 22.4. Formatter consumer migration contract
 
-- Current main has **1,431** `g_textFormatter.SetText`/`AppendText` call sites across **64 files**.
-- Package 1 has **159 candidates across 9 files; 146 migratable, 13 legacy/frozen**.
-- Group A: only `menu/OptionsMenu.cpp` (114 sites).
-- Group B: `MainMenu.cpp`, `WinMain.cpp`, `Gamepad.cpp`, `LogScreen.cpp`, `LoadSaveMenu.cpp`, `MessageBox.cpp`, `HudDraw.cpp` (32 sites total).
-- Keep legacy: four save-entangled sites in `OptionsMenu.cpp`, four in `LoadSaveMenu.cpp`, `HudDraw.cpp` save probe, and four shared/frozen `PauseMenu.cpp` sites.
-- Exclude `sailing/OverworldHud.cpp` (18 sites; needs Package 2 NameRecord bridge) and `menu/IntroScene.cpp` (6 narrative sites).
+- The pre-consumer-migration static inventory counted **1,431** g_textFormatter.SetText/AppendText call sites across **64 files**. Do not subtract migrated counts from this static total mechanically: old calls remain in the code as legacy compatibility fallbacks.
+- **Formatter Package 1 — complete:** 159 candidate operations across nine files; 146 active migrations, 13 intentionally legacy/frozen. Group A is OptionsMenu.cpp (114 active); Group B is MainMenu.cpp, WinMain.cpp, Gamepad.cpp, LogScreen.cpp, LoadSaveMenu.cpp, MessageBox.cpp and HudDraw.cpp (32 active). Frozen/shared sites include save-entangled calls and PauseMenu.cpp.
+- **Formatter Package 2 — complete:** seven files, 212 raw source formatter operations, 209 active migrations and three intentional exclusions. Group A: CareerScreen.cpp (50/51), StatusScreen.cpp (15/15), FleetStatusScreen.cpp (14/15), MapScreen.cpp (39/39). Group B: RetirementScreen.cpp (30/31), HallOfFame.cpp (43/43), OverworldHud.cpp (18/18). The extra checked appends in Map and Hall of Fame are buffer-safety separators, not new migrated source operations. The migration uses Utf8FormatName::TryCreate to preserve name gender/plural metadata.
+- **Formatter Package 3 — inventoried:** 325 source operations (200 SetText, 125 AppendText) across TownMenu.cpp (43), TradeScreen.cpp (28), Tavern.cpp (84), Governor.cpp (83), Shipwright.cpp (19), TownGossip.cpp (10) and TownLeaders.cpp (58). PR #122 is documentation-only; implementation remains pending.
+- IntroScene.cpp (6 narrative sites), EventLog, quests, combat/minigame text, residual Pirateopedia chrome and SaveGame description formatting remain separate scopes.
 
 Binding constraints:
 
@@ -2369,6 +2378,7 @@ Binding constraints:
 |---|---|
 | `docs/name-lifecycle-audit.md` | Current name lifecycle, R1–R9 status, missing production coverage and T1–T14 test matrix |
 | `docs/formatter-package-1-inventory.md` | Exact call counts, file-by-file inventory and disjoint Group A / Group B ownership |
+| `docs/formatter-package-3-inventory.md` | Read-only Package 3 source inventory, token metadata, dynamic inputs and append-chain ownership |
 | `docs/formatter-compatibility-audit.md` | Legacy/new API differences, hashing, buffer/side-effect hazards and compatibility test matrix |
 | `docs/unicode-font-audit.md` | Active font/glyph findings and recommendation to defer `.ufnt` |
 
