@@ -1,0 +1,168 @@
+# Formatter Package 3C — cross-cutting dependencies and test plan
+
+**Status:** Accepted read-only cross-cutting audit  
+**Source baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`  
+**Scope:** refusal-literal dependencies across TownLeaders, TownGossip, TownMenu, Shipwright and the Tavern refusal consumer; token dependencies; UTF-8/legacy formatter paths; rendering and buffer boundaries; proposed production-linked scenario matrix.
+
+This record consolidates the accepted cross-cutting report and its final precision fixes. It does not repeat or reopen the accepted TownLeaders (58 operations) or TownGossip (10 operations) audits. It is an analytical dependency/test record, not implementation authorization.
+
+## 1. Global refusal-literal inventory
+
+The nine source literals are ASCII-only and therefore valid UTF-8. Their source-key hashes were checked against the baseline:
+
+| Literal symbol | Source-key hash |
+|---|---:|
+| `g_textIndianNoHelp` | `4A8EF73F` |
+| `g_textIndianNoRisk` | `4F991767` |
+| `g_textIndianCruel` | `CC603748` |
+| `g_textAbbotNoHelp` | `B26A423B` |
+| `g_textPirateHunter` | `EC07CDB5` |
+| `g_textHavenPlunder` | `322CC70B` |
+| `g_textCaptainGrudge` | `14F2B6ED` |
+| `g_textMerchantEnemy` | `9B5BBFE5` |
+| `g_textMerchantVillain` | `A0C747A1` |
+
+None of these nine phrases has a matching entry in the Russian static or dynamic TSV catalogue at this baseline. Lookup is by the full expanded source phrase, not by substring. When no Russian catalogue entry exists, the expanded English source phrase is retained. There is no technical obstacle to migrating the ASCII literals as UTF-8; whether Russian catalogue translations should be added before migration is an owner/product decision (see §8).
+
+### Consumer map
+
+| Consumer | Refusal symbols / behavior | Important branch conditions |
+|---|---|---|
+| `TownLeaders.cpp` — `SpeakToIndianChief` | IndianNoHelp, IndianNoRisk, IndianCruel | Requires Indian relations, no escort/attack mission and no cooldown. Artifact 0 → NoHelp; positive artifact below the required level → NoRisk; artifact at/above the required level with Indian favor below 0 → Cruel. Refusal sets `CF_Cooldown`. |
+| `TownLeaders.cpp` — `SpeakToAbbot` | AbbotNoHelp | Jesuit relations and no Jesuit artifact. Refusal sets `CF_Cooldown`. |
+| `TownLeaders.cpp` — `SpeakToPirateCaptain` | PirateHunter or HavenPlunder | Only the no-active-captain branch (`captain == -1`), with no cooldown and pirate-haven relations; favor below `HAVEN_HOSTILE_FAVOR_BELOW` selects PirateHunter, otherwise favor below `HAVEN_RAID_FAVOR` selects HavenPlunder. This response does not set cooldown. HavenPlunder is a low-favor, non-hostile response to the raid offer, not merely another hostile refusal. |
+| `TownMenu.cpp` — `VisitMerchant` | IndianNoHelp / IndianCruel; PirateHunter / CaptainGrudge; MerchantEnemy / MerchantVillain | `WillCityTradeWithPlayer` decides eligibility only; `VisitMerchant` chooses and displays the phrase. Indian NoRisk is not used in this path. For pirate havens, a non-hostile player gets CaptainGrudge only when `HasHavenCaptainGrudge(cityIndex)` is true; otherwise trade is allowed. |
+| `TownMenu.cpp` — Spanish heretic fallback | Separate literal, not one of the nine refusal constants | When the Spanish eligibility predicate rejects a non-Spanish player, the refusal-constant selector deliberately does not assign one of the generic merchant constants; the heretic fallback is used. `@NATIONALITY` receives `g_player.allegiance`. |
+| `Shipwright.cpp` — `Shipwright::Run` | PirateHunter or CaptainGrudge | Pirate-haven branch is guarded by `if constexpr (!FormatterPackage3A::Headless)`; a headless target compiles it out. PirateHunter is selected below the hostile-favor threshold; otherwise CaptainGrudge requires `HasHavenCaptainGrudge`. |
+| `Tavern.cpp` — `VisitTavern` | PirateHunter | Pirate-haven relations, pirate nation, and favor below `HAVEN_HOSTILE_FAVOR_BELOW`; refusal is shown and the function returns. |
+
+The active-captain branch of `SpeakToPirateCaptain` does not use `g_textCaptainGrudge`. When `TPF_PlayerGotTreasure` is set, it uses the separate literal `You'll soon regret stealing my buried treasure.`. This distinction is retained as a control in scenario L6.
+
+## 2. Token dependency matrix
+
+The matrix captures the tokens crossing the scoped consumers. Index values are list indices, not preformatted strings; `NameRecord` values require the explicit name bridge when used by the UTF-8 formatter.
+
+| Token | Russian `text.ini` type / contract | Producer argument | Domain / notes | Scoped consumers |
+|---|---|---|---|---|
+| `@CITYNAME` | `__PER` | `g_cityNames[cityIndex]` (`NameRecord`) | `[0, CITY_COUNT)`; `GameGlobals.h` declares `g_cityNames[CITY_COUNT]`. | TownLeaders, TownGossip, TownMenu::VisitTown, Tavern |
+| `@TOP10` | `__MALE` | `g_topPirateNames[pirate]` (`NameRecord`) | TownLeaders uses `[1, TOP_PIRATE_COUNT)`. Other producer domains in TownGossip, TownMenu and Tavern remain producer-specific open checks; do not copy the TownLeaders bound across them. | TownLeaders, TownGossip, TownMenu::VisitTown, Tavern |
+| `@NATIONALITY` | `__VAR`, 8 entries | Integer list index; M5 uses `(int)g_player.allegiance`; other uses include city nation. | Index into the nation-name list. Do not substitute the merchant's nation for the M5 player-allegiance argument. | TownLeaders, TownMenu |
+| `@RANK` | `__VAR`, 10 entries | Promotion/rank integer, including `(unsigned char)g_player.promotions[nation]` | Rank enum index. | TownLeaders, TownMenu |
+| `@ORDINAL` | `__VAR`, 12 entries | Pirate ordinal integer | Ordinal list index. | TownLeaders |
+| `@PROP1`, `@PROP2`, `@PROP3` | `__VAR` linked lists | `items[i]` / `item`, integer special-item indices | TownLeaders producer domain `[0, SPECIAL_ITEM_COUNT)`. The link declarations also include `APROP1`, `APROP2`, `RAREPROP1`, and `RAREPROP2` as linked siblings in the same permutation family. Tavern property-dialog consumers are outside this report's scope. | TownLeaders; Tavern sibling consumers explicitly out of scope |
+| `@UPGRADE` / `@UPGRADED` | Paired linked `__VAR` lists; eight Russian values each | Integer upgrade index | Intended domain `[0, 8)`; exact producer-to-entry alignment remains an open evidence check unless already established by the accepted TownGossip source audit. | TownGossip, Shipwright |
+| `@ITEM` | `__VAR`, seven catalogue values | `good`, integer list index | Actual TownGossip producer iterates `GT_Luxuries` through `GT_Sugar`, inclusive. This narrower producer domain is distinct from the seven-value catalogue; do not assert `[0, GOOD_COUNT)`. | TownGossip |
+| `@PCNAME` | `__MALE` | `g_playerName` (`NameRecord`) | Name-bearing value; no list-index domain. | TownLeaders |
+
+### Token-source notes
+
+- `@CITYNAME`'s array bound and `@PCNAME`'s `__MALE` type are baseline facts, not unresolved questions.
+- `[ITEM]` in `localization/ru/text.ini` declares `Type = __VAR` and seven values. The producer's observed domain is `[GT_Luxuries, GT_Sugar]`, inclusive.
+- `PROP1` / `PROP2` / `PROP3` link declarations include `APROP1`, `APROP2`, `RAREPROP1`, and `RAREPROP2`. Their existence as linked siblings is recorded even though their Tavern property-dialog consumers are excluded from this scoped matrix.
+
+## 3. Current formatter paths and fallback boundary
+
+| Consumer | Current path at baseline | Cross-cutting consequence |
+|---|---|---|
+| TownLeaders refusal paths | Legacy formatter | Candidate migration must stage and publish the complete logical text chain. |
+| TownGossip | Legacy formatter; accepted UTF-8 test target is separately documented | The accepted TownGossip audit and test proposal remain authoritative; no re-audit is implied here. |
+| TownMenu::VisitTown | Existing UTF-8 staging/publication path with legacy fallback | This does not migrate the separate `VisitMerchant` refusal path. |
+| TownMenu::VisitMerchant | Legacy formatter | M1–M5 cover this caller, not merely its eligibility predicate. |
+| Shipwright labels/prompts | Package 3A paths exist | Pirate-haven refusal remains a distinct legacy path; its branch is compiled out in Headless mode. |
+| Tavern | Legacy formatter for the scoped refusal and other audited consumers | PirateHunter refusal remains legacy. |
+
+`FormatUtf8Literal` performs exact literal lookup and retains its source literal on a miss. `FormatUtf8` expands indexed arguments, constructs the legacy-compatible expanded lookup key and falls back to the expanded source text when no UTF-8 catalogue entry is found. `Utf8FormatBuffer` helpers stage output and publish only after successful formatting/copy; append validates the current prefix. Consumer migration must preserve whole-chain fallback rather than mixing a UTF-8 prefix with a legacy suffix.
+
+## 4. Rendering and buffer conclusions
+
+- `WordWrap(width, indent)` uses a code-point-aware UTF-8 path for valid multibyte input. The second parameter is indentation, not flags.
+- The legacy font path auto-detects valid multibyte UTF-8; Unicode fonts use UTF-8.
+- The modern MessageBox path consumes UTF-8 text and saves/restores its working text through a local `savedText` value. It does not use `g_savedStrBuffer` for this preservation.
+- Where production callers invoke `WordWrap` before `ShowMessageBox`, a stub capturing `g_strBuffer` at MessageBox entry must assert the byte-exact post-wrap result, not the unwrapped source literal.
+- The TownMenu Spanish heretic fallback does not call `WordWrap` in `VisitMerchant`; real `ShowMessageBox` wraps internally. A MessageBox-entry stub therefore observes the expanded but unwrapped input and cannot prove final rendered line layout.
+- W1 tests `WordWrap(width, indent)` in isolation. It asserts valid UTF-8 and code-point-safe wrapping only; it makes no claim about CP1251 restoration or MessageBox behavior.
+
+## 5. Proposed scenario matrix
+
+These are proposed production-linked scenarios, not tests already executed.
+
+### TownLeaders
+
+| ID | Production entry / scenario | Essential conditions | Assertion at external MessageBox boundary |
+|---|---|---|---|
+| L1 | `SpeakToIndianChief`, no artifact | Indian relations; no escort/attack mission; no cooldown; artifact 0 | Exact `WordWrap(32, 0)` result from IndianNoHelp; cooldown set. |
+| L2 | `SpeakToIndianChief`, insufficient artifact | Same shared outer gates; `0 < artifact < s_chiefRaidArtifactLevel` | Exact `WordWrap(32, 0)` result from IndianNoRisk; cooldown set. |
+| L3 | `SpeakToIndianChief`, negative Indian favor | Same shared outer gates; artifact at/above required level; Indian favor < 0 | Exact `WordWrap(32, 0)` result from IndianCruel; cooldown set. |
+| L4 | `SpeakToPirateCaptain`, hostile haven favor | No active captain (`captain == -1`); no cooldown; haven relations; favor below hostile threshold | Exact `WordWrap(48, 0)` result from PirateHunter; refusal does not set cooldown. |
+| L5 | `SpeakToPirateCaptain`, low but non-hostile favor | No active captain; no cooldown; haven relations; favor at/above hostile threshold but below raid threshold | Exact `WordWrap(48, 0)` result from HavenPlunder; refusal does not set cooldown. |
+| L6 | Active-captain control | Active top pirate based in city (`captain != -1`) | Relation-refusal branch is not selected; neither PirateHunter nor HavenPlunder is emitted. Optional treasure-grudge branch asserts the separate active-captain literal, not `g_textCaptainGrudge`. |
+| L7 | `SpeakToAbbot`, no artifact | Jesuit relations; no Jesuit artifact; no cooldown | Exact `WordWrap(48, 0)` result from AbbotNoHelp; cooldown set. |
+
+Shared L1–L3 outer gates are each explicit: `g_bIndianRelations == true`, `g_cities[cityIndex].escortOrAttackMission == 0`, and no `CF_Cooldown`.
+
+### TownMenu
+
+`WillCityTradeWithPlayer` decides eligibility; each M scenario must exercise the real `VisitMerchant(cityIndex)` path and assert the selected/displayed output.
+
+| ID | Scenario | Essential conditions | Assertion at MessageBox entry |
+|---|---|---|---|
+| M1 | Enemy-of-King merchant | Enemy-merchants refusal enabled; qualifying European merchant nation; enemy predicate true; either the rank threshold term or bad-standing term makes the merchant refuse; wealth/population expression > 25; not a settlement | Exact `WordWrap(48, 0)` output from MerchantEnemy. |
+| M2 | Villain in bad standing | Enemy predicate false; enemy-merchants refusal enabled; local/player favor sum below `disguise * -5`; wealth/population expression > 25; not a settlement | Exact `WordWrap(48, 0)` output from MerchantVillain. |
+| M3 | Indian refusal variants | Indian relations; Indian village; `WillCityTradeWithPlayer == false`. No artifact → NoHelp; artifact nonzero and Indian favor < 0 → Cruel. TownMenu does not select NoRisk. | Exact `WordWrap(48, 0)` output for the selected constant. |
+| M4 | Pirate-haven refusal variants | Haven relations; pirate haven; `WillCityTradeWithPlayer == false`. Favor below hostile threshold → PirateHunter; otherwise CaptainGrudge requires `HasHavenCaptainGrudge(cityIndex)`. Non-hostile with no grudge is a trade-allowed control. | Exact `WordWrap(48, 0)` output for the selected constant. |
+| M5 | Spanish heretic fallback | Spanish nation; player allegiance non-Spanish; either Spanish promotion threshold or Spanish local/player favor condition rejects trade; wealth/population expression > 25; not a settlement. This rule is not gated by `g_bEnemyMerchantsRefuse`. | Expanded but unwrapped heretic phrase at MessageBox entry; `@NATIONALITY` argument is `g_player.allegiance`. Does not assert final MessageBox line layout. |
+
+The exact Spanish predicate in M5 is:
+`stats.nation == NAT_Spanish`; `g_player.allegiance != NAT_Spanish`; `disguise = g_player.specialItems[IT_Disguise]`; either `(unsigned char)g_player.promotions[NAT_Spanish] <= -disguise` or `g_cities[cityIndex].playerFavor + g_player.favorWithNations[NAT_Spanish] < disguise * -5`; `stats.wealthLevel / 5 + stats.populationLevel > 25`; and `stats.type != CT_Settlement`.
+
+### Word wrapping
+
+| ID | Real entry point | Assertion |
+|---|---|---|
+| W1 | `WordWrap(width, indent)` in real `src/core/TextWrap.cpp` | Output remains valid UTF-8; no code point is split; line breaks obey the requested code-point width. |
+
+## 6. Translation-unit and stub coverage
+
+| Translation unit / boundary | Proposed coverage |
+|---|---|
+| `TownLeaders.cpp` | Real production TU for L1–L7. File-local `ShowLeaderBox`, `ShowDaughterBox`, `ShowPirateCaptainBox`, and `PirateCaptainSays` are static/inline and exercised, not externally stubbed. |
+| `TownMenu.cpp` | Real production TU for M1–M5. |
+| `Challenge.cpp` | Real source of the refusal constant definitions; include in an integration target or supply only the necessary narrow state/data boundary according to linkage. |
+| `TextFormat.cpp` / `StringTable.cpp` | Real formatter and catalogue lookup implementation for integration tests. |
+| `TextWrap.cpp` | Real source for L/M wrapping and W1. |
+| `TownScene.cpp` | Defines `BeginLeaderScene` / `EndLeaderScene`. Definition location is a baseline fact; whether to compile the TU or provide narrow external stubs is a harness decision. |
+| `PirateCaptainEncounter.cpp` | Defines `BeginPirateCaptainScene`. Definition location is a baseline fact; whether to compile the TU or provide narrow external stubs is a harness decision. |
+| `Shipwright.cpp` | Separate dedicated test only; it must compile with `FormatterPackage3A::Headless == false` to include the pirate-haven refusal branch. |
+| `Tavern.cpp` | Explicitly excluded from this scenario matrix; its refusal consumer is recorded in the dependency map. |
+| `TownGossip.cpp` | Covered by the already accepted `town_gossip_utf8_check` proposal/report. No duplicate TownGossip audit is implied here. |
+
+External UI boundaries such as `ShowMessageBox`, audio operations and message-picture setup may be narrowly stubbed. Tests must list the actual compiled production TUs and every stubbed external boundary; a source file whose relevant `if constexpr` branch is compiled out is not caller coverage.
+
+## 7. Explicitly out of scope
+
+- The accepted TownLeaders operation-level audit and accepted TownGossip operation-level audit are not reopened.
+- Tavern property-dialog token consumers `APROP1`, `APROP2`, `RAREPROP1`, and `RAREPROP2` are acknowledged as linked siblings but are outside this scoped token/consumer matrix.
+- This record does not authorize or implement any formatter migration, test target, catalogue translation, save-format change, global String/WideString change, or runtime behavior change.
+
+## 8. Remaining open items
+
+### Analyst evidence checks
+- Establish producer-specific valid `@TOP10` index domains for TownGossip, TownMenu and Tavern independently. Do not reuse the TownLeaders `[1, TOP_PIRATE_COUNT)` bound.
+- Confirm exact producer-to-eight-entry alignment for `UPGRADE` / `UPGRADED` if that relationship is not already proven by the accepted TownGossip evidence.
+
+### Harness decisions
+- Decide whether the proposed harness compiles `TownScene.cpp` and `PirateCaptainEncounter.cpp`, or uses narrow external stubs for their scene helpers.
+- Any dedicated Shipwright test must use `FormatterPackage3A::Headless == false`; otherwise the relevant refusal branch is compiled out.
+
+### Project / product decision
+- Decide whether Russian catalogue entries for the nine refusal literals should be added before migration. This is not an analyst-verifiable fact; it determines Russian output versus the established English source fallback.
+
+## 9. Evidence and implementation status
+
+- Source baseline facts are distinguished from unresolved source-domain checks, harness design choices and owner/product decisions.
+- TownLeaders and TownGossip operation-level audits remain accepted and closed.
+- The cross-cutting dependency and proposed test matrix is accepted analytically.
+- No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
+- No source code, tests, assets, configuration, or runtime behavior was changed by this audit.
+- Overall Package 3 analysis remains open: Tavern, Governor and the 35 separately scoped residual operations still require their own read-only analysis/disposition.
