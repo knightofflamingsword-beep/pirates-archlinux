@@ -20,7 +20,7 @@ This directory is the durable working notebook for ChatGPT-assisted work in this
 - [NEXT_STEPS.md](NEXT_STEPS.md) — current read-only queue and analytical exit gate.
 - [audits/INDEX.md](audits/INDEX.md) — central register of all known project audits, their baselines, statuses and canonical report locations.
 - [audits/AUDIT_TEMPLATE.md](audits/AUDIT_TEMPLATE.md) — template for future audit records.
-- [audits/](audits/) — session-derived audit notes that do not yet have a standalone canonical report, including the accepted TownLeaders audit.
+- [audits/](audits/) — central audit index, compact digests for the complete audit corpus, and session-derived audit notes. Start from audits/INDEX.md; its Quick audit digests section links to the thematic summaries.
 
 ## Where detailed reports live
 

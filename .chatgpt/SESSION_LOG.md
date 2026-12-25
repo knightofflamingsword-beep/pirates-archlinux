@@ -24,3 +24,9 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Added an audit template and a concise project session log. Future meaningful audit results and corrections must be registered in the same PR as the detailed report whenever practical.
 - The workspace stores durable facts and evidence, not private reasoning. It does not auto-sync with ChatGPT memory; read it from the repository when resuming.
 - No code, tests, runtime behavior, assets, resources, or configuration were changed. Package 3D, 3E and the 35 residual operations remain in read-only analysis.
+
+
+### 2026-12-25 — Thematic audit digests added
+- Added compact digests for text/localization, fonts/rendering/input, names/persistence, formatter consumer packages, testing/compatibility, and architecture/content/engine research.
+- Each digest states its status, preserves important compatibility constraints, and links to its detailed canonical report under docs/.
+- The audit index now links all thematic digests. Full reports remain in docs/ as the source of truth; no large duplicate copies were created.

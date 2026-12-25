@@ -16,6 +16,18 @@ This is the central index of project audits and durable analytical findings. It 
 - **Pending** — the work has not completed analytical review.
 - **Proposal** — a design or test plan, not an implemented feature or approved implementation task.
 
+## Quick audit digests
+
+These compact notes are stored in this folder so a resumed session can load durable conclusions without opening every long report first. Each digest links back to its canonical full report.
+
+- [Text representation, UTF-8 and localization](text-and-localization.md)
+- [Fonts, rendering and text input](fonts-rendering-input.md)
+- [UTF-8 names, save lifecycle and P64X](names-and-persistence.md)
+- [Formatter consumer migration packages](formatter-consumers.md)
+- [Tests, compatibility and evidence limits](testing-compatibility.md)
+- [Architecture, content domains and engine research](architecture-content-engine.md)
+- [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
+
 ## A. UTF-8 text and localization audit corpus
 
 | Audit / topic | Status | Primary record | Notes |
