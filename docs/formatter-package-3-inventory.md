@@ -427,7 +427,7 @@ Every lexical occurrence is listed. Format expressions and argument expressions 
 | src/town/Governor.cpp | 1255 | AppendText | `SpeakToLeader` | " Please insure that this vessel arrives safely at it's destination.\n" |  | — | literal | chain-only |
 | src/town/Governor.cpp | 1256 | AppendText | `SpeakToLeader` | " I will escort it personally.\n I doubt an escort is necessary.\n" |  | — | literal | chain-only |
 | src/town/Governor.cpp | 1284 | SetText | `SpeakToLeader` | format | RankWith(stats.nation), g_playerName | — | dynamic/conditional | candidate; consumer review |
-| src/town/Shipwright.cpp | 413 | SetText | `Shipwright::Run` | refusal |  | — | dynamic/conditional | UTF-8 candidate; consumer audit accepted ([report](formatter-package-3-shipwright-refusal-audit.md)); Russian catalogue is an owner decision |
+| src/town/Shipwright.cpp | 413 | SetText | `Shipwright::Run` | refusal |  | — | dynamic/conditional | UTF-8 candidate; consumer audit accepted ([report](formatter-package-3-shipwright-refusal-audit.md)); keep the current English fallback; translation is deferred outside UTF-8 migration |
 | src/town/Shipwright.cpp | 461 | SetText | `Shipwright::Run` | "@SHIPTYPE (@NUM tons)" | type, g_shipTypes[type].maxCargo | @SHIPTYPE, @NUM | literal | candidate; consumer review |
 | src/town/Shipwright.cpp | 464 | SetText | `Shipwright::Run` | "'@SHIPNAME'" | g_playerShipNames[s_shipwrightShip % FLEET_SIZE] | @SHIPNAME | literal | candidate; consumer review |
 | src/town/Shipwright.cpp | 469 | SetText | `Shipwright::Run` | "You will need to dispose of @NUM tons of cargo if you sell this ship.\n" | abs(space - g_shipTypes[g_ships[s_shipwrightShip].type].maxCargo) | @NUM | literal | candidate; consumer review |
