@@ -73,3 +73,12 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - B1 is closed for unmodified stock-game reachability in both Package 3D Tavern and Package 3E Governor: `MT_NationAttacksTown` is created as a `Mission` in `g_missions`; no corresponding active `DeliveryMission` producer is established. Upstream notes an original-image scan, but the scratch script is untracked and the scan was not independently rerun.
 - Arbitrary editor/mod-created records remain outside the established `DeliveryMission::ship` contract. Preserve existing behavior defensively; do not invent a typed index or alter the `SF_Rumoured` postlude.
 - No source/tests/assets/save formats/runtime behavior changed. No build, tests or game run were performed. Implementation remains unauthorized pending the overall analytical gate.
+
+
+### Formatter Package 3C — `@TOP10` producer bounds resolved
+- Completed the focused read-only source audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Independently traced TownGossip's valid top-pirate `VillainQuest::villain`, TownMenu::VisitTown's `pirateHere`, and Tavern's villain-quest, barmaid-rumour and buried-treasure producers. Each normal stock-game path supplies a rival-pirate index in `[1, TOP_PIRATE_COUNT)` (1..9).
+- Recorded the important limit: quest consumers do not enforce a lower bound, and `AddVillainQuest` stores its enum argument directly. Malformed/edited quest or map records are not proven safe and remain outside this normal-path conclusion; no clamp or behavior change is proposed.
+- Full evidence: [docs/formatter-package-3c-top10-bounds-audit.md](../docs/formatter-package-3c-top10-bounds-audit.md); cross-cutting status: [formatter-package-3c-cross-cutting.md](audits/formatter-package-3c-cross-cutting.md).
+- Static source analysis only. No build, tests or game run; no source or test files changed.
+- Remaining separate Package 3C items: `@UPGRADE` / `@UPGRADED` alignment evidence, harness choices, and the owner/product decision on Russian refusal-catalogue coverage.
