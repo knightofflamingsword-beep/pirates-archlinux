@@ -21,7 +21,7 @@ Notes:
 - PRs #104, #107, #109, #111 are all merged into the baseline above. #112 and #106 were closed **without** merge; #111 is the surviving Package C implementation.
 - **Post-baseline update (2026-12-25):** PR #114 fixed the newly-entered Modern player-name pipe case. `Utf8PlayerNameRules::IsAllowedInputCodePoint` rejects `|` only for player-name input, the shared clipboard iterator applies the same field-specific rule, and `IsValidForStorage` rechecks it at the store boundary. `tests/test_player_name_pipe.py` exercises those production helpers plus `Utf8NamesStore.cpp`, `Utf8NamesCodec.cpp` and `P64XSaveExtension.cpp` under CP1251 and CP1252. The report's R5 finding below describes the pre-#114 baseline. The complete `SaveGame.cpp` description/load chain for pre-existing saves containing `|` remains outside this regression and is a compatibility edge, not an open task to re-add the input filter.
 - The `resources` gitlink is unchanged from the ledger's recorded resources baseline (`9670b87…`). Submodule **contents were not fetched** (separate repo; font/atlas coverage is Analyst 4's scope). Name tables relevant to this audit live in `localization/ru/`, not in `resources/`.
-- **Ledger drift:** `docs/utf8-migration-audit.md` was *not* updated by the #111 merge. §20/§21 still describe pre-#111 state (Priority 0 "Finish Package C (#106)", Priority 1 "Prevent silent P64X name loss" — both now done). Treat §21.4 risk descriptions as still accurate (verified below) but §21.5 queue as stale.
+- **Historical-baseline note:** Sections 1–9 preserve the original read-only audit evidence from baseline `f5ee0c5a...`. The production-linked harness and later source changes are recorded separately in §10; use §10 and `docs/name-lifecycle-production-test-report.md` for current test coverage.
 
 ---
 
@@ -201,7 +201,47 @@ Harness rule (per project convention): **compile the real `.cpp`**, stub only en
 | R6 intended gender/plural invariant | **Low (design decision)** | Partly inherited legacy behavior; fix only what tests demonstrate |
 | Resources submodule contents | **Not inspected** | Gitlink recorded (`9670b87…`); font/atlas coverage is Analyst 4 |
 
-**Overall confidence at the historical audit baseline:** high for R2 (fixed), R3/R5/R6/R7/R9 (source-confirmed), R8 (unreachable); medium for R4 production reachability. **Post-baseline update:** R5's new-entry portion is fixed by PR #114; a full old-save `SaveGame.cpp` delimiter round-trip remains untested. All original line references are against main `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`.
+**Overall confidence at the historical audit baseline:** high for R2 (fixed), R3/R5/R6/R7/R9 (source-confirmed), R8 (unreachable); R4 projection collision is confirmed by the CP1251 encoder and its normal editor path, while production loss is not established because fleet wrappers synchronize both representations. **Post-baseline update:** R5's new-entry portion is fixed by PR #114; a full old-save `SaveGame.cpp` delimiter round-trip remains untested. All original line references are against main `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`.
+
+---
+
+## 10. Production-linked test harness
+
+**Current main baseline:** `39882858b9fdd628bacb556cee4d414ae6fb234c`  
+**Harness implementation baseline:** `963d2ded1182cd4b2c9c94dad8fd938c42051680`  
+**Source:** `linux/tests/utf8_name_lifecycle.cpp` and its support/stub files.  
+**CTest group:** `game.utf8_name_lifecycle.*`
+
+The harness compiles production implementations of:
+
+- `src/game/Utf8Names.cpp`, `Utf8NamesStore.cpp`, `GameState.cpp`, `NameTables.cpp`, `SaveGame.cpp`, `P64XSaveExtension.cpp`;
+- `src/core/Utf8NamesCodec.cpp`, `String.cpp`, `Utf8.cpp`, and `Utf8Text.cpp`;
+- `src/game/ShipSpawn.cpp`.
+
+**Substituted boundaries:** deterministic in-memory file/asset streams; UTF-8 asset fixture reader; TextFileStream I/O; formatter description/UI output; renderer, audio, SDL cursor, watchdog and debug services.
+
+**Seven separate-process CTest scenarios:**
+
+| Scenario | Production path and principal assertion |
+|---|---|
+| `quick_start` | Loads name tables and invokes `NamePlayerShipsRevenge`; verifies 128 city slots and all eight default ship names |
+| `signup_reconciliation` | Executes production reset, city publication and `SaveGame` pre-save reconciliation; verifies final city-name correctness |
+| `fleet_capture_remove` | Executes `CaptureShip`, `RemoveShipFromFleet`, wrapper synchronization and reconciliation across all eight slots, including legacy metadata |
+| `flagship_promotion` | Executes `MakeFlagship(2)`; verifies promoted UTF-8 name and old flagship at the final active slot |
+| `save_load_roundtrip` | Executes production Save→Load→Save→Load and verifies all 137 UTF-8 names and tag-4 payload identity |
+| `failed_save_preparation` | Forces oversized legacy name validation failure; verifies SaveGame returns false without modifying the existing file |
+| `failed_reset` | Forces a failed legacy-only reset after a prior career; verifies previous UTF-8 names are cleared and the next save is refused |
+
+The harness does **not** execute the full `BeginSignupSheet`, `MMA_QuickStart`, complete `InitializeGameData` or full world-generation paths. T1 and T2 are boundary tests, not full gameplay journeys. T3 covers persistence of all 137 stored names but not an entire user-driven career creation/rename journey. `MakeFlagship(0)`, second-career metadata (T10), champions (T11), failed-load caller behavior (T12), changed city resources (T13), and R4 projection collisions are not covered by the seven existing scenarios. R3's final reconciliation is tested, not the absence of intermediate stale state.
+
+**Run:**
+
+```bash
+cmake --build build/linux --target utf8_name_lifecycle_check
+ctest --test-dir build/linux --output-on-failure -R '^game\.utf8_name_lifecycle\.'
+```
+
+The test group validates the production name/persistence layer with engine boundaries stubbed; it does not establish visual rendering or full gameplay behavior.
 
 ---
 
