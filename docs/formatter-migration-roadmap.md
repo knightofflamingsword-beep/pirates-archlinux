@@ -54,7 +54,7 @@ The analytical findings are ready for owner review; the overall implementation g
 
 ## 3. Provisional implementation sequence after approval
 
-The current proposed order follows the existing Package 3 inventory. It may be adjusted only when the remaining audits expose a concrete dependency or risk.
+The provisional order follows the accepted Package 3 inventory. Once the owner authorizes implementation, adjust sequencing only for a concrete dependency or risk found during implementation review; do not reopen accepted audits without a source discrepancy.
 
 ### Stage 3C — TownLeaders + TownGossip
 
