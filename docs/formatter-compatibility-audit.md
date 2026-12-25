@@ -1,5 +1,14 @@
 # `formatter-compatibility-audit.md`
 
+> **Historical snapshot:** This audit was performed against baseline
+> `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`. Since then:
+> - **Formatter Package 1 complete:** PRs #115, #119 (146 active migrations, 13 frozen).
+> - **Formatter Package 2 complete:** PRs #123, #124 (209 active migrations, three exclusions).
+> - **Formatter Package 3 inventoried:** PR #122 (325 operations; implementation pending).
+>
+> The legacy/UTF-8 compatibility contracts below remain relevant to Package 3. This historical audit is not a current-main call-site inventory.
+
+
 **Analyst 3 — UTF-8 Formatter Semantic and Compatibility Audit**
 Read-only analysis. No source, tests, resources, docs or CI were modified; no branch or PR created.
 
@@ -8,9 +17,9 @@ Read-only analysis. No source, tests, resources, docs or CI were modified; no br
 | Item | Value |
 |---|---|
 | Repository | `knightofflamingsword-beep/pirates-archlinux` |
-| `main` commit | `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d` — "fix: complete Russian UTF-8 name-table import" (PR #111, merged) |
+| `main` commit at audit time | `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d` — historical baseline (PR #111, merged) |
 | `resources` submodule (gitlink) | `9670b872380232611887a65837e1841314b07fe7` |
-| Merged work accounted for | #104 (typed tokenized API), #107 (TextFileStream/IniFile hardening), #109 (P64X save guard), #111 (RU name tables) |
+| Merged work accounted for at current main | #104, #107, #109, #111, #115, #119, #123, #124 |
 | Scope | Linux/Arch only; Windows input/IME/ACP out of scope |
 
 ### Files and functions inspected (current source, not the audit snapshot)
@@ -102,6 +111,9 @@ No **confirmed reachable functional defect** was found in the formatter core for
 6. **No `__VAR` value with an invalid CP1251 byte** (D4) end-to-end (current `text.ini` is clean; a regression fixture would lock the stricter policy).
 
 ---
+
+
+**Gap status as of baseline `39882858`:** Gaps 1, 2, 3, 4 and 6 remain open and require Package 3 production-linked coverage. Gap 5 is only partially mitigated at frozen Package 1/2 sites because they retain the legacy fallback; this is not a dedicated legacy-quirk characterization test and does not close the documented gap.
 
 ## 5. Production-linked test matrix (proposed; not created here)
 
