@@ -12,14 +12,14 @@
 > | 3A | TradeScreen + Shipwright labels/prompts | **Complete** | #133 | 35 |
 > | 3B | TownMenu::VisitTown (town-card + notifications) | **Complete** | #131 | 20 |
 > | 3C | TownLeaders + TownGossip helpers | Read-only audit accepted; not implemented | — | 68 |
-> | 3D | Tavern narrative state machines | Pending | — | 84 |
+> | 3D | Tavern narrative state machines | Read-only audit accepted; B1 persisted-data contract unresolved; not implemented | — | 84 |
 > | 3E | Governor dialogue | Pending | — | 83 |
 >
 > Excluded, separately scoped (NOT complete): VisitMerchant (3), DivideLoot (20),
 > TradeScreen prize-ship panel (10), separate `Your fleet is full` (1), Shipwright refusal (1).
 > TradeScreen: 28 original = 17 migrated (#133) + 11 remaining = **10 prize-ship panel + 1 separate
 > `Your fleet is full`** (not all prize-ship dialogue). Remaining total 325 − 55 = 270.
-> Package 3C analytical audits are accepted: TownLeaders (58) and TownGossip (10); neither is implemented. Detailed TownGossip findings and accepted test design: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). This acceptance closes only the read-only analysis of those two helpers, not the project-wide analytical gate.
+> Package 3C analytical audits are accepted: TownLeaders (58) and TownGossip (10); neither is implemented. Detailed TownGossip findings and accepted test design: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Package 3D Tavern (84) is also accepted as read-only analysis; corrected B1 persisted-data contract for `MT_NationAttacksTown` remains unresolved. Full report: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). These acceptances do not close the project-wide analytical gate.
 > IntroScene Package 4A (6 captions, PR #132) is separate and NOT part of the 325-operation inventory.
 > Test commands and CI evidence: `docs/testing-baseline.md`, `docs/utf8-migration-audit.md` §23.
 > Provisional post-analysis implementation roadmap (not an authorization to start implementation):

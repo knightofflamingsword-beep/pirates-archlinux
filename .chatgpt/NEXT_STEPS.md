@@ -4,16 +4,16 @@
 
 Before starting a task, read PROJECT_STATE.md and audits/INDEX.md. Revalidate the current source baseline and relevant PR head. Reuse accepted Package 3C findings; do not reopen them without a concrete source change or unresolved dependency.
 
-## 1. Package 3D — Tavern (84 operations)
+## 1. Package 3D — Tavern (84 operations): audit accepted; B1 remains open
 
-Produce one comprehensive source audit before any implementation planning:
-- enumerate all 84 operations and map every call to its complete caller/callee chain;
-- trace dynamic string producers, token types and indexed arguments;
-- document dialogue/state-machine branches, random calls, choices and gameplay side effects;
-- map SetText/AppendText ownership, prefixes, buffers, WordWrap and publication boundaries;
-- inspect OnTextFormatted and language gates;
-- classify early returns, fallback behavior and complete logical output chains;
-- identify test seams and a production-linked native test design with explicit limitations.
+The read-only audit is accepted and recorded in [the full report](../docs/formatter-package-3d-tavern-audit.md) and [digest](audits/formatter-package-3d-tavern.md). Do not repeat the 84-call inventory or reopen accepted sections without a concrete discrepancy.
+
+Remaining analytical dependency:
+- Find the historical producer/authoritative legacy source for active `g_deliveryMissions` records, or a provenance-confirmed compatible save containing `MT_NationAttacksTown`.
+- Establish the persisted `DeliveryMission::ship` domain for that record and whether the shared `SF_Rumoured` postlude applies.
+- If no source/save evidence can be obtained, retain B1 explicitly unresolved; do not synthesize a fixture or invent a field contract.
+- The 37 test scenarios are proposed only; no production-linked Tavern test has been implemented or executed.
+
 
 ## 2. Package 3E — Governor (83 operations)
 

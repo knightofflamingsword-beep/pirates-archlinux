@@ -11,6 +11,8 @@
 - [TownGossip detailed audit](../../docs/formatter-package-3c-towngossip-audit.md).
 - [TownLeaders accepted audit note](formatter-package-3c-townleaders.md).
 - [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md).
+- [Package 3D Tavern accepted audit](formatter-package-3d-tavern.md).
+- [Package 3D full report](../../docs/formatter-package-3d-tavern-audit.md).
 
 ## Completed consumer work
 
@@ -34,7 +36,7 @@ The original Package 3 inventory contains 325 raw calls: 200 SetText and 125 App
 | 3B TownMenu::VisitTown | 20 | Complete | Merged #131 |
 | 3C TownLeaders | 58 | Accepted | Not implemented |
 | 3C TownGossip | 10 | Accepted | Not implemented |
-| 3D Tavern | 84 | Pending | Not started |
+| 3D Tavern | 84 | Accepted read-only audit; B1 persisted-data contract unresolved | Not started |
 | 3E Governor | 83 | Pending | Not started |
 | Separate residuals | 35 | Pending disposition | Not started |
 
@@ -57,3 +59,8 @@ Do not fold these into 3C/3D/3E by assumption. Do not mark them permanently excl
 ## Mandatory implementation gate
 
 Package 3C analytical acceptance does not close the whole Package 3 analysis. Tavern, Governor and the 35 residuals must be analyzed and the complete cross-package plan reviewed before the owner can authorize implementation. No proposed package or test matrix is implementation permission.
+
+
+### Package 3D — Tavern accepted audit
+
+The 84-operation `VisitTavern` audit is accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. See [full report](../../docs/formatter-package-3d-tavern-audit.md) and [digest](formatter-package-3d-tavern.md). B1 remains unresolved: historical contract of `DeliveryMission::ship` for a persisted `MT_NationAttacksTown` record is not established; the earlier OOB claim was withdrawn. Proposed test cases are not executed. The audit does not authorize implementation.

@@ -28,6 +28,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 - [Architecture, content domains and engine research](architecture-content-engine.md)
 - [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
 - [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md)
+- [Package 3D Tavern accepted audit](formatter-package-3d-tavern.md)
 
 ## A. UTF-8 text and localization audit corpus
 
@@ -58,7 +59,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3C — TownLeaders | 58 operations; analytical audit accepted; not implemented. | [formatter-package-3c-townleaders.md](formatter-package-3c-townleaders.md). Groups: TL-A 17, TL-B 21, TL-C 20. |
 | Package 3C — TownGossip | 10 operations across two helpers; analytical audit accepted; not implemented. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
 | Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Refusal-literal consumers, token dependencies, formatter/rendering paths, proposed L/M/W scenarios and remaining analyst/harness/product questions. |
-| Package 3D — Tavern | 84 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). No implementation task until read-only audit and owner acceptance. |
+| Package 3D — Tavern | 84 operations; read-only audit accepted; B1 persisted-data contract unresolved; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 is not a confirmed OOB; implementation remains blocked by the unresolved historical record contract and project-wide analysis gate. |
 | Package 3E — Governor | 83 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 3 residuals | 35 operations; disposition pending. | See residual groups below and [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
@@ -95,6 +96,13 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - Four literal-only call sites at TownLeaders.cpp lines 173, 175, 322 and 452 belong in the UTF-8 candidate set through FormatUtf8Literal.
 - All 58 are migration candidates; no 54+4 deferred split.
 - Accepted analytically, not implemented.
+
+### Tavern (Package 3D)
+- 84 direct formatter operations in `VisitTavern`: 55 SetText + 29 AppendText.
+- Read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; not implemented.
+- Corrected B1 separates `Mission` from `DeliveryMission`. Historical producer and persisted `ship` semantics for an `MT_NationAttacksTown` `DeliveryMission` remain unresolved. OOB is not confirmed.
+- The 37-scenario test matrix is proposed, not executed. No implementation assignment was issued; Package 3E and 35 residuals remain outstanding.
+- Full report: [docs/formatter-package-3d-tavern-audit.md](../../docs/formatter-package-3d-tavern-audit.md).
 
 ### TownGossip
 - 10 raw operations in two helpers; 87 applicable catalogue keys.

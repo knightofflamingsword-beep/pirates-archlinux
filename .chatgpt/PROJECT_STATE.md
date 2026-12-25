@@ -31,11 +31,20 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 | 3B — TownMenu::VisitTown | 20 | Completed | Merged, PR #131 |
 | 3C — TownLeaders | 58 | Accepted | Not implemented |
 | 3C — TownGossip | 10 | Accepted | Not implemented |
-| 3D — Tavern | 84 | Pending | Not started |
+| 3D — Tavern | 84 | Accepted read-only audit; B1 persisted-data contract unresolved | Not started |
 | 3E — Governor | 83 | Pending | Not started |
 | Separately scoped residuals | 35 | Pending disposition | Not started |
 
 Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
+
+### Accepted Tavern Package 3D findings
+
+See [full accepted audit](../docs/formatter-package-3d-tavern-audit.md) and [compact digest](audits/formatter-package-3d-tavern.md).
+
+- 84 direct operations: 55 `SetText`, 29 `AppendText`.
+- Dialogue/helper chains, argument sources, token kinds, buffer boundaries, side effects and proposed production-linked test matrix are documented.
+- B1 is unresolved: no active `g_deliveryMissions.type/targetCity` writer was identified in the checked baseline; the historical `ship` contract for a persisted `MT_NationAttacksTown` record is unknown. This is not a confirmed OOB.
+- The audit is accepted as read-only analysis; no implementation assignment or test execution is claimed. The overall project analysis gate remains open.
 
 ### Accepted TownGossip findings
 
@@ -82,7 +91,8 @@ Historical sections in large reports must not be treated as current without thei
 ## Project-wide exit gate
 
 Before implementation:
-1. Complete Package 3D Tavern (84 operations).
+1. Resolve or explicitly disposition Package 3D B1: find the historical `DeliveryMission` producer/authoritative legacy source or a provenance-confirmed save with `MT_NationAttacksTown`; establish the `ship` field domain and whether the shared `SF_Rumoured` postlude applies. If evidence cannot be found, keep the dependency explicitly unresolved; do not invent a contract.
+
 2. Complete Package 3E Governor (83 operations).
 3. Decide all 35 separately scoped residual operations.
 4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.

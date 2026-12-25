@@ -37,7 +37,7 @@ These residuals are not marked complete or permanently excluded by this roadmap.
 The following work remains read-only:
 
 1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
-2. **Analyze Package 3D — Tavern (84 operations).** Trace complete dialogue/state-machine chains, dynamic format sources, shared helpers, conditional branches, OnTextFormatted, WordWrap, output-buffer ownership and all gameplay side effects.
+2. **Package 3D — Tavern (84 operations): read-only audit accepted.** The complete audit is recorded in [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). Historical `DeliveryMission::ship` contract for a persisted `MT_NationAttacksTown` record remains unresolved (B1): locate authoritative legacy producer/save evidence or keep dependency explicitly open. The audit and 37-scenario test proposal do not authorize implementation.
 3. **Analyze Package 3E — Governor (83 operations).** Trace complete caller/callee chains, dynamic producers, token argument contracts, shared output consumers, hooks, wrapping and state/action semantics. Identify interactions with already analyzed TownLeaders functions without expanding the migration scope silently.
 4. **Resolve the 35 residual operations.** Produce a documented disposition for each group. Either retain it as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Do not infer that an inventory exclusion is a permanent architectural decision.
 5. **Consolidate the cross-package findings.** Update the inventory and UTF-8 audit with exact source baselines, counts, dependencies, shared helpers, confirmed invariants, unresolved questions, proposed tests and accepted exclusions.
@@ -72,9 +72,10 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 
 ### Stage 3D — Tavern
 
-- Inventory: 84 operations.
-- Start only after the Tavern audit, dependency review and production-linked test design are accepted.
-- Keep the complete narrative/state-machine chains and behavior-preserving fallback in one coherent change.
+- Inventory: 84 operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Full evidence: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md).
+- B1 remains unresolved: no current writer for active `g_deliveryMissions.type/targetCity` was identified in the checked baseline; persisted `ship` meaning for `MT_NationAttacksTown` is not established. OOB is not confirmed.
+- 37-scenario production-linked test matrix is proposed, not executed. No implementation task is authorized. Any later migration must first resolve or explicitly disposition B1 and pass the project-wide analytical exit gate.
 
 ### Stage 3E — Governor
 

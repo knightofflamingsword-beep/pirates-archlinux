@@ -38,3 +38,11 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Final corrections resolved CITY_COUNT, PCNAME type, ITEM type/observed producer range and scene-helper definition locations. Remaining TOP10 producer bounds, any unproven UPGRADE alignment, harness linkage, Shipwright non-Headless setup and Russian catalogue intent remain open.
 - Previously accepted TownLeaders and TownGossip operation audits remain closed. Overall Package 3 analysis and the implementation gate remain open; no code or test implementation was authorized.
 
+
+
+### 2026-12-25 — Package 3D Tavern audit accepted; B1 corrected
+- Accepted corrected read-only Package 3D audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: `VisitTavern` has 84 direct formatter operations (55 `SetText`, 29 `AppendText`).
+- Canonical report: [docs/formatter-package-3d-tavern-audit.md](../docs/formatter-package-3d-tavern-audit.md); digest: [formatter-package-3d-tavern.md](audits/formatter-package-3d-tavern.md).
+- The previous `MT_NationAttacksTown` ship-index/OOB conclusion was withdrawn. `SpawnDeliveryMission()` and `MarkDeliveryMissionShip()` operate on `Mission`; `LaunchDeliveryShip()` assigns `DeliveryMission::ship` only for selected other types. New-game initialization resets `g_deliveryMissions`; save/load persists the array. Historical producer/value domain for an `MT_NationAttacksTown` delivery record remains unresolved. No OOB is confirmed.
+- Section 10 implementation assignment was removed. The 37-scenario matrix remains proposed only; no tests, game run or visual validation were executed.
+- Overall analytical gate remains open: B1 provenance, Package 3E, 35 residuals and consolidated dependency/test review remain outstanding.

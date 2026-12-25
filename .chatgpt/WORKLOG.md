@@ -37,3 +37,10 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Added an audit template and SESSION_LOG.md. Future material findings, corrections and accepted decisions must be recorded rather than left only in conversation history.
 - Detailed long-form reports remain canonical under docs/ to avoid divergent duplicate copies.
 - PR #134 remains the single documentation PR for this workstream. This update is Markdown-only and does not authorize implementation.
+
+### Formatter Package 3D — Tavern audit accepted with B1 unresolved
+- Accepted read-only `VisitTavern` audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: 84 operations (55 `SetText`, 29 `AppendText`).
+- Full chain/state-machine, helper producer, token/name, buffer/wrap, gameplay side-effect and proposed test analysis: [full report](../docs/formatter-package-3d-tavern-audit.md); compact digest: [formatter-package-3d-tavern.md](audits/formatter-package-3d-tavern.md).
+- Corrected B1 withdraws the unsupported claim that `DeliveryMission::ship` is proven to be a ship-slot index for `MT_NationAttacksTown`. `Mission` and `DeliveryMission` are separate; the current baseline does not establish the historical writer/value domain for that persisted record. OOB is not confirmed.
+- New-game reset and whole-array save/load are established; `LaunchDeliveryShip()` only assigns `ship` for selected existing delivery types and is not used by the `MT_NationAttacksTown` gossip case.
+- Proposed 37-scenario production-linked test matrix is not executed. No implementation task was issued. B1, Package 3E, 35 residuals and the project-wide analytical gate remain open.
