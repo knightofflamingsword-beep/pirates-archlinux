@@ -10,7 +10,7 @@
 
 Complete the UTF-8 text / formatter migration analysis while preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
 
-The active phase is **read-only analysis**. No implementation tasks or code PRs until all remaining audits and cross-package dependencies have been reviewed and the owner explicitly approves the consolidated plan.
+The active phase is **consolidated owner review**. Package 3 source audits and residual dispositions are recorded in [the analytical closeout](../docs/formatter-analytical-closure.md). The implementation gate remains closed pending owner decisions on refusal-catalogue coverage and the six general formatter-core compatibility gaps, plus explicit acceptance and authorization.
 
 ## Active documentation PR
 
