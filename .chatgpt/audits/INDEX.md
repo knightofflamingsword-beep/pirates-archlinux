@@ -29,6 +29,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 - [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
 - [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md)
 - [Package 3D Tavern accepted audit](formatter-package-3d-tavern.md)
+- [DeliveryMission provenance follow-up](../../docs/deliverymission-provenance-audit.md)
 - [Package 3E Governor accepted audit](formatter-package-3e-governor.md)
 - [Package 3F exceptional dialogue chains accepted audit](formatter-package-3f-exceptional-dialogues.md)
 
@@ -61,7 +62,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3C — TownLeaders | 58 operations; analytical audit accepted; not implemented. | [formatter-package-3c-townleaders.md](formatter-package-3c-townleaders.md). Groups: TL-A 17, TL-B 21, TL-C 20. |
 | Package 3C — TownGossip | 10 operations across two helpers; analytical audit accepted; not implemented. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
 | Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Refusal-literal consumers, token dependencies, formatter/rendering paths, proposed L/M/W scenarios and remaining analyst/harness/product questions. |
-| Package 3D — Tavern | 84 operations; read-only audit accepted; B1 persisted-data contract unresolved; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 is not a confirmed OOB; implementation remains blocked by the unresolved historical record contract and project-wide analysis gate. |
+| Package 3D — Tavern | 84 operations; read-only audit accepted; B1 resolved for unmodified stock-game reachability; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [DeliveryMission provenance follow-up](../../docs/deliverymission-provenance-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). External edited/modded records remain outside the established field contract; OOB is not confirmed. |
 | Package 3E — Governor | 83 operations; read-only audit accepted; implementation not authorized. | [Full Governor audit](../../docs/formatter-package-3e-governor-audit.md), [compact digest](formatter-package-3e-governor.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 and side-effecting helper boundaries remain implementation constraints. |
 | Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; read-only audit accepted; not implemented. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
 | Package 3 residuals | 2 operations; disposition pending. | Separate TradeScreen Your fleet is full message and Shipwright refusal; see [roadmap](../../docs/formatter-migration-roadmap.md). |
@@ -103,7 +104,7 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - Accepted read-only audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: 83 operations, 45 SetText + 38 AppendText.
 - Corrected operation map O01–O83 and local composite chains C01–C13; C12/C13 are the mutually exclusive new peace/ultimatum chains, while O75/O76 report an existing errand.
 - Exact pleased-event told semantics, event scan boundaries, helper output ownership, token argument order, side-effect-safe fallback and immutable gameplay constraints are recorded.
-- B1 remains explicit: MT_NationAttacksTown passes delivery.ship to NATIONALITY; the producer/value domain is unknown, so keep the branch legacy. No OOB claim or automatic correction.
+- The shared MT_NationAttacksTown helper case is unreachable through the stock producer path: invasion creates a Mission in g_missions, not a DeliveryMission. External edited/modded records remain unknown; preserve the branch defensively. See [provenance report](../../docs/deliverymission-provenance-audit.md).
 - B14 closes the O75/O76 consumer gap: conditional SetText replacements feed an unconditional wrap/box/route block; unknown detailedType preserves and displays current g_strBuffer, which can carry previous text. ShowMessageBox saves/restores the buffer.
 - daughterBeauty initialization, raw serialization and LE_PlayerMarried & 3 are separated; potential out-of-range loaded data is not asserted to occur in normal play.
 - Side-effecting helpers must not be re-entered for fallback. DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains remain legacy until pure replay data exists.
@@ -122,7 +123,7 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 ### Tavern (Package 3D)
 - 84 direct formatter operations in VisitTavern: 55 SetText + 29 AppendText.
 - Read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; not implemented.
-- Corrected B1 separates `Mission` from `DeliveryMission`. Historical producer and persisted `ship` semantics for an `MT_NationAttacksTown` `DeliveryMission` remain unresolved. OOB is not confirmed.
+- Follow-up provenance review closes B1 for unmodified stock gameplay: `MT_NationAttacksTown` creates a `Mission` in `g_missions`, and upstream image-scan notes report no active `g_deliveryMissions.type/targetCity` writers in the examined compiles. External edited/modded records remain unknown; OOB is not confirmed. See [provenance report](../../docs/deliverymission-provenance-audit.md).
 - The 37-scenario test matrix is proposed, not executed. No implementation assignment was issued; Package 3E and the two separate residual operations remain outstanding. Package 3F is accepted and recorded separately; it does not resolve Tavern's B1 dependency.
 - Full report: [docs/formatter-package-3d-tavern-audit.md](../../docs/formatter-package-3d-tavern-audit.md).
 
