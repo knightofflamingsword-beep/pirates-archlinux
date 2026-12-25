@@ -29,7 +29,7 @@ The two separately scoped residual operations in the raw inventory both have acc
 - separate TradeScreen "Your fleet is full" message: 1 — existing literal helper; [focused consumer audit](formatter-package-3-trade-fleet-full-audit.md);
 - Shipwright refusal: 1 — dynamic PirateHunter/CaptainGrudge source literals, UTF-8 literal path for Russian with legacy pirate-day guard; [focused consumer audit](formatter-package-3-shipwright-refusal-audit.md).
 
-The Shipwright non-Headless helper-test design is also documented separately; neither helper nor target is implemented. Whether to author Russian translations for the nine shared refusal literals remains an owner/product decision. Both residual candidates are analytical dispositions only; the project-wide exit gate and explicit owner approval still apply.
+The Shipwright non-Headless helper-test design is also documented separately; neither helper nor target is implemented. Russian translations for the nine shared refusal literals are deferred outside the UTF-8 migration; preserve the current English-source fallback. Both residual candidates are analytical dispositions only; the project-wide gate and explicit owner approval still apply.
 
 ## 2. Read-only analytical closure and owner review
 
