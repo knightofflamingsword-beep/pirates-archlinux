@@ -91,7 +91,7 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Important runtime contract: reciprocal `Link` values in `text.ini` are not read/enforced by `TextFormatter::LoadTokens()`; order is the actual pairing contract. The typed UTF-8 formatter checks each list index against its own list, while legacy expansion does not bounds-check.
 - Recorded a malformed high-bit-only ship-upgrade mask edge in `GetVillainQuestInfo()`: it could fall through its 0..7 scan with index 8. This is not a valid `eShipUpgrades` mask and is not confirmed in ordinary stock gameplay; no behavior change is proposed here.
 - Full evidence: [docs/formatter-package-3c-upgrade-token-alignment-audit.md](../docs/formatter-package-3c-upgrade-token-alignment-audit.md); updated [cross-cutting record](audits/formatter-package-3c-cross-cutting.md).
-- Static source/catalogue analysis only; no tests, build or game run. No code or test files changed. After the separate scene-helper linkage decision below, only the non-Headless Shipwright harness choice and Russian refusal-catalogue intent remain open.
+- Static source/catalogue analysis only; no tests, build or game run. No code or test files changed. After the separate scene-helper and Shipwright refusal harness decisions below, only Russian refusal-catalogue coverage remains an owner/product decision.
 
 
 ### Formatter Package 3C — TownLeaders scene-helper harness decision
@@ -101,7 +101,7 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - The real MessageBox test boundary should capture the buffer at entry after explicit `WordWrap`, return scripted choices, and record balanced scene begin/end calls. Do not claim scene/render/audio parity.
 - This matches existing focused-target precedent: TownMenu and Package 3A compile their real consumer TUs and use narrow headless support with section garbage collection.
 - Full decision and source evidence: [docs/formatter-package-3c-scene-helper-harness-audit.md](../docs/formatter-package-3c-scene-helper-harness-audit.md); cross-cutting table, project state and index updated.
-- This is a design decision only. No test CMake target/stub was written, compiled or executed. No runtime verification is claimed. The separate non-Headless Shipwright target remains open.
+- This is a design decision only. No test CMake target/stub was written, compiled or executed. No runtime verification is claimed. The separate non-Headless Shipwright target remains unimplemented; its harness design is recorded below.
 
 
 ### Formatter Package 3C — non-Headless Shipwright refusal harness
