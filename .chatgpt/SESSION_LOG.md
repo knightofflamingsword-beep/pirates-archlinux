@@ -30,3 +30,11 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Added compact digests for text/localization, fonts/rendering/input, names/persistence, formatter consumer packages, testing/compatibility, and architecture/content/engine research.
 - Each digest states its status, preserves important compatibility constraints, and links to its detailed canonical report under docs/.
 - The audit index now links all thematic digests. Full reports remain in docs/ as the source of truth; no large duplicate copies were created.
+
+### 2026-12-25 — Package 3C cross-cutting dependency audit accepted
+- Accepted the final corrected read-only report at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; durable record: [Package 3C cross-cutting dependencies](audits/formatter-package-3c-cross-cutting.md).
+- The record maps the nine refusal literals across TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern, separately identifies the Spanish heretic fallback, and consolidates token, formatter fallback, wrapping and MessageBox dependencies.
+- Proposed test coverage is recorded as TownLeaders L1–L7, TownMenu M1–M5 and isolated WordWrap W1, with explicit TU/stub boundaries. No test execution is claimed.
+- Final corrections resolved CITY_COUNT, PCNAME type, ITEM type/observed producer range and scene-helper definition locations. Remaining TOP10 producer bounds, any unproven UPGRADE alignment, harness linkage, Shipwright non-Headless setup and Russian catalogue intent remain open.
+- Previously accepted TownLeaders and TownGossip operation audits remain closed. Overall Package 3 analysis and the implementation gate remain open; no code or test implementation was authorized.
+
