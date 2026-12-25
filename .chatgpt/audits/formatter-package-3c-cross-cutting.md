@@ -46,7 +46,7 @@ The matrix captures the tokens crossing the scoped consumers. Index values are l
 | Token | Russian `text.ini` type / contract | Producer argument | Domain / notes | Scoped consumers |
 |---|---|---|---|---|
 | `@CITYNAME` | `__PER` | `g_cityNames[cityIndex]` (`NameRecord`) | `[0, CITY_COUNT)`; `GameGlobals.h` declares `g_cityNames[CITY_COUNT]`. | TownLeaders, TownGossip, TownMenu::VisitTown, Tavern |
-| `@TOP10` | `__MALE` | `g_topPirateNames[pirate]` (`NameRecord`) | TownLeaders uses `[1, TOP_PIRATE_COUNT)`. Other producer domains in TownGossip, TownMenu and Tavern remain producer-specific open checks; do not copy the TownLeaders bound across them. | TownLeaders, TownGossip, TownMenu::VisitTown, Tavern |
+| `@TOP10` | `__MALE` | `g_topPirateNames[pirate]` (`NameRecord`) | Producer-specific checks are complete: TownGossip's valid top-pirate `VillainQuest::villain`, TownMenu::VisitTown's `pirateHere`, Tavern's top-pirate quest / barmaid loop / buried-treasure map field, and TownLeaders all resolve independently to `[1, TOP_PIRATE_COUNT)` (1..9). Consumer-side lower-bound guards are absent on quest-enum paths; see [the source-bound audit](../../docs/formatter-package-3c-top10-bounds-audit.md) for producer evidence and malformed-state limits. | TownLeaders, TownGossip, TownMenu::VisitTown, Tavern |
 | `@NATIONALITY` | `__VAR`, 8 entries | Integer list index; M5 uses `(int)g_player.allegiance`; other uses include city nation. | Index into the nation-name list. Do not substitute the merchant's nation for the M5 player-allegiance argument. | TownLeaders, TownMenu |
 | `@RANK` | `__VAR`, 10 entries | Promotion/rank integer, including `(unsigned char)g_player.promotions[nation]` | Rank enum index. | TownLeaders, TownMenu |
 | `@ORDINAL` | `__VAR`, 12 entries | Pirate ordinal integer | Ordinal list index. | TownLeaders |
@@ -148,7 +148,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 ## 8. Remaining open items
 
 ### Analyst evidence checks
-- Establish producer-specific valid `@TOP10` index domains for TownGossip, TownMenu and Tavern independently. Do not reuse the TownLeaders `[1, TOP_PIRATE_COUNT)` bound.
+- Confirmed: TownGossip, TownMenu::VisitTown and Tavern each independently produce rival-pirate `@TOP10` indices in `[1, TOP_PIRATE_COUNT)` (1..9). The producer traces and the invalid/malformed-state caveat are recorded in [the focused audit](../../docs/formatter-package-3c-top10-bounds-audit.md).
 - Confirm exact producer-to-eight-entry alignment for `UPGRADE` / `UPGRADED` if that relationship is not already proven by the accepted TownGossip evidence.
 
 ### Harness decisions
@@ -160,7 +160,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ## 9. Evidence and implementation status
 
-- Source baseline facts are distinguished from unresolved source-domain checks, harness design choices and owner/product decisions.
+- Source baseline facts are distinguished from resolved producer-domain checks, remaining harness design choices and owner/product decisions. The `@TOP10` producer-bound check is resolved for ordinary stock-game state.
 - TownLeaders and TownGossip operation-level audits remain accepted and closed.
 - The cross-cutting dependency and proposed test matrix is accepted analytically.
 - No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
