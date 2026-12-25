@@ -18,6 +18,14 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Proposed target town_gossip_utf8_check and CTest namespace game.formatter_package_3c.town_gossip.* are proposals, not implemented tests.
 - Detailed report: [docs/formatter-package-3c-towngossip-audit.md](../docs/formatter-package-3c-towngossip-audit.md).
 
+### Formatter Package 3C — cross-cutting dependencies accepted
+- Accepted the read-only cross-cutting dependency and proposed test-matrix report at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Recorded all nine refusal-literal hashes and their TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern consumer paths; the Spanish heretic fallback is separately identified.
+- Consolidated token producer/consumer contracts, UTF-8/legacy fallback boundaries, WordWrap/MessageBox behavior and proposed L1–L7, M1–M5 and W1 scenarios.
+- Final corrections distinguish baseline facts from harness choices and the Russian-catalogue product decision. Remaining TOP10 producer bounds and any unproven UPGRADE alignment stay open.
+- The TownLeaders and TownGossip operation-level audits remain closed. The cross-cutting record adds no implementation authorization and no tests are claimed executed.
+- Durable record: [formatter-package-3c-cross-cutting.md](audits/formatter-package-3c-cross-cutting.md).
+
 ### Formatter consumer work merged
 - PR #131 merged TownMenu::VisitTown, 20 operations; merge SHA 85e92e20597d7266fa0edb57574692ca4df85c02.
 - PR #132 merged six IntroScene narrative captions; merge SHA a5cf424d6045f2dbe7f4e2105e65862afdd22f42.
