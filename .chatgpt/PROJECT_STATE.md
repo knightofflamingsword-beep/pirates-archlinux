@@ -56,6 +56,16 @@ See [session-derived audit record](audits/formatter-package-3c-townleaders.md).
 - All 58 are candidates; no four-call deferred split.
 - Accepted analytically; no implementation started.
 
+### Accepted Package 3C cross-cutting dependency audit
+
+See [accepted cross-cutting record](audits/formatter-package-3c-cross-cutting.md), baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+
+- Nine refusal literals are mapped across TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern. The Spanish heretic fallback is a separate literal path.
+- Token producer/consumer contracts, formatter fallback behavior, WordWrap and MessageBox boundaries, and proposed L1–L7 / M1–M5 / W1 scenarios are recorded.
+- This is a cross-cutting dependency/test map, not a new operation inventory. The accepted TownLeaders (58) and TownGossip (10) audits remain closed and unimplemented.
+- Remaining analyst checks: producer-specific `@TOP10` bounds and any not-yet-proven `UPGRADE` alignment. Remaining harness decisions: scene-helper linkage and non-Headless Shipwright target. Russian catalogue coverage is an owner/product decision.
+- No scenario is claimed as an executed test. Overall Package 3 analysis remains open; no implementation is authorized.
+
 ## Central audit corpus
 
 Start with [audits/INDEX.md](audits/INDEX.md). The register links to all detailed canonical reports under docs/, including:
