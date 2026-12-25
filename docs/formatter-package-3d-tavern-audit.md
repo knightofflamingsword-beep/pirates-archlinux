@@ -22,7 +22,7 @@
 3. `TownGossip.cpp::CommentAboutDaughterOrUpgradeOrGoods()` — helper, который при успехе **делает новый&#x20;**`SetText`**&#x20;и заменяет** префикс бармена.
 4. `Missions.cpp::CreateRaymondoQuest()` — после согласия на семейные новости заменяет предложение собственной многофразовой сводкой и создаёт/обновляет квест.
 
-Отдельно обнаружена неразрешённая неоднозначность контракта сохранённых `DeliveryMission`: ветка `MT_NationAttacksTown` передаёт `delivery.ship` в `@NATIONALITY`, после чего общий postlude использует положительное значение того же поля как индекс корабля для `SF_Rumoured`. Проверенная текущая ветка не доказывает исторический смысл поля для такой записи; активный producer записей этого типа в `g_deliveryMissions` не установлен. Это не подтверждённый OOB. Полный provenance-разбор приведён в §6.3.
+Первоначальный аудит выявил конфликт потребителей `DeliveryMission::ship` для `MT_NationAttacksTown`. Последующий историко-provenance разбор закрыл B1 для штатного игрового потока: вторжение создаёт `Mission` в `g_missions`, а не активную запись `g_deliveryMissions`; upstream image scan также не обнаружил записей такого типа в двух проверенных компиляциях. Для сторонне изменённых сохранений контракт остаётся неизвестным. Подробности и границы доказательства: [DeliveryMission provenance follow-up](deliverymission-provenance-audit.md).
 
 В отчёте приведена полная таблица 84 прямых операций, логические состояния диалога, межпроцедурные цепочки, производители аргументов, типы токенов, игровые эффекты, открытые вопросы и production-linked тестовая матрица. Implementation assignment намеренно не включён: общий аналитический этап проекта не закрыт.
 
@@ -51,7 +51,7 @@
 
 Подтверждаются точные количества вызовов, аргументные выражения, ветви `if/switch`, место вызова helper-функций, порядок `WordWrap`/показа окон, прямые изменения известных game-state полей и типы токенов в `text.ini`.
 
-Статический анализ **не доказывает**, что каждая ветка достижима в реальном сохранении, что все инварианты миссий выполняются или что визуальный layout совпадает после UTF-8-перехода. В частности, для массива `g_deliveryMissions` не выполнено runtime-наблюдение за каждой разновидностью заполненной записи; поэтому обнаруженный типовой конфликт `MT_NationAttacksTown` ниже отмечен как обязательный blocker с точной проверкой происхождения записи.
+Статический анализ сам по себе не доказывает runtime-поведение или визуальный layout. Для B1 добавлен отдельный исторический анализ: статический producer-map текущего baseline согласуется с upstream-записью об image scan оригинальных компиляций, однако скрипт rawscan не сохранён в tracked tree и не был повторно запущен. Поэтому вывод ограничен штатным игровым потоком; произвольные редакторские/модифицированные записи не покрыты.
 
 ## **2. Карта VisitTavern: диалоговые подсистемы и состояния**
 
@@ -465,54 +465,28 @@ For those names, prefer the UTF-8 store, while taking grammatical gender/plural 
 | `g_missions[mission].reward`, `daysAgo`, price, cash                  | `NUM`                                                            | signed int                     | Currency markers `\x01` stay in format, not in numeric arg                                                                                |
 | `g_cityNames[index]`, `g_sTmpShipName`, `g_playerName`, villain names | `CITYNAME`, `SHIPNAME`, `PCNAME`, `EVILNAME`, `NPCNAME`, `TOP10` | NameRecord                     | Carry text + gender + plural metadata; fixed masculine token overrides are significant                                                    |
 
-### **6.3 Контракт динамического `MT_NationAttacksTown` аргумента — OPEN / UNRESOLVED**
+### **6.3 Историческая достижимость `MT_NationAttacksTown` в `g_deliveryMissions` — B1 CLOSED FOR STOCK GAME**
 
-Предыдущий вывод о том, что `delivery.ship` в этой ветке доказанно является индексом корабля, отозван. Текущий baseline содержит разные пути для `Mission` и `DeliveryMission`; их нельзя объединять.
+Последующий исторический анализ снял прежнюю неоднозначность для обычного оригинального игрового потока. Полные источники и ограничения: [DeliveryMission provenance follow-up](deliverymission-provenance-audit.md).
 
-**Подтверждённое происхождение данных**
+**Подтверждённое разделение структур**
 
-- `DeliveryMissions.cpp::SpawnDeliveryMission()` вызывает `CreateEmptyShip()` и `AddMission()`, заполняет созданную `Mission` и возвращает её индекс. Эта функция не создаёт запись `g_deliveryMissions`.
-- `MonthlyUpdate.cpp::MarkDeliveryMissionShip()` обновляет `g_missions[missionIndex].city` и flags корабля, на который указывает `g_missions[missionIndex].ship`. Она не пишет в `g_deliveryMissions`.
-- Ветка `MT_NationAttacksTown` в `SpawnDeliveryMissionsNearPlayer()` использует путь `Mission`, а не массив gossip-записей `g_deliveryMissions`.
-- `Missions.cpp::LaunchDeliveryShip(DeliveryMission&, ...)` действует иначе: для уже существующей `DeliveryMission` создаёт отдельную `Mission`, затем присваивает `delivery.ship = g_missions[missionIndex].ship`. Helper меняет поле `ship`, но не создаёт `DeliveryMission` и не устанавливает `type` или `targetCity`. Его вызывают отдельные cases в `DescribeNearbyDeliveryMission()`; case `MT_NationAttacksTown` его не вызывает.
-- При новой игре `InitializeGameData()` вызывает `ResetPlayer(true, RST_LoseEverything)`; `ResetPlayer()` заполняет весь массив `g_deliveryMissions` байтами `0xFF`.
-- `MonthlyUpdate.cpp` читает существующие `g_deliveryMissions`; для части shipless delivery types применяет событие и ставит `delivery.type = -1`. Этот цикл не создаёт активные записи.
-- `LoadOrSaveGameCore()` сериализует/десериализует весь массив `g_deliveryMissions`. Чтение массива выполняется и в режиме `SV_LoadOld`; old-save ветвление не пропускает этот массив.
+- `SpawnDeliveryMission()` вызывает `AddMission(..., BMT_Delivery, ..., missionType)`, формирует корабль и возвращает индекс записи `g_missions`. Функция не заполняет `g_deliveryMissions`.
+- Месячное вторжение вызывает `SpawnDeliveryMission(..., MT_NationAttacksTown)`, затем `MarkDeliveryMissionShip()`; последний обновляет `g_missions[missionIndex]` и соответствующий ship. Это полноценная `Mission`, но не gossip-record `DeliveryMission`.
+- `LaunchDeliveryShip(DeliveryMission&, ...)` записывает ship-slot index в уже существующую `DeliveryMission::ship` для отдельных типов доставки. Ветка `MT_NationAttacksTown` этот helper не вызывает.
+- Новый игровой старт сбрасывает `g_deliveryMissions` в `0xFF`; save/load сериализует массив целиком, в том числе при `SV_LoadOld`.
+- В upstream reverse-engineering note зафиксирован image scan адресов таблицы: две проверенные компиляции не записывают активный `type` и `targetCity`; `SpawnDeliveryMission()` заполняет только `g_missions`. Скрипт `build/scratch/u034_rawscan.py` отсутствует в tracked tree, поэтому scan не был независимо повторён.
+- Подтверждённого оригинального save с `g_deliveryMissions[i].type == MT_NationAttacksTown` не найдено. Oracle-записи с семью доставками синтетические и этот тип не включают.
 
-В проверенном baseline не найден активный source writer, который назначает `g_deliveryMissions[i].type` и `.targetCity`. Источник активных записей остаётся неустановленным: они могут поступать из serialized state либо из producer вне проверенного baseline. Это не доказывает, что поддерживаемый старый save содержит `MT_NationAttacksTown`.
+**Formatter case и postlude остаются статически несогласованными**
 
-**Текущий потребитель и оставшаяся неоднозначность**
+Case по-прежнему передаёт `delivery.ship` в `@NATIONALITY`, а общий postlude трактует положительное значение как ship-slot index для `SF_Rumoured`. Но при штатном producer-flow активная `DeliveryMission` такого типа не возникает. Поэтому это не подтверждённая runtime-ошибка штатной игры и не подтверждённый OOB.
 
-В `Missions.cpp::DescribeNearbyDeliveryMission()`:
+**Решение**
 
-```cpp
-case MT_NationAttacksTown:
-    g_textFormatter.AppendText(
-        "'I've heard the @NATIONALITY plan to capture the city of @CITYNAME.'\n",
-        delivery.ship, g_cityNames[target]);
-    break;
-```
-
-После `switch` общий postlude:
-
-```cpp
-short shipIndex = delivery.ship;
-if (shipIndex > 0) {
-    g_ships[shipIndex].flags =
-        (eShipFlags)(g_ships[shipIndex].flags | SF_Rumoured);
-}
-```
-
-Один и тот же сохранённый `delivery.ship` передаётся formatter-у как индекс списка `NATIONALITY`, а при положительном значении трактуется общим postlude как ship-slot index. Producer, доказывающий контракт этого поля для сохранённой `MT_NationAttacksTown` записи, не установлен. Ship-slot assignment через `LaunchDeliveryShip()` доказан только для типов, вызывающих этот helper.
-
-**Вывод:** семантика `DeliveryMission::ship` для сохранённой записи `MT_NationAttacksTown` остаётся unresolved. Возможна несогласованность двух потребителей, но OOB не подтверждён. Если значение — nation/list index, postlude всё равно может выставить `SF_Rumoured` на одноимённом ship slot; намеренность этого legacy-поведения не доказана. Не подменять аргумент на `g_ships[delivery.ship].nation` и не менять postlude в рамках форматтер-миграции без отдельного решения владельца.
-
-**Что закроет B1**
-1. Исторический producer либо авторитетная legacy-реализация, записывавшая `g_deliveryMissions.type/targetCity/ship`.
-2. Provenance-confirmed save поддерживаемой версии с `type == MT_NationAttacksTown`, с анализом исходного 12-байтового record.
-3. Проверка диапазона `ship` в релевантных версиях save.
-4. Подтверждение intended applicability общего `SF_Rumoured` postlude к этому типу.
-
+- B1 закрыт как blocker штатной игровой достижимости для Package 3D.
+- Для внешне созданных/редакторских/модифицированных сохранений контракт неизвестен; существующую ветку и postlude не переинтерпретировать и не исправлять догадкой.
+- Helper остаётся side-effecting для других поддерживаемых delivery types; запрет повторного вызова при форматтерном fallback сохраняется.
 
 ## **7. Игровые побочные эффекты и инварианты сохранения**
 
@@ -546,7 +520,7 @@ if (shipIndex > 0) {
 
 | ID  | Вопрос                                                                                                                                   | Почему блокирует / необходимое решение                                                                                                    |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | Происхождение и смысл `DeliveryMission::ship` для `MT_NationAttacksTown`? | Открыто: текущий baseline не устанавливает writer активной `g_deliveryMissions` записи этого типа; сохранённые данные могут иметь исторический контракт. OOB не подтверждён. Нужны legacy producer/source или provenance-confirmed save и проверка `SF_Rumoured` postlude. |
+| B1  | Может ли штатный producer создать `DeliveryMission::type == MT_NationAttacksTown`? | Закрыто для unmodified stock game: invasion создаёт `Mission` в `g_missions`; upstream image-scan note не обнаружил активный `type/targetCity` в двух компиляциях. Для сторонне изменённых saves контракт неизвестен; OOB не подтверждён. См. [provenance follow-up](deliverymission-provenance-audit.md).
 | B2  | Должен ли Package 3D менять helper APIs (`DescribeNearbyDeliveryMission`, `CommentAbout...`, `DescribeLogEvent`, `CreateRaymondoQuest`)? | Существующие helpers мутируют global buffer; безопасный UTF-8 chain требует typed return/append interface или общего chain context        |
 | B3  | Как обрабатывать helper, который одновременно форматирует и мутирует game state?                                                         | Нужно гарантировать однократное выполнение side effects и возможность whole-chain legacy fallback без повторного RNG/ship/quest mutations |
 | B4  | Какой authoritative UTF-8 source использовать для каждой `NameRecord` категории?                                                         | Player/city/player fleet have UTF-8 store; other name tables require legacy codepage conversion; API/metadata pairing must be specified   |
@@ -575,7 +549,7 @@ if (shipIndex > 0) {
 | 3D-10 | Daughter and prison result             | Win Mendoza, lose villain path                                                                     | Correct ranks/names/city; wrap width; state transition ordering unchanged                                                                                        |
 | 3D-11 | Delivery mission matrix                | Every `DescribeNearbyDeliveryMission` `delivery.type` case                                         | Correct token/argument signature and append position; mark rumoured/ship creation effects retained                                                               |
 | 3D-12 | Delivery ship spawn                    | `ship == -1` immigrant/amnesty/troops delivery cases                                               | `LaunchDeliveryShip` called once, mission/ship/nation updated once, name scratch captured once, no RNG delta                                                     |
-| 3D-13 | `MT_NationAttacksTown` persisted-record contract | Authentic baseline-compatible save with `g_deliveryMissions[i].type == MT_NationAttacksTown`; record provenance/version and preserve original 12 bytes. Do not build it through `SpawnDeliveryMission()`, `AddMission()` or `MarkDeliveryMissionShip()`. | Exercise real `DescribeNearbyDeliveryMission()`; capture legacy output and raw NATIONALITY argument; probe token bounds only through a safe capture seam; separately test shared `shipIndex > 0` postlude without unchecked array access. If no authentic save can be found, test remains blocked on provenance; no field contract is invented. |
+| 3D-13 | Defensive handling of a nonstandard edited `DeliveryMission` | Stock-game fixture is not applicable: no stock producer/record is established. Only test a deliberately edited record if compatibility with such external states is an explicit product requirement; label it synthetic, preserve original 12 bytes as test input and do not infer an authentic contract. | Do not use `SpawnDeliveryMission()`, `AddMission()` or `MarkDeliveryMissionShip()` to pretend to construct an authentic `DeliveryMission`; any synthetic test must isolate token handling and postlude safety without claiming stock reachability. |
 | 3D-14 | Gossip helper replacement              | Goods / upgrade / daughter variants; helper called once or twice as source dictates                | Goods/daughter SetText replaces bartender prefix; upgrade chain self-contained; trailing newline parity                                                          |
 | 3D-15 | Gossip producer fallback               | Both gossip helper calls return false                                                              | `remark` appended to prefix exactly once; no helper retry on formatting failure                                                                                  |
 | 3D-16 | Villain travel reports                 | En-route / left starting city / nearby undocked / docked × evil/criminal/top                       | Correct dynamic template, token order, acknowledgment and intermediate box timing                                                                                |
@@ -615,7 +589,7 @@ if (shipIndex > 0) {
 
 Implementation assignment intentionally omitted. This audit is an accepted read-only analysis record, not approval to implement Package 3D. The project-wide analytical gate remains open until Package 3E, the separately scoped residuals, cross-package dependencies and consolidated test/evidence plan are reviewed and explicitly accepted by the project owner.
 
-B1 remains an unresolved persisted-data dependency. Do not assign a Package 3D implementation task or modify source/tests to guess the historical contract. Proposed scenarios in §9 remain test-design proposals; none has been executed as part of this audit.
+B1 is closed for the unmodified stock-game path by the follow-up provenance audit. No implementation task is authorized. Proposed scenarios in §9 remain test-design proposals; none has been executed as part of this audit. External edited/modded records remain outside the established field contract.
 
 
 ## **11. Source reference index**
@@ -662,8 +636,8 @@ B1 remains an unresolved persisted-data dependency. Do not assign a Package 3D i
 
 Package 3D — принятый read-only аудит 84 прямых операций `VisitTavern`, а не механическая замена 84 вызовов. Основные риски и цепочки зафиксированы: bartender prefix с append/replacement helper-ами; villain-report сообщения с окнами и quest/map consumers; ownership `DuelOptions`; barmaid rumour loop с RNG и ship mutations; traveler branches с повторным использованием буфера и gameplay side effects.
 
-B1 скорректирован: текущий baseline не устанавливает происхождение активных `g_deliveryMissions` записей и не доказывает контракт `ship` для сохранённой записи `MT_NationAttacksTown`. Аргумент одновременно попадает в `@NATIONALITY` и общий `SF_Rumoured` postlude; OOB не подтверждён. До появления исторического producer/source или provenance-confirmed save этот узкий контракт остаётся unresolved.
+B1 закрыт для штатного игрового потока отдельным [историческим provenance-аудитом](deliverymission-provenance-audit.md): `MT_NationAttacksTown` создаётся как `Mission` в `g_missions`, а не как активная запись `g_deliveryMissions`. Статически конфликтующая ветка остаётся в исходнике, но stock producer для неё отсутствует. Для произвольных сторонне созданных сохранений контракт `ship` неизвестен; OOB в штатном состоянии не подтверждён.
 
-Аудит принят аналитически, но Package 3D **не готов к реализации**. Раздел 10 не содержит implementation assignment. Все 37 сценариев §9 — предлагаемый production-linked test plan; они не запускались. Общий аналитический gate проекта остаётся открытым до завершения Package 3E, disposition 35 residual operations, согласования межпакетных зависимостей и явного одобрения консолидированного плана владельцем.
+Аудит принят аналитически, но Package 3D **не реализован**. Все 37 сценариев §9 — предлагаемый production-linked test plan; они не запускались. Общий аналитический gate проекта остаётся открытым до disposition двух отдельно оставшихся residual operations, финальной межпакетной сверки и явного одобрения консолидированного плана владельцем.
 
-**Результат:** read-only аудит принят; source/tests/assets/runtime не изменялись. B1 остаётся открытой зависимостью; implementation не авторизована.
+**Результат:** read-only аудит и B1 follow-up приняты; source/tests/assets/runtime не изменялись. B1 закрыт для штатного игрового потока; compatibility с произвольно изменёнными DeliveryMission records не установлена. Implementation не авторизована.
