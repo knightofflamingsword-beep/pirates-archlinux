@@ -1,20 +1,29 @@
 # Project state
 
 **Last updated:** 2026-12-25  
-**Repository:** \`knightofflamingsword-beep/pirates-archlinux\`  
+**Repository:** knightofflamingsword-beep/pirates-archlinux  
 **Platform:** Linux / Arch Linux only  
-**Main baseline used by current formatter migration docs:** \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`  
-**Resources submodule:** \`9670b872380232611887a65837e1841314b07fe7\`
+**Main baseline used by current formatter migration records:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
+**Resources submodule:** 9670b872380232611887a65837e1841314b07fe7
 
-## Current objective
+## Current objective and phase
 
-Complete the UTF-8 text/formatter migration analysis while preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
+Complete the UTF-8 text / formatter migration analysis while preserving legacy behavior and avoiding unrelated gameplay, graphics, global string, save-format or asset changes.
 
-The active project phase is **read-only analysis**. Do not create implementation tasks or implementation PRs until every remaining audit and cross-package dependency has been reviewed and the owner explicitly approves the complete implementation plan.
+The active phase is **read-only analysis**. No implementation tasks or code PRs until all remaining audits and cross-package dependencies have been reviewed and the owner explicitly approves the consolidated plan.
+
+## Active documentation PR
+
+PR #134: [formatter migration documentation and audit workspace](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/134).
+
+- Branch: docs/formatter-migration-status-131-133.
+- The PR is the single active documentation PR for this workstream.
+- Verify the live head SHA before each update; do not hardcode an old head as current.
+- Do not merge without the owner's direction.
 
 ## Formatter Package 3 status
 
-Historical inventory: 325 raw formatter operations across seven \`src/town/\` files. After 55 migrated operations in PRs #131 and #133, 270 raw inventory operations remain; this is not a claim that all 270 must be migrated.
+Historical inventory: 325 raw formatter operations across seven src/town/ files. PRs #131 and #133 migrated 55 operations; 270 raw inventory operations remain. This is not a claim that all 270 must be migrated.
 
 | Area | Raw operations | Analysis status | Implementation status |
 |---|---:|---|---|
@@ -26,31 +35,49 @@ Historical inventory: 325 raw formatter operations across seven \`src/town/\` fi
 | 3E — Governor | 83 | Pending | Not started |
 | Separately scoped residuals | 35 | Pending disposition | Not started |
 
-Package 3C analysis is closed for its two helpers (68 operations total), but this does not close the overall Package 3 analysis gate.
+Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
 
-## Accepted TownGossip findings
+### Accepted TownGossip findings
 
-Detailed report: [docs/formatter-package-3c-towngossip-audit.md](../docs/formatter-package-3c-towngossip-audit.md).
+See [full accepted audit](../docs/formatter-package-3c-towngossip-audit.md).
 
-- 10 raw operations in two helpers; complete known caller and buffer-owner chains are documented.
-- 87 catalogue keys checked: 86 preserve source placeholder order; exactly one benign reorder exists, \`306D04D1\`.
-- Branch-B control \`D17701D0\` preserves its source order. Its FEMALE \`CITYNAME1\` is the starting/observed city; MALE \`CITYNAME2\` is the destination city.
-- Placeholder argument binding is index-based in production \`FormatUtf8\`.
-- Runtime resolver behavior and static catalogue-contract validation are separate: invalid/out-of-range index or wrong numeric kind fails before output publication; repeated or omitted valid indices are accepted by the runtime resolver, while static source-contract checks should reject multiset mismatch.
-- The proposed native test target and caller-harness limitations are documented; the tests are **not implemented**.
+- 10 raw operations in two helpers; 87 applicable catalogue keys.
+- 86 translations preserve source placeholder order; exactly one benign reorder is 306D04D1.
+- D17701D0 is an order-preserving branch-B control. FEMALE CITYNAME index 1 is starting/observed city; MALE CITYNAME index 2 is destination.
+- FormatUtf8 resolves placeholders by index. Runtime resolver behavior and static catalogue-contract validation are separate.
+- Proposed native test target and caller-harness limitations are documented; tests are not implemented.
 
-## Open documentation PR
+### Accepted TownLeaders findings
 
-PR #134: [docs: sync formatter migration status](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/134).
+See [session-derived audit record](audits/formatter-package-3c-townleaders.md).
 
-This branch is the active documentation PR for formatter migration status. Keep related Markdown knowledge updates in this PR rather than opening duplicate documentation PRs. Do not merge it without the owner's direction. Verify the current PR head before editing.
+- 58 operations, groups TL-A 17 / TL-B 21 / TL-C 20.
+- Four literal-only calls at lines 173, 175, 322 and 452 are included via FormatUtf8Literal.
+- All 58 are candidates; no four-call deferred split.
+- Accepted analytically; no implementation started.
 
-Current PR head is recorded in the PR metadata; do not rely on a hardcoded SHA in this file.
+## Central audit corpus
 
-## Source-of-truth documents
+Start with [audits/INDEX.md](audits/INDEX.md). The register links to all detailed canonical reports under docs/, including:
+- UTF-8 migration, String/WideString, localization catalogues and text-file import;
+- UTF-8 core API and StringTable lookup;
+- fonts, rendering and input;
+- name lifecycle, save serialization and P64X;
+- formatter compatibility and Packages 1–3;
+- ship-content domain, architecture and engine reconstruction;
+- testing baseline and provisional roadmap.
 
-- [UTF-8 migration audit](../docs/utf8-migration-audit.md) — main migration ledger and project-wide invariants.
-- [Package 3 inventory](../docs/formatter-package-3-inventory.md) — historical 325-operation inventory and status.
-- [TownGossip audit](../docs/formatter-package-3c-towngossip-audit.md) — accepted detailed source audit.
-- [Formatter roadmap](../docs/formatter-migration-roadmap.md) — provisional sequence and analytical exit criteria; not implementation authorization.
-- [Testing baseline](../docs/testing-baseline.md) — existing tests and proposed test boundaries, with limitations.
+Historical sections in large reports must not be treated as current without their revalidation addenda. Use the recorded baseline and status for every claim.
+
+## Project-wide exit gate
+
+Before implementation:
+1. Complete Package 3D Tavern (84 operations).
+2. Complete Package 3E Governor (83 operations).
+3. Decide all 35 separately scoped residual operations.
+4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.
+5. Consolidate production-linked test requirements and evidence limits.
+6. Present the complete analysis for owner review.
+7. Wait for explicit owner approval to begin implementation.
+
+No current audit acceptance independently authorizes implementation.

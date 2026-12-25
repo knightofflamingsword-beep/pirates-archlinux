@@ -1,0 +1,26 @@
+# Project session log
+
+This file records meaningful project outcomes from ChatGPT-assisted work. It is intentionally not a verbatim conversation archive and never stores hidden chain-of-thought.
+
+Each entry should answer: what changed in durable project knowledge, what baseline or PR it relates to, what was accepted or left pending, and where the canonical evidence lives.
+
+## 2026-12-25 — Workspace and Package 3C consolidation
+
+### Formatter Package 3C accepted analytical scope
+- TownLeaders: 58 operations accepted, split TL-A 17 / TL-B 21 / TL-C 20. Four literal-only calls (lines 173, 175, 322, 452) are included through FormatUtf8Literal. Not implemented.
+- TownGossip: 10 operations accepted. The 87-key placeholder census is 86 source-order matches and one benign reorder, 306D04D1.
+- D17701D0 remains an order-preserving branch-B control. CITYNAME FEMALE index 1 is starting/observed city; CITYNAME MALE index 2 is destination.
+- FormatUtf8 runtime behavior for invalid indices differs from static source-catalogue contract checks for duplicate or missing placeholders.
+- Detailed record: [TownGossip audit](../docs/formatter-package-3c-towngossip-audit.md); TownLeaders session-derived record: [TownLeaders audit note](audits/formatter-package-3c-townleaders.md).
+
+### Merged formatter consumer work reflected in the records
+- PR #131 merged TownMenu::VisitTown, 20 operations; merge commit 85e92e20597d7266fa0edb57574692ca4df85c02.
+- PR #132 merged six IntroScene narrative captions; merge commit a5cf424d6045f2dbe7f4e2105e65862afdd22f42.
+- PR #133 merged TradeScreen / Shipwright Package 3A, 35 operations; main baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5.
+
+### Audit corpus and workspace policy
+- PR #134 is the active Markdown-only documentation PR for this workstream. Its head before this consolidation was 216e759bae70b429c056e1d0233dd7a23014a359.
+- The existing detailed audits remain canonical under docs/. This workspace now has a single audit register under audits/ that maps every known report, session-derived accepted outcome, baseline, status and pending area.
+- Added an audit template and a concise project session log. Future meaningful audit results and corrections must be registered in the same PR as the detailed report whenever practical.
+- The workspace stores durable facts and evidence, not private reasoning. It does not auto-sync with ChatGPT memory; read it from the repository when resuming.
+- No code, tests, runtime behavior, assets, resources, or configuration were changed. Package 3D, 3E and the 35 residual operations remain in read-only analysis.

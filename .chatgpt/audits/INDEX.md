@@ -1,0 +1,101 @@
+# Project audit register
+
+**Last reconciled:** 2026-12-25  
+**Repository:** knightofflamingsword-beep/pirates-archlinux  
+**Current migration documentation baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
+**Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
+**Scope:** Linux / Arch Linux only.
+
+This is the central index of project audits and durable analytical findings. It includes audits completed in earlier project sessions, audits consolidated into larger reports, accepted Package 3 analyses, and work still pending. It is not a replacement for the detailed source reports: the canonical full reports remain under docs/ and are linked below. Conversation-derived findings that did not have a standalone report are recorded here or in a dedicated note under this directory.
+
+## How to read statuses
+
+- **Accepted audit** — the project owner accepted the read-only analysis. This does not authorize implementation.
+- **Implemented / merged** — the scoped code change was merged; this does not mean every adjacent audit gap is closed.
+- **Historical / superseded baseline** — the report is useful evidence, but its baseline or status must not be treated as current without the linked revalidation.
+- **Pending** — the work has not completed analytical review.
+- **Proposal** — a design or test plan, not an implemented feature or approved implementation task.
+
+## A. UTF-8 text and localization audit corpus
+
+| Audit / topic | Status | Primary record | Notes |
+|---|---|---|---|
+| Cross-cutting UTF-8 migration audit | Living consolidated audit | [docs/utf8-migration-audit.md](../../docs/utf8-migration-audit.md) | Main historical and current record. Sections 1–14 preserve earlier investigations; sections 15–20 contain later revalidation and the current migration ledger. Always use §20 for current migration status. |
+| String / WideString semantics and usage | Audited; current conclusions consolidated | [docs/string-usage-audit.md](../../docs/string-usage-audit.md), [UTF-8 audit §12 and §16](../../docs/utf8-migration-audit.md) | Byte-counted String, wchar_t/WideString and call-site consequences. Original report baseline: d8ce9db8064ca4d7199d87da8f7e764f2db26c4f, 2026-12-23. Do not globally redefine String or WideString as part of formatter consumer work. |
+| UTF-8 text core API | API contract documented | [docs/utf8-text-core-api.md](../../docs/utf8-text-core-api.md) | Utf8Text owns validated UTF-8; indexing is by Unicode scalar; no implicit legacy String conversion; no grapheme segmentation. API documentation is not approval for broad consumer migration. |
+| StringTable UTF-8 lookup | API / behavior documented | [docs/stringtable-utf8-lookup.md](../../docs/stringtable-utf8-lookup.md) | Preserves exact validated UTF-8 catalogue bytes in LookupUtf8 alongside the legacy CP1251-oriented API. |
+| Text-file encoding and import boundary | Audited and revalidated in consolidated record | [UTF-8 audit §§13 and 16](../../docs/utf8-migration-audit.md) | TextFileStream is a byte reader with encoding/BOM behavior, not a general Unicode decoder. Keep import conversion explicit and test the real boundary. |
+| Localization catalogue, tokens and hashing | Audited and revalidated | [UTF-8 audit §§11 and 17](../../docs/utf8-migration-audit.md) | Static/dynamic TSV, text.ini, token expansion, placeholder indices, catalogue hashes, source-less rows and load behavior. |
+| Font, glyph and rendering compatibility | Audited; later implementation work must be considered | [docs/unicode-font-audit.md](../../docs/unicode-font-audit.md), [UTF-8 audit §§3, 15](../../docs/utf8-migration-audit.md) | Original font audit baseline: 127238952d6906f9800ae90d0e76251304fdc0f0. Five active legacy font families and Russian glyph demand were inspected. Later .ufnt and font-path changes must be checked against the current source before drawing new conclusions. |
+| Text input and name entry | Audited; Linux path relevant, Windows scope excluded | [UTF-8 audit §§4, 15](../../docs/utf8-migration-audit.md) | SDL text-input and active Modern name-entry paths are covered by later current-main revalidation. Windows-only IME/ACP work is not a project requirement: this repository targets Linux/Arch only. |
+| UTF-8 name lifecycle and persistence | Audited; production-linked test evidence exists | [docs/name-lifecycle-audit.md](../../docs/name-lifecycle-audit.md), [docs/name-lifecycle-production-test-report.md](../../docs/name-lifecycle-production-test-report.md) | Original source audit baseline: f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d. PR #114's player-name pipe handling is a later correction recorded in the audit. Test report records the exact production translation units and stub boundaries. |
+| Save serialization and binary compatibility | Audited; compatibility constraints accepted | [UTF-8 audit §18](../../docs/utf8-migration-audit.md), [docs/p64x-format-proposal.md](../../docs/p64x-format-proposal.md) | Keep the legacy save core and existing P64X chunk envelope stable. The P64X document is a design proposal / compatibility record, not authorization to change the schema. |
+| P64X UTF-8 name payload | Implemented and documented; no schema rewrite authorized | [UTF-8 audit §19](../../docs/utf8-migration-audit.md), [P64X proposal](../../docs/p64x-format-proposal.md) | The tag-4 UTF-8 names payload is separately versioned and must retain its validation, publication and legacy fallback contracts. |
+
+## B. Formatter consumer audits and migration packages
+
+| Audit / package | Scope and status | Primary record / evidence |
+|---|---|---|
+| Formatter compatibility audit | Historical compatibility analysis with a current-status addendum | [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). Contains parity, OnTextFormatted, buffer, token and fallback gaps; historical snapshot is not a current call-site inventory. |
+| Formatter Package 1 | 159 sites across 9 files; 146 migrated, 13 kept legacy/frozen. Implementation merged in PRs #115 and #119. | [docs/formatter-package-1-inventory.md](../../docs/formatter-package-1-inventory.md). Inventory baseline f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d. |
+| Formatter Package 2 | 209 active migrations, with three scoped exclusions; implementation merged in PRs #123 and #124. | Status and historical compatibility notes are consolidated in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md) and [docs/utf8-migration-audit.md](../../docs/utf8-migration-audit.md). Do not reopen completed consumer inventories without a concrete defect or missing dependency. |
+| Package 3 master inventory | 325 raw formatter operations across seven town files; 200 SetText + 125 AppendText. PRs #131 and #133 migrated 55 operations; 270 raw inventory operations remain, not all automatically migration candidates. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). Baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5. |
+| Package 3A — TradeScreen + Shipwright | 35 operations migrated and merged in PR #133. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). |
+| Package 3B — TownMenu::VisitTown | 20 operations migrated and merged in PR #131. Does not include VisitMerchant or DivideLoot. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). |
+| Package 3C — TownLeaders | 58 operations; analytical audit accepted; not implemented. | [formatter-package-3c-townleaders.md](formatter-package-3c-townleaders.md). Groups: TL-A 17, TL-B 21, TL-C 20. |
+| Package 3C — TownGossip | 10 operations across two helpers; analytical audit accepted; not implemented. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
+| Package 3D — Tavern | 84 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). No implementation task until read-only audit and owner acceptance. |
+| Package 3E — Governor | 83 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3 residuals | 35 operations; disposition pending. | See residual groups below and [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
+
+### Package 3 residual inventory
+
+These are separately scoped and remain unresolved until read-only analysis records a disposition:
+
+- TownMenu::VisitMerchant — 3 operations.
+- TownMenu::DivideLoot — 20 operations.
+- TradeScreen prize-ship panel — 10 operations.
+- Separate TradeScreen “Your fleet is full” message — 1 operation.
+- Shipwright refusal — 1 operation.
+
+Do not infer permanent exclusion from their separation in the inventory.
+
+## C. Content, architecture and engine investigations
+
+| Audit / design record | Status | Primary record | Notes |
+|---|---|---|---|
+| Architecture | Accepted architectural guide / target direction | [docs/architecture.md](../../docs/architecture.md) | Recovered-code constraints, data-driven content direction, localization, saves, testing and staged architecture evolution. Not a mandate for a wholesale rewrite. |
+| Ship content domain | Static source audit completed | [docs/ship-content-audit.md](../../docs/ship-content-audit.md) | Baseline 282fe870007686a96223c278aa4507fd6841458e, 2026-12-22. Defines 27 legacy ship IDs, tier/family arithmetic and compatibility boundaries for a first data-backed pilot. |
+| Engine / Gamebryo reconstruction notes | Ongoing technical investigation record | [docs/engine_changes.md](../../docs/engine_changes.md) | Detailed differences between the game's Gamebryo build and the stock SDK, including render/build-oracle findings. This is a technical research log, not a complete fresh audit of every engine subsystem. |
+| Feature and fix decisions | Accepted user requirements / design ledger | [docs/features/DECISIONS.md](../../docs/features/DECISIONS.md) | User-approved product and feature decisions. It is not a code audit; read alongside individual feature notes. |
+| Testing baseline | Consolidated test coverage and limitations | [docs/testing-baseline.md](../../docs/testing-baseline.md) | Separates existing executed tests from proposed tests, production-linked coverage and untested engine boundaries. |
+| Formatter migration roadmap | Provisional plan only | [docs/formatter-migration-roadmap.md](../../docs/formatter-migration-roadmap.md) | Maintains the implementation gate and analytical exit criteria. It is not implementation authorization. |
+
+## D. Accepted audit outcomes from project sessions
+
+These findings are recorded as durable outcomes, not as a transcript of the conversations.
+
+### TownLeaders
+- 58 operations, grouped TL-A 17 / TL-B 21 / TL-C 20.
+- Four literal-only call sites at TownLeaders.cpp lines 173, 175, 322 and 452 belong in the UTF-8 candidate set through FormatUtf8Literal.
+- All 58 are migration candidates; no 54+4 deferred split.
+- Accepted analytically, not implemented.
+
+### TownGossip
+- 10 raw operations in two helpers; 87 applicable catalogue keys.
+- Exact ordered-sequence census: 86 preserve source order; the only benign reorder is 306D04D1.
+- D17701D0 is an order-preserving branch-B control. Its FEMALE CITYNAME index 1 is the starting/observed city; MALE CITYNAME index 2 is the destination.
+- Placeholder resolution is indexed. Runtime acceptance of duplicated/omitted valid indices differs from static catalogue-contract validation.
+- The native test target and test seam are proposed, not implemented.
+- Detailed source report is the canonical record linked above.
+
+## E. Audit maintenance and correction policy
+
+1. Every new audit or report revision must be registered here with date, source baseline, scope, status, canonical report path, test evidence and unresolved questions.
+2. Keep the detailed full report in its current canonical docs path unless a deliberate path migration is separately reviewed. Do not create a second large copy just to place the same text in this folder.
+3. If a report is corrected, update its canonical document and this index in the same PR. Record what was retracted and what replaces it; never leave a known false conclusion in the active summary.
+4. Keep historical baselines visible. Do not rewrite an old baseline as if it had been audited against current main.
+5. Distinguish source fact, static reachability, runtime evidence, proposed test and owner-accepted decision.
+6. Record accepted audit outcomes in WORKLOG.md and meaningful project sessions in SESSION_LOG.md. Do not store hidden chain-of-thought or raw private deliberation.
+7. Before assigning implementation, reconcile all pending rows and require the project owner's explicit declaration that the complete analysis phase is closed.
