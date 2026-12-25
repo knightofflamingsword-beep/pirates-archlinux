@@ -2,7 +2,7 @@
 
 **Status:** living migration record; current implementation status and next work packages are maintained in §20  
 **Last updated:** 2026-12-25  
-**Current main at this update:** `a05d63a941c7492c67ca2f8c78060ab9ae71b803`  
+**Current main at this update:** `39882858b9fdd628bacb556cee4d414ae6fb234c`  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2146,15 +2146,31 @@ This specification was originally documented with Package A in PR #104. Package 
 
 ### 20.5. Recommended sequence after the consumer migrations
 
-This is the current queue on main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. Earlier planning sequences elsewhere in this document are historical context.
+This queue reflects main at `39882858b9fdd628bacb556cee4d414ae6fb234c`. The production-linked name-lifecycle harness is now present; its exact scope and limitations are recorded below and in `docs/name-lifecycle-audit.md`.
 
-1. **Production name-lifecycle coverage.** Compile and exercise the real Utf8Names.cpp, GameState.cpp, NameTables.cpp and SaveGame.cpp call paths. Prioritize city-name publication timing (R3), fleet moves, flagship promotion, rename, second career and full save/load/save/load. PR #114 already closes the newly-entered player-name pipe path; do not reassign that input/store fix. Keep the inherited failed-load and reconciliation contracts unchanged until the tests and compatibility decisions in docs/name-lifecycle-audit.md justify a change.
-2. **Formatter Package 3 implementation.** Use the completed read-only inventory in docs/formatter-package-3-inventory.md (PR #122). It covers 325 source formatter operations (200 SetText, 125 AppendText) across TownMenu.cpp, TradeScreen.cpp, Tavern.cpp, Governor.cpp, Shipwright.cpp, TownGossip.cpp and TownLeaders.cpp. The inventory is not an implementation; classify frozen/dead sites and preserve full conversation/append-chain semantics before splitting implementation ownership.
-3. **Remaining text groups.** EventLog, quests, combat/minigames, narrative intro dialogue and residual Pirateopedia chrome remain separate work. Do not fold SaveGame description formatting into formatter packages.
-4. **Full UTF-8 name-table storage.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. Plan typed-storage migration only after all affected readers, writers, formatters, gameplay consumers and persistence boundaries are inventoried and tested. Keep NameRecord::text compatibility until consumers are migrated.
-5. **Production name-lifecycle follow-ups.** Continue the R4/R6/R8/R9 work only with the tests and compatibility decisions in docs/name-lifecycle-audit.md; preserve the current disposition of each finding until reachability and expected behavior are established.
-6. **Fonts.** Continue using the five active legacy .fnt families and Unicode-aware CP1251 font-slot bridge (Option A). Do not wire .ufnt or create new atlases for current Russian/English scope without a demonstrated missing-glyph requirement. Keep grapheme/shaping limitations and validator constraints documented.
-7. **Original-executable interoperability.** Keep P64X compatibility with the original executable as a separate oracle experiment. Do not infer it from Linux CI.
+#### Production-linked name-lifecycle coverage
+
+The CTest group `game.utf8_name_lifecycle.*` contains seven separate-process scenarios compiled against the production `Utf8Names.cpp`, `Utf8NamesStore.cpp`, `GameState.cpp`, `NameTables.cpp`, `SaveGame.cpp`, `P64XSaveExtension.cpp` and codec implementations.
+
+| Test | Verified production path | Explicit limitation |
+|---|---|---|
+| T1 — Signup | Reset, city-table publication and production pre-save reconciliation through `SaveGame` | Does not execute full `BeginSignupSheet`, world generation or the complete signup route |
+| T2 — QuickStart | Name-table loading and `NamePlayerShipsRevenge` lazy initialization | Does not execute full `MMA_QuickStart` / `InitializeGameData` |
+| T3 — Save/load | Save→Load→Save→Load round-trip of all 137 UTF-8 names and tag-4 payload | Does not exercise the complete career-creation/rename user journey |
+| T4 — Failed save | Production save preparation rejects an invalid/oversized name before opening the destination | UI popup presentation is stubbed |
+| T5 — Fleet operations | Production `CaptureShip` and `RemoveShipFromFleet` with all eight slots | Does not cover every possible fleet/capture permutation |
+| T6 — Flagship | Production `MakeFlagship(2)` with UTF-8 and legacy mirror checks | Other indices, including `MakeFlagship(0)`, are not covered |
+| T14 — Failed reset | Failed legacy reset clears prior UTF-8 career data and next save is refused | Broader failed-load caller contract remains outside this harness |
+
+R3 is verified at the final reconciliation boundary, not as an assertion that no transient stale city-store state exists between reset and publication. R4 remains open pending a production-linked collision regression. R5's new-entry pipe path was fixed by #114; pre-existing pipe-containing save description/load behavior remains a separate compatibility edge.
+
+#### Recommended sequence
+
+1. **R4 wrapper-contract regression.** Test distinct UTF-8 ship names with equal CP1251 projections through actual production fleet mutations and reconciliation. Do not change reconciliation until a failure is demonstrated.
+2. **Formatter Package 3 implementation.** Use the completed PR #122 inventory. Package 2 is complete (#123, #124); split implementation into 3A (TradeScreen/Shipwright) and 3B (VisitTown), retaining the separately scoped prize-ship, refusal-string and DivideLoot work.
+3. **Remaining lifecycle decisions.** Define R3 publication timing, R6 second-career metadata, R7 champion persistence and R9 failed-load caller behavior before changing production contracts.
+4. **Remaining text groups and full name-table storage.** Keep EventLog, quests, combat/minigames, narrative intro dialogue and universal typed table storage as separate packages. Do not fold SaveGame description formatting into formatter packages.
+5. **Fonts and original-executable interoperability.** Keep the current legacy `.fnt` path unless a missing-glyph requirement is demonstrated. Treat P64X compatibility with the original executable as a separate oracle experiment.
 
 docs/utf8-migration-audit.md is the current ledger; the detailed reports in docs/ preserve source-level evidence and test plans.
 
@@ -2188,7 +2204,7 @@ The pre-consumer-migration inventory counted **1,431 g_textFormatter.SetText / A
 
 **Formatter Package 2 is complete:** 209 active migrations across seven files in PRs #123 and #124. Group A migrated 118 active operations from 120 raw source calls in CareerScreen.cpp, StatusScreen.cpp, FleetStatusScreen.cpp and MapScreen.cpp. Group B migrated 91 active operations from 92 raw source calls in RetirementScreen.cpp, HallOfFame.cpp and OverworldHud.cpp. Three source operations remain intentionally excluded. Six additional checked buffer appends handle Map space/newline fragments and Hall of Fame paragraph separators; these are output-safety operations, not additional migrated source calls.
 
-**Formatter Package 3 is inventoried, not implemented:** PR #122 records 325 raw operations (200 SetText, 125 AppendText) across seven town files. Its migration is the next formatter-consumer implementation package.
+**Formatter Package 3 is inventoried, not implemented:** PR #122 records 325 raw operations (200 SetText, 125 AppendText) across seven town files. Package 2 is complete (PRs #123, #124), so Package 3 is no longer blocked by Package 2; implementation can proceed from the existing inventory.
 
 The formatter's translation contract has constraints that must survive migration:
 
@@ -2208,7 +2224,7 @@ The original rollout plan has now been partly completed:
 |---|---|---|---|
 | Formatter 1 | Options/menu chrome across nine files | **Complete:** 146 active migrations; 13 candidate sites remain legacy/frozen (PRs #115, #119) | Retained compatibility fallbacks and frozen save/markup/shared sites |
 | Formatter 2 | Career/status/fleet/map/retirement/Hall of Fame/top-pirate screens | **Complete:** 209 active migrations across seven files (PRs #123, #124) | Visual runtime smoke test remains outstanding; legacy NameRecord is still the source at the compatibility boundary |
-| Formatter 3 | Town menu, governor, tavern, town leaders, shipwright, trade and gossip | **Inventory complete:** 325 raw source operations across seven files (PR #122); implementation not started | Higher; long conversations, fragment hashing, menu-line parsing and append-chain behavior |
+| Formatter 3 | Town menu, governor, tavern, town leaders, shipwright, trade and gossip | **Inventory complete:** 325 raw source operations across seven files (PR #122); implementation unblocked after Package 2 (#123, #124) | Higher; long conversations, fragment hashing, menu-line parsing and append-chain behavior |
 
 Defer EventLog (148 calls; fragment hashing and 72-column wrapping), quests, combat/minigame text and SaveGame descriptions until Package 3 is stable. The audit also identified nine residual legacy Pirateopedia chrome sites; the migrated article path does not imply every Pedia label has moved.
 
@@ -2259,7 +2275,7 @@ The audit found the following risks:
 | R1 | Windows legacy-editor reseeding can overwrite the authoritative UTF-8 name through the lossy legacy mirror. | Historical Windows-only finding; explicitly out of scope and not actionable for this Linux/Arch-only project |
 | R2 | If `EnsureUtf8NamesInitialized` or `ReconcileUtf8NamesWithLegacy` fails during save, the tag-4 payload cannot be written. | **Fixed by PR #109**: Modern `SaveGame` validates/prepares UTF-8 names before `FM_Write`, reports failure and leaves an existing save untouched; `P64XSaveExtension::Write` encodes before writing MAGIC. Production call-chain execution is still missing from tests. |
 | R3 | Signup reset precedes city-table publication; `PublishCityNames` writes legacy globals, while UTF-8 city slots are repaired later by reconciliation during save. | Confirmed in source; latent with current validated/legacy-representable tables and no identified intervening UTF-8 city-table consumer. QuickStart initializes after city loading. Production timing tests are missing. |
-| R4 | Reconciliation matches moved ship slots by legacy byte projection; distinct UTF-8 values with identical projections can be mis-associated after reordering. | Algorithmically confirmed. Under current normal input constraints names must be representable in the configured legacy page, so collision reachability in ordinary play is unverified; add a crafted-data regression before changing the algorithm. |
+| R4 | Reconciliation matches moved ship slots by legacy byte projection; distinct UTF-8 values with identical CP1251 projections can be mis-associated if wrappers are bypassed. | **Projection collision is reachable through normal ship-name input** (U+2013/U+2014 and ASCII hyphen all project to 0x2D in CP1251). Verified fleet mutation wrappers update the UTF-8 store and legacy snapshots together; production-linked collision regression is required before closing R4 or changing the algorithm. |
 | R5 | The legacy save description uses `|` as a delimiter, and `LoadSavedGame` tokenizes on it. | **New-entry path fixed by PR #114.** Modern player-name key input, clipboard paste and store-boundary validation reject U+007C; ship-name input remains unchanged. `tests/test_player_name_pipe.py` compiles the production rules/store/codec/P64X code under CP1251 and CP1252 and verifies filter, store and tag-4 round-trip behavior. The test does not execute the complete `SaveGame.cpp` description/load chain; pre-existing imported saves containing `|` remain a legacy compatibility edge to characterize before any further change. |
 | R6 | Ship rename and `NamePlayerShipsRevenge` metadata handling can leave gender/plural values zeroed or stale across renames and a second career in the same process. | Confirmed by source; medium |
 | R7 | Hall-of-Fame champion persistence remains legacy-byte-only, so a player name outside the legacy repertoire is not preserved there. | Confirmed by source; medium |
@@ -2270,9 +2286,13 @@ The audit also confirms important coverage gaps: current P64X tests exercise cod
 
 ### 21.5. Current follow-up work queue
 
-This queue is updated for main at a05d63a941c7492c67ca2f8c78060ab9ae71b803. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Package 1 (#115, #119) and Formatter Package 2 (#123, #124) are complete. Formatter Package 3 has a merged read-only inventory (#122), but no implementation PR yet.
+This queue is updated for main at 39882858b9fdd628bacb556cee4d414ae6fb234c. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Package 1 (#115, #119), Formatter Package 2 (#123, #124), and the production-linked name-lifecycle harness (#116) are complete. Formatter Package 3 has a merged read-only inventory (#122), but no implementation PR yet.
 
-**Priority 0 — Production-linked name lifecycle coverage.** Compile and exercise the real `Utf8Names.cpp` wrappers, `GameState.cpp` fleet operations, `NameTables.cpp` publication/synchronization path and `SaveGame.cpp` call chain. Cover new career, city initialization, capture/remove/reorder, flagship promotion, rename, second career, Save→Load→Save→Load, missing/rejected tag 4 and refusal before file truncation. PR #114 already closes the newly-entered player-name pipe input/store path. Its remaining pre-existing-save edge should be characterized within the full production load/save matrix, not reassigned as the original input bug.
+**Priority 0 — R4 collision regression.** The store's CP1251 projection collision can be produced by normal ship-name input, but the tested fleet wrappers preserve UTF-8 identity by synchronizing the store and snapshots. Add a production-linked test that exercises the editor projection helper, actual fleet mutation wrappers and reconciliation. Do not change reconciliation without a failing production-path test.
+
+**Priority 1 — Formatter Package 3 implementation.** Package 2 is complete (PRs #123, #124). Use the existing PR #122 inventory and the finalized 3A/3B specifications; keep prize-ship dialogue, shared refusal strings and DivideLoot separately scoped.
+
+**Priority 2 — Remaining lifecycle decisions.** Define the R3 city publication invariant, R6 second-career metadata, R7 champion persistence and R9 failed-load caller contract before changing production behavior. Keep the R5 pre-existing-save delimiter case as a compatibility characterization, not a reintroduction of the already-fixed new-entry input bug.
 
 **Priority 1 — Define and test city-name publication semantics (R3).** Decide whether the UTF-8 city store is updated immediately after `PublishCityNames` or intentionally repaired by reconciliation. Implement only after a production-linked test establishes the invariant. Cover Signup and QuickStart separately.
 
@@ -2288,7 +2308,7 @@ This queue is updated for main at a05d63a941c7492c67ca2f8c78060ab9ae71b803. Pack
 
 ## 22. Consolidated findings from the four follow-up reports
 
-**Current source baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34` (latest source changes; PR #125 after this baseline was documentation-only).  
+**Current main baseline:** `39882858b9fdd628bacb556cee4d414ae6fb234c` (latest main; PR #127 is documentation-only after the prior source changes).  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Project target:** Linux/Arch only.  
 **Detailed evidence:** `docs/name-lifecycle-audit.md`, `docs/formatter-package-1-inventory.md`, `docs/formatter-package-3-inventory.md`, `docs/formatter-compatibility-audit.md`, `docs/unicode-font-audit.md`.
@@ -2322,7 +2342,7 @@ Do not reassign the completed implementation packages. The Package 3 inventory i
 |---|---|
 | R2 — tag 4 omitted after Ensure/Reconcile failure | Fixed by #109; production `SaveGame.cpp` integration test remains missing |
 | R3 — signup city store predates city-table publication | Confirmed but latent; test Signup vs QuickStart and define publication invariant |
-| R4 — moved slots matched through legacy byte projections | Algorithmic collision possible; normal-play reachability unverified; add crafted-data regression first |
+| R4 — moved slots matched through legacy byte projections | Different UTF-8 ship names can share CP1251 projection through normal input; verified production wrappers are intended to preserve identity. Regression coverage is pending; do not declare closed yet. |
 | R5 — `|` in player name truncates legacy description mirror | Newly entered player names are protected by #114's input/store validation; the full `SaveGame.cpp` path for legacy saves already containing `|` remains untested |
 | R6 — gender/plural metadata across rename/flagship/second career | Store has no metadata; define intended invariant and test before changing |
 | R7 — Hall of Fame persists only legacy name projection | Current limitation; normal input is legacy-representable; make explicit compatibility decision |
