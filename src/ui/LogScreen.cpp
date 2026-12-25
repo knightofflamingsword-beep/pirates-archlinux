@@ -313,13 +313,9 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
                 ++pair;
             }
         }
-#ifdef PIRATES_MODERN
         if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "International Relations", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("International Relations");
         }
-#else
-        g_textFormatter.SetText("International Relations");
-#endif
         g_hudTextSize = 75;
         DrawHudText(g_fonts[MENU_FONT_HEADING], g_strBuffer, 16, g_hudHeight / 12 - 20, g_hudTextSize, s_logTextColour,
                     1, -1, 0);
@@ -366,13 +362,9 @@ void ShowLogScreen(int backdrop, const char* image, int showTypes, int unhideTyp
                         QueuePlayOrResume2D(&g_menuHighlightSound, S2D_Generic_IFMouseOver, -1, -1, -1, -1.0f, -1);
                     }
                     if (icon.kind == 0) {
-#ifdef PIRATES_MODERN
                         if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Gained Fame", g_strBuffer, sizeof(g_strBuffer))) {
                             g_textFormatter.SetText("Gained Fame");
                         }
-#else
-                        g_textFormatter.SetText("Gained Fame");
-#endif
                     } else if (icon.kind >= s_logIconPleased && icon.kind <= s_logIconPleased + NAT_Pirate) {
                         int nation = icon.kind - s_logIconPleased;
 #ifdef PIRATES_MODERN
