@@ -124,4 +124,22 @@ inline bool TryAppendUtf8LiteralToBuffer(
 #endif
 }
 
+
+template <typename Formatter, typename Argument>
+inline bool TryAppendUtf8TokensToBuffer(
+    Formatter& formatter, int utf8Language, const char* source,
+    std::initializer_list<Argument> arguments, char* destination, std::size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (source == nullptr || formatter.m_language != utf8Language) return false;
+    const std::vector<Argument> values(arguments);
+    Utf8Text formatted;
+    return formatter.FormatUtf8(source, values, &formatted)
+        && AppendUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)formatter; (void)utf8Language; (void)source; (void)arguments; (void)destination; (void)capacity;
+    return false;
+#endif
+}
+
 #endif  // CORE_UTF8FORMATBUFFER_H
