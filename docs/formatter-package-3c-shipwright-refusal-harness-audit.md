@@ -162,4 +162,4 @@ All source files below were inspected at baseline `e5c2cc66c9fa67a8c6df719efb137
 
 The dedicated non-Headless Shipwright refusal harness has a concrete source-based design: **do not switch the existing Package 3A target to Headless=false; create a separate Headless=false target that calls an extracted production refusal helper through a test-only wrapper, without constructing Shipwright or invoking the full Run loop.**
 
-This resolves the harness-design question on paper. The helper extraction, wrapper, target and scenarios are not implemented or compiled. No runtime or link-closure claim is made. The Russian refusal-catalogue coverage question remains an owner/product decision.
+This resolves the harness-design question on paper. The helper extraction, wrapper, target and scenarios are not implemented or compiled. No runtime or link-closure claim is made. Russian refusal translations are deferred outside the UTF-8 migration; preserve the current English-source fallback. Translation can be reviewed separately after the technical migration.
