@@ -123,3 +123,14 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Existing DrawHudText test support is a no-op; a small capture is needed to assert the final HUD draw, alongside positive/negative fleet/prize/mode conditions.
 - Full evidence: [docs/formatter-package-3-trade-fleet-full-audit.md](../docs/formatter-package-3-trade-fleet-full-audit.md); project state, next steps, inventory, roadmap and audit index updated.
 - Static analysis only; no build/test/game run and no source or tests changed. The separate Shipwright refusal residual remains.
+
+
+### Formatter Package residual — Shipwright PirateHunter / CaptainGrudge refusal
+- Completed the focused read-only consumer audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Traced the PirateHunter priority and CaptainGrudge fallback in the non-Headless `Shipwright::Run()` branch. `HasHavenCaptainGrudge()` is a read-only scan of rival pirate slots 1..9; no gameplay side effect or RNG replay risk is present.
+- Confirmed both global literals are ASCII source strings in `Challenge.cpp`; exact hashes `EC07CDB5` and `14F2B6ED` are absent from both RU TSV catalogues. The current RU formatter therefore falls back to the English source. A superficially similar `FC316DB7` row is unrelated and must not be reused by guess.
+- Accepted as a UTF-8 literal candidate: for Russian when `g_bTalkLikeAPirateDay == false`, use `TryFormatUtf8LiteralToBuffer()` to publish the complete selected literal to `g_strBuffer`; on failure use legacy `SetText(refusal)`. Retain legacy formatting for non-Russian languages and when pirate-day mode is true.
+- The guard is grounded in `SelectDefaultLanguage()`: pirate-day transformation is only enabled for English; Canadian suffix is English-Canada only; Russian default selection returns before those modes. The explicit global guard preserves compatibility for a stale/unusual state.
+- Preserve the existing `WordWrap(48, 0)`, MessageBox options, `DrawShipwrightScene` callback and immediate return. The dedicated Headless=false refusal-helper test seam remains designed but unimplemented.
+- Full report: [docs/formatter-package-3-shipwright-refusal-audit.md](../docs/formatter-package-3-shipwright-refusal-audit.md); inventory, cross-cutting map, roadmap, project state, next steps and index updated.
+- No Russian translation was authored; translation scope for the nine shared refusal literals remains an owner/product decision. No source/test/build/runtime change or validation was performed.
