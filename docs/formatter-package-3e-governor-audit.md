@@ -16,7 +16,7 @@ The function is not one linear dialogue. It is a multi-branch scene/state machin
 The accepted migration contract is the **complete message chain and its buffer owner**, not an isolated SetText/AppendText call. A future UTF-8 implementation must preserve output ownership, append/overwrite behavior, the exact position of WordWrap and consumers, and gameplay side effects. Whole-chain formatting failure must not replay irreversible helper actions.
 
 The following remain explicit implementation constraints:
-- B1: the MT_NationAttacksTown branch in DescribeNearbyDeliveryMission passes delivery.ship to NATIONALITY. Its historical producer and value domain are unproven. Keep this branch on the legacy formatting path; do not substitute, clamp or type-convert it.
+- B1: the shared MT_NationAttacksTown case in DescribeNearbyDeliveryMission is stock-game-unreachable: the invasion producer creates a Mission in g_missions, not a DeliveryMission in g_deliveryMissions. The recorded upstream image scan reports no active type/targetCity writes in either examined compile (its scratch script is untracked and was not rerun). For externally edited/modded records the field contract remains unknown; do not substitute, clamp or type-convert it. See [provenance follow-up](deliverymission-provenance-audit.md).
 - B2–B4: FormatUtf8 does not publish to g_strBuffer; local formatter calls interleave with raw strcat; helper writers have different ownership and side effects.
 - B5–B13: per-fragment OnTextFormatted behavior, strict typed formatting, NameRecord metadata, token bounds/order, interactive helpers, append-only helper no-match behavior, romance snapshot semantics and locale separator behavior must remain explicit.
 - B14: O75/O76 are conditional buffer replacements, but their consumer is unconditional whenever an active escort/attack mission exists. With another detailedType, the consumer displays the current g_strBuffer, which can contain helper output or text carried forward from an earlier chain. Do not clear it or skip the consumer.
@@ -207,7 +207,7 @@ A positive nearest index does not itself guarantee text: the switch has no defau
 
 Important ownership distinction: this helper selects from g_deliveryMissions. The active Governor errand later reads g_missions[town.escortOrAttackMission]. They are separate arrays/records and must not be assumed to describe the same mission.
 
-**Safe decision:** do not rerun this helper to recover text. It may launch a ship or mutate rumour flags. Keep the helper and its owner chain on the legacy path unless a one-time action result and immutable text replay boundary are introduced. Keep MT_NationAttacksTown legacy under B1.
+**Safe decision:** do not rerun this helper to recover text. It may launch a ship or mutate rumour flags for other supported delivery types, so keep the helper and its owner chain on the legacy path unless a one-time action result and immutable text replay boundary are introduced. The MT_NationAttacksTown case itself has no stock-game DeliveryMission producer; preserve it defensively for nonstandard loaded/edited states without inventing a field contract.
 
 ### 4.3 CreateMendozaQuest(cityIndex) — Missions.cpp
 
@@ -336,7 +336,7 @@ Do not correct grammar, punctuation, stale mission descriptions, malformed helpe
 
 | ID | Severity | Risk / required handling |
 |---|---|---|
-| B1 | Blocking | MT_NationAttacksTown passes delivery.ship as NATIONALITY. The field is short; LaunchDeliveryShip assigns ship indexes only for specific other delivery types. No producer/value domain for this particular persisted record is established. Keep this branch legacy. Do not substitute targetStats.nation, clamp, or pass it as typed ListIndex. |
+| B1 | Scoped to nonstandard states | The MT_NationAttacksTown case is not reached through the established stock producer flow: the invasion is a `Mission`, not a `DeliveryMission`. External edited/modded records have no proven `ship` domain. Preserve source behavior defensively; no guessed typed index or repair. |
 | B2 | Blocking | FormatUtf8 returns Utf8Text and does not publish to m_output/g_strBuffer. Compose owned UTF-8 text and explicitly publish complete output before consumers. |
 | B3 | Blocking | AppendText interleaves with direct strcat(g_strBuffer,...). Compose the entire owner chain in source order, including punctuation and separators. |
 | B4 | Blocking | External helpers write, append or clear buffers and have differing side effects. Integrate them deliberately or retain their owner chains on legacy. |
@@ -353,13 +353,17 @@ Do not correct grammar, punctuation, stale mission descriptions, malformed helpe
 
 ## 9. B1 and helper boundaries in more detail
 
-### 9.1 MT_NationAttacksTown / delivery.ship
+### 9.1 MT_NationAttacksTown / delivery.ship — stock-game reachability resolved
 
-DeliveryMission::ship is declared short. LaunchDeliveryShip assigns a spawned mission ship index to this field for four helper branches: immigrants, amnesty proposal, troops and new governor. These confirmed calls are not in MT_NationAttacksTown.
+The shared producer/provenance question is resolved for the unmodified stock game path; see [DeliveryMission provenance audit](deliverymission-provenance-audit.md).
 
-The MT_NationAttacksTown switch case appends a string using delivery.ship as the first argument to NATIONALITY. The checked files do not establish a producer that guarantees the value/domain for a g_deliveryMissions record of this type, nor the historical value domain of saved instances. Whole-array serialization is present; the inspected load path does not validate this field for this type.
+- `SpawnDeliveryMission(..., MT_NationAttacksTown)` creates a `Mission` in `g_missions`; `MarkDeliveryMissionShip()` updates that mission and its ship. It does not create a `DeliveryMission`.
+- The upstream original-image scan note reports no active `g_deliveryMissions.type/targetCity` writes in either examined compile. The cited scratch scan script is not tracked and the scan could not be independently repeated.
+- No provenance-confirmed original save containing `MT_NationAttacksTown` in `g_deliveryMissions` was found. Thus the formatter case passing `delivery.ship` to `NATIONALITY` is present in source but stock-game-unreachable on the established producer path.
+- The shared postlude still interprets positive `delivery.ship` as a ship index for `SF_Rumoured`; this does not establish any contract for a hand-crafted record. No OOB is confirmed in stock gameplay.
+- For editor/mod/memory-created records, the field domain remains unknown. Do not substitute `targetStats.nation`, clamp, type-convert to `ListIndex`, or alter the postlude by guess. Preserve the legacy case defensively if such nonstandard states are within the compatibility scope.
 
-Therefore the confirmed fact is a call-site token/argument mismatch and insufficient provenance, not proof that every runtime value is a ship index or that OOB occurs. Preserve this branch on legacy formatting. Do not silently repair the value or create a typed ListIndex from it.
+The helper as a whole remains side-effecting for other supported cases. Its caller must still execute it at most once; the cached-result/pure-text fallback boundary remains an independent implementation constraint.
 
 ### 9.2 daughterBeauty
 
@@ -501,7 +505,7 @@ After helper boundaries and deterministic mission/RNG snapshots, handle C12/C13 
 1. Reconcile all 83 source operations and document each moved or retained site.
 2. Preserve corrected C01–C13 chain boundaries and all standalone/special consumers.
 3. Keep helper buffer owners coordinated; do not repeat side-effecting helpers.
-4. Preserve B1 as legacy until value provenance is established or a separate product decision authorizes change.
+4. Treat B1 as closed for ordinary stock-game reachability. Preserve the static case defensively for nonstandard edited/modded records if those are in scope; do not invent a value contract. The helper's side-effect/fallback constraints remain independent.
 5. Preserve B14 conditional overwrite/unconditional consumer and the carry-forward buffer behavior.
 6. Preserve raw strcat punctuation and exact formatter append order.
 7. Preserve exact event loop bounds and told semantics.
@@ -519,9 +523,9 @@ After helper boundaries and deterministic mission/RNG snapshots, handle C12/C13 
 This is a static audit. Runtime combinations, rendered output, date-dependent Talk Like a Pirate Day reachability and complete live-state helper behavior were not exercised. Proposed G3E tests are not executed evidence.
 
 Open technical constraints remain:
-- historical producer/value domain for MT_NationAttacksTown / delivery.ship is unknown; retain legacy;
+- no stock-game producer for a MT_NationAttacksTown DeliveryMission was found; externally edited/modded record semantics remain unknown;
 - repository-wide absence of other daughterBeauty writer paths is not proven;
 - no pure replay API exists for side-effecting helpers; retain their complete owner chains legacy;
 - production-linked tests, build, game run and visual parity are outstanding.
 
-**Final disposition:** Governor Package 3E is accepted as a complete read-only audit. The analytical report is complete; the implementation gate remains closed pending the overall cross-package gate, Package 3D B1 disposition, the two residual operation decisions, consolidated test/dependency review and the project owner's separate authorization to implement.
+**Final disposition:** Governor Package 3E is accepted as a complete read-only audit. The analytical report is complete; the implementation gate remains closed pending the overall cross-package gate, the two residual operation decisions, consolidated test/dependency review and the project owner's separate authorization to implement.
