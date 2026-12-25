@@ -16,6 +16,7 @@
 - Package 3A registers 15 production-linked CTest scenarios through `formatter_package_3a_check`; it exercises real TradeScreen and Shipwright consumer paths, the production formatter, StringTable, wrapping and Russian catalogue data, including whole-chain legacy fallback cases.
 - Package 3B registers 15 production-linked CTest scenarios through `townmenu_visit_utf8_check`; it exercises the real `TownMenu::VisitTown` path, including town-card composition and notification branches.
 - IntroScene Package 4A exercises six captions through production shared caption/formatter helpers. It does not compile the full engine-heavy `IntroScene.cpp` translation unit.
+- Read-only Package 3C (68 operations), 3D (84), 3E (83), 3F (33) and the two separately scoped residuals now have accepted audit/disposition records. This is analytical coverage only: these groups are not implemented and their proposed tests have not been executed. Package 3D B1 is closed for unmodified stock-game reachability; external edited/modded records remain outside that contract. Both residuals are UTF-8 candidates, with Russian refusal-catalogue coverage still an owner/product decision.
 - These consumer tests are meaningful integration evidence, but they are not a general formatter-core parity suite and do not prove complete visual/runtime behavior.
 
 **Remaining compatibility gaps after #131–#133:**
