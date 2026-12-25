@@ -2030,8 +2030,8 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 
 ## 20. Current UTF-8 migration status and next work packages
 
-**Status date:** 2026-12-24  
-**Main baseline:** `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`  
+**Status date:** 2026-12-25  
+**Source-code baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34`  
 **Purpose:** this section supersedes stale “next step” recommendations in earlier planning snapshots. It separates available APIs from consumers actually migrated to them.
 
 ### 20.1. Implementation ledger
@@ -2086,7 +2086,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 
 ### 20.4. Active work packages
 
-All engineering work starts from the current `main` (at this audit update: `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`) or a later main commit. Agents must rebase/reconcile against the current main before opening a PR; the listed SHA is the minimum common baseline, not a requirement to branch from an outdated snapshot. These packages are intentionally bounded and must not change global `String` / `WideString` semantics.
+All engineering work starts from the current `main` (at this audit update: `944f21c6eeaa3ffaf9798cb4f5fd6ec07799e525`) or a later main commit. Agents must rebase/reconcile against the current main before opening a PR; the listed SHA is the minimum common baseline, not a requirement to branch from an outdated snapshot. These packages are intentionally bounded and must not change global `String` / `WideString` semantics.
 
 #### Package A — Typed UTF-8 tokenized TextFormatter (implemented in PR #104)
 
@@ -2292,10 +2292,10 @@ This queue is updated for main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. Pack
 
 ## 22. Consolidated findings from the four follow-up reports
 
-**Current source baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34`.  
+**Current source baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34` (latest source changes; PR #125 after this baseline was documentation-only).  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
 **Project target:** Linux/Arch only.  
-**Detailed evidence:** `docs/name-lifecycle-audit.md`, `docs/formatter-package-1-inventory.md`, `docs/formatter-compatibility-audit.md`, `docs/unicode-font-audit.md`.
+**Detailed evidence:** `docs/name-lifecycle-audit.md`, `docs/formatter-package-1-inventory.md`, `docs/formatter-package-3-inventory.md`, `docs/formatter-compatibility-audit.md`, `docs/unicode-font-audit.md`.
 
 ### 22.1. Completed implementation packages
 
@@ -2384,4 +2384,4 @@ Binding constraints:
 | `docs/formatter-compatibility-audit.md` | Legacy/new API differences, hashing, buffer/side-effect hazards and compatibility test matrix |
 | `docs/unicode-font-audit.md` | Active font/glyph findings and recommendation to defer `.ufnt` |
 
-The four reports are preserved separately with baseline notes where needed. This section is the maintainer synthesis; use each detailed report for source references, test cases and exact file ownership.
+The detailed reports and package inventories are preserved separately with baseline notes where needed. This section is the maintainer synthesis; use each report for source references, test cases and exact file ownership.
