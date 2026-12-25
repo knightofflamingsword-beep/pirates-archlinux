@@ -38,6 +38,8 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 
 Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
 
+**Consolidated Package 3 analysis:** [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md) reconciles the full 325-operation inventory, the 55 merged operations and all 270 remaining analytical dispositions. It records shared migration invariants, test evidence/limits, and the remaining owner decisions. It is a read-only closeout; no implementation or new tests are authorized by it.
+
 ### Accepted Tavern Package 3D findings
 
 See [full accepted audit](../docs/formatter-package-3d-tavern-audit.md) and [compact digest](audits/formatter-package-3d-tavern.md).
@@ -119,9 +121,9 @@ Before implementation:
 
 2. Preserve the accepted Package 3E implementation constraints: B14's conditional-overwrite/unconditional-consumer behavior must be retained; side-effecting helper owner chains remain legacy until pure replay boundaries exist. The shared B1 producer question is resolved for stock gameplay; no field contract is established for external edited/modded records.
 3. Both separately scoped residual operations now have accepted read-only UTF-8 candidate dispositions: TradeScreen `Your fleet is full` via the existing literal helper, and Shipwright's dynamic PirateHunter/CaptainGrudge refusal via a Russian literal path guarded for pirate-day legacy behavior. Their tests/implementation remain unbuilt. The remaining refusal-catalogue scope is an owner/product decision. Package 3F's 33 operations are already accepted analytically.
-4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.
-5. Consolidate production-linked test requirements and evidence limits.
-6. Present the complete analysis for owner review.
-7. Wait for explicit owner approval to begin implementation.
+4. The Package 3 inventory, shared helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies are reconciled in [the consolidated closeout](../docs/formatter-analytical-closure.md).
+5. Review the consolidated report and decide whether to add Russian translations for the nine shared refusal literals.
+6. Decide how to close or explicitly defer the six general formatter-core compatibility gaps listed in `docs/formatter-compatibility-audit.md`.
+7. Explicitly accept the analysis and authorize implementation before any source/test work starts.
 
 No current audit acceptance independently authorizes implementation.
