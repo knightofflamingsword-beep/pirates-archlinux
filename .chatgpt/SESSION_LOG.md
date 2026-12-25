@@ -111,3 +111,12 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Canonical report: [non-Headless Shipwright refusal harness](../docs/formatter-package-3c-shipwright-refusal-harness-audit.md); cross-cutting dependency record and audit index updated.
 - No helper, wrapper or CMake target was created; no compilation, tests or runtime checks were performed. This remains a source-based design, not proven link closure.
 - Russian refusal-catalogue coverage remains a separate owner/product decision.
+
+
+### Formatter Package residual — TradeScreen `Your fleet is full.`
+- Focused read-only consumer audit complete at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Normal display predicate: `g_player.nShips == FLEET_SIZE && !m_prizeOffered`; merchant screen returns before this code. The branch is outside the Headless guard, so existing `formatter_package_3a_check` can exercise it.
+- Current RU catalogue contains hash `E4D7E39C`, source `Your fleet is full.`, translation `Во флоте нет места для новых кораблей.`. The existing `TryPackage3ASetLiteral()` is the correct candidate path; it copies to `g_strBuffer`, which is consumed by both measurement and HUD draw.
+- The test target needs a small recording `DrawHudText` stub. Cover full/non-full fleet, prize-offered/no-prize, and merchant mode; assert exact Russian output, size, coordinates and centered draw.
+- Caveat: a missing Russian catalogue row combined with pirate day would bypass legacy `OnTextFormatted` source substitutions under `FormatUtf8Literal`. The current row exists; this conditional fallback edge is explicitly recorded.
+- Canonical evidence: [TradeScreen fleet-full residual audit](../docs/formatter-package-3-trade-fleet-full-audit.md). No code/test/build/runtime changes or checks were performed. Shipwright refusal remains a separate residual.
