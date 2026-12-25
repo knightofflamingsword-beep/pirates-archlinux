@@ -139,3 +139,11 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Both residuals are accepted as UTF-8 candidates: TradeScreen fleet-full via existing literal helper; Shipwright PirateHunter/CaptainGrudge via Russian literal path with legacy pirate-day guard. The latter needs the separate Headless=false helper harness; neither is implemented.
 - Remaining decisions: Russian translation coverage for the nine shared refusal literals; owner disposition of six general formatter-core compatibility gaps; explicit acceptance of the consolidated analysis before any implementation.
 - No source, test, CMake or asset changes; no fresh build, CTest, game or visual run. Overall implementation gate remains closed.
+
+## 2026-12-25 — Formatter compatibility-gap dispositions and UTF-8 scope
+
+- Reviewed the six historical formatter-core gaps against the production formatter and existing test harnesses at source baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5.
+- Added [the six-gap disposition report](../docs/formatter-core-six-gap-disposition.md). The six questions are not a blanket blocker: buffer publication and atomic whole-chain fallback remain mandatory per consumer; FormatUtf8Literal is ASCII/no-@ only; use FormatUtf8 with an empty argument list for non-ASCII source text. Global parity, broad hook/legacy-quirk characterization and the invalid CP1251 0x98 list fixture are deferred to their relevant expansion/retirement/input-domain gates.
+- Clarified that Russian translation of the nine shared refusal literals is outside the UTF-8 migration. No RU catalogue entries are added; the current English-source fallback remains unchanged. Translation review is a separate future localization task, not a technical migration dependency.
+- Reconciled the compatibility audit, analytical closeout, roadmap, Shipwright refusal audit, project state, next steps, decision ledger and audit index. No production source, tests, CMake, resources or configuration were changed.
+- No build, CTest, game run or visual verification was performed. PR #134 remains documentation-only and unmerged; the project owner must still explicitly authorize implementation.
