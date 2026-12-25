@@ -102,3 +102,13 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - This matches existing focused-target precedent: TownMenu and Package 3A compile their real consumer TUs and use narrow headless support with section garbage collection.
 - Full decision and source evidence: [docs/formatter-package-3c-scene-helper-harness-audit.md](../docs/formatter-package-3c-scene-helper-harness-audit.md); cross-cutting table, project state and index updated.
 - This is a design decision only. No test CMake target/stub was written, compiled or executed. No runtime verification is claimed. The separate non-Headless Shipwright target remains open.
+
+
+### Formatter Package 3C — non-Headless Shipwright refusal harness
+- Completed a separate read-only harness analysis at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Confirmed that the existing Package 3A target sets `PIRATES_FORMATTER_PACKAGE_3A_TEST`, which makes `FormatterPackage3A::Headless == true` and compiles the pirate-haven refusal out.
+- Simply removing that macro is unsafe: the non-Headless constructor creates FX widgets / interface state, calls `Open()`, loads and attaches multiple scene models, changes water/screen/time/light state, then calls `Run()`. `Run()` allocates a ship-icon model before the refusal branch and enters the interactive loop if there is no refusal.
+- Recommended design: extract the refusal into a small production helper taking `cityIndex` and a MessageBox scene callback. Production `Run()` calls it under the existing non-Headless compile-time guard and returns when shown. A dedicated target, with `PIRATES_MODERN` and Headless=false, calls the same helper through a test-only wrapper, passing a null/no-op callback; it never constructs `Shipwright` or runs the interactive screen.
+- Use real `Challenge.cpp` for the PirateHunter/CaptainGrudge literals, pirate-haven flag and `HasHavenCaptainGrudge()`; real formatter, catalogue and WordWrap sources; a narrow MessageBox capture stub. `--gc-sections` should keep unused scene/setup functions out of the final link, but the actual target link closure must still be proven by a later build.
+- Full decision: [docs/formatter-package-3c-shipwright-refusal-harness-audit.md](../docs/formatter-package-3c-shipwright-refusal-harness-audit.md); cross-cutting record, project state and index updated.
+- Design only: no helper/wrapper/CMake target was implemented or compiled; no tests or runtime were run. Russian refusal-catalogue coverage remains an owner/product decision.
