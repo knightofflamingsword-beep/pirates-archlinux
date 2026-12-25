@@ -20,16 +20,16 @@ Package 3 starts from the historical inventory of **325 raw formatter operations
 | Package 3D — Tavern | 84 | Read-only audit accepted; B1 resolved for stock-game path; external edited/modded records unknown |
 | Package 3E — Governor | 83 | Read-only audit accepted; implementation not authorized |
 | Package 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Read-only audit accepted; not implemented |
-| **Remaining separately scoped residuals** | **2** | Audit / disposition pending |
+| **Remaining separately scoped residuals** | **2** | TradeScreen: read-only disposition accepted as UTF-8 candidate; Shipwright: audit pending |
 
 The remaining raw count is **270** (325 − 55). This is an inventory count, not a claim that all 270 calls must be migrated.
 
 Package 3F has an accepted read-only audit for 33 operations: TownMenu::VisitMerchant (3), TownMenu::DivideLoot (20), and the TradeScreen prize-ship panel (10). See [the full Package 3F audit](formatter-package-3f-exceptional-dialogues-audit.md).
-The two remaining separately scoped operations are:
-- separate TradeScreen "Your fleet is full" message: 1;
-- Shipwright refusal: 1.
+The two remaining separately scoped operations in the raw inventory are:
+- separate TradeScreen "Your fleet is full" message: 1 — read-only audit accepts it as a UTF-8 migration candidate via the existing literal helper; see [the focused consumer audit](formatter-package-3-trade-fleet-full-audit.md);
+- Shipwright refusal: 1 — separate content audit/disposition remains open. Its non-Headless test-harness design is documented separately but is not yet implemented.
 
-Package 3F is analytically accepted but not implemented. The two remaining residuals are not marked complete or permanently excluded; their disposition must be supported by read-only analysis and an explicit owner decision.
+Package 3F is analytically accepted but not implemented. The TradeScreen residual's candidate status does not authorize implementation; the Shipwright residual remains pending disposition. The project-wide analytical exit gate and explicit owner approval still apply.
 
 ## 2. Mandatory analytical closure — before implementation
 
@@ -38,7 +38,7 @@ The following work remains read-only:
 1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
 2. **Package 3D — Tavern (84 operations): read-only audit accepted; B1 closed for stock-game reachability.** The complete audit and [historical provenance supplement](deliverymission-provenance-audit.md) are recorded. Invasion creates a `Mission` in `g_missions`, not a `DeliveryMission`; the upstream image-scan note reports no active table writes in the examined compiles. External edited/modded records remain unknown. The 37-scenario test proposal is not executed and does not authorize implementation.
 3. **Package 3E — Governor (83 operations): read-only audit accepted.** The shared B1 producer/reachability question is resolved for stock gameplay by the [DeliveryMission provenance supplement](deliverymission-provenance-audit.md); external edited/modded records remain outside the established contract. B14 requires preserving conditional O75/O76 replacement and unconditional active-mission consumers. Side-effecting helper owner chains remain legacy until safe cached replay boundaries exist. The proposed G3E-01–G3E-35 matrix is not executed.
-4. **Resolve the two remaining residual operations.** Produce a documented disposition for the separate TradeScreen `Your fleet is full` message and Shipwright refusal. Either retain each as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Package 3F (33 operations) is already accepted analytically; do not repeat its audit.
+4. **Resolve the remaining Shipwright refusal residual.** The separate TradeScreen `Your fleet is full` message has a read-only disposition as a UTF-8 candidate through the existing literal helper; its focused audit and test requirements are recorded in [formatter-package-3-trade-fleet-full-audit.md](formatter-package-3-trade-fleet-full-audit.md). Complete the independent Shipwright refusal consumer audit and disposition. Package 3F (33 operations) is already accepted analytically; do not repeat its audit.
 5. **Consolidate the cross-package findings.** Update the inventory and UTF-8 audit with exact source baselines, counts, dependencies, shared helpers, confirmed invariants, unresolved questions, proposed tests and accepted exclusions.
 
 Each audit must distinguish source facts from hypotheses and static reachability from runtime-proven behavior. Existing accepted audits should be reused; do not repeat them without a specific missing question.
@@ -86,7 +86,7 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 
 ### Separately scoped residuals
 
-The two remaining residual operations are not silently folded into 3C/3D/3E/3F. Their analysis must decide whether they remain deliberate legacy exclusions or become their own cohesive migration package(s). Package 3F's 33-operation audit is accepted and recorded separately. The decision and test requirements must be recorded before implementation.
+The two raw residual operations are not silently folded into 3C/3D/3E/3F. The TradeScreen fleet-full warning has an accepted read-only UTF-8 candidate disposition and a proposed test in the existing Headless Package 3A target; see [its focused audit](formatter-package-3-trade-fleet-full-audit.md). The Shipwright refusal remains pending its separate content audit. Neither is implemented. Package 3F's 33-operation audit is accepted and recorded separately. All implementation remains blocked by the project-wide analytical exit gate and explicit owner approval.
 
 ## 4. Shared implementation contract
 
