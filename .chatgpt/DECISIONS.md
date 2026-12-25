@@ -42,3 +42,10 @@ Detailed source evidence: [TownGossip audit](../docs/formatter-package-3c-towngo
 - audits/INDEX.md maps every known audit to its canonical report, baseline and status.
 - Use audits/AUDIT_TEMPLATE.md for new analysis.
 - Do not turn a proposed test into a claimed executed test.
+
+
+### DeliveryMission provenance — stock-game disposition
+- The monthly `MT_NationAttacksTown` invasion is a `Mission` in `g_missions`, not an active `DeliveryMission` in `g_deliveryMissions`. The shared `DescribeNearbyDeliveryMission()` branch is therefore stock-game-unreachable on the established producer path.
+- This resolves the Package 3D / Package 3E B1 reachability question for unmodified stock gameplay. The upstream original-image scan is recorded in the provenance report; its scratch script is not tracked, so that scan is not independently reproducible from the repository.
+- Do not infer a valid `DeliveryMission::ship` contract for edited/modded records. Preserve existing behavior defensively, and do not alter the shared `SF_Rumoured` postlude by guess.
+- Detailed evidence: [DeliveryMission provenance audit](../docs/deliverymission-provenance-audit.md).
