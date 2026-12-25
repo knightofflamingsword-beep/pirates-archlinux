@@ -49,3 +49,8 @@ Detailed source evidence: [TownGossip audit](../docs/formatter-package-3c-towngo
 - This resolves the Package 3D / Package 3E B1 reachability question for unmodified stock gameplay. The upstream original-image scan is recorded in the provenance report; its scratch script is not tracked, so that scan is not independently reproducible from the repository.
 - Do not infer a valid `DeliveryMission::ship` contract for edited/modded records. Preserve existing behavior defensively, and do not alter the shared `SF_Rumoured` postlude by guess.
 - Detailed evidence: [DeliveryMission provenance audit](../docs/deliverymission-provenance-audit.md).
+
+
+## UTF-8 migration scope — refusal translations deferred
+
+The primary objective is the technical migration of the text/formatter path to UTF-8. Do not mix Russian translation work for the nine shared refusal literals into these formatter migration tasks. No catalogue rows are added; the current English-source fallback remains unchanged. Revisit wording and coverage in a separate localization task after the technical migration. This is a scope deferral, not a permanent product decision to keep English text.
