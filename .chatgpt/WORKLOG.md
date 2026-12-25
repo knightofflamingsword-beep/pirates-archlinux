@@ -81,4 +81,14 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Recorded the important limit: quest consumers do not enforce a lower bound, and `AddVillainQuest` stores its enum argument directly. Malformed/edited quest or map records are not proven safe and remain outside this normal-path conclusion; no clamp or behavior change is proposed.
 - Full evidence: [docs/formatter-package-3c-top10-bounds-audit.md](../docs/formatter-package-3c-top10-bounds-audit.md); cross-cutting status: [formatter-package-3c-cross-cutting.md](audits/formatter-package-3c-cross-cutting.md).
 - Static source analysis only. No build, tests or game run; no source or test files changed.
-- Remaining separate Package 3C items: `@UPGRADE` / `@UPGRADED` alignment evidence, harness choices, and the owner/product decision on Russian refusal-catalogue coverage.
+- Remaining separate Package 3C items after this entry: harness choices and the owner/product decision on Russian refusal-catalogue coverage.
+
+
+### Formatter Package 3C — `@UPGRADE` / `@UPGRADED` alignment resolved
+- Completed a focused read-only source/catalogue audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Confirmed the eight enum bit positions 0..7 match the order of both Russian token lists: each `@UPGRADE` name is paired with its matching `@UPGRADED` effect. TownGossip and Shipwright pass the same index to both; TownMenu::VisitShipwright supplies the zero-based Shipwright index.
+- Found and added `src/quest/VillainQuests.cpp` as an additional `@UPGRADE` consumer. It derives the index from the first set upgrade bit and uses a separate 0..7 loop for the summary.
+- Important runtime contract: reciprocal `Link` values in `text.ini` are not read/enforced by `TextFormatter::LoadTokens()`; order is the actual pairing contract. The typed UTF-8 formatter checks each list index against its own list, while legacy expansion does not bounds-check.
+- Recorded a malformed high-bit-only ship-upgrade mask edge in `GetVillainQuestInfo()`: it could fall through its 0..7 scan with index 8. This is not a valid `eShipUpgrades` mask and is not confirmed in ordinary stock gameplay; no behavior change is proposed here.
+- Full evidence: [docs/formatter-package-3c-upgrade-token-alignment-audit.md](../docs/formatter-package-3c-upgrade-token-alignment-audit.md); updated [cross-cutting record](audits/formatter-package-3c-cross-cutting.md).
+- Static source/catalogue analysis only; no tests, build or game run. No code or test files changed. Harness choices and Russian refusal-catalogue intent remain separate open decisions.
