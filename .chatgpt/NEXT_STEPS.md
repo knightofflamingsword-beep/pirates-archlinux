@@ -29,7 +29,7 @@ Two separately scoped residual operations remain in the raw inventory:
 - TradeScreen "Your fleet is full" (1): read-only audit complete; accepted as a UTF-8 migration candidate using the existing literal helper. The HUD test belongs in the existing Headless Package 3A target. See [the focused report](../docs/formatter-package-3-trade-fleet-full-audit.md). No implementation has started.
 - Shipwright refusal (1): read-only audit accepts a UTF-8 literal candidate with a legacy guard for `g_bTalkLikeAPirateDay`; see [the focused report](../docs/formatter-package-3-shipwright-refusal-audit.md). The separate Headless=false helper-test design is documented, but no helper, target or test is implemented.
 
-Both residuals now have technical candidate dispositions, not implementation authorization. The remaining refusal-catalogue decision—whether to add Russian translations for the shared refusal literals—is an owner/product decision. Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
+Both residuals now have technical candidate dispositions, not implementation authorization. Russian translations for the shared refusal literals are deferred outside the UTF-8 migration; the current English-source fallback remains unchanged. They can be reviewed as a separate localization task after the technical migration.
 
 ## 4. UTF-8 migration preparation and implementation gate
 
