@@ -31,8 +31,8 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 | 3B — TownMenu::VisitTown | 20 | Completed | Merged, PR #131 |
 | 3C — TownLeaders | 58 | Accepted | Not implemented |
 | 3C — TownGossip | 10 | Accepted | Not implemented |
-| 3D — Tavern | 84 | Accepted read-only audit; B1 persisted-data contract unresolved | Not started |
-| 3E — Governor | 83 | Accepted read-only audit; B1 and helper ownership constrain implementation | Not implemented |
+| 3D — Tavern | 84 | Accepted read-only audit; B1 resolved for unmodified stock-game path; edited/modded record contract unknown | Not implemented |
+| 3E — Governor | 83 | Accepted read-only audit; shared B1 resolved for stock-game reachability; side-effecting helper ownership still constrains implementation | Not implemented |
 | 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Accepted read-only audit | Not implemented |
 | Separately scoped residuals | 2 | Pending disposition | Not started |
 
@@ -44,7 +44,7 @@ See [full accepted audit](../docs/formatter-package-3d-tavern-audit.md) and [com
 
 - 84 direct operations: 55 `SetText`, 29 `AppendText`.
 - Dialogue/helper chains, argument sources, token kinds, buffer boundaries, side effects and proposed production-linked test matrix are documented.
-- B1 is unresolved: no active `g_deliveryMissions.type/targetCity` writer was identified in the checked baseline; the historical `ship` contract for a persisted `MT_NationAttacksTown` record is unknown. This is not a confirmed OOB.
+- B1 is resolved for stock gameplay: the invasion producer creates `Mission` records in `g_missions`; the original-image scan note reports no active `g_deliveryMissions.type/targetCity` writes in the examined compiles. External edited/modded records remain unknown. See [provenance follow-up](../docs/deliverymission-provenance-audit.md).
 - The audit is accepted as read-only analysis; no implementation assignment or test execution is claimed. The overall project analysis gate remains open.
 
 ### Accepted Governor Package 3E findings
@@ -54,7 +54,7 @@ See [full accepted audit](../docs/formatter-package-3e-governor-audit.md) and [c
 - 83 direct operations: 45 SetText + 38 AppendText. O01–O83 and corrected C01–C13 boundaries are documented.
 - C12/C13 are new peace/ultimatum mission chains with common O81/O82; O75/O76 are existing-mission text branches.
 - Pleased-event told, exact event-loop bounds, helper ownership, typed token arguments, gameplay invariants and proposed G3E-01–G3E-35 matrix are recorded.
-- B1 remains legacy: MT_NationAttacksTown passes delivery.ship to NATIONALITY, but its producer/value domain is unknown.
+- The shared `MT_NationAttacksTown` case has no stock `DeliveryMission` producer; retain its existing behavior only as defensive handling for nonstandard edited/modded states. The shared helper remains side-effecting for other types.
 - B14 records conditional O75/O76 overwrites and unconditional active-mission consumer; previous g_strBuffer content can carry forward and be displayed for another detailedType.
 - Side-effecting helpers must not be re-run for formatting fallback. Keep their complete owner chains legacy pending cached pure replay results.
 - No runtime tests/build/game run were executed; acceptance is analytical only.
@@ -115,9 +115,9 @@ Historical sections in large reports must not be treated as current without thei
 ## Project-wide exit gate
 
 Before implementation:
-1. Resolve or explicitly disposition Package 3D B1: find the historical `DeliveryMission` producer/authoritative legacy source or a provenance-confirmed save with `MT_NationAttacksTown`; establish the `ship` field domain and whether the shared `SF_Rumoured` postlude applies. If evidence cannot be found, keep the dependency explicitly unresolved; do not invent a contract.
+1. Package 3D B1 is closed for stock-game reachability by [the provenance follow-up](../docs/deliverymission-provenance-audit.md). No authentic vanilla record is known; do not fabricate one. Only reopen if support for externally edited/modded records is explicitly required.
 
-2. Preserve the accepted Package 3E implementation constraints: B1 remains legacy until its producer/value domain is established or separately decided; B14's conditional-overwrite/unconditional-consumer behavior must be retained; side-effecting helper owner chains remain legacy until pure replay boundaries exist.
+2. Preserve the accepted Package 3E implementation constraints: B14's conditional-overwrite/unconditional-consumer behavior must be retained; side-effecting helper owner chains remain legacy until pure replay boundaries exist. The shared B1 producer question is resolved for stock gameplay; no field contract is established for external edited/modded records.
 3. Decide the two remaining separately scoped residual operations: the separate TradeScreen Your fleet is full message and Shipwright refusal. Package 3F's 33 operations are already accepted analytically.
 4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.
 5. Consolidate production-linked test requirements and evidence limits.
