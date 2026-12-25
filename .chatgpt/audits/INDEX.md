@@ -111,7 +111,7 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - 84 direct formatter operations in VisitTavern: 55 SetText + 29 AppendText.
 - Read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`; not implemented.
 - Corrected B1 separates `Mission` from `DeliveryMission`. Historical producer and persisted `ship` semantics for an `MT_NationAttacksTown` `DeliveryMission` remain unresolved. OOB is not confirmed.
-- The 37-scenario test matrix is proposed, not executed. No implementation assignment was issued; Package 3E and 35 residuals remain outstanding.
+- The 37-scenario test matrix is proposed, not executed. No implementation assignment was issued; Package 3E and the two separate residual operations remain outstanding. Package 3F is accepted and recorded separately; it does not resolve Tavern's B1 dependency.
 - Full report: [docs/formatter-package-3d-tavern-audit.md](../../docs/formatter-package-3d-tavern-audit.md).
 
 ### TownGossip
