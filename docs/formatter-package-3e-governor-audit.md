@@ -2,16 +2,16 @@
 
 **Status:** accepted by the project owner as a complete READ-ONLY audit on 2026-12-25. No implementation is authorized.  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Pinned baseline:** \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`  
-**Primary file:** \`src/town/Governor.cpp\`  
-**Primary function:** \`SpeakToLeader(int cityIndex)\`  
+**Pinned baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
+**Primary file:** `src/town/Governor.cpp`  
+**Primary function:** `SpeakToLeader(int cityIndex)`  
 **Platform scope:** Linux / Arch Linux only.
 
 ## 0. Executive summary
 
-At the pinned baseline, \`src/town/Governor.cpp\` contains exactly **83 unique formatter calls: 45 SetText + 38 AppendText**. The source blob SHA is \`8de4c9ac83a591f01d4e3f67fbb3184ccbd08ac5\`. The inventory was re-counted from the pinned file using balanced call parsing; the O01–O83 mapping was reconciled against source positions, rather than inferred from an earlier summary.
+At the pinned baseline, `src/town/Governor.cpp` contains exactly **83 unique formatter calls: 45 SetText + 38 AppendText**. The source blob SHA is `8de4c9ac83a591f01d4e3f67fbb3184ccbd08ac5`. The inventory was re-counted from the pinned file using balanced call parsing; the O01–O83 mapping was reconciled against source positions, rather than inferred from an earlier summary.
 
-The function is not one linear dialogue. It is a multi-branch scene/state machine with early returns, labels and goto transitions (\`sayFarewell\`, \`nearestEnemy\`, \`fencingMaster\`, \`governorBusiness\`, \`grantEstate\`). It has local formatting chains, standalone boxes, non-dialogue labels and route text, as well as helper-owned buffer writers.
+The function is not one linear dialogue. It is a multi-branch scene/state machine with early returns, labels and goto transitions (`sayFarewell`, `nearestEnemy`, `fencingMaster`, `governorBusiness`, `grantEstate`). It has local formatting chains, standalone boxes, non-dialogue labels and route text, as well as helper-owned buffer writers.
 
 The accepted migration contract is the **complete message chain and its buffer owner**, not an isolated SetText/AppendText call. A future UTF-8 implementation must preserve output ownership, append/overwrite behavior, the exact position of WordWrap and consumers, and gameplay side effects. Whole-chain formatting failure must not replay irreversible helper actions.
 
@@ -27,18 +27,18 @@ No source files, tests, CMake, resources, localization files or saves were chang
 
 | Object | Pinned evidence |
 |---|---|
-| Governor.cpp | blob \`8de4c9ac83a591f01d4e3f67fbb3184ccbd08ac5\` |
-| Russian localization/ru/text.ini | blob \`7d5c482a0a7954c0fd935ef17c279ef1d6800ce8\` |
-| resources submodule | \`9670b872380232611887a65837e1841314b07fe7\` |
-| original Assets/Pak/text.ini | blob \`d0afff7ed37bef88139ee9c5cc79b72deb8a1fd1\` |
-| GameTypes.h | blob \`d651048df9f3e808f25468682e243ba2474a25ba\` |
-| EventLog.cpp | blob \`835e314bd2e35991aa68d81e278bcf6220e54431\` |
-| Missions.cpp | blob \`7029ce5d53949d9ce77df76f348d06f51abf9ae8\` |
-| DeliveryMissions.cpp | blob \`703e9e97c8f57027c7c616ec0ed725a8edfef23f\` |
-| TownLeaders.cpp | blob \`0b486cbafff30e198d44f437a6039ffbb4c4bf42\` |
-| TextWrap.cpp | blob \`907ce10a01958e6627a20092cc612a1aca6f95dc\` |
-| Utf8FormatName.h / .cpp | blobs \`60ace379d196e5f6589135f6830556dc6bdd3737\` / \`45900c48d5fc1c1c4b2c1991b2fc470f30f02492\` |
-| Utf8FormatBuffer.h | blob \`f92d143c945636d4ce0333f4e4560c9f5643edbc\` |
+| Governor.cpp | blob `8de4c9ac83a591f01d4e3f67fbb3184ccbd08ac5` |
+| Russian localization/ru/text.ini | blob `7d5c482a0a7954c0fd935ef17c279ef1d6800ce8` |
+| resources submodule | `9670b872380232611887a65837e1841314b07fe7` |
+| original Assets/Pak/text.ini | blob `d0afff7ed37bef88139ee9c5cc79b72deb8a1fd1` |
+| GameTypes.h | blob `d651048df9f3e808f25468682e243ba2474a25ba` |
+| EventLog.cpp | blob `835e314bd2e35991aa68d81e278bcf6220e54431` |
+| Missions.cpp | blob `7029ce5d53949d9ce77df76f348d06f51abf9ae8` |
+| DeliveryMissions.cpp | blob `703e9e97c8f57027c7c616ec0ed725a8edfef23f` |
+| TownLeaders.cpp | blob `0b486cbafff30e198d44f437a6039ffbb4c4bf42` |
+| TextWrap.cpp | blob `907ce10a01958e6627a20092cc612a1aca6f95dc` |
+| Utf8FormatName.h / .cpp | blobs `60ace379d196e5f6589135f6830556dc6bdd3737` / `45900c48d5fc1c1c4b2c1991b2fc470f30f02492` |
+| Utf8FormatBuffer.h | blob `f92d143c945636d4ce0333f4e4560c9f5643edbc` |
 
 Other supporting files inspected at the same baseline include GameState.cpp, SaveGame.cpp, CrewAllocation.cpp, Challenge.cpp, String/TextFormat implementation and MessageBox.cpp. File line references below refer to the pinned versions. The report distinguishes source-proven facts, static control-flow conclusions, proposed tests and unverified runtime behavior.
 

@@ -1,7 +1,7 @@
 # Formatter Package 3E — Governor: accepted audit
 
 **Status:** accepted read-only audit; not implemented and not authorized for implementation.  
-**Baseline:** \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`  
+**Baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Full report:** [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md).
 
 ## Scope

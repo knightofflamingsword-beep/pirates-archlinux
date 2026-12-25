@@ -58,7 +58,7 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 
 ### Formatter Package 3E — Governor audit accepted
 
-- Accepted the corrected read-only Governor audit at baseline \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`: exactly 83 operations (45 SetText + 38 AppendText).
+- Accepted the corrected read-only Governor audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: exactly 83 operations (45 SetText + 38 AppendText).
 - Full report: [docs/formatter-package-3e-governor-audit.md](../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](audits/formatter-package-3e-governor.md).
 - Corrected O01–O83 inventory and C01–C13 chain map are recorded. C12/C13 are alternative new mission chains; O75/O76 are separate active-mission notices.
 - Pleased-event told semantics and event-loop bounds are exact. B1 (delivery.ship to NATIONALITY) remains legacy because the historical producer/value domain is unknown. daughterBeauty's & 3 expression is preserved and its raw-save uncertainty is explicit.

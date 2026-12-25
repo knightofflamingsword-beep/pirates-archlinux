@@ -59,7 +59,7 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 
 ## 2026-12-25 — Formatter Package 3E Governor accepted
 
-- Accepted the corrected read-only audit at baseline \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`: Governor.cpp / SpeakToLeader contains 83 operations (45 SetText + 38 AppendText).
+- Accepted the corrected read-only audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: Governor.cpp / SpeakToLeader contains 83 operations (45 SetText + 38 AppendText).
 - Canonical report: [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](formatter-package-3e-governor.md).
 - Corrected C12/C13 boundaries, exact pleased-event told semantics, side-effect-safe helper policy, token contracts, immutable gameplay requirements and proposed G3E-01–G3E-35 test matrix are durable.
 - The final O75/O76 supplement closed B14: conditional SetText replacements feed an unconditional active-mission consumer. For another detailedType, g_strBuffer is retained; it can carry helper text or a previous chain. ShowMessageBox saves/restores it.
