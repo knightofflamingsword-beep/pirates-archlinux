@@ -23,7 +23,7 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - The existing detailed audits remain canonical under docs/. This workspace now has a single audit register under audits/ that maps every known report, session-derived accepted outcome, baseline, status and pending area.
 - Added an audit template and a concise project session log. Future meaningful audit results and corrections must be registered in the same PR as the detailed report whenever practical.
 - The workspace stores durable facts and evidence, not private reasoning. It does not auto-sync with ChatGPT memory; read it from the repository when resuming.
-- No code, tests, runtime behavior, assets, resources, or configuration were changed. Package 3D, 3E and the 35 residual operations remain in read-only analysis.
+- No code, tests, runtime behavior, assets, resources, or configuration were changed. Package 3D and the 35 residual operations remain in read-only analysis; Package 3E was subsequently accepted and is now recorded below.
 
 
 ### 2026-12-25 — Thematic audit digests added
@@ -54,4 +54,15 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Corrected the Sail Damage 1% ASCII byte sequence; hash 3410C5D8 is a manual computation, not runtime formatter evidence.
 - Full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](audits/formatter-package-3f-exceptional-dialogues.md).
 - No code/tests/assets/configuration/runtime changed; no tests or game run were performed. Package 3F acceptance does not authorize implementation.
-- The remaining separately scoped residuals are only TradeScreen Your fleet is full (1) and Shipwright refusal (1). Package 3E Governor remains pending; the project-wide analytical gate remains open.
+- The remaining separately scoped residuals are only TradeScreen Your fleet is full (1) and Shipwright refusal (1). Package 3E Governor has since been accepted and recorded below; the project-wide analytical gate remains open.
+
+
+## 2026-12-25 — Formatter Package 3E Governor accepted
+
+- Accepted the corrected read-only audit at baseline \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`: Governor.cpp / SpeakToLeader contains 83 operations (45 SetText + 38 AppendText).
+- Canonical report: [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](formatter-package-3e-governor.md).
+- Corrected C12/C13 boundaries, exact pleased-event told semantics, side-effect-safe helper policy, token contracts, immutable gameplay requirements and proposed G3E-01–G3E-35 test matrix are durable.
+- The final O75/O76 supplement closed B14: conditional SetText replacements feed an unconditional active-mission consumer. For another detailedType, g_strBuffer is retained; it can carry helper text or a previous chain. ShowMessageBox saves/restores it.
+- B1 remains untyped/legacy: delivery.ship is passed to NATIONALITY, but the historical producer/value domain for MT_NationAttacksTown is not proven. daughterBeauty & 3 is preserved; raw saved values are not field-validated in the inspected load path.
+- Side-effecting helper chains remain legacy until a cached pure replay boundary exists. No tests, build, game run or visual verification were executed.
+- This acceptance closes Package 3E analysis only. Package 3D B1, two residual operations, cross-package reconciliation and explicit implementation approval remain outstanding.

@@ -29,6 +29,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 - [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
 - [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md)
 - [Package 3D Tavern accepted audit](formatter-package-3d-tavern.md)
+- [Package 3E Governor accepted audit](formatter-package-3e-governor.md)
 - [Package 3F exceptional dialogue chains accepted audit](formatter-package-3f-exceptional-dialogues.md)
 
 ## A. UTF-8 text and localization audit corpus
@@ -61,7 +62,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3C — TownGossip | 10 operations across two helpers; analytical audit accepted; not implemented. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
 | Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Refusal-literal consumers, token dependencies, formatter/rendering paths, proposed L/M/W scenarios and remaining analyst/harness/product questions. |
 | Package 3D — Tavern | 84 operations; read-only audit accepted; B1 persisted-data contract unresolved; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 is not a confirmed OOB; implementation remains blocked by the unresolved historical record contract and project-wide analysis gate. |
-| Package 3E — Governor | 83 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3E — Governor | 83 operations; read-only audit accepted; implementation not authorized. | [Full Governor audit](../../docs/formatter-package-3e-governor-audit.md), [compact digest](formatter-package-3e-governor.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 and side-effecting helper boundaries remain implementation constraints. |
 | Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; read-only audit accepted; not implemented. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
 | Package 3 residuals | 2 operations; disposition pending. | Separate TradeScreen Your fleet is full message and Shipwright refusal; see [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
@@ -97,6 +98,17 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 - Four literal-only call sites at TownLeaders.cpp lines 173, 175, 322 and 452 belong in the UTF-8 candidate set through FormatUtf8Literal.
 - All 58 are migration candidates; no 54+4 deferred split.
 - Accepted analytically, not implemented.
+
+### Governor (Package 3E)
+- Accepted read-only audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: 83 operations, 45 SetText + 38 AppendText.
+- Corrected operation map O01–O83 and local composite chains C01–C13; C12/C13 are the mutually exclusive new peace/ultimatum chains, while O75/O76 report an existing errand.
+- Exact pleased-event told semantics, event scan boundaries, helper output ownership, token argument order, side-effect-safe fallback and immutable gameplay constraints are recorded.
+- B1 remains explicit: MT_NationAttacksTown passes delivery.ship to NATIONALITY; the producer/value domain is unknown, so keep the branch legacy. No OOB claim or automatic correction.
+- B14 closes the O75/O76 consumer gap: conditional SetText replacements feed an unconditional wrap/box/route block; unknown detailedType preserves and displays current g_strBuffer, which can carry previous text. ShowMessageBox saves/restores the buffer.
+- daughterBeauty initialization, raw serialization and LE_PlayerMarried & 3 are separated; potential out-of-range loaded data is not asserted to occur in normal play.
+- Side-effecting helpers must not be re-entered for fallback. DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains remain legacy until pure replay data exists.
+- G3E-01–G3E-35 are proposals only; no build, tests, game run or visual parity were performed.
+- Full report: [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](formatter-package-3e-governor.md).
 
 ### Package 3F — exceptional dialogue chains
 - Accepted read-only audit at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5: 33 operations — VisitMerchant (3), DivideLoot (20), prize-ship panel (10).

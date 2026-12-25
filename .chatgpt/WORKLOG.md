@@ -53,4 +53,16 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Corrected the Sail Damage byte sequence and retained only the proper ASCII bytes and manual hash 3410C5D8.
 - Canonical full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](audits/formatter-package-3f-exceptional-dialogues.md).
 - No runtime formatter check, game run or tests were executed. Proposed scenarios are not evidence of execution.
-- Remaining separately scoped residuals: TradeScreen "Your fleet is full" (1) and Shipwright refusal (1). Package 3E (83) is still pending. Overall implementation gate remains closed.
+- Remaining separately scoped residuals: TradeScreen "Your fleet is full" (1) and Shipwright refusal (1). Package 3E is now accepted analytically; the overall implementation gate remains closed.
+
+
+### Formatter Package 3E — Governor audit accepted
+
+- Accepted the corrected read-only Governor audit at baseline \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`: exactly 83 operations (45 SetText + 38 AppendText).
+- Full report: [docs/formatter-package-3e-governor-audit.md](../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](audits/formatter-package-3e-governor.md).
+- Corrected O01–O83 inventory and C01–C13 chain map are recorded. C12/C13 are alternative new mission chains; O75/O76 are separate active-mission notices.
+- Pleased-event told semantics and event-loop bounds are exact. B1 (delivery.ship to NATIONALITY) remains legacy because the historical producer/value domain is unknown. daughterBeauty's & 3 expression is preserved and its raw-save uncertainty is explicit.
+- Accepted supplemental B14: O75/O76 conditionally overwrite g_strBuffer, but active-mission consumer calls remain unconditional. With another detailedType, prior/helper text can reach the consumer. ShowMessageBox preserves/restores the buffer.
+- DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter must not be repeated for formatting fallback; retain owner chains legacy until cached pure replay data exists.
+- G3E-01–G3E-35 are proposals only; no tests, build, game run or visual parity execution occurred.
+- Package 3E acceptance closes this audit only. Package 3D B1, two residual operation dispositions, cross-package test/dependency review and explicit owner implementation authorization remain outstanding.

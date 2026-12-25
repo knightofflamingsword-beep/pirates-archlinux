@@ -15,14 +15,16 @@ Remaining analytical dependency:
 - The 37 test scenarios are proposed only; no production-linked Tavern test has been implemented or executed.
 
 
-## 2. Package 3E — Governor (83 operations)
+## 2. Package 3E — Governor (83 operations): audit accepted
 
-Complete a read-only audit of all 83 operations:
-- trace caller/callee chains, dynamic producers, token argument contracts and output consumers;
-- document dialogue dispatch, state transitions, choice indices, random calls and side effects;
-- map hooks, buffer and wrapping behavior, failure paths and whole-chain fallback;
-- identify overlaps with accepted TownLeaders functions without silently expanding scope;
-- propose production-linked test boundaries.
+The full read-only audit and digest are recorded in [the full report](../docs/formatter-package-3e-governor-audit.md) and [digest](audits/formatter-package-3e-governor.md). Do not repeat the O01–O83 inventory or reopen accepted findings without a concrete source discrepancy.
+
+Implementation constraints that must remain visible:
+- B1: keep MT_NationAttacksTown legacy; delivery.ship's historical producer/value domain is not established.
+- B14: retain conditional O75/O76 replacement and unconditional active-mission WordWrap/ShowGovernorBox/route consumer; unknown detailedType can display carried-forward buffer text.
+- Keep DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains legacy until one-shot side-effect / pure-text replay boundaries exist.
+- G3E-01–G3E-35 are proposed only; no tests, build, runtime or visual validation were executed.
+- Acceptance of this audit does not authorize implementation.
 
 ## 3. Package 3F — exceptional dialogue chains (33 operations): accepted
 
