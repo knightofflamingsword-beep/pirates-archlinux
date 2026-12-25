@@ -42,3 +42,8 @@ A green API-level test does not establish consumer parity. A source assertion do
 - D17701D0 is the order-preserving branch-B control with starting/observed FEMALE city at index 1 and destination MALE city at index 2.
 - Production FormatUtf8 rejects malformed/out-of-range indices and wrong numeric argument kinds before output publication. It accepts repeated valid placeholders and omitted supplied valid arguments.
 - Static source-contract tests must reject duplicate/missing/invalid placeholders by comparing catalogue and reconstructed-source multisets separately from ordered sequences.
+
+
+## Disposition of the six formatter-core gaps
+
+The six historical compatibility-test gaps have individual statuses in [the canonical report](../../docs/formatter-core-six-gap-disposition.md). They are not six blanket blockers: complete buffer publication and whole-chain fallback are mandatory per migrated consumer; FormatUtf8Literal is restricted to ASCII/no-@ source; global parity, broad English hook and legacy-quirk characterization are deferred until language expansion or legacy retirement; the invalid CP1251 0x98 __VAR fixture is defensive coverage for an expanded input domain. Russian refusal translations remain out of scope for UTF-8 migration; current English fallback is preserved. Existing Package 3A/3B tests cover their own production consumers only.
