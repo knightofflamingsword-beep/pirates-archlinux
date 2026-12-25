@@ -51,7 +51,7 @@ The matrix captures the tokens crossing the scoped consumers. Index values are l
 | `@RANK` | `__VAR`, 10 entries | Promotion/rank integer, including `(unsigned char)g_player.promotions[nation]` | Rank enum index. | TownLeaders, TownMenu |
 | `@ORDINAL` | `__VAR`, 12 entries | Pirate ordinal integer | Ordinal list index. | TownLeaders |
 | `@PROP1`, `@PROP2`, `@PROP3` | `__VAR` linked lists | `items[i]` / `item`, integer special-item indices | TownLeaders producer domain `[0, SPECIAL_ITEM_COUNT)`. The link declarations also include `APROP1`, `APROP2`, `RAREPROP1`, and `RAREPROP2` as linked siblings in the same permutation family. Tavern property-dialog consumers are outside this report's scope. | TownLeaders; Tavern sibling consumers explicitly out of scope |
-| `@UPGRADE` / `@UPGRADED` | Paired linked `__VAR` lists; eight Russian values each | Integer upgrade index | Intended domain `[0, 8)`; exact producer-to-entry alignment remains an open evidence check unless already established by the accepted TownGossip source audit. | TownGossip, Shipwright |
+| `@UPGRADE` / `@UPGRADED` | Two `__VAR` lists, eight values each; reciprocal `Link` metadata | Zero-based upgrade bit index (not the enum bitmask) | Alignment is confirmed for normal indices `[0, 8)`: enum order matches both Russian value lists. TownGossip and Shipwright pass the same index to both tokens; VillainQuests consumes `@UPGRADE` alone. TownMenu::VisitShipwright supplies the Shipwright index. `LoadTokens()` does not enforce `Link`; see [the focused audit](../../docs/formatter-package-3c-upgrade-token-alignment-audit.md). | TownGossip, Shipwright, VillainQuests |
 | `@ITEM` | `__VAR`, seven catalogue values | `good`, integer list index | Actual TownGossip producer iterates `GT_Luxuries` through `GT_Sugar`, inclusive. This narrower producer domain is distinct from the seven-value catalogue; do not assert `[0, GOOD_COUNT)`. | TownGossip |
 | `@PCNAME` | `__MALE` | `g_playerName` (`NameRecord`) | Name-bearing value; no list-index domain. | TownLeaders |
 
@@ -59,6 +59,8 @@ The matrix captures the tokens crossing the scoped consumers. Index values are l
 
 - `@CITYNAME`'s array bound and `@PCNAME`'s `__MALE` type are baseline facts, not unresolved questions.
 - `[ITEM]` in `localization/ru/text.ini` declares `Type = __VAR` and seven values. The producer's observed domain is `[GT_Luxuries, GT_Sugar]`, inclusive.
+- `UPGRADE` and `UPGRADED` each contain eight ordered values. Their reciprocal `Link` keys document the intended pair but are not read or validated by `TextFormatter::LoadTokens()`. Value order is the actual runtime pairing contract.
+- `@UPGRADE` has an additional direct consumer in `src/quest/VillainQuests.cpp`, beyond the TownGossip / Shipwright pair shown in the initial scoped map. It passes a zero-based bit position; see the focused alignment report.
 - `PROP1` / `PROP2` / `PROP3` link declarations include `APROP1`, `APROP2`, `RAREPROP1`, and `RAREPROP2`. Their existence as linked siblings is recorded even though their Tavern property-dialog consumers are excluded from this scoped matrix.
 
 ## 3. Current formatter paths and fallback boundary
@@ -149,7 +151,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ### Analyst evidence checks
 - Confirmed: TownGossip, TownMenu::VisitTown and Tavern each independently produce rival-pirate `@TOP10` indices in `[1, TOP_PIRATE_COUNT)` (1..9). The producer traces and the invalid/malformed-state caveat are recorded in [the focused audit](../../docs/formatter-package-3c-top10-bounds-audit.md).
-- Confirm exact producer-to-eight-entry alignment for `UPGRADE` / `UPGRADED` if that relationship is not already proven by the accepted TownGossip evidence.
+- Resolved: the eight `UPGRADE` / `UPGRADED` entries align by index 0..7 with the eight `eShipUpgrades` bit positions for ordinary stock-game state. The full producer/consumer trace, `Link` non-enforcement and malformed-mask caveat are recorded in [the focused audit](../../docs/formatter-package-3c-upgrade-token-alignment-audit.md).
 
 ### Harness decisions
 - Decide whether the proposed harness compiles `TownScene.cpp` and `PirateCaptainEncounter.cpp`, or uses narrow external stubs for their scene helpers.
@@ -160,7 +162,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ## 9. Evidence and implementation status
 
-- Source baseline facts are distinguished from resolved producer-domain checks, remaining harness design choices and owner/product decisions. The `@TOP10` producer-bound check is resolved for ordinary stock-game state.
+- Source baseline facts are distinguished from resolved token/index contracts, remaining harness design choices and owner/product decisions. Both the `@TOP10` producer-bound check and `@UPGRADE` / `@UPGRADED` semantic alignment are resolved for ordinary stock-game state; malformed-state limits are explicit in their focused reports.
 - TownLeaders and TownGossip operation-level audits remain accepted and closed.
 - The cross-cutting dependency and proposed test matrix is accepted analytically.
 - No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
