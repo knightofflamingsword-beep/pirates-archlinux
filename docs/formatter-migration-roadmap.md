@@ -31,31 +31,26 @@ The two separately scoped residual operations in the raw inventory both have acc
 
 The Shipwright non-Headless helper-test design is also documented separately; neither helper nor target is implemented. Whether to author Russian translations for the nine shared refusal literals remains an owner/product decision. Both residual candidates are analytical dispositions only; the project-wide exit gate and explicit owner approval still apply.
 
-## 2. Mandatory analytical closure — before implementation
+## 2. Read-only analytical closure and owner review
 
-The following work remains read-only:
+The Package 3 read-only analysis is now complete and reconciled in [docs/formatter-analytical-closure.md](formatter-analytical-closure.md). That closeout links the canonical reports, reconciles the 325-operation inventory, 55 merged migrations and all 270 remaining raw dispositions, and records the shared migration invariants, test designs and evidence limits.
 
-1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
-2. **Package 3D — Tavern (84 operations): read-only audit accepted; B1 closed for stock-game reachability.** The complete audit and [historical provenance supplement](deliverymission-provenance-audit.md) are recorded. Invasion creates a `Mission` in `g_missions`, not a `DeliveryMission`; the upstream image-scan note reports no active table writes in the examined compiles. External edited/modded records remain unknown. The 37-scenario test proposal is not executed and does not authorize implementation.
-3. **Package 3E — Governor (83 operations): read-only audit accepted.** The shared B1 producer/reachability question is resolved for stock gameplay by the [DeliveryMission provenance supplement](deliverymission-provenance-audit.md); external edited/modded records remain outside the established contract. B14 requires preserving conditional O75/O76 replacement and unconditional active-mission consumers. Side-effecting helper owner chains remain legacy until safe cached replay boundaries exist. The proposed G3E-01–G3E-35 matrix is not executed.
-4. **Both separate residual consumer audits are complete.** TradeScreen `Your fleet is full` is a UTF-8 candidate through the existing literal helper ([audit](formatter-package-3-trade-fleet-full-audit.md)); Shipwright's PirateHunter/CaptainGrudge refusal is a UTF-8 literal candidate with a legacy pirate-day guard ([audit](formatter-package-3-shipwright-refusal-audit.md)). The separate non-Headless Shipwright test seam is specified in [its harness audit](formatter-package-3c-shipwright-refusal-harness-audit.md). The remaining refusal-catalogue wording/coverage decision is an owner/product choice, not an analyst gap. Package 3F (33 operations) is already accepted analytically; do not repeat its audit.
-5. **Consolidate the cross-package findings.** Update the inventory and UTF-8 audit with exact source baselines, counts, dependencies, shared helpers, confirmed invariants, unresolved questions, proposed tests and accepted exclusions.
+Accepted analytical inputs include:
+- **Package 3C — TownLeaders (58) and TownGossip (10):** both read-only audits accepted; `@TOP10` producer bounds, upgrade-list alignment and test scene boundaries are documented.
+- **Package 3D — Tavern (84):** audit accepted; B1 closed for unmodified stock-game reachability. External edited/modded record semantics remain unknown. The 37-scenario test design is proposed only.
+- **Package 3E — Governor (83):** audit accepted; B14 buffer carry-forward and side-effecting helper ownership remain implementation constraints. G3E-01–G3E-35 are proposed only.
+- **Package 3F — VisitMerchant (3), DivideLoot (20), prize panel (10):** exceptional-chain audit accepted; not implemented.
+- **Separate residuals (2):** TradeScreen fleet-full and Shipwright PirateHunter/CaptainGrudge refusal are accepted as UTF-8 candidates. Their specific helper/test boundaries are documented; no implementation or tests exist.
 
-Each audit must distinguish source facts from hypotheses and static reachability from runtime-proven behavior. Existing accepted audits should be reused; do not repeat them without a specific missing question.
+Do not repeat these accepted audits without a concrete source discrepancy. Preserve the distinction between static source evidence, upstream reverse-engineering notes, existing CI records and unexecuted test proposals.
 
-### Analytical exit criteria
+### Remaining owner-review decisions and evidence gaps
 
-Implementation remains blocked until all of the following are true:
+1. **Russian refusal catalogue:** decide whether to author Russian translations for the nine shared refusal literals or preserve the current English-source fallback. This affects multiple consumers and is a product/translation decision, not something to invent during a formatter audit.
+2. **Six general formatter-core compatibility gaps:** decide whether they must be closed before consumer implementation or explicitly deferred with accepted risk. They remain open in [docs/formatter-compatibility-audit.md](formatter-compatibility-audit.md): side-by-side legacy/new parity, `OnTextFormatted` characterization, reusable `m_output`/`g_strBuffer` contract, real-catalogue non-ASCII literal hashing, legacy-quirk characterization, and invalid CP1251 `__VAR` end-to-end coverage.
+3. **Test implementation evidence:** Package 3C–3F and residual native harnesses are designs only. A future implementation sequence must create/build/run them and preserve the scope limits recorded in the focused reports.
 
-- Every remaining raw operation has a unique inventory entry and a documented disposition.
-- Every multi-fragment chain and shared helper has a traced owner and complete caller set.
-- Dynamic format producers and their encoding/lifetime contracts are identified.
-- The Russian-language gate, non-Russian behavior, OnTextFormatted behavior and whole-chain fallback policy are explicit for each consumer.
-- Token argument types, list-index bounds, gender/plural fallbacks and catalogue misses have testable expected behavior.
-- Buffer publication, overwrite/append semantics, NUL termination, capacity limits and WordWrap order are specified.
-- Known hazards that are not part of the migration are recorded and protected from accidental scope expansion.
-- A production-linked native test design exists for each proposed implementation group, including narrow and justified engine-boundary stubs.
-- The project owner has reviewed and explicitly accepted the consolidated analysis and implementation sequence.
+The analytical findings are ready for owner review; the overall implementation gate is not yet satisfied.
 
 ## 3. Provisional implementation sequence after approval
 
@@ -115,11 +110,12 @@ For each approved coherent migration group:
 
 ## 6. Explicit project guardrail
 
-**No implementation starts merely because this roadmap exists.** The immediate next work remains completion and review of the read-only audits in §2. Only after analytical exit criteria are met and the project owner explicitly approves the transition may implementation tasks be issued.
+**No implementation starts merely because this roadmap exists.** The read-only Package 3 audit work is complete and summarized in [the analytical closeout](formatter-analytical-closure.md). The next step is owner review of that report, the Russian refusal-catalogue decision and the six general compatibility gaps. Implementation assignments or source/test edits may begin only after the owner explicitly accepts the remaining risks and authorizes the implementation phase.
 
 ## 7. Related records
 
 - docs/formatter-package-3-inventory.md — line-level 325-operation inventory and current package status.
+- docs/formatter-analytical-closure.md — owner-review synthesis of all Package 3 audits, residual dispositions, shared invariants, test evidence and remaining decisions.
 - docs/utf8-migration-audit.md — consolidated UTF-8 migration findings and invariants.
 - docs/testing-baseline.md — existing production-linked test coverage and CI evidence.
 - docs/formatter-compatibility-audit.md — legacy/modern formatter compatibility gaps.
