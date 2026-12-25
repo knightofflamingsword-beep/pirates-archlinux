@@ -91,4 +91,13 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Established that `Link` is not enforced by `LoadTokens()`; the order of the eight `Value` entries is the runtime pairing contract. Typed UTF-8 list lookup has a per-list bounds check; legacy list expansion does not.
 - Recorded, but did not change, the malformed high-bit-only upgrade-mask case in `GetVillainQuestInfo()` that could produce list index 8. This is outside the defined eight-bit `eShipUpgrades` mask and is not a confirmed stock-game path.
 - Canonical evidence: [focused upgrade token alignment report](../docs/formatter-package-3c-upgrade-token-alignment-audit.md); cross-cutting record updated.
-- No runtime test, build or game run; no source or test files changed. Harness and Russian refusal-catalogue intent remain separately open.
+- No runtime test, build or game run; no source or test files changed. Following the separate scene-helper linkage decision below, the non-Headless Shipwright target and Russian refusal-catalogue intent remain separately open.
+
+
+### Formatter Package 3C — TownLeaders scene-helper harness decision
+- Completed a separate source/test-harness trace at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Recommended boundary: link the real `TownLeaders.cpp` consumer and stub the leader and pirate-captain scene entry/update/draw/exit functions rather than compiling `TownScene.cpp` or `PirateCaptainEncounter.cpp` into a formatter-only test.
+- Crucial exception to a no-op stub: L4/L5 call `PirateCaptainSays()`, which dereferences `g_spPirateCaptain` before MessageBox. The test Begin stub must provide a non-null default-constructed test `SceneModel`, a deterministic `GetAnimation()` stub and the expected animation globals; Draw may be a no-op because visual animation is out of scope.
+- The MessageBox test stub captures the buffer at entry (after explicit WordWrap) and returns scripted choices. Scene begin/end call balance can be checked, but screen, camera, lighting, assets, rendering and audio are not covered.
+- Canonical record: [scene-helper harness audit](../docs/formatter-package-3c-scene-helper-harness-audit.md); cross-cutting record updated.
+- This remains a source-based design decision only. No CMake target/stub was created or built, and no test/runtime claim is made. Separate non-Headless Shipwright target remains open.
