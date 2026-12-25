@@ -18,8 +18,7 @@
 >
 > Package 3F (33 operations) is accepted as read-only analysis: VisitMerchant (3), DivideLoot (20),
 > and TradeScreen prize-ship panel (10). Full report: [formatter-package-3f-exceptional-dialogues-audit.md](formatter-package-3f-exceptional-dialogues-audit.md).
-> Two separately scoped operations remain pending disposition: separate `Your fleet is full` (1)
-> and Shipwright refusal (1). TradeScreen: 28 original = 17 migrated (#133) + 11 remaining =
+> Two separately scoped operations remain in the raw inventory: separate `Your fleet is full` (1), now analytically accepted as a UTF-8 candidate (see [focused audit](formatter-package-3-trade-fleet-full-audit.md)), and Shipwright refusal (1), still pending its separate consumer audit. TradeScreen: 28 original = 17 migrated (#133) + 11 remaining =
 > **10 prize-ship panel (audited, not implemented) + 1 separate `Your fleet is full`**.
 > Remaining raw inventory total is still 325 − 55 = 270; audit acceptance is not implementation.
 > Package 3C analytical audits are accepted: TownLeaders (58) and TownGossip (10); neither is implemented. Detailed TownGossip findings and accepted test design: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Package 3D Tavern (84) is also accepted as read-only analysis; corrected B1 persisted-data contract for `MT_NationAttacksTown` remains unresolved. Full report: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). Package 3E Governor (83) is now accepted read-only; full report: [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md), with B1 and helper ownership constraints retained for implementation. These acceptances do not close the project-wide analytical gate.
@@ -143,7 +142,7 @@ Every lexical occurrence is listed. Format expressions and argument expressions 
 | src/town/TradeScreen.cpp | 936 | SetText | `TradeScreen::Draw` | "Hull Damage: @NUM%" | g_ships[m_prizeShip].hullDamage | @NUM | literal | candidate; consumer review |
 | src/town/TradeScreen.cpp | 939 | SetText | `TradeScreen::Draw` | "Sail Damage: @NUM%" | g_ships[m_prizeShip].sailDamage | @NUM | literal | candidate; consumer review |
 | src/town/TradeScreen.cpp | 953 | SetText | `TradeScreen::Draw` | "No Upgrades" |  | — | literal | candidate; consumer review |
-| src/town/TradeScreen.cpp | 972 | SetText | `TradeScreen::Draw` | "Your fleet is full." |  | — | literal | candidate; consumer review |
+| src/town/TradeScreen.cpp | 972 | SetText | `TradeScreen::Draw` | "Your fleet is full." |  | — | literal | UTF-8 candidate; consumer audit accepted ([report](formatter-package-3-trade-fleet-full-audit.md)) |
 | src/town/Tavern.cpp | 251 | SetText | `VisitTavern` | g_textPirateHunter |  | — | dynamic/conditional | candidate; consumer review |
 | src/town/Tavern.cpp | 292 | SetText | `VisitTavern` | "A motley collection of @CITYNAME's finest have gathered at the tavern this "
                                     "evening." | g_cityNames[cityIndex] | @CITYNAME | literal | candidate; consumer review |
