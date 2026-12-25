@@ -134,3 +134,14 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Preserve the existing `WordWrap(48, 0)`, MessageBox options, `DrawShipwrightScene` callback and immediate return. The dedicated Headless=false refusal-helper test seam remains designed but unimplemented.
 - Full report: [docs/formatter-package-3-shipwright-refusal-audit.md](../docs/formatter-package-3-shipwright-refusal-audit.md); inventory, cross-cutting map, roadmap, project state, next steps and index updated.
 - No Russian translation was authored; translation scope for the nine shared refusal literals remains an owner/product decision. No source/test/build/runtime change or validation was performed.
+
+
+### Formatter Package 3 — consolidated analytical closeout
+- Completed the consolidated read-only closeout at source baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`, retaining the original 325-operation inventory baseline `d25baaae555ede05294f90f3c19cca7d2d2b918a`.
+- Reconciled 325 raw formatter operations: 55 migrated/merged in PRs #131 and #133; all 270 remaining raw operations have accepted package audits or separately scoped residual dispositions. This is an inventory disposition, not a claim that all 270 should be migrated.
+- Updated the authoritative UTF-8 ledger (§20/§23), Package 3 inventory addendum, testing baseline, compatibility audit, project state, next steps, audit index and roadmap. Corrected stale Package 3D B1 wording: closed for unmodified stock-game reachability; edited/modded DeliveryMission records remain outside the established contract.
+- Added [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md) as the owner-review synthesis, covering accepted package findings, residual candidates, source-backed migration invariants, existing versus proposed test evidence, and remaining risks.
+- Remaining owner/product decision: whether to author Russian translations for the nine shared refusal literals or preserve the English-source fallback. No translation was invented or added.
+- Six general formatter-core compatibility gaps remain open in `docs/formatter-compatibility-audit.md`; consumer audits do not close them. Owner review should decide whether to close these before implementation or explicitly defer them with accepted risk.
+- No production code, tests, CMake or assets changed. No new build, CTest, game or visual validation was run. Proposed Package 3C–3F/residual harnesses remain unimplemented.
+- Implementation gate remains closed pending explicit owner acceptance of the consolidated analysis and authorization.
