@@ -141,8 +141,8 @@ Notes:
 
 ## 6. Missing test coverage
 
-1. **`Utf8Names.cpp` wrappers are never compiled** — snapshot bookkeeping (`CaptureLegacySnapshots`, per-slot snapshot updates in `MoveUtf8PlayerShipName`, `SetUtf8PlayerName`/`SetUtf8PlayerShipName` mirror writes) is exercised only by simulation.
-2. **`GameState.cpp` fleet operations are never compiled** — `CaptureShip`/`RemoveShipFromFleet`/`MakeFlagship` as written (incl. `GetShipName` interaction, `nShips` accounting, compaction over all 8 slots) are simulated, not executed.
+1. **Wrapper coverage remains partial.** At the original audit baseline, `Utf8Names.cpp` wrappers were not compiled. PR #129 now compiles and exercises `MoveUtf8PlayerShipName` and the relevant `Get/Set` paths during fleet removal and flagship promotion, including snapshot reconciliation. Other wrapper APIs and unrelated lifecycle call sequences are not all covered.
+2. **GameState fleet coverage remains partial.** PR #129 executes the real `RemoveShipFromFleet(0)` and `MakeFlagship(2)` functions; the existing harness also covers its declared capture/removal and flagship scenarios. It does not cover every ship index, every fleet permutation, or all possible `CaptureShip` / `GetShipName` interactions.
 3. **`SaveGame.cpp` call chain is never executed** — `SaveGame`/`LoadSavedGame`/`LoadOrSaveExtension`/`PrepareUtf8NamesForSave` only static-checked; the full `New career → rename → Save → Load → Save → Load` sequence is not driven through production code.
 4. **`NameTables.cpp` publish/sync timing** — `PublishCityNames` + `NamePlayerShipsRevenge` + `BeginSignupSheet` reset ordering (R3) not compiled/driven.
 5. **R4 collision — now covered by merged PR #129.** The historical gap was two distinct UTF-8 names sharing a legacy projection. The new cases execute production fleet removal and flagship promotion, then reconcile and verify identity preservation.
@@ -201,7 +201,7 @@ Harness rule (per project convention): **compile the real `.cpp`**, stub only en
 | R6 intended gender/plural invariant | **Low (design decision)** | Partly inherited legacy behavior; fix only what tests demonstrate |
 | Resources submodule contents | **Not inspected** | Gitlink recorded (`9670b87…`); font/atlas coverage is Analyst 4 |
 
-**Overall confidence at the historical audit baseline:** high for R2 (fixed), R3/R5/R6/R7/R9 (source-confirmed), R8 (unreachable); R4 projection collision is confirmed by the CP1251 encoder and its normal editor path, while production loss is not established because fleet wrappers synchronize both representations. **Post-baseline update:** R5's new-entry portion is fixed by PR #114; a full old-save `SaveGame.cpp` delimiter round-trip remains untested. All original line references are against main `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`.
+**Overall confidence at the historical audit baseline:** high for R2 (fixed), R3/R5/R6/R7/R9 (source-confirmed), R8 (unreachable); R4 projection collision is confirmed by the CP1251 encoder and its normal editor path, while production loss was not established at that time. **Post-baseline updates:** R5's new-entry portion is fixed by PR #114; R4's current fleet-removal and flagship-promotion wrapper paths are covered by merged PR #129; a full old-save `SaveGame.cpp` delimiter round-trip remains untested. All original line references are against main `f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d`.
 
 ---
 
