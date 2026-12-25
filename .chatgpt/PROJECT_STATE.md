@@ -96,7 +96,7 @@ See [accepted cross-cutting record](audits/formatter-package-3c-cross-cutting.md
 - Nine refusal literals are mapped across TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern. The Spanish heretic fallback is a separate literal path.
 - Token producer/consumer contracts, formatter fallback behavior, WordWrap and MessageBox boundaries, and proposed L1–L7 / M1–M5 / W1 scenarios are recorded.
 - This is a cross-cutting dependency/test map, not a new operation inventory. The accepted TownLeaders (58) and TownGossip (10) audits remain closed and unimplemented.
-- Remaining analyst checks: producer-specific `@TOP10` bounds and any not-yet-proven `UPGRADE` alignment. Remaining harness decisions: scene-helper linkage and non-Headless Shipwright target. Russian catalogue coverage is an owner/product decision.
+- The producer-specific `@TOP10` checks are resolved: TownGossip, TownMenu::VisitTown and Tavern independently constrain rival-pirate indices to `[1, TOP_PIRATE_COUNT)` (1..9); see [the focused source audit](../docs/formatter-package-3c-top10-bounds-audit.md). The exact `@UPGRADE` / `@UPGRADED` producer-to-entry alignment remains the analyst evidence check. Remaining harness decisions: scene-helper linkage and non-Headless Shipwright target. Russian catalogue coverage remains an owner/product decision.
 - No scenario is claimed as an executed test. Overall Package 3 analysis remains open; no implementation is authorized.
 
 ## Central audit corpus
