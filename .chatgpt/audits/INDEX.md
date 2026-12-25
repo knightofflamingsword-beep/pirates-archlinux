@@ -65,15 +65,15 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3D — Tavern | 84 operations; read-only audit accepted; B1 resolved for unmodified stock-game reachability; not implemented. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [DeliveryMission provenance follow-up](../../docs/deliverymission-provenance-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). External edited/modded records remain outside the established field contract; OOB is not confirmed. |
 | Package 3E — Governor | 83 operations; read-only audit accepted; implementation not authorized. | [Full Governor audit](../../docs/formatter-package-3e-governor-audit.md), [compact digest](formatter-package-3e-governor.md), [roadmap](../../docs/formatter-migration-roadmap.md). B1 and side-effecting helper boundaries remain implementation constraints. |
 | Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; read-only audit accepted; not implemented. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
-| Package 3 residuals | 2 operations; disposition pending. | Separate TradeScreen Your fleet is full message and Shipwright refusal; see [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3 residuals | 2 raw operations: TradeScreen fleet-full read-only disposition accepted as UTF-8 candidate; Shipwright refusal audit pending. | [TradeScreen fleet-full consumer audit](../../docs/formatter-package-3-trade-fleet-full-audit.md); separate Shipwright refusal remains pending; see [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
 
 ### Package 3 residual inventory
 
 These are separately scoped and remain unresolved until read-only analysis records a disposition:
 
-- Separate TradeScreen “Your fleet is full” message — 1 operation.
-- Shipwright refusal — 1 operation.
+- Separate TradeScreen “Your fleet is full” message — 1 operation; consumer audit accepts a UTF-8 migration candidate using `TryPackage3ASetLiteral()`.
+- Shipwright refusal — 1 operation; separate consumer audit/disposition pending.
 
 VisitMerchant (3), DivideLoot (20) and the TradeScreen prize-ship panel (10) are covered by the accepted Package 3F audit; they are not implemented.
 
