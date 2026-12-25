@@ -2477,3 +2477,12 @@ The 35 remaining exception-chain operations are not part of 3C–3E and must rem
 - **#133:** PR-level run #625 succeeded, including Package build; post-merge push run #626 succeeded with Package build and artifact upload skipped. The integrated main run still passed tool tests, localization validation, Russian catalogue checks, Linux build and native CTest.
 
 The consumer tests add concrete production-path coverage. They do not close every formatter-core gap listed in `docs/formatter-compatibility-audit.md`; use that document's current-status addendum for the remaining parity, hook, buffer and legacy-quirk gaps.
+
+
+## 24. Formatter compatibility-gap dispositions and localization scope — 2026-12-25
+
+The six historical formatter-core compatibility gaps now have individual dispositions in [formatter-core-six-gap-disposition.md](formatter-core-six-gap-disposition.md). They are not a single prerequisite blocking every incremental Russian consumer migration. The hard per-consumer requirements are complete UTF-8 publication to the consumer-owned buffer, preservation of SetText/AppendText and wrapping order, and atomic whole-chain legacy fallback. FormatUtf8Literal is restricted to pure-ASCII source literals without @; non-ASCII source text uses FormatUtf8 with no typed arguments so the key is encoded using the configured legacy code page. English/non-Russian consumers remain on the legacy path until hook and catalogue behavior are explicitly addressed.
+
+A reusable global legacy/new parity suite, broad hook and legacy-parser characterization, and an invalid CP1251 0x98 __VAR fixture are deferred to the gates stated in the focused report. This does not close the wider UTF-8 foundation work in String/WideString, file import, fonts/layout/rendering or persistence.
+
+Russian translation updates for the nine shared refusal literals are outside the UTF-8 migration. No catalogue entries are added by this workstream; preserve the current English-source fallback. A separate localization task may revisit wording and coverage after the technical migration. No source/tests/build/runtime checks were performed for this documentation update.
