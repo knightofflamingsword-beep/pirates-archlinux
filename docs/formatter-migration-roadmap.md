@@ -44,13 +44,13 @@ Accepted analytical inputs include:
 
 Do not repeat these accepted audits without a concrete source discrepancy. Preserve the distinction between static source evidence, upstream reverse-engineering notes, existing CI records and unexecuted test proposals.
 
-### Remaining owner-review decisions and evidence gaps
+### Remaining owner-review and implementation evidence
 
-1. **Russian refusal catalogue:** decide whether to author Russian translations for the nine shared refusal literals or preserve the current English-source fallback. This affects multiple consumers and is a product/translation decision, not something to invent during a formatter audit.
-2. **Six general formatter-core compatibility gaps:** decide whether they must be closed before consumer implementation or explicitly deferred with accepted risk. They remain open in [docs/formatter-compatibility-audit.md](formatter-compatibility-audit.md): side-by-side legacy/new parity, `OnTextFormatted` characterization, reusable `m_output`/`g_strBuffer` contract, real-catalogue non-ASCII literal hashing, legacy-quirk characterization, and invalid CP1251 `__VAR` end-to-end coverage.
-3. **Test implementation evidence:** Package 3C–3F and residual native harnesses are designs only. A future implementation sequence must create/build/run them and preserve the scope limits recorded in the focused reports.
+1. **Refusal translations are deferred.** They are not part of the UTF-8 migration. Do not add Russian rows for the nine shared refusal literals in these formatter PRs; preserve the current English-source fallback unchanged. A later localization task may revisit wording and coverage.
+2. **The six formatter-core questions have dispositions.** See [the canonical gap-disposition report](formatter-core-six-gap-disposition.md). A generic legacy/new parity suite and broad hook/legacy-quirk characterization are deferred until language expansion or legacy retirement. Buffer publication is a mandatory test requirement for every migrated consumer. FormatUtf8Literal is restricted to ASCII/no-@ sources; use FormatUtf8(source, {}, output) for non-ASCII source text. A negative invalid-CP1251 list fixture is defensive hardening, not a blocker for the currently checked-in clean text.ini.
+3. **Package test evidence is still absent for unimplemented groups.** Package 3C–3F and both residual harnesses remain designs only. Their production-linked tests must be built and run with each implementation PR; no proposed scenario is claimed as existing evidence.
 
-The analytical findings are ready for owner review; the overall implementation gate is not yet satisfied.
+The analytical material is now reconciled. The remaining project gate is the owner's explicit acceptance of the consolidated analysis and authorization to begin implementation. No source/test change is authorized merely by this roadmap.
 
 ## 3. Provisional implementation sequence after approval
 
@@ -81,7 +81,7 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 
 ### Separately scoped residuals
 
-The two raw residual operations are not silently folded into 3C/3D/3E/3F. Both now have accepted read-only UTF-8 candidate dispositions: TradeScreen fleet-full warning using the existing literal helper and Shipwright's dynamic PirateHunter/CaptainGrudge refusal using the Russian literal path with a legacy pirate-day guard. Their focused audits and test requirements are linked above. No source or tests are implemented. Russian refusal-catalogue coverage remains an owner/product decision. All implementation remains blocked by the project-wide analytical exit gate and explicit owner approval.
+The two raw residual operations are not silently folded into 3C/3D/3E/3F. Both have accepted read-only UTF-8 candidate dispositions: TradeScreen fleet-full warning using the existing literal helper and Shipwright's dynamic PirateHunter/CaptainGrudge refusal using the Russian literal path with a legacy pirate-day guard. Their focused audits and test requirements are linked above. No source or tests are implemented. Refusal translations are deferred outside this migration; current English fallback remains. Implementation still requires explicit owner approval.
 
 ## 4. Shared implementation contract
 
@@ -110,7 +110,7 @@ For each approved coherent migration group:
 
 ## 6. Explicit project guardrail
 
-**No implementation starts merely because this roadmap exists.** The read-only Package 3 audit work is complete and summarized in [the analytical closeout](formatter-analytical-closure.md). The next step is owner review of that report, the Russian refusal-catalogue decision and the six general compatibility gaps. Implementation assignments or source/test edits may begin only after the owner explicitly accepts the remaining risks and authorizes the implementation phase.
+**No implementation starts merely because this roadmap exists.** The read-only Package 3 audit work is complete and summarized in [the analytical closeout](formatter-analytical-closure.md). The next step is owner review of that report and explicit authorization of the implementation phase. Refusal translations are deferred, and the six formatter-core gaps now have documented dispositions in the gap-disposition report. Implementation assignments or source/test edits may begin only after the owner accepts the consolidated analysis and authorizes the implementation phase.
 
 ## 7. Related records
 
