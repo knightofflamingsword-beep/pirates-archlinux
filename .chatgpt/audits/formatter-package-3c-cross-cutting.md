@@ -23,7 +23,7 @@ The nine source literals are ASCII-only and therefore valid UTF-8. Their source-
 | `g_textMerchantEnemy` | `9B5BBFE5` |
 | `g_textMerchantVillain` | `A0C747A1` |
 
-None of these nine phrases has a matching entry in the Russian static or dynamic TSV catalogue at this baseline. Lookup is by the full expanded source phrase, not by substring. When no Russian catalogue entry exists, the expanded English source phrase is retained. There is no technical obstacle to migrating the ASCII literals as UTF-8; whether Russian catalogue translations should be added before migration is an owner/product decision (see §8).
+None of these nine phrases has a matching entry in the Russian static or dynamic TSV catalogue at this baseline. Lookup is by the full expanded source phrase, not by substring. When no Russian catalogue entry exists, the expanded English source phrase is retained. There is no technical obstacle to migrating the ASCII literals as UTF-8. Russian catalogue translations are deferred outside this migration; the current English-source fallback remains unchanged and can be reviewed later as a separate localization task.
 
 ### Consumer map
 
