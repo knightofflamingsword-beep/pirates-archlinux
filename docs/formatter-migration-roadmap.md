@@ -17,7 +17,7 @@ Package 3 starts from the historical inventory of **325 raw formatter operations
 | Package 3B — TownMenu::VisitTown | 20 | Complete, PR #131 |
 | Package 3C — TownLeaders | 58 | Read-only audit accepted; not implemented |
 | Package 3C — TownGossip | 10 | Read-only audit accepted; not implemented |
-| Package 3D — Tavern | 84 | Read-only audit accepted; B1 persisted-data contract unresolved |
+| Package 3D — Tavern | 84 | Read-only audit accepted; B1 resolved for stock-game path; external edited/modded records unknown |
 | Package 3E — Governor | 83 | Read-only audit accepted; implementation not authorized |
 | Package 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Read-only audit accepted; not implemented |
 | **Remaining separately scoped residuals** | **2** | Audit / disposition pending |
@@ -36,8 +36,8 @@ Package 3F is analytically accepted but not implemented. The two remaining resid
 The following work remains read-only:
 
 1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
-2. **Package 3D — Tavern (84 operations): read-only audit accepted.** The complete audit is recorded in [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). Historical `DeliveryMission::ship` contract for a persisted `MT_NationAttacksTown` record remains unresolved (B1): locate authoritative legacy producer/save evidence or keep dependency explicitly open. The audit and 37-scenario test proposal do not authorize implementation.
-3. **Package 3E — Governor (83 operations): read-only audit accepted.** The full report is recorded in [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md). B1 (MT_NationAttacksTown delivery.ship passed as NATIONALITY) remains on the legacy path because producer/value provenance is unknown. B14 requires preserving conditional O75/O76 replacement and unconditional active-mission consumers. Side-effecting helper owner chains remain legacy until safe cached replay boundaries exist. The proposed G3E-01–G3E-35 matrix is not executed.
+2. **Package 3D — Tavern (84 operations): read-only audit accepted; B1 closed for stock-game reachability.** The complete audit and [historical provenance supplement](deliverymission-provenance-audit.md) are recorded. Invasion creates a `Mission` in `g_missions`, not a `DeliveryMission`; the upstream image-scan note reports no active table writes in the examined compiles. External edited/modded records remain unknown. The 37-scenario test proposal is not executed and does not authorize implementation.
+3. **Package 3E — Governor (83 operations): read-only audit accepted.** The shared B1 producer/reachability question is resolved for stock gameplay by the [DeliveryMission provenance supplement](deliverymission-provenance-audit.md); external edited/modded records remain outside the established contract. B14 requires preserving conditional O75/O76 replacement and unconditional active-mission consumers. Side-effecting helper owner chains remain legacy until safe cached replay boundaries exist. The proposed G3E-01–G3E-35 matrix is not executed.
 4. **Resolve the two remaining residual operations.** Produce a documented disposition for the separate TradeScreen `Your fleet is full` message and Shipwright refusal. Either retain each as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Package 3F (33 operations) is already accepted analytically; do not repeat its audit.
 5. **Consolidate the cross-package findings.** Update the inventory and UTF-8 audit with exact source baselines, counts, dependencies, shared helpers, confirmed invariants, unresolved questions, proposed tests and accepted exclusions.
 
@@ -73,14 +73,14 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 
 - Inventory: 84 operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - Full evidence: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md).
-- B1 remains unresolved: no current writer for active `g_deliveryMissions.type/targetCity` was identified in the checked baseline; persisted `ship` meaning for `MT_NationAttacksTown` is not established. OOB is not confirmed.
+- B1 is closed for unmodified stock-game reachability; no active `MT_NationAttacksTown` `DeliveryMission` producer is established. External edited/modded record semantics remain unknown; OOB is not confirmed.
 - 37-scenario production-linked test matrix is proposed, not executed. No implementation task is authorized. Any later migration must first resolve or explicitly disposition B1 and pass the project-wide analytical exit gate.
 
 ### Stage 3E — Governor
 
 - Inventory: 83 operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - Full evidence: [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md).
-- B1 remains legacy until the MT_NationAttacksTown producer/value domain is established or separately decided. B14's conditional overwrite/unconditional consumer and buffer carry-forward must be preserved.
+- The shared B1 producer question is resolved for stock-game reachability; preserve defensive behavior for nonstandard edited/modded records without inventing a value domain. B14's conditional overwrite/unconditional consumer and buffer carry-forward must be preserved.
 - DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains remain legacy until a one-shot action / pure replay boundary exists.
 - G3E-01–G3E-35 are proposals only; no production-linked test, build or runtime check is claimed. Acceptance does not authorize implementation.
 
