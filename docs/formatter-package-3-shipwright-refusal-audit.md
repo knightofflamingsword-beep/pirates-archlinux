@@ -1,6 +1,6 @@
 # Formatter Package 3 residual — Shipwright pirate-haven refusal
 
-**Status:** Focused read-only consumer audit complete; UTF-8 migration candidate, subject to Russian-catalogue product decision  
+**Status:** Focused read-only consumer audit complete; UTF-8 migration candidate. Russian translations are deferred outside this migration; current English fallback remains unchanged.  
 **Source baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Primary file:** `src/town/Shipwright.cpp`  
 **Primary function:** `Shipwright::Run()`, pirate-haven refusal block around lines 477–495  
@@ -19,7 +19,7 @@ The normal Russian locale does not activate either `OnTextFormatted()` transform
 
 **Recommendation:** extract the refusal publication into the production helper already proposed by the harness audit. For `LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay`, format the selected dynamic literal with `TryFormatUtf8LiteralToBuffer()` into `g_strBuffer`; on any formatting/copy failure, replay `g_textFormatter.SetText(refusal)`. For every non-Russian language and for pirate-day mode, use the legacy formatter. Leave `WordWrap(48, 0)`, MessageBox parameters, callback and early return unchanged.
 
-This technical candidate does not decide whether Russian translations should be authored. That remains the separate owner/product decision already recorded for refusal-catalogue coverage.
+This UTF-8 migration does not author Russian translations. The existing English-source fallback remains unchanged; translation wording and coverage are deferred to a separate localization task.
 
 ## Refusal selection and priority
 
@@ -59,7 +59,7 @@ Because both globals are shared:
 - `g_textPirateHunter` is consumed by Shipwright, Tavern and TownMenu's merchant refusal;
 - `g_textCaptainGrudge` is consumed by Shipwright and TownMenu's merchant refusal.
 
-Adding proper Russian catalogue entries later would therefore affect multiple consumers, not just Shipwright. Translation wording and scope belong to the owner/product decision; this audit adds no translation.
+Adding proper Russian catalogue entries later would affect multiple consumers, not just Shipwright. Such translation work is outside this UTF-8 migration; this audit adds no translation and preserves the current English-source fallback.
 
 ## `OnTextFormatted` compatibility
 
@@ -132,6 +132,6 @@ All source files below were inspected at baseline `e5c2cc66c9fa67a8c6df719efb137
 
 **Accepted as a UTF-8 literal migration candidate, with a legacy guard for `g_bTalkLikeAPirateDay`.** The existing two English source literals remain the output on the current Russian catalogue miss. The selection predicate, PirateHunter priority, pure grudge query, wrapping, MessageBox call and early return are unchanged.
 
-Russian translations are not present for these exact keys. Whether to author translations for both shared refusal globals is a separate owner/product decision; do not silently invent or reuse the unrelated `Прочь, грязный пират!` entry.
+Russian translations are not present for these exact keys. They are deliberately not added by this UTF-8 migration; preserve the existing English-source fallback and do not silently invent or reuse the unrelated `Прочь, грязный пират!` entry.
 
 The helper extraction and dedicated target are not implemented. No tests, build, runtime or visual checks were performed. Overall implementation remains blocked by the project-wide analytical exit gate and explicit owner approval.
