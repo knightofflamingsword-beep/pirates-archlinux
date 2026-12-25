@@ -488,7 +488,7 @@ For those names, prefer the UTF-8 store, while taking grammatical gender/plural 
 ```cpp
 case MT_NationAttacksTown:
     g_textFormatter.AppendText(
-        "'I've heard the @NATIONALITY plan to capture the city of @CITYNAME.'\\n",
+        "'I've heard the @NATIONALITY plan to capture the city of @CITYNAME.'\n",
         delivery.ship, g_cityNames[target]);
     break;
 ```
@@ -638,7 +638,7 @@ B1 remains an unresolved persisted-data dependency. Do not assign a Package 3D i
 | `src/game/EventLog.cpp`                 | 76–347                                 | Event intro append producer and raw separators                                                                                                        |
 | `src/game/DeliveryMissions.cpp`         | 67–145                                 | Delivery ship creation and mission type behavior                                                                                                      |
 | `src/game/ShipSpawn.cpp`                | 55–63, 109–                            | Ship-slot range and `GetShipName` scratch producer                                                                                                    |
-| `src/game/MonthlyUpdate.cpp`            | 77–145                                 | Delivery mission creation, including nation attack event                                                                                              |
+| `src/game/MonthlyUpdate.cpp`            | 77–145                                 | Monthly event creates/updates a `Mission` for nation attack; this is not a `g_deliveryMissions` record                                                                                              |
 | `src/game/GameTypes.h`                  | 213–223, 581–592, 1117–1124, 1153–1161 | Nation/list sizes, NameRecord and DeliveryMission field semantics                                                                                     |
 | `src/game/GameGlobals.cpp`              | 351–360                                | Global `g_deliveryMissions` array declaration/storage                                                                                                 |
 | `src/game/NameTables.cpp`               | 80–95, 194–247, 284–                   | UTF-8 name file loading and NameRecord publication                                                                                                    |
