@@ -34,7 +34,7 @@ Historical inventory: 325 raw formatter operations across seven src/town/ files.
 | 3D — Tavern | 84 | Accepted read-only audit; B1 resolved for unmodified stock-game path; edited/modded record contract unknown | Not implemented |
 | 3E — Governor | 83 | Accepted read-only audit; shared B1 resolved for stock-game reachability; side-effecting helper ownership still constrains implementation | Not implemented |
 | 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | Accepted read-only audit | Not implemented |
-| Separately scoped residuals | 2 | Pending disposition | Not started |
+| Separately scoped residuals | 2 | Read-only UTF-8 candidate dispositions accepted; not implemented | — |
 
 Package 3C analytical scope is closed for TownLeaders and TownGossip (68 operations total), but the overall Package 3 gate remains open.
 
@@ -68,7 +68,7 @@ See [full accepted audit](../docs/formatter-package-3f-exceptional-dialogues-aud
 - DivideLoot share formulas, fragment-level message chains, morale fix, aging/career choice semantics and repeated RNG condition are documented. Fallback must not replay gameplay side effects or RNG.
 - Prize-ship panel's fleetSize - 1 contract is supported by the normal-play fleet prefix invariant. Initialization, capture, compaction/removal, MakeFlagship and NPC slot separation were traced. Save loading does not normalize malformed slot layouts.
 - Manual hash/catalogue findings are explicitly distinguished from runtime lookup. Proposed tests remain unexecuted.
-- Two separately scoped residual operations remain in the raw inventory. TradeScreen `Your fleet is full` (1) is now analytically accepted as a UTF-8 migration candidate using the existing `TryPackage3ASetLiteral()` path; the test belongs in the existing Headless Package 3A target with a small HUD-draw capture. Its missing-Russian-row / Talk-Like-a-Pirate-Day fallback caveat is documented. See [the focused audit](../docs/formatter-package-3-trade-fleet-full-audit.md). The separate Shipwright refusal (1) remains to be dispositioned. Overall analysis gate remains open.
+- Two separately scoped residual operations remain in the raw inventory. TradeScreen `Your fleet is full` (1) is now analytically accepted as a UTF-8 migration candidate using the existing `TryPackage3ASetLiteral()` path; the test belongs in the existing Headless Package 3A target with a small HUD-draw capture. Its missing-Russian-row / Talk-Like-a-Pirate-Day fallback caveat is documented. See [the focused audit](../docs/formatter-package-3-trade-fleet-full-audit.md). The Shipwright refusal (1) is now also accepted as a UTF-8 literal candidate, with a legacy guard for `g_bTalkLikeAPirateDay`; its dedicated Headless=false refusal-helper harness is designed but not implemented. Both residual dispositions leave Russian refusal-catalogue coverage as an owner/product decision. Overall analysis gate remains open.
 
 ### Accepted TownGossip findings
 
@@ -118,7 +118,7 @@ Before implementation:
 1. Package 3D B1 is closed for stock-game reachability by [the provenance follow-up](../docs/deliverymission-provenance-audit.md). No authentic vanilla record is known; do not fabricate one. Only reopen if support for externally edited/modded records is explicitly required.
 
 2. Preserve the accepted Package 3E implementation constraints: B14's conditional-overwrite/unconditional-consumer behavior must be retained; side-effecting helper owner chains remain legacy until pure replay boundaries exist. The shared B1 producer question is resolved for stock gameplay; no field contract is established for external edited/modded records.
-3. Resolve the remaining residual work: the TradeScreen `Your fleet is full` message has an accepted read-only UTF-8 candidate disposition; the separate Shipwright refusal still needs its own consumer audit and disposition. Package 3F's 33 operations are already accepted analytically.
+3. Both separately scoped residual operations now have accepted read-only UTF-8 candidate dispositions: TradeScreen `Your fleet is full` via the existing literal helper, and Shipwright's dynamic PirateHunter/CaptainGrudge refusal via a Russian literal path guarded for pirate-day legacy behavior. Their tests/implementation remain unbuilt. The remaining refusal-catalogue scope is an owner/product decision. Package 3F's 33 operations are already accepted analytically.
 4. Reconcile shared caller chains, helper ownership, buffer contracts, dynamic producers, language gates and cross-package dependencies.
 5. Consolidate production-linked test requirements and evidence limits.
 6. Present the complete analysis for owner review.
