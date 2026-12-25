@@ -101,3 +101,13 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - The MessageBox test stub captures the buffer at entry (after explicit WordWrap) and returns scripted choices. Scene begin/end call balance can be checked, but screen, camera, lighting, assets, rendering and audio are not covered.
 - Canonical record: [scene-helper harness audit](../docs/formatter-package-3c-scene-helper-harness-audit.md); cross-cutting record updated.
 - This remains a source-based design decision only. No CMake target/stub was created or built, and no test/runtime claim is made. Separate non-Headless Shipwright target remains open.
+
+
+### Formatter Package 3C — non-Headless Shipwright refusal harness
+- Read-only harness analysis complete at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- The current Package 3A test macro makes `FormatterPackage3A::Headless == true`, so it removes the refusal branch at compile time. Omitting the macro yields Headless=false but also causes the constructor to open the full shipyard scene and invoke the interactive `Run()`; this is not suitable for a focused formatter test.
+- Recommended narrow seam: extract the refusal selection, formatting, wrapping and MessageBox call to a production helper taking a city index and scene callback. Keep the production non-Headless Run callsite and early return; expose a test-only wrapper to call the same helper with a null callback.
+- Dedicated test target compiles real `Shipwright.cpp` with `PIRATES_MODERN` and without `PIRATES_FORMATTER_PACKAGE_3A_TEST`; it calls the helper wrapper directly and never constructs Shipwright. Use real `Challenge.cpp`, formatter/catalogue/WordWrap; stub only MessageBox and unrelated boundaries. Function/data sections plus linker GC are proposed to discard uncalled scene code, subject to a real build.
+- Canonical report: [non-Headless Shipwright refusal harness](../docs/formatter-package-3c-shipwright-refusal-harness-audit.md); cross-cutting dependency record and audit index updated.
+- No helper, wrapper or CMake target was created; no compilation, tests or runtime checks were performed. This remains a source-based design, not proven link closure.
+- Russian refusal-catalogue coverage remains a separate owner/product decision.
