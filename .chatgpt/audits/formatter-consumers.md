@@ -10,6 +10,7 @@
 - [Formatter migration roadmap](../../docs/formatter-migration-roadmap.md).
 - [TownGossip detailed audit](../../docs/formatter-package-3c-towngossip-audit.md).
 - [TownLeaders accepted audit note](formatter-package-3c-townleaders.md).
+- [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md).
 
 ## Completed consumer work
 
@@ -40,6 +41,8 @@ The original Package 3 inventory contains 325 raw calls: 200 SetText and 125 App
 TownLeaders groups: TL-A 17, TL-B 21, TL-C 20. All 58 are candidates, including four literal-only calls at lines 173, 175, 322 and 452 through FormatUtf8Literal.
 
 TownGossip has 10 raw operations across two helpers and 87 applicable catalogue keys: 86 preserve source placeholder order and one benign reorder exists at 306D04D1. D17701D0 is an order-preserving branch-B control. Its FEMALE CITYNAME index 1 is the starting/observed city; MALE CITYNAME index 2 is the destination. Runtime FormatUtf8 index resolution must be distinguished from static catalogue-contract validation.
+
+The accepted cross-cutting Package 3C record maps the nine refusal literals to TownLeaders, TownMenu::VisitMerchant, Shipwright and Tavern; records token producer/consumer dependencies and current formatter/rendering boundaries; and defines proposed production-linked L1–L7, M1–M5 and W1 scenarios. It does not reopen the accepted TownLeaders/TownGossip operation audits or authorize implementation. Producer-specific TOP10 domains, any still-unproven UPGRADE alignment, scene-helper harness linkage, the Shipwright non-Headless test setup, and Russian catalogue intent remain explicitly open.
 
 ## Separate residual groups — all pending disposition
 
