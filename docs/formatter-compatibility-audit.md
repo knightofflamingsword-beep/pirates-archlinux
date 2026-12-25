@@ -197,3 +197,13 @@ These are binding constraints to preserve user-visible behavior; they do **not**
 | Exact font rendering of a preserved `–`/`—` scalar on the UTF-8 bridge | Owned by Analyst 4 (font/glyph audit) | Deferred |
 
 **Overall confidence:** High for the token/hash/pipeline compatibility core (verified against source and 5 545 real catalogue hashes). High that **R-A (`g_strBuffer`)** is the dominant reachable migration hazard. The remaining differences are confirmed in source but **latent** for the current Russian catalogue and ASCII Package 1 literals. No formatter-core defect requiring a code fix was demonstrated; the recommended work is consumer-side integration discipline plus the parity/integration tests in §5.
+
+---
+
+## Current disposition of the six historical gaps — 2026-12-25
+
+The six items above were originally recorded as missing formatter-core tests. They have now been individually assessed as migration gates or deferred test debt. They are not six identical blockers; this current disposition supersedes the earlier blanket-open wording for planning.
+
+See [the canonical gap-disposition report](formatter-core-six-gap-disposition.md). In summary: reusable global parity, broad OnTextFormatted characterization, legacy-parser characterization and an invalid-CP1251 __VAR fixture are deferred until their relevant expansion or retirement gates; buffer publication is mandatory per consumer; and FormatUtf8Literal is restricted to pure-ASCII literals without @, with FormatUtf8(source, {}, output) used for non-ASCII source text.
+
+The current strategy remains incremental: prove the real caller's complete buffer publication and whole-chain fallback, keep non-Russian paths on the legacy formatter, and do not confuse intentional API differences with parity failures. No source or test change was made by this disposition.
