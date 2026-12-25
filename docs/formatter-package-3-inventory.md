@@ -21,6 +21,8 @@
 > `Your fleet is full`** (not all prize-ship dialogue). Remaining total 325 − 55 = 270.
 > IntroScene Package 4A (6 captions, PR #132) is separate and NOT part of the 325-operation inventory.
 > Test commands and CI evidence: `docs/testing-baseline.md`, `docs/utf8-migration-audit.md` §23.
+> Provisional post-analysis implementation roadmap (not an authorization to start implementation):
+> `docs/formatter-migration-roadmap.md`.
 
 
 - Repository: knightofflamingsword-beep/pirates-archlinux
