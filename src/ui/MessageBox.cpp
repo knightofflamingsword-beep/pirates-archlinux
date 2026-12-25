@@ -466,13 +466,9 @@ void DrawContinueButton(int y, bool noHover, int x, int regionId)
         ->SetAnimationTime(g_continueButtonAnimation, g_continueButtonAnimationMs);
     if (g_continueButtonAnimation == s_continueHoverAnimation) {
         memmove(g_savedStrBuffer, g_strBuffer, sizeof(g_strBuffer));
-#ifdef PIRATES_MODERN
         if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Continue", g_strBuffer, sizeof(g_strBuffer))) {
             g_textFormatter.SetText("Continue");
         }
-#else
-        g_textFormatter.SetText("Continue");
-#endif
         g_hudTextSize = s_continueTipTextSize;
         int width = (int)MeasureTextScaled(NULL, g_strBuffer);
         int height = (int)GetHudTextHeight(NULL, g_strBuffer);
