@@ -66,3 +66,11 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - B1 remains untyped/legacy: delivery.ship is passed to NATIONALITY, but the historical producer/value domain for MT_NationAttacksTown is not proven. daughterBeauty & 3 is preserved; raw saved values are not field-validated in the inspected load path.
 - Side-effecting helper chains remain legacy until a cached pure replay boundary exists. No tests, build, game run or visual verification were executed.
 - This acceptance closes Package 3E analysis only. Package 3D B1, two residual operations, cross-package reconciliation and explicit implementation approval remain outstanding.
+
+
+## 2026-12-25 — DeliveryMission provenance follow-up accepted
+- Accepted the read-only [DeliveryMission provenance audit](../docs/deliverymission-provenance-audit.md) at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`, cross-checked against upstream snapshot `cf50b1ac9003b4e1660f061cb8e7bd763b317902`.
+- The stock invasion path creates a `Mission` in `g_missions`; it does not create an active `DeliveryMission` in `g_deliveryMissions`. Upstream records an original-image scan showing no active `type/targetCity` writes in either examined compile. The referenced scratch script is not tracked, so the scan itself could not be independently rerun.
+- This closes the shared Package 3D / Package 3E B1 reachability dependency for unmodified stock gameplay. Edited/modded records remain outside the established field contract; do not infer `ship` semantics or change the shared postlude.
+- Updated the full 3D and 3E reports, compact digests, audit index, project state, next steps and roadmap. No source, tests, runtime, assets, saves or configuration changed; no test/build/game run is claimed.
+- Package 3D/3E remain unimplemented. The project-wide analytical gate remains open for the two separately scoped residual operations and final cross-package reconciliation.
