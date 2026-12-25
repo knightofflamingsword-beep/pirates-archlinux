@@ -82,4 +82,13 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - The quest-enum consumers have no lower-bound guard; the conclusion depends on valid producer-created quest state. Edited/malformed records are not covered. No clamp, source change or behavior change was recommended.
 - Canonical evidence: [focused `@TOP10` bounds report](../docs/formatter-package-3c-top10-bounds-audit.md); updated cross-cutting dependency record and audit register.
 - No runtime tests, build or game run were performed. No production code or tests changed.
-- `@UPGRADE` / `@UPGRADED` alignment remains a separate unresolved source check; harness and Russian refusal catalogue questions remain distinct decisions.
+- `@UPGRADE` / `@UPGRADED` alignment is now resolved in a separate focused audit; harness and Russian refusal-catalogue questions remain distinct decisions.
+
+
+### Formatter Package 3C — `@UPGRADE` / `@UPGRADED` alignment resolved
+- Completed the focused source/catalogue trace at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: the eight `eShipUpgrades` bit positions 0..7 match the eight ordered Russian `UPGRADE` and `UPGRADED` values semantically.
+- Traced TownGossip's paired fragments, TownMenu::VisitShipwright → Shipwright's repeated `m_upgrade` argument and list/button uses, and VillainQuests' first-set-bit selection and summary loop. Added the previously omitted VillainQuests consumer to the cross-cutting map.
+- Established that `Link` is not enforced by `LoadTokens()`; the order of the eight `Value` entries is the runtime pairing contract. Typed UTF-8 list lookup has a per-list bounds check; legacy list expansion does not.
+- Recorded, but did not change, the malformed high-bit-only upgrade-mask case in `GetVillainQuestInfo()` that could produce list index 8. This is outside the defined eight-bit `eShipUpgrades` mask and is not a confirmed stock-game path.
+- Canonical evidence: [focused upgrade token alignment report](../docs/formatter-package-3c-upgrade-token-alignment-audit.md); cross-cutting record updated.
+- No runtime test, build or game run; no source or test files changed. Harness and Russian refusal-catalogue intent remain separately open.
