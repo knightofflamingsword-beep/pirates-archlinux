@@ -162,7 +162,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ## 9. Evidence and implementation status
 
-- Source baseline facts are distinguished from resolved token/index contracts, the resolved scene-helper harness boundary, remaining harness decisions and owner/product decisions. The `@TOP10` producer-bound check, `@UPGRADE` / `@UPGRADED` semantic alignment, TownLeaders scene-helper linkage, and Shipwright refusal-only test-harness design are resolved on paper. Both separately scoped residual messages now have read-only UTF-8 candidate dispositions; their implementation and test targets remain unbuilt. Russian refusal translations are outside the UTF-8 migration and remain deferred; the current English-source fallback is unchanged.
+- Source baseline facts are distinguished from resolved token/index contracts, the resolved scene-helper harness boundary and remaining unimplemented test designs. The `@TOP10` producer-bound check, `@UPGRADE` / `@UPGRADED` semantic alignment, TownLeaders scene-helper linkage, and Shipwright refusal-only test-harness design are resolved on paper. Both separately scoped residual messages now have read-only UTF-8 candidate dispositions; their implementation and test targets remain unbuilt. Russian refusal translations are outside the UTF-8 migration and remain deferred; the current English-source fallback is unchanged.
 - TownLeaders and TownGossip operation-level audits remain accepted and closed.
 - The cross-cutting dependency and proposed test matrix is accepted analytically.
 - No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
