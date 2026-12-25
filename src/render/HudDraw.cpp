@@ -295,13 +295,9 @@ void DrawHudText(FFont* font, const char* text, int x, int y, int size, unsigned
 }
 
 void DrawPausedText(unsigned int colour) {
-#ifdef PIRATES_MODERN
     if (!TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Paused", g_strBuffer, sizeof(g_strBuffer))) {
         g_textFormatter.SetText("Paused");
     }
-#else
-    g_textFormatter.SetText("Paused");
-#endif
     DrawHudText(NULL, g_strBuffer, g_hudWidth / 2, g_hudHeight / 2 - 12, g_hudTextSize, colour,
                 HUD_ALIGN_CENTRED, -1, 0);
 }
