@@ -18,7 +18,7 @@
 >
 > Package 3F (33 operations) is accepted as read-only analysis: VisitMerchant (3), DivideLoot (20),
 > and TradeScreen prize-ship panel (10). Full report: [formatter-package-3f-exceptional-dialogues-audit.md](formatter-package-3f-exceptional-dialogues-audit.md).
-> Two separately scoped operations remain in the raw inventory: separate `Your fleet is full` (1), now analytically accepted as a UTF-8 candidate (see [focused audit](formatter-package-3-trade-fleet-full-audit.md)), and Shipwright refusal (1), still pending its separate consumer audit. TradeScreen: 28 original = 17 migrated (#133) + 11 remaining =
+> Two separately scoped operations remain in the raw inventory: separate `Your fleet is full` (1) and Shipwright refusal (1); both now have accepted read-only UTF-8 candidate dispositions. See [TradeScreen audit](formatter-package-3-trade-fleet-full-audit.md) and [Shipwright audit](formatter-package-3-shipwright-refusal-audit.md). TradeScreen: 28 original = 17 migrated (#133) + 11 remaining =
 > **10 prize-ship panel (audited, not implemented) + 1 separate `Your fleet is full`**.
 > Remaining raw inventory total is still 325 − 55 = 270; audit acceptance is not implementation.
 > Package 3C analytical audits are accepted: TownLeaders (58) and TownGossip (10); neither is implemented. Detailed TownGossip findings and accepted test design: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Package 3D Tavern (84) is also accepted as read-only analysis; corrected B1 persisted-data contract for `MT_NationAttacksTown` remains unresolved. Full report: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md). Package 3E Governor (83) is now accepted read-only; full report: [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md), with B1 and helper ownership constraints retained for implementation. These acceptances do not close the project-wide analytical gate.
@@ -427,7 +427,7 @@ Every lexical occurrence is listed. Format expressions and argument expressions 
 | src/town/Governor.cpp | 1255 | AppendText | `SpeakToLeader` | " Please insure that this vessel arrives safely at it's destination.\n" |  | — | literal | chain-only |
 | src/town/Governor.cpp | 1256 | AppendText | `SpeakToLeader` | " I will escort it personally.\n I doubt an escort is necessary.\n" |  | — | literal | chain-only |
 | src/town/Governor.cpp | 1284 | SetText | `SpeakToLeader` | format | RankWith(stats.nation), g_playerName | — | dynamic/conditional | candidate; consumer review |
-| src/town/Shipwright.cpp | 413 | SetText | `Shipwright::Run` | refusal |  | — | dynamic/conditional | candidate; consumer review |
+| src/town/Shipwright.cpp | 413 | SetText | `Shipwright::Run` | refusal |  | — | dynamic/conditional | UTF-8 candidate; consumer audit accepted ([report](formatter-package-3-shipwright-refusal-audit.md)); Russian catalogue is an owner decision |
 | src/town/Shipwright.cpp | 461 | SetText | `Shipwright::Run` | "@SHIPTYPE (@NUM tons)" | type, g_shipTypes[type].maxCargo | @SHIPTYPE, @NUM | literal | candidate; consumer review |
 | src/town/Shipwright.cpp | 464 | SetText | `Shipwright::Run` | "'@SHIPNAME'" | g_playerShipNames[s_shipwrightShip % FLEET_SIZE] | @SHIPNAME | literal | candidate; consumer review |
 | src/town/Shipwright.cpp | 469 | SetText | `Shipwright::Run` | "You will need to dispose of @NUM tons of cargo if you sell this ship.\n" | abs(space - g_shipTypes[g_ships[s_shipwrightShip].type].maxCargo) | @NUM | literal | candidate; consumer review |
