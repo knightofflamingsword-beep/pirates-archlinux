@@ -14,10 +14,10 @@ The Package 3 source inventory and all subsequent Package 3 analysis are now rec
 - 55 operations have been migrated and merged in PRs #131 and #133.
 - 270 raw operations remain in the source inventory. They are classified across accepted read-only packages and two separately scoped residual candidates.
 - Package 3C–3F and the two residuals have not been implemented.
-- The two residuals are technically suitable UTF-8 candidates, but the shared Russian refusal-catalogue decision remains with the project owner.
+- The two residuals are technically suitable UTF-8 candidates. Russian translation coverage for shared refusal literals is deferred outside the UTF-8 migration; current English-source fallback remains unchanged.
 - The overall analytical exit gate remains open. No implementation assignment or code change is authorized by this report.
 
-The six general formatter-core compatibility gaps recorded in `docs/formatter-compatibility-audit.md` also remain open. The Package 3 consumer audits and test designs do not close those general gaps.
+The six historical formatter-core compatibility gaps have individual dispositions in [the gap-disposition report](formatter-core-six-gap-disposition.md). They are not one blanket blocker: buffer publication is mandatory per consumer, literal API selection is constrained, and several global characterization suites are deferred until language expansion or legacy-path retirement.
 
 ## 2. Reconciled Package 3 inventory
 
@@ -111,7 +111,7 @@ Selection priority remains: PirateHunter when pirate favour is below -1; otherwi
 
 The UTF-8 candidate uses `TryFormatUtf8LiteralToBuffer()` for Russian when `g_bTalkLikeAPirateDay` is false, with the original legacy `SetText(refusal)` path on formatting failure, for non-Russian languages, and for pirate-day mode. The normal Russian language-selection path does not enable pirate-day or Canadian-English decorations; the explicit global guard preserves an unusual/stale state.
 
-The globals are shared with TownMenu::VisitMerchant and Tavern consumers. Adding Russian translations would affect multiple consumers, so wording and coverage of the nine shared refusal literals is an owner/product decision. No translations have been authored. The separate Headless=false helper-test design is recorded but not implemented.
+The globals are shared with TownMenu::VisitMerchant and Tavern consumers. Russian translation coverage is outside this UTF-8 migration; no catalogue wording or entries are changed, and the current English-source fallback remains. Translation can be reviewed separately. The separate Headless=false helper-test design is recorded but not implemented.
 
 ## 5. Shared migration contract for every future implementation
 
@@ -145,31 +145,27 @@ The globals are shared with TownMenu::VisitMerchant and Tavern consumers. Adding
 
 No new build, CTest, formatter parity test, game run or visual parity check has been performed during this analysis. All proposed scenarios above remain proposals, not evidence of passing behavior.
 
-### Formatter-core compatibility gaps still open
+### Formatter-core compatibility gap dispositions
 
-The current-status addendum in `docs/formatter-compatibility-audit.md` continues to list six gaps:
+The six historical gaps are individually classified in [the canonical disposition report](formatter-core-six-gap-disposition.md). The current migration requirements are:
 
-1. Reusable side-by-side legacy/new formatter parity on the same inputs.
-2. Formatter-core tests for `OnTextFormatted` differences.
-3. A general reusable `m_output` / `g_strBuffer` mirror-contract test (consumer coverage is partial).
-4. A real-catalogue non-ASCII `FormatUtf8Literal` hash test.
-5. Legacy-quirk characterization (stray `@`, single-digit placeholder limits and single-use placeholders).
-6. An end-to-end negative fixture for invalid CP1251 `__VAR` values.
+- Every migrated consumer proves complete g_strBuffer publication, SetText/AppendText semantics, wrapping order and whole-chain fallback.
+- FormatUtf8Literal is used only for pure-ASCII literals without @; use FormatUtf8(source, {}, output) for non-ASCII source text.
+- English/non-Russian consumers remain on the legacy path until hook and language-table behavior are explicitly addressed.
+- A global side-by-side parity suite, broad hook/legacy-quirk characterization and the CP1251-invalid-list fixture are deferred to the conditions stated in the disposition report.
 
-Package 3 consumer tests do not close these gaps.
+The #131/#133 consumer tests are existing evidence for their own callers; they do not claim global core parity. No new tests were run in this closeout.
 
-## 7. Remaining owner/product decision
+## 7. UTF-8 migration scope — refusal translations deferred
 
-Decide whether the nine shared refusal literals should receive Russian catalogue translations before their UTF-8 migration:
+Russian translations for the nine shared refusal literals are not part of the UTF-8 migration: IndianNoHelp, IndianNoRisk, IndianCruel, AbbotNoHelp, PirateHunter, HavenPlunder, CaptainGrudge, MerchantEnemy, and MerchantVillain.
 
-`IndianNoHelp`, `IndianNoRisk`, `IndianCruel`, `AbbotNoHelp`, `PirateHunter`, `HavenPlunder`, `CaptainGrudge`, `MerchantEnemy`, and `MerchantVillain`.
-
-The exact current Russian catalogue keys are absent for these strings; legacy and UTF-8 literal paths therefore retain English source text. The decision determines whether to preserve that established fallback or add nine reviewed Russian texts. This report does not invent or add translation content. The separate Spanish-heretic fallback is not one of these nine shared constants.
+No translation text or catalogue row is added in this workstream. The current English-source fallback remains unchanged. This is a scope separation, not a decision that the English wording must remain permanently; localization can be reviewed as a separate task after the technical migration.
 
 ## 8. Analytical exit-gate status
 
 **Reconciled:** the 325-operation source inventory, the 55 merged operations, the 270 remaining raw operations and their package/residual dispositions. Shared caller chains, buffer ownership, token domains, major side-effect constraints and test-harness boundaries are recorded in the linked package reports.
 
-**Still open:** the owner decision on Russian refusal-catalogue coverage; the six general formatter-core compatibility test gaps; implementation/build proof for the proposed Package 3C–3F and residual test harnesses; and the project owner's explicit acceptance of the consolidated analysis and implementation sequence.
+**Still open:** implementation/build proof for the proposed Package 3C–3F and residual test harnesses; and the project owner's explicit acceptance of the consolidated analysis and implementation sequence. The six formatter-core questions now have documented dispositions; they do not all block incremental Russian consumer migrations.
 
 **Decision:** Package 3C–3F and the two residual messages are ready for owner review as read-only analysis. This closeout does **not** authorize implementation. No code/test edits should start until the owner explicitly accepts the remaining decisions and authorizes the implementation phase.
