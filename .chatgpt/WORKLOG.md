@@ -112,3 +112,14 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Use real `Challenge.cpp` for the PirateHunter/CaptainGrudge literals, pirate-haven flag and `HasHavenCaptainGrudge()`; real formatter, catalogue and WordWrap sources; a narrow MessageBox capture stub. `--gc-sections` should keep unused scene/setup functions out of the final link, but the actual target link closure must still be proven by a later build.
 - Full decision: [docs/formatter-package-3c-shipwright-refusal-harness-audit.md](../docs/formatter-package-3c-shipwright-refusal-harness-audit.md); cross-cutting record, project state and index updated.
 - Design only: no helper/wrapper/CMake target was implemented or compiled; no tests or runtime were run. Russian refusal-catalogue coverage remains an owner/product decision.
+
+
+### Formatter Package residual — TradeScreen `Your fleet is full.`
+- Completed the focused read-only audit at source baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Confirmed the message appears only when `g_player.nShips == FLEET_SIZE && !m_prizeOffered`; merchant mode returns before this final HUD warning. The warning is outside the Headless compile-time guard and remains exercisable in the existing Package 3A test target.
+- Confirmed the Russian static catalogue entry `E4D7E39C`: `Your fleet is full.` → `Во флоте нет места для новых кораблей.`. ASCII hash matches the legacy key.
+- Recommended migration through the existing `TryPackage3ASetLiteral()` helper, which publishes UTF-8 into `g_strBuffer` as required by `MeasureTextScaled` and `DrawHudText`. Preserve all existing HUD measurement/draw parameters.
+- Recorded the conditional `OnTextFormatted` edge: if the Russian catalogue row is missing while Talk-Like-a-Pirate-Day is active, the old source fallback would be changed (`Your` → `Yer`, `is` → `be`), whereas the UTF-8 literal API treats the source fallback as successful and skips the legacy hook. The checked-in RU row exists, so current normal Russian output is unaffected.
+- Existing DrawHudText test support is a no-op; a small capture is needed to assert the final HUD draw, alongside positive/negative fleet/prize/mode conditions.
+- Full evidence: [docs/formatter-package-3-trade-fleet-full-audit.md](../docs/formatter-package-3-trade-fleet-full-audit.md); project state, next steps, inventory, roadmap and audit index updated.
+- Static analysis only; no build/test/game run and no source or tests changed. The separate Shipwright refusal residual remains.
