@@ -135,7 +135,7 @@ The exact Spanish predicate in M5 is:
 | `TextWrap.cpp` | Real source for L/M wrapping and W1. |
 | `TownScene.cpp` | Do not compile for the formatter-only target. Stub `BeginLeaderScene`, `UpdateLeaderScene` and `EndLeaderScene`; the full TU owns model/texture/light/camera scene setup outside the L1–L7 text contract. |
 | `PirateCaptainEncounter.cpp` | Do not compile for the formatter-only target. Stub Begin/Draw/End and globals; L4/L5 additionally require a non-null test `g_spPirateCaptain` because `PirateCaptainSays()` reads its animation duration before MessageBox. |
-| `Shipwright.cpp` | Separate dedicated test only; it must compile with `FormatterPackage3A::Headless == false` to include the pirate-haven refusal branch. |
+| `Shipwright.cpp` | A separate refusal-only target must compile this real TU with `PIRATES_MODERN` and `Headless == false`, but must not construct `Shipwright` or call full `Run()`. Extract the refusal branch into a production helper and test it through a narrow test wrapper; this avoids `Open()` and renderer setup. |
 | `Tavern.cpp` | Explicitly excluded from this scenario matrix; its refusal consumer is recorded in the dependency map. |
 | `TownGossip.cpp` | Covered by the already accepted `town_gossip_utf8_check` proposal/report. No duplicate TownGossip audit is implied here. |
 
@@ -155,14 +155,14 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ### Harness decisions
 - Resolved: use narrow scene-helper stubs rather than compile `TownScene.cpp` or `PirateCaptainEncounter.cpp`. The pirate-captain stub must supply a non-null test model for the `PirateCaptainSays()` duration read; full rationale and stub contract are in [the focused harness audit](../../docs/formatter-package-3c-scene-helper-harness-audit.md).
-- Any dedicated Shipwright test must use `FormatterPackage3A::Headless == false`; otherwise the relevant refusal branch is compiled out.
+- A dedicated Shipwright refusal test must compile with `PIRATES_MODERN` and `FormatterPackage3A::Headless == false`, but simply removing the test macro from the existing target is unsafe: the normal constructor opens the full scene and runs the interactive loop. Extract the branch into a helper and test that helper directly through a test-only wrapper, without constructing `Shipwright`; details in [the focused refusal harness audit](../../docs/formatter-package-3c-shipwright-refusal-harness-audit.md).
 
 ### Project / product decision
 - Decide whether Russian catalogue entries for the nine refusal literals should be added before migration. This is not an analyst-verifiable fact; it determines Russian output versus the established English source fallback.
 
 ## 9. Evidence and implementation status
 
-- Source baseline facts are distinguished from resolved token/index contracts, the resolved scene-helper harness boundary, remaining harness decisions and owner/product decisions. The `@TOP10` producer-bound check, `@UPGRADE` / `@UPGRADED` semantic alignment and TownLeaders scene-helper linkage decision are resolved; malformed-state limits and the non-Headless Shipwright requirement are explicit in the focused records.
+- Source baseline facts are distinguished from resolved token/index contracts, the resolved scene-helper harness boundary, remaining harness decisions and owner/product decisions. The `@TOP10` producer-bound check, `@UPGRADE` / `@UPGRADED` semantic alignment, TownLeaders scene-helper linkage, and Shipwright refusal-only test-harness design are resolved on paper; malformed-state limits and the requirement to compile the separate Shipwright target with Headless=false are explicit in the focused records. No harness code has been implemented or built.
 - TownLeaders and TownGossip operation-level audits remain accepted and closed.
 - The cross-cutting dependency and proposed test matrix is accepted analytically.
 - No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
