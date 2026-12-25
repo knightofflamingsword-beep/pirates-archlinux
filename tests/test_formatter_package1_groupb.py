@@ -32,13 +32,13 @@ public:
 
     bool FormatUtf8Literal(std::string_view, Utf8Text* output) const {
         if (failLiteral) return false;
-        return Utf8Text::TryCreate(literalResponse, output);
+        return Utf8Text::TryCreate(literalResponse, *output);
     }
 
     bool FormatUtf8(std::string_view, const std::vector<TestArgument>& arguments, Utf8Text* output) const {
         if (failTokens) return false;
         if (!arguments.empty()) lastArgument = arguments.front().value;
-        return Utf8Text::TryCreate(tokenResponse, output);
+        return Utf8Text::TryCreate(tokenResponse, *output);
     }
 };
 
