@@ -92,12 +92,12 @@ int main() {
 
     // A non-terminated destination is rejected before any append occurs.
     char unterminated[8] = {'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'};
+    char original[8];
+    std::memcpy(original, unterminated, sizeof(original));
     if (TryAppendUtf8TokensToBuffer(
             formatter, LANGUAGE_RUSSIAN, "@NUM coins",
             {TestArgument{7}}, unterminated, sizeof(unterminated))) return 13;
-    for (char value : unterminated) if (value != 'a' && value != 'b' &&
-        value != 'c' && value != 'd' && value != 'e' && value != 'f' &&
-        value != 'g' && value != 'h') return 14;
+    if (std::memcmp(unterminated, original, sizeof(original)) != 0) return 14;
 
     return 0;
 }
