@@ -27,6 +27,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 - [Tests, compatibility and evidence limits](testing-compatibility.md)
 - [Architecture, content domains and engine research](architecture-content-engine.md)
 - [TownLeaders Package 3C accepted audit](formatter-package-3c-townleaders.md)
+- [Package 3C cross-cutting dependencies and test plan](formatter-package-3c-cross-cutting.md)
 
 ## A. UTF-8 text and localization audit corpus
 
@@ -56,6 +57,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Package 3B — TownMenu::VisitTown | 20 operations migrated and merged in PR #131. Does not include VisitMerchant or DivideLoot. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). |
 | Package 3C — TownLeaders | 58 operations; analytical audit accepted; not implemented. | [formatter-package-3c-townleaders.md](formatter-package-3c-townleaders.md). Groups: TL-A 17, TL-B 21, TL-C 20. |
 | Package 3C — TownGossip | 10 operations across two helpers; analytical audit accepted; not implemented. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
+| Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Refusal-literal consumers, token dependencies, formatter/rendering paths, proposed L/M/W scenarios and remaining analyst/harness/product questions. |
 | Package 3D — Tavern | 84 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). No implementation task until read-only audit and owner acceptance. |
 | Package 3E — Governor | 83 operations; audit pending. | [Package 3 inventory](../../docs/formatter-package-3-inventory.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 3 residuals | 35 operations; disposition pending. | See residual groups below and [roadmap](../../docs/formatter-migration-roadmap.md). |
