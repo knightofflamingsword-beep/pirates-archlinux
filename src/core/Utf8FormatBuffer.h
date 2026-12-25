@@ -1,7 +1,6 @@
 #ifndef CORE_UTF8FORMATBUFFER_H
 #define CORE_UTF8FORMATBUFFER_H
 
-#if defined(PIRATES_MODERN)
 #include <cstddef>
 #include <cstring>
 #include <initializer_list>
@@ -10,6 +9,9 @@
 #include <vector>
 
 #include "core/Utf8Text.h"
+#endif
+
+#if defined(PIRATES_MODERN)
 
 // Copy one validated UTF-8 value into a caller-owned C buffer. Failure is
 // atomic: the destination is unchanged unless the complete value and NUL fit.
