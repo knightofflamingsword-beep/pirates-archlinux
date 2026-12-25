@@ -454,6 +454,81 @@ A future change to make a runtime text path fully Unicode is a separate, testabl
 renderer/font consumers. It must not be smuggled into a content-loader change. New keys should have a documented
 fallback policy, and missing translations should be caught by validation where the content requires them.
 
+### UTF-8 migration principles
+
+Treat text migration as a change to an end-to-end path, not as a property of a single API or screen. Keep three questions distinct:
+
+1. **Source encoding:** what bytes are present in a catalogue, resource, input event or save field?
+2. **Runtime representation:** what type and encoding does the receiving subsystem actually store and expect?
+3. **Presentation:** what can the formatter, layout code and active font render correctly?
+
+A Russian string appearing correctly on one screen proves only that particular route. It does not prove that other consumers, editing operations, save fields or reload paths are UTF-8-safe.
+
+#### Trace real text paths and record their boundaries
+
+For each migration package, trace the relevant path from producer to consumer:
+
+source/input → parser or lookup → runtime representation → adapter/formatter → renderer
+
+Add persistence and read-back to the path when the value is saved. Record whether every boundary is UTF-8, a legacy encoding, a typed value, or a binary field. State whether conversion is lossless or intentionally lossy, and document rejection, fallback and normalization behaviour.
+
+Keep a concise boundary register in [the UTF-8 migration audit](utf8-migration-audit.md), rather than creating a second inventory by default. A useful entry identifies the source and consumer, the boundary/API, input and output representation, conversion policy, compatibility constraints and the tests that cover it. Create a separate registry only if the existing audit becomes unwieldy.
+
+#### Keep encoding routes explicit
+
+Legacy and UTF-8 paths may coexist while consumers are migrated. That is a compatibility strategy, not a reason to guess encodings or convert implicitly.
+
+- Select the route from known resource/format/language rules, not heuristic byte inspection.
+- Use a named adapter for each intentional conversion and document whether it preserves the original text.
+- Do not treat a UTF-8 catalogue lookup as a universal replacement for legacy STR, text-file, engine-string, path, identifier or save-field handling.
+- Keep display text separate from resource paths, asset identifiers, hash keys, internal tokens and binary structure fields. Similar-looking narrow character pointers do not necessarily share an encoding contract.
+- Preserve legacy readers and fallbacks until the consumers and compatibility fixtures that depend on them have been migrated.
+
+#### Do not rewrite the foundational string types prematurely
+
+Do not change the global semantics of String or WideString as a shortcut for migrating one consumer. Their current byte/code-unit behaviour is relied on by existing code.
+
+Prefer the existing strict UTF-8 primitives and explicit UTF-8-facing types/adapters. Migrate a consumer only when its complete input, formatting, measurement/rendering and relevant persistence path has been classified. A wider string-model redesign requires its own dependency audit, design decision and migration plan.
+
+A compatibility projection into a legacy representation must remain visibly separate from the authoritative value. In particular, do not use the catalogue's lossy CP1251 compatibility conversion for user-entered or persisted names.
+
+#### Treat names and other persisted text as data-model concerns
+
+Correctly displaying a UTF-8 name and preserving it through Save → Load are separate requirements. Keep the persistent value, legacy UI/gameplay projections and metadata such as gender/plural semantics conceptually distinct.
+
+Do not expand or reinterpret the existing P64X schema as an incidental part of formatter or screen migration. First inventory all readers, writers, consumers and compatibility requirements; then design any broader name-storage change as a separate, versioned task with explicit round-trip tests.
+
+#### Define the supported rendering scope
+
+UTF-8 decoding, Unicode code-point iteration, grapheme editing and complex text shaping are different capabilities. State which scripts and text behaviours the current feature requires. Do not claim universal Unicode rendering merely because UTF-8 is accepted, and do not add a new font format or atlas unless an audited requirement demonstrates missing glyph coverage.
+
+For the current Linux/Arch project, validate the supported Russian and English experience against the actual active fonts and runtime. Combining-mark positioning, complex shaping and emoji support remain separate capabilities unless the product scope explicitly requires them.
+
+#### Migrate in small, reviewable slices
+
+Choose a bounded consumer group or boundary, preserve its legacy route where still required, and verify compatibility before moving to the next group. Keep historical audit evidence intact; update the current status ledger when code is merged rather than rewriting old findings as though they described the present state.
+
+A migration package should state:
+- the exact producer-to-consumer path and the boundaries it changes;
+- the legacy behaviour and data formats that must remain compatible;
+- the expected failure and fallback behaviour;
+- the production code and tests that establish the result.
+
+#### Use layered evidence, not a single green CI badge
+
+Tests should match the claim being made:
+
+1. **Primitive tests** cover valid and malformed UTF-8, code-point boundaries and strict conversion rules.
+2. **Adapter tests** cover real boundary conversions, loss/rejection/fallback behaviour and the absence of partially published output.
+3. **Production-linked tests** compile and exercise the actual formatter, name lifecycle, file reader or save/load implementation. Source-text scans and copied test-only reimplementations are not substitutes.
+4. **End-to-end checks** cover meaningful user journeys such as entering a name, displaying it, saving, loading and displaying it again. Use the Linux executable and visual smoke checks where correctness depends on actual layout or glyph rendering.
+
+When comparing legacy and UTF-8 paths, compare decoded semantic text rather than raw bytes unless byte identity is itself the compatibility contract. Conversely, retain byte-for-byte fixtures for save layouts, hash inputs and other binary contracts.
+
+These principles guide the migration; they do not create a mandate to convert every legacy path or to build a general-purpose Unicode text engine.
+
+Detailed evidence and current implementation status live in the [UTF-8 migration audit](utf8-migration-audit.md), [formatter compatibility audit](formatter-compatibility-audit.md), [name lifecycle audit](name-lifecycle-audit.md) and [Unicode font audit](unicode-font-audit.md).
+
 ## 13. Testing and diagnostics
 
 Tests should follow the same boundaries as the implementation:
