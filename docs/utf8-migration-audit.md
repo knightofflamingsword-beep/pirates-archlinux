@@ -2431,12 +2431,12 @@ Package-specific production-linked test commands:
 
 ```sh
 cmake --build build/linux --target formatter_package_3a_check
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3a\\.'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3a\.'
 
 cmake --build build/linux --target townmenu_visit_utf8_check
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3b\\.visit_town\\.'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3b\.visit_town\.'
 
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_4a\\.intro_caption_formatter$'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_4a\.intro_caption_formatter$'
 ```
 
 The 3A and 3B groups each register 15 CTest scenarios. Package 3A links the real TradeScreen/Shipwright consumer paths with production formatter, StringTable, wrapping, file readers and relevant crew/commerce logic; headless seams isolate rendering/engine dependencies. Package 3B executes the real VisitTown consumer path with deterministic UI boundaries. Package 4A exercises production shared caption/formatter helpers; it does **not** compile the full engine-heavy `IntroScene.cpp` translation unit.

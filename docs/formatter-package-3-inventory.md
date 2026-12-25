@@ -809,14 +809,14 @@ Package 3A command:
 
 ```sh
 cmake --build build/linux --target formatter_package_3a_check
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3a\\.'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3a\.'
 ```
 
 Package 3B command:
 
 ```sh
 cmake --build build/linux --target townmenu_visit_utf8_check
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3b\\.visit_town\\.'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_3b\.visit_town\.'
 ```
 
 The test targets execute production consumer and formatter code. Their headless boundaries isolate engine/rendering dependencies; these tests are not a substitute for full visual runtime review.
@@ -842,7 +842,7 @@ The original inventory is 325 raw operations. PRs #131 and #133 migrated 55; **2
 PR #132 migrated six IntroScene narrative captions. The registered test is:
 
 ```sh
-ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_4a\\.intro_caption_formatter$'
+ctest --test-dir build/linux --output-on-failure -R '^game\.formatter_package_4a\.intro_caption_formatter$'
 ```
 
 It exercises production shared caption/formatter helpers. It does not compile the complete engine-heavy `IntroScene.cpp` translation unit and is separate from the 325-operation Package 3 inventory.
