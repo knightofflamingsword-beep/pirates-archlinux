@@ -822,17 +822,18 @@ static void ShowGamepadReconnectScreen(DWORD* connectedPorts) {
                     DrawHudModel(flag, (int)(flag->m_width * 0.5f + (player1X - s_reconnectPlayer1X)),
                                  (int)(flag->m_height * 0.5f + s_reconnectFlagOffsetY), s_reconnectModelScale, 0.0f);
                 }
-                #ifdef PIRATES_MODERN
-if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+#ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(
+                        g_textFormatter, LANGUAGE_RUSSIAN,
                         "Player 1,\nPlease reconnect the\ncontroller to port @NUM.",
                         {Utf8FormatArgument::Number(g_playerGamepadPorts[0])}, g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Player 1,\nPlease reconnect the\ncontroller to port @NUM.",
                                             g_playerGamepadPorts[0]);
                 }
-                #else
+#else
                 g_textFormatter.SetText("Player 1,\nPlease reconnect the\ncontroller to port @NUM.",
-                                                            g_playerGamepadPorts[0]);
-                #endif
+                                        g_playerGamepadPorts[0]);
+#endif
                 DrawHudText(NULL, g_strBuffer, player1X, s_reconnectTextY, s_reconnectTextSize,
                             s_reconnectWarningColour, HUD_ALIGN_CENTRED, -1, 0);
             } else {
@@ -857,29 +858,31 @@ if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN,
                 }
 #ifdef PIRATES_BUGFIX
                 // The original shows player 1's port in player 2's message.
-                #ifdef PIRATES_MODERN
-if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+#ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(
+                        g_textFormatter, LANGUAGE_RUSSIAN,
                         "Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
                         {Utf8FormatArgument::Number(g_playerGamepadPorts[1])}, g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
                                             g_playerGamepadPorts[1]);
                 }
-                #else
-                g_textFormatter.SetText("Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
-                                                            g_playerGamepadPorts[1]);
-                #endif
 #else
-                #ifdef PIRATES_MODERN
-if (!TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, 
+                g_textFormatter.SetText("Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
+                                        g_playerGamepadPorts[1]);
+#endif
+#else
+#ifdef PIRATES_MODERN
+                if (!TryFormatUtf8TokensToBuffer(
+                        g_textFormatter, LANGUAGE_RUSSIAN,
                         "Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
                         {Utf8FormatArgument::Number(g_playerGamepadPorts[0])}, g_strBuffer, sizeof(g_strBuffer))) {
                     g_textFormatter.SetText("Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
                                             g_playerGamepadPorts[0]);
                 }
-                #else
+#else
                 g_textFormatter.SetText("Player 2,\nPlease reconnect the\ncontroller to port @NUM.",
-                                                            g_playerGamepadPorts[0]);
-                #endif
+                                        g_playerGamepadPorts[0]);
+#endif
 #endif
                 DrawHudText(NULL, g_strBuffer, s_reconnectPlayer2X, s_reconnectTextY, s_reconnectTextSize,
                             s_reconnectWarningColour, HUD_ALIGN_CENTRED, -1, 0);
