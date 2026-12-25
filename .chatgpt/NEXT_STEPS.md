@@ -31,15 +31,18 @@ Two separately scoped residual operations remain in the raw inventory:
 
 Both residuals now have technical candidate dispositions, not implementation authorization. The remaining refusal-catalogue decision—whether to add Russian translations for the shared refusal literals—is an owner/product decision. Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
 
-## 4. Consolidated owner review and exit gate
+## 4. UTF-8 migration preparation and implementation gate
 
-The read-only Package 3 analytical work is consolidated in [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md). The report reconciles the 325-operation inventory, 55 merged migrations and all 270 remaining raw operations; it also records shared formatter invariants, accepted package findings, residual candidate dispositions and test-evidence limits.
+The read-only Package 3 work is consolidated in [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md). The 325-operation inventory, 55 merged operations and all 270 remaining raw dispositions are reconciled.
 
-The remaining owner-review items are:
-- Decide whether to add Russian translations for the nine shared refusal literals or preserve the current English-source fallback.
-- Decide whether to close the six general formatter-core compatibility gaps in `docs/formatter-compatibility-audit.md` before consumer implementation, or explicitly defer any of them with accepted risk.
-- Review and explicitly accept the consolidated analytical report and implementation sequence.
+The six historical formatter-core gaps now have individual dispositions in [docs/formatter-core-six-gap-disposition.md](../docs/formatter-core-six-gap-disposition.md):
+- Require complete UTF-8 buffer publication, SetText/AppendText semantics, wrapping order and atomic whole-chain fallback in each migrated consumer's production-linked tests.
+- Use FormatUtf8Literal only for pure-ASCII source literals without @; use FormatUtf8(source, {}, output) for non-ASCII source text.
+- Keep English/non-Russian paths on the legacy formatter until hook and language-table behavior are explicitly addressed.
+- Defer reusable global parity, broad hook/legacy-quirk characterization and the CP1251 0x98 negative list fixture until their relevant expansion/retirement/input-domain gates.
 
-All Package 3C–3F and residual implementation tests remain proposals/designs; no new CMake target or test was implemented or run in this analysis. The overall gate therefore remains open.
+Russian translations for the nine shared refusal literals are not part of the UTF-8 migration. Do not add catalogue rows in these formatter tasks; preserve the current English-source fallback. Translation can be reviewed separately after the technical migration.
 
-**Implementation gate:** no implementation assignments, source edits or code PRs until the owner explicitly declares the overall analytical phase complete and approves the implementation plan.
+Package 3C–3F and the two residual groups still need their production-linked tests implemented, built and run with their implementation PRs. These test designs are not evidence of executed tests.
+
+**Implementation gate:** no implementation assignment, source edit or code PR until the owner explicitly accepts the consolidated analysis and authorizes the implementation phase.
