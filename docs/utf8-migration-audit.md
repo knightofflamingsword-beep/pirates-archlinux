@@ -2146,7 +2146,7 @@ This specification was originally documented with Package A in PR #104. Package 
 
 ### 20.5. Recommended sequence after the consumer migrations
 
-This is the current queue on main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. The original migration sequence is retained above only as historical planning context.
+This is the current queue on main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. Earlier planning sequences elsewhere in this document are historical context.
 
 1. **Production name-lifecycle coverage and minimal correctness fixes.** Compile and exercise the real Utf8Names.cpp, GameState.cpp, NameTables.cpp and SaveGame.cpp call paths. Start with the reachable pipe-delimiter issue in Modern player-name input (R5); test city-name initialization timing (R3); then cover fleet moves, flagship promotion, rename, second career and full save/load/save/load. Do not change the failed-load contract or reconciliation algorithm without the tests and compatibility decisions in docs/name-lifecycle-audit.md.
 2. **Formatter Package 3 implementation.** Use the completed read-only inventory in docs/formatter-package-3-inventory.md (PR #122). It covers 325 source formatter operations (200 SetText, 125 AppendText) across TownMenu.cpp, TradeScreen.cpp, Tavern.cpp, Governor.cpp, Shipwright.cpp, TownGossip.cpp and TownLeaders.cpp. The inventory is not an implementation; classify frozen/dead sites and preserve full conversation/append-chain semantics before splitting implementation ownership.
@@ -2158,6 +2158,8 @@ This is the current queue on main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. T
 
 docs/utf8-migration-audit.md is the current ledger; the detailed reports in docs/ preserve source-level evidence and test plans.
 
+
+### 20.6. Migration invariants
 
 The following remain mandatory throughout the remaining work:
 
@@ -2307,7 +2309,7 @@ This queue is updated for main at 14cb0ec4ca67b29aedf144363e4bfd2f66979f34. Pack
 | Formatter Package 2 consumers | Complete: 209 active migrations across seven files; three source exclusions retained | #123, #124 |
 | Formatter Package 3 source inventory | Complete: read-only inventory of 325 operations across seven town files; implementation pending | #122 |
 
-Do not reassign these completed packages. Remaining work concerns downstream consumers, production-level coverage or new migration stages.
+Do not reassign the completed implementation packages. The Package 3 inventory is complete, but its implementation remains open; other remaining work concerns production-level coverage or new migration stages.
 
 ### 22.2. Current name-storage and persistence model
 
