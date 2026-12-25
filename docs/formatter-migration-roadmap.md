@@ -16,7 +16,7 @@ Package 3 starts from the historical inventory of **325 raw formatter operations
 | Package 3A — TradeScreen + Shipwright labels/prompts | 35 | Complete, PR #133 |
 | Package 3B — TownMenu::VisitTown | 20 | Complete, PR #131 |
 | Package 3C — TownLeaders | 58 | Read-only audit accepted; not implemented |
-| Package 3C — TownGossip | 10 | Audit pending |
+| Package 3C — TownGossip | 10 | Read-only audit accepted; not implemented |
 | Package 3D — Tavern | 84 | Audit pending |
 | Package 3E — Governor | 83 | Audit pending |
 | **Separately scoped residuals** | **35** | Audit / disposition pending |
@@ -36,7 +36,7 @@ These residuals are not marked complete or permanently excluded by this roadmap.
 
 The following work remains read-only:
 
-1. **Complete Package 3C analysis.** Preserve the accepted 58-operation TownLeaders audit and analyze all 10 TownGossip operations, including helper/caller chains, dynamic producers, token types, hooks, buffers, wrapping, dialogue state and failure behavior.
+1. **Package 3C analysis accepted.** TownLeaders (58 operations) and TownGossip (10 operations) have both completed read-only audits. The accepted TownGossip findings, edge cases and proposed production-linked test boundary are recorded in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Do not repeat these audits without a specific unresolved question. Package 3C is not implemented, and its implementation remains blocked by the project-wide analytical exit criteria and explicit owner approval.
 2. **Analyze Package 3D — Tavern (84 operations).** Trace complete dialogue/state-machine chains, dynamic format sources, shared helpers, conditional branches, OnTextFormatted, WordWrap, output-buffer ownership and all gameplay side effects.
 3. **Analyze Package 3E — Governor (83 operations).** Trace complete caller/callee chains, dynamic producers, token argument contracts, shared output consumers, hooks, wrapping and state/action semantics. Identify interactions with already analyzed TownLeaders functions without expanding the migration scope silently.
 4. **Resolve the 35 residual operations.** Produce a documented disposition for each group. Either retain it as legacy with a concrete reason and regression guard, or recommend a separately scoped migration after its own consumer analysis. Do not infer that an inventory exclusion is a permanent architectural decision.
@@ -65,10 +65,10 @@ The current proposed order follows the existing Package 3 inventory. It may be a
 ### Stage 3C — TownLeaders + TownGossip
 
 - TownLeaders: 58 operations; accepted read-only audit.
-- TownGossip: 10 operations; audit still required.
-- Combined inventory: 68 operations.
+- TownGossip: 10 operations; accepted read-only audit.
+- Combined inventory: 68 operations; both audits accepted, no implementation started.
 
-Once both audits and shared test boundaries are accepted, implement this as one coherent Package 3C change. The TownLeaders internal TL-A / TL-B / TL-C steps remain implementation stages inside that work, not separate PRs.
+Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). The accepted audit and shared test boundary are inputs to a future implementation plan, not permission to begin implementation. Package 3C must remain blocked until all project-wide analytical exit criteria are met and the owner explicitly approves implementation. When authorized, keep it as one coherent change; TownLeaders internal TL-A / TL-B / TL-C steps are implementation stages, not separate PRs.
 
 ### Stage 3D — Tavern
 

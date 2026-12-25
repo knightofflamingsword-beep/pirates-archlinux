@@ -117,3 +117,25 @@ Do not start a domain refactor until its baseline tests pass and its known limit
 | #133 | [Run #625](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51763720438) — success, Package build included | [Run #626](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/51764600008) — success, Package build and artifact upload skipped | The integrated main run passed tool tests, localization, Russian catalogue validation, Linux build and native CTest. Do not report skipped steps as passed. |
 
 The Package 3A and 3B groups each register 15 CTest scenarios. These tests improve production-path consumer coverage; they do not establish full visual parity or close every formatter-core compatibility gap. See `docs/formatter-compatibility-audit.md` for the remaining parity, `OnTextFormatted`, buffer-contract, literal-hashing and legacy-quirk gaps.
+
+
+## Accepted test design — Formatter Package 3C TownGossip (not implemented)
+
+**Audit status:** read-only analysis accepted at main baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5. This section records a proposed test boundary; it does not claim that the target or CTest scenarios currently exist.
+
+Proposed native target: town_gossip_utf8_check. Proposed CTest namespace: game.formatter_package_3c.town_gossip.<case>.
+
+The base target compiles the production TownGossip.cpp and formatter / UTF-8 / text stack (String.cpp, Utf8.cpp, Utf8Text.cpp, Utf8FormatName.cpp, TextFormat.cpp, StringTable.cpp, IniFile.cpp, TextFile.cpp and TextWrap.cpp) against narrow engine-boundary stubs.
+
+The test harness may reproduce the caller buffer orchestration for DoShipBattle and the Tavern bartender path, but must not claim to compile the complete CityQueries.cpp or Tavern.cpp translation units unless a separate extended target actually does so. ShowMessageBox is outside the base target; its save / option-detection / restore behavior is a byte-level contract.
+
+Required scenarios include:
+- TG-01: real RU catalogue and source/translation parity, early return buffer invariants, and relevant global state effects.
+- TG-02: production FormatUtf8 resolution of the single benign reorder (306D04D1), plus D17701D0 as an order-preserving branch-B control. For D17701D0, FEMALE CITYNAME1 is the starting/observed city and MALE CITYNAME2 is the destination.
+- TG-03: goods, upgrade and daughter branches; SetText overwrite vs AppendText append; item/upgrade token mapping; price 1 vs greater-than-1; rand() evaluation-order preservation.
+- TG-04: caller composition, WordWrap ordering and message-buffer byte contract.
+- TG-05: indexed reordering, invalid index / wrong numeric-kind behavior, and static catalogue-contract validation.
+
+Important distinction for TG-05: production FormatUtf8 rejects malformed/out-of-range indices and wrong numeric kinds without publishing a new output value, but does not reject repeated valid placeholders or require every supplied argument to appear. The static Python source-contract test must detect duplicate/missing/out-of-range placeholder indices by comparing the translation multiset to the reconstructed source multiset. These are separate contracts.
+
+The audit found 87 catalogue keys: 86 preserve source placeholder order and exactly one benign reorder exists, 306D04D1. All 87 have matching placeholder multisets. The proposed source-contract test must compare multiset and ordered sequence separately.
