@@ -133,13 +133,13 @@ The exact Spanish predicate in M5 is:
 | `Challenge.cpp` | Real source of the refusal constant definitions; include in an integration target or supply only the necessary narrow state/data boundary according to linkage. |
 | `TextFormat.cpp` / `StringTable.cpp` | Real formatter and catalogue lookup implementation for integration tests. |
 | `TextWrap.cpp` | Real source for L/M wrapping and W1. |
-| `TownScene.cpp` | Defines `BeginLeaderScene` / `EndLeaderScene`. Definition location is a baseline fact; whether to compile the TU or provide narrow external stubs is a harness decision. |
-| `PirateCaptainEncounter.cpp` | Defines `BeginPirateCaptainScene`. Definition location is a baseline fact; whether to compile the TU or provide narrow external stubs is a harness decision. |
+| `TownScene.cpp` | Do not compile for the formatter-only target. Stub `BeginLeaderScene`, `UpdateLeaderScene` and `EndLeaderScene`; the full TU owns model/texture/light/camera scene setup outside the L1–L7 text contract. |
+| `PirateCaptainEncounter.cpp` | Do not compile for the formatter-only target. Stub Begin/Draw/End and globals; L4/L5 additionally require a non-null test `g_spPirateCaptain` because `PirateCaptainSays()` reads its animation duration before MessageBox. |
 | `Shipwright.cpp` | Separate dedicated test only; it must compile with `FormatterPackage3A::Headless == false` to include the pirate-haven refusal branch. |
 | `Tavern.cpp` | Explicitly excluded from this scenario matrix; its refusal consumer is recorded in the dependency map. |
 | `TownGossip.cpp` | Covered by the already accepted `town_gossip_utf8_check` proposal/report. No duplicate TownGossip audit is implied here. |
 
-External UI boundaries such as `ShowMessageBox`, audio operations and message-picture setup may be narrowly stubbed. Tests must list the actual compiled production TUs and every stubbed external boundary; a source file whose relevant `if constexpr` branch is compiled out is not caller coverage.
+External UI boundaries such as `ShowMessageBox`, audio operations and message-picture setup may be narrowly stubbed. The scene-helper linkage decision is resolved: compile real `TownLeaders.cpp`, but stub TownScene and PirateCaptainEncounter entry/update/draw/exit functions; for L4/L5 create a non-null test `SceneModel` and stub its `GetAnimation()` so the caller's inline animation-duration read is safe. See [the focused scene-helper harness audit](../../docs/formatter-package-3c-scene-helper-harness-audit.md). Tests must list the actual compiled production TUs and every stubbed external boundary; a source file whose relevant `if constexpr` branch is compiled out is not caller coverage.
 
 ## 7. Explicitly out of scope
 
@@ -154,7 +154,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 - Resolved: the eight `UPGRADE` / `UPGRADED` entries align by index 0..7 with the eight `eShipUpgrades` bit positions for ordinary stock-game state. The full producer/consumer trace, `Link` non-enforcement and malformed-mask caveat are recorded in [the focused audit](../../docs/formatter-package-3c-upgrade-token-alignment-audit.md).
 
 ### Harness decisions
-- Decide whether the proposed harness compiles `TownScene.cpp` and `PirateCaptainEncounter.cpp`, or uses narrow external stubs for their scene helpers.
+- Resolved: use narrow scene-helper stubs rather than compile `TownScene.cpp` or `PirateCaptainEncounter.cpp`. The pirate-captain stub must supply a non-null test model for the `PirateCaptainSays()` duration read; full rationale and stub contract are in [the focused harness audit](../../docs/formatter-package-3c-scene-helper-harness-audit.md).
 - Any dedicated Shipwright test must use `FormatterPackage3A::Headless == false`; otherwise the relevant refusal branch is compiled out.
 
 ### Project / product decision
@@ -162,7 +162,7 @@ External UI boundaries such as `ShowMessageBox`, audio operations and message-pi
 
 ## 9. Evidence and implementation status
 
-- Source baseline facts are distinguished from resolved token/index contracts, remaining harness design choices and owner/product decisions. Both the `@TOP10` producer-bound check and `@UPGRADE` / `@UPGRADED` semantic alignment are resolved for ordinary stock-game state; malformed-state limits are explicit in their focused reports.
+- Source baseline facts are distinguished from resolved token/index contracts, the resolved scene-helper harness boundary, remaining harness decisions and owner/product decisions. The `@TOP10` producer-bound check, `@UPGRADE` / `@UPGRADED` semantic alignment and TownLeaders scene-helper linkage decision are resolved; malformed-state limits and the non-Headless Shipwright requirement are explicit in the focused records.
 - TownLeaders and TownGossip operation-level audits remain accepted and closed.
 - The cross-cutting dependency and proposed test matrix is accepted analytically.
 - No runtime tests described here are claimed as executed; scenario rows and new integration seams remain proposals.
