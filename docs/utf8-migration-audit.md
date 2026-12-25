@@ -2031,7 +2031,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 ## 20. Current UTF-8 migration status and next work packages
 
 **Status date:** 2026-12-25  
-**Source-code baseline:** `14cb0ec4ca67b29aedf144363e4bfd2f66979f34`  
+**Source-code baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Purpose:** this section supersedes stale “next step” recommendations in earlier planning snapshots. It separates available APIs from consumers actually migrated to them.
 
 ### 20.1. Implementation ledger
@@ -2046,7 +2046,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 | Save-game persistence | PRs #84, #86 | Modern saves use the optional P64X tag 4 UTF-8 names payload (schema v1) for player, city, and player-ship names. The authoritative UTF-8 store is separate from legacy String fields; legacy core bytes and old-format fallback remain. Original-executable load/save interoperability is not experimentally verified. |
 | Explicit UTF-8 file import | PRs #95, #96, #99 | A strict UTF-8 asset reader exists. Opening subtitles, Pirateopedia and Russian credits have dedicated Modern UTF-8 paths. Credits additionally have a generated strict CP1251 companion selected for matching builds. These changes are resource-family-specific, not a general TextFileStream migration. |
 | Localization catalogue lookup | PR #100 | StringTable::LookupUtf8 provides lossless access to validated static/dynamic TSV translations while retaining the legacy CP1251 lookup. |
-| UTF-8 formatting and consumer migration | PRs #101, #104, #115, #117, #119, #121, #123, #124, #131 and #133 | The typed tokenized formatter, bounded buffer adapters and lossless NameRecord bridge are available. Package 1 is complete (146 active migrations); Package 2 is complete (209); Package 3A is complete (35 active migrations in TradeScreen and Shipwright, PR #133); Package 3B is complete (20 VisitTown operations, PR #131). Package 3C read-only audits are accepted for TownLeaders (58) and TownGossip (10), but neither is implemented. Packages 3D–3E and separately scoped exception chains remain under analysis. Legacy formatter calls remain as compatibility fallbacks. |
+| UTF-8 formatting and consumer migration | PRs #101, #104, #115, #117, #119, #121, #123, #124, #131 and #133 | The typed tokenized formatter, bounded buffer adapters and lossless NameRecord bridge are available. Package 1 is complete (146 active migrations); Package 2 is complete (209); Package 3A is complete (35 active migrations, PR #133); Package 3B is complete (20 VisitTown operations, PR #131). Package 3C (68), 3D (84), 3E (83), 3F (33) and two separately scoped residuals have accepted read-only audits/dispositions but are not implemented. Package 3D B1 is closed for ordinary stock-game reachability; Package 3E B14 and side-effecting helper constraints remain explicit. The residual messages are UTF-8 candidates; Russian refusal-catalogue coverage remains an owner/product decision. See [the consolidated analytical closeout](formatter-analytical-closure.md). Legacy formatter calls remain as compatibility fallbacks.
 | Russian name-table import | PR #111 (merged; main `f5ee0c5a`) | Modern Russian loads four explicit `*_UTF8_ENU.txt` resources, validates full tables transactionally, converts strictly at the `NameRecord::text` compatibility boundary, and retries the preserved CP1251 resource on failure. Other locales retain their declared existing routes. This is a resource/import migration, not yet UTF-8 in-memory storage for every name table. |
 | P64X save failure propagation | PR #109 (merged; merge commit `6915e39e`) | Modern save preparation validates/reconciles the UTF-8 name set before opening the destination for writing; failure refuses the save instead of silently omitting tag 4. P64X schema and legacy core bytes are unchanged. |
 
@@ -2069,7 +2069,7 @@ The schema helpers, persistent UTF-8 name store, P64X tag-4 integration, and reg
 - New-game player and ship name entry on SDL platforms: UTF-8 editor and P64X name-store synchronization.
 - Formatter Package 1 consumers are migrated in PRs #115 and #119: 146 active operations across nine files, with 13 specified legacy/frozen candidates retained.
 - Formatter Package 2 consumers are migrated in PRs #123 and #124: 209 active operations across seven files. The migration uses the lossless NameRecord bridge from PR #117 and shared append-buffer adapter from PR #121. Three source operations remain intentionally excluded; additional checked UTF-8 separator/space/newline appends protect complete output chains.
-- Formatter Package 3 has a read-only source inventory in `docs/formatter-package-3-inventory.md` (PR #122): 325 raw operations across seven `src/town/` files. PR #133 completes Package 3A with 17 TradeScreen and 18 Shipwright operations (35 total); PR #131 completes Package 3B with 20 `TownMenu::VisitTown` operations. 270 raw operations remain across Packages 3C–3E and separately scoped chains; see §23 and the inventory addendum.
+- Formatter Package 3 has a read-only source inventory in `docs/formatter-package-3-inventory.md` (PR #122): 325 raw operations across seven `src/town/` files. PR #133 completes Package 3A with 17 TradeScreen and 18 Shipwright operations (35 total); PR #131 completes Package 3B with 20 `TownMenu::VisitTown` operations. The 270 remaining raw operations are fully classified across Packages 3C–3F and two residual candidates; none has been implemented. See §23, the inventory addendum and [the consolidated analytical closeout](formatter-analytical-closure.md).
 - Font/layout UTF-8 support is implemented, but existing screen/font-resource adoption is not complete.
 
 ### 20.3. Remaining compatibility bridges and limitations
@@ -2169,7 +2169,7 @@ R3 is verified at the final reconciliation boundary, not as an assertion that no
 #### Recommended sequence
 
 1. **R4 wrapper-contract regression — complete in PR #129.** Production-linked tests cover `RemoveShipFromFleet(0)` and `MakeFlagship(2)` with distinct UTF-8 names sharing a CP1251 projection; both pass. Keep the wrapper invariant documented and tested. Do not change reconciliation unless a future production path bypassing the wrappers demonstrates a real identity loss.
-2. **Remaining Formatter Package 3 analytical work and implementation.** Packages 3A (TradeScreen/Shipwright, 35 operations; PR #133) and 3B (VisitTown, 20 operations; PR #131) are complete. Package 3C read-only audits are accepted (TownLeaders 58 + TownGossip 10 = 68 operations); its implementation is not authorized and remains blocked until project-wide analytical closure. Continue read-only analysis with 3D (Tavern, 84) and 3E (Governor, 83), then document dispositions for the separately scoped 35-operation exception set: VisitMerchant (3), DivideLoot (20), TradeScreen prize-ship panel (10), `Your fleet is full` (1), and Shipwright refusal (1). Preserve the accepted Package 3C findings in [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md) rather than repeating those audits.
+2. **Formatter Package 3 — read-only analysis complete; implementation remains blocked.** Packages 3A (35; PR #133) and 3B (20; PR #131) are merged. Packages 3C (68), 3D (84), 3E (83), 3F (33) and the two residual operations all have accepted read-only reports/dispositions. Do not repeat those audits without a concrete discrepancy. The remaining work is consolidated owner review, the Russian refusal-catalogue decision and any required closure of the six general formatter-core compatibility gaps. Implementation still requires explicit owner authorization. See [the consolidated analytical closeout](formatter-analytical-closure.md).
 3. **Remaining lifecycle decisions.** Define R3 publication timing, R6 second-career metadata, R7 champion persistence and R9 failed-load caller behavior before changing production contracts.
 4. **Remaining text groups and full name-table storage.** Keep EventLog, quests, combat/minigames, narrative intro dialogue and universal typed table storage as separate packages. Do not fold SaveGame description formatting into formatter packages.
 5. **Fonts and original-executable interoperability.** Keep the current legacy `.fnt` path unless a missing-glyph requirement is demonstrated. Treat P64X compatibility with the original executable as a separate oracle experiment.
@@ -2426,6 +2426,18 @@ This addendum records the formatter consumer work merged after the earlier statu
 | #131 | `85e92e20597d7266fa0edb57574692ca4df85c02` | Package 3B — TownMenu::VisitTown | 20 operations: 12 town-card composition + 8 notifications |
 | #132 | `a5cf424d6045f2dbe7f4e2105e65862afdd22f42` | IntroScene Package 4A | Six narrative captions |
 | #133 | `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` | Package 3A — TradeScreen + Shipwright | TradeScreen 17 + Shipwright 18 = 35 operations |
+
+### Current Package 3 analytical status
+
+| Scope | Operations | Read-only status | Implementation |
+|---|---:|---|---|
+| 3C — TownLeaders + TownGossip | 68 | Accepted; `@TOP10` bounds and upgrade-token alignment resolved; harness boundaries documented | Not implemented |
+| 3D — Tavern | 84 | Accepted; B1 closed for unmodified stock-game reachability; edited/modded record semantics unknown | Not implemented |
+| 3E — Governor | 83 | Accepted; B14 buffer carry-forward and side-effecting helper constraints retained | Not implemented |
+| 3F — VisitMerchant + DivideLoot + prize panel | 33 | Accepted exceptional-chain audit | Not implemented |
+| Separate residuals | 2 | TradeScreen fleet-full and Shipwright refusal accepted as UTF-8 candidates | Not implemented |
+
+All 270 operations remaining after #131/#133 now have read-only reports/dispositions. The two residual reports are [TradeScreen fleet-full](formatter-package-3-trade-fleet-full-audit.md) and [Shipwright refusal](formatter-package-3-shipwright-refusal-audit.md). The [consolidated analytical closeout](formatter-analytical-closure.md) records the shared migration contract, evidence limits and owner decisions. This is not implementation authorization.
 
 Package-specific production-linked test commands:
 
