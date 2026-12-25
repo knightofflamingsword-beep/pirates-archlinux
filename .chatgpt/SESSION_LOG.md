@@ -74,3 +74,12 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - This closes the shared Package 3D / Package 3E B1 reachability dependency for unmodified stock gameplay. Edited/modded records remain outside the established field contract; do not infer `ship` semantics or change the shared postlude.
 - Updated the full 3D and 3E reports, compact digests, audit index, project state, next steps and roadmap. No source, tests, runtime, assets, saves or configuration changed; no test/build/game run is claimed.
 - Package 3D/3E remain unimplemented. The project-wide analytical gate remains open for the two separately scoped residual operations and final cross-package reconciliation.
+
+
+### Formatter Package 3C — `@TOP10` producer bounds resolved
+- Completed the focused read-only producer-bound audit at source baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- TownGossip's top-pirate quest enum, TownMenu::VisitTown's `pirateHere`, and Tavern's three producer families (villain quests, barmaid rumour, buried-treasure map selection) independently resolve to `[1, TOP_PIRATE_COUNT)`, i.e. 1..9, for ordinary stock-game state.
+- The quest-enum consumers have no lower-bound guard; the conclusion depends on valid producer-created quest state. Edited/malformed records are not covered. No clamp, source change or behavior change was recommended.
+- Canonical evidence: [focused `@TOP10` bounds report](../docs/formatter-package-3c-top10-bounds-audit.md); updated cross-cutting dependency record and audit register.
+- No runtime tests, build or game run were performed. No production code or tests changed.
+- `@UPGRADE` / `@UPGRADED` alignment remains a separate unresolved source check; harness and Russian refusal catalogue questions remain distinct decisions.
