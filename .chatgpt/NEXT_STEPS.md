@@ -25,11 +25,11 @@ Implementation constraints that must remain visible:
 
 The read-only audit is accepted and recorded in [the full report](../docs/formatter-package-3f-exceptional-dialogues-audit.md) and [digest](audits/formatter-package-3f-exceptional-dialogues.md). Do not repeat the 33-operation audit without a concrete discrepancy. It is not implemented and does not authorize implementation.
 
-Only two separately scoped residual operations remain:
-- separate TradeScreen "Your fleet is full" message: 1;
-- Shipwright refusal: 1.
+Two separately scoped residual operations remain in the raw inventory:
+- TradeScreen "Your fleet is full" (1): read-only audit complete; accepted as a UTF-8 migration candidate using the existing literal helper. The HUD test belongs in the existing Headless Package 3A target. See [the focused report](../docs/formatter-package-3-trade-fleet-full-audit.md). No implementation has started.
+- Shipwright refusal (1): its own consumer and formatter audit/disposition remains to be completed. The separate non-Headless harness design is documented, but is not an implementation or a substitute for that content audit.
 
-Provide a documented disposition for these two operations. Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
+Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
 
 ## 4. Consolidation and exit gate
 
