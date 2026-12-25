@@ -734,13 +734,10 @@ bool RunSaveGamePage(bool standalone)
             DrawSceneModelScaled(&g_menuBulletDownModel, g_hudWidth / 9 - 12, GetSlotLineY(line) + 10, 12.0f);
             const char* text;
             if (!slots[line].used && line != SAVE_SLOT_COUNT - 1) {
-#ifdef PIRATES_MODERN
-                text = TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, "Empty Slot", g_strBuffer, sizeof(g_strBuffer))
+                text = TryFormatUtf8LiteralToBuffer(
+                           g_textFormatter, LANGUAGE_RUSSIAN, "Empty Slot", g_strBuffer, sizeof(g_strBuffer))
                     ? g_strBuffer
                     : g_textFormatter.SetText("Empty Slot");
-#else
-                text = g_textFormatter.SetText("Empty Slot");
-#endif
             } else {
                 text = slots[line].saveName.m_chars;
             }
