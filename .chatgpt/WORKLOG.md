@@ -145,3 +145,10 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Six general formatter-core compatibility gaps remain open in `docs/formatter-compatibility-audit.md`; consumer audits do not close them. Owner review should decide whether to close these before implementation or explicitly defer them with accepted risk.
 - No production code, tests, CMake or assets changed. No new build, CTest, game or visual validation was run. Proposed Package 3C–3F/residual harnesses remain unimplemented.
 - Implementation gate remains closed pending explicit owner acceptance of the consolidated analysis and authorization.
+
+### Formatter compatibility gaps — individual dispositions
+
+- Added the canonical [six-gap disposition](../docs/formatter-core-six-gap-disposition.md) after reviewing TextFormat.cpp, Cp1251.h and existing UTF-8 formatter tests at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5.
+- Per-consumer buffer publication and full-chain fallback remain mandatory. Literal-path rule: FormatUtf8Literal only for ASCII/no-@; FormatUtf8(source, {}, output) for non-ASCII source. Reusable global parity, broad OnTextFormatted/legacy-quirk characterization and CP1251 0x98 __VAR fixture are deferred to their stated gates.
+- UTF-8 work excludes translation updates for the nine shared refusal literals. No catalogue rows added; preserve the current English-source fallback. Review localization separately after technical migration.
+- Docs-only update. No source/test/CMake/asset changes and no build/CTest/runtime verification. PR #134 remains open and unmerged; implementation still requires explicit owner approval.
