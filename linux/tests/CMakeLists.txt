@@ -115,7 +115,9 @@ foreach(case_name IN ITEMS
     flagship_promotion
     save_load_roundtrip
     failed_save_preparation
-    failed_reset)
+    failed_reset
+    r4_collision_remove
+    r4_collision_flagship)
   add_test(NAME game.utf8_name_lifecycle.${case_name}
     COMMAND utf8_name_lifecycle_check ${case_name})
   set_tests_properties(game.utf8_name_lifecycle.${case_name} PROPERTIES
