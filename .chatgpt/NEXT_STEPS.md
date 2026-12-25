@@ -31,13 +31,15 @@ Two separately scoped residual operations remain in the raw inventory:
 
 Both residuals now have technical candidate dispositions, not implementation authorization. The remaining refusal-catalogue decision—whether to add Russian translations for the shared refusal literals—is an owner/product decision. Do not assume that exclusion from Package 3 means permanent exclusion from UTF-8 migration.
 
-## 4. Consolidation and exit gate
+## 4. Consolidated owner review and exit gate
 
-After the remaining audits:
-- reconcile every raw inventory operation with an accepted disposition;
-- resolve shared helper dependencies and caller ownership across packages;
-- combine test strategy and migration invariants without duplicating accepted audits;
-- record remaining uncertainties, evidence quality and risk decisions in the canonical report and audit register;
-- present the consolidated analysis for explicit owner review.
+The read-only Package 3 analytical work is consolidated in [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md). The report reconciles the 325-operation inventory, 55 merged migrations and all 270 remaining raw operations; it also records shared formatter invariants, accepted package findings, residual candidate dispositions and test-evidence limits.
+
+The remaining owner-review items are:
+- Decide whether to add Russian translations for the nine shared refusal literals or preserve the current English-source fallback.
+- Decide whether to close the six general formatter-core compatibility gaps in `docs/formatter-compatibility-audit.md` before consumer implementation, or explicitly defer any of them with accepted risk.
+- Review and explicitly accept the consolidated analytical report and implementation sequence.
+
+All Package 3C–3F and residual implementation tests remain proposals/designs; no new CMake target or test was implemented or run in this analysis. The overall gate therefore remains open.
 
 **Implementation gate:** no implementation assignments, source edits or code PRs until the owner explicitly declares the overall analytical phase complete and approves the implementation plan.
