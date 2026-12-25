@@ -120,3 +120,13 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - The test target needs a small recording `DrawHudText` stub. Cover full/non-full fleet, prize-offered/no-prize, and merchant mode; assert exact Russian output, size, coordinates and centered draw.
 - Caveat: a missing Russian catalogue row combined with pirate day would bypass legacy `OnTextFormatted` source substitutions under `FormatUtf8Literal`. The current row exists; this conditional fallback edge is explicitly recorded.
 - Canonical evidence: [TradeScreen fleet-full residual audit](../docs/formatter-package-3-trade-fleet-full-audit.md). No code/test/build/runtime changes or checks were performed. Shipwright refusal remains a separate residual.
+
+
+### Formatter Package residual — Shipwright PirateHunter / CaptainGrudge refusal
+- Focused read-only consumer audit complete at source baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
+- Verified PirateHunter wins below favour -1; otherwise a Pirate city with `HasHavenCaptainGrudge()` selects CaptainGrudge. The helper only reads the last qualifying top pirate's treasure flag.
+- Both globals are ASCII literals in `Challenge.cpp`; hashes `EC07CDB5` / `14F2B6ED` have no exact rows in static or dynamic Russian TSV. The current RU output is English fallback; an unrelated source-less `FC316DB7` translation must not be treated as equivalent.
+- UTF-8 candidate: on Russian and with `g_bTalkLikeAPirateDay == false`, format the selected dynamic literal using `TryFormatUtf8LiteralToBuffer()` into `g_strBuffer`; on formatting/copy failure replay legacy SetText. Keep legacy for non-Russian and pirate-day mode. The standard Russian selection path does not enable pirate-day or Canadian hooks, but the explicit guard preserves unusual/stale global state.
+- Preserve WordWrap 48, MessageBox contract, scene callback and immediate return. Separate Headless=false helper-test design remains unimplemented.
+- Canonical report: [Shipwright refusal consumer audit](../docs/formatter-package-3-shipwright-refusal-audit.md). Russian translation scope remains owner/product decision.
+- No source/test/build/runtime changes or checks performed; overall analytical exit gate remains closed pending full consolidation and owner approval.
