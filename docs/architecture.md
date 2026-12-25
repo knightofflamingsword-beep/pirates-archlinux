@@ -39,7 +39,7 @@ The same game source tree has two important build roles:
   with the original executable. It is not the complete runnable game.
 - **Modern build**: the runnable game. It uses the modern x64 toolchain and a source-built, patched Gamebryo engine.
 
-Linux and macOS ports add platform-specific build and runtime layers around the shared game source. Platform-specific
+The Linux/Arch port adds platform-specific build and runtime layers around the shared game source. Platform-specific
 changes must remain isolated as described in CLAUDE.md.
 
 The matching build must not acquire modern features or bug fixes. The existing conditional conventions remain:
