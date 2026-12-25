@@ -2288,17 +2288,11 @@ The audit also confirms important coverage gaps: current P64X tests exercise cod
 
 This queue is updated for main at 39882858b9fdd628bacb556cee4d414ae6fb234c. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Package 1 (#115, #119), Formatter Package 2 (#123, #124), and the production-linked name-lifecycle harness (#116) are complete. Formatter Package 3 has a merged read-only inventory (#122), but no implementation PR yet.
 
-**Priority 0 — R4 collision regression.** The store's CP1251 projection collision can be produced by normal ship-name input, but the tested fleet wrappers preserve UTF-8 identity by synchronizing the store and snapshots. Add a production-linked test that exercises the editor projection helper, actual fleet mutation wrappers and reconciliation. Do not change reconciliation without a failing production-path test.
+**Priority 0 — R4 collision regression.** The store's CP1251 projection collision can be produced by normal ship-name input, but the tested fleet wrappers preserve UTF-8 identity by synchronizing the store and snapshots. A production-linked candidate regression is proposed in PR #129; keep R4 open until that PR's CI passes and review confirms it exercises the intended wrapper paths. Do not change reconciliation without a failing production-path test.
 
 **Priority 1 — Formatter Package 3 implementation.** Package 2 is complete (PRs #123, #124). Use the existing PR #122 inventory and the finalized 3A/3B specifications; keep prize-ship dialogue, shared refusal strings and DivideLoot separately scoped.
 
 **Priority 2 — Remaining lifecycle decisions.** Define the R3 city publication invariant, R6 second-career metadata, R7 champion persistence and R9 failed-load caller contract before changing production behavior. Keep the R5 pre-existing-save delimiter case as a compatibility characterization, not a reintroduction of the already-fixed new-entry input bug.
-
-**Priority 1 — Define and test city-name publication semantics (R3).** Decide whether the UTF-8 city store is updated immediately after `PublishCityNames` or intentionally repaired by reconciliation. Implement only after a production-linked test establishes the invariant. Cover Signup and QuickStart separately.
-
-**Priority 2 — Formatter Package 3 implementation (325 source operations).** Start from the completed inventory in `docs/formatter-package-3-inventory.md` (PR #122), not a fresh count. The seven files are `TownMenu.cpp`, `TradeScreen.cpp`, `Tavern.cpp`, `Governor.cpp`, `Shipwright.cpp`, `TownGossip.cpp` and `TownLeaders.cpp`. Validate tokens against `text.ini`, trace dynamic inputs and append chains, and preserve translation fragment hashing and UI/menu parsing. Keep the work split by whole-file ownership and test production formatter/buffer behavior.
-
-**Priority 3 — Remaining lifecycle questions.** Add the red regression for R4 projection collisions, then decide whether crafted/cross-codepage tag-4 names are supported before changing reconciliation. Define gender/plural behavior for second-career reset and flagship promotion before changing metadata. Preserve Hall-of-Fame legacy-only behavior as an explicit limitation unless a separately versioned compatibility design is approved. Do not change the inherited failed-load contract (R9) until caller behavior and original-executable oracle behavior are established.
 
 **Priority 4 — Full UTF-8 name-table runtime migration.** PR #111 completed UTF-8 Russian resource import, not universal UTF-8 table representation. Inventory every affected reader, writer, formatter, gameplay consumer and persistence boundary before introducing typed UTF-8 table storage or removing the `NameRecord::text` compatibility projection.
 
