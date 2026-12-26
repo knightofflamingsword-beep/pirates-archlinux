@@ -1,20 +1,29 @@
 # Next steps
 
-**Current phase: Package 3C implementation on a feature branch; Linux/Arch validation pending.**
+**Current phase: Package 3D Tavern implementation and focused runtime validation complete; Draft PR #136 awaits review. CI #777 is green (88/88 native tests). The broader 37-category matrix remains partial.**
 
-Before starting a task, read PROJECT_STATE.md and audits/INDEX.md. Revalidate the current source baseline and relevant PR head. Reuse accepted Package 3C findings; do not reopen them without a concrete source change or unresolved dependency.
+Before starting a task, read PROJECT_STATE.md and audits/INDEX.md. Revalidate the current source baseline and relevant PR head. Package 3C is merged in PR #135; reuse its `TownUtf8Chain` contract and do not reopen it without a concrete source discrepancy.
 
-## 0. Formatter Package 3C — implementation in progress
+## 0. Formatter Package 3C — complete, merged in PR #135
 
-The 68-operation TownLeaders + TownGossip migration is implemented on \`feat/formatter-package3c-townleaders-towngossip\`, based on upstream main after PR #134. The single PR contains the production changes, \`formatter_package_3c_check\`, static catalogue/source-scope contracts and related documentation.
+The 68-operation TownLeaders + TownGossip migration is complete in upstream PR #135. The PR contains the production changes, `formatter_package_3c_check`, static catalogue/source-scope contracts and related documentation. Both current-head CI jobs were green before the PR was merged.
 
-Pending exit gate: run \`./build.sh\`, build the new native target and execute \`ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3c\\.'\` on Linux/Arch. Report every result and skip. Keep the PR unmerged. Do not claim completion until the required build and CTest checks are green.
+Package 3C no longer has a pending implementation gate. Preserve its merged source/tests as the dependency for Package 3D.
 
 
-## 1. Package 3D — Tavern (84 operations): audit accepted; B1 closed for stock-game reachability
+## 1. Package 3D — Tavern (84 original operations): implementation complete; review pending
 
 The read-only audit and follow-up are recorded in [the full Tavern report](../docs/formatter-package-3d-tavern-audit.md), [the provenance supplement](../docs/deliverymission-provenance-audit.md) and [digest](audits/formatter-package-3d-tavern.md). B1 is closed for unmodified stock gameplay: invasion creates a `Mission`, not a `DeliveryMission`. Do not fabricate a vanilla fixture or repeat the accepted 84-call inventory. External edited/modded records remain outside the established field contract.
-- The 37 test scenarios are proposed only; no production-linked Tavern test has been implemented or executed.
+
+Implementation branch: `feat/formatter-package3d-tavern`, based on fork main after safe sync with upstream main following merged PR #135.
+- 84/84 original formatter operations migrated: 55 `SetText` + 29 `AppendText`; no direct legacy formatter calls remain in `VisitTavern`.
+- Two additional raw newline appends use `AppendRawLiteral` (typed staging in Modern; raw `strcat` in Matching). All 17 `WordWrap` and seven `WordWrapToThreeLines` sites publish atomically.
+- `DescribeLogEvent`, `DescribeNearbyDeliveryMission` and `CreateRaymondoQuest` now write through optional sinks; their gameplay/RNG/state side effects stay in the one-shot producer. Gossip helper short-circuit and owner-buffer semantics remain unchanged.
+- Added `TavernUtf8Chain.h`, registered it in `pirates.vcxproj`, and registered `game.formatter_package_3d.source_contract`. The real `Tavern.cpp` is part of the Linux game build.
+- The production-linked target compiles and executes real `Tavern.cpp`, TextFormatter, WordWrap, EventLog/Missions, the UTF-8 name store and real RU resources through narrow headless seams. Fourteen focused scenarios cover chain/helper behavior, delivery type/side-effect behavior, scene leave, hostile-haven refusal, the four intro combinations, all five bartender city remarks, bartender refusal and barmaid apology.
+- CI #777 passed Python/tool, localization, Russian catalogue, Linux/Arch build, all 88/88 native CTest tests (including 14 Package 3D scenarios) and package build. No local build or visual parity check is claimed.
+- The wider 37-category audit matrix remains partial. Explicit gaps are listed in `docs/testing-baseline.md`; do not claim exhaustive villain/quest/traveler/rumour/recruit/state/RNG/visual parity. The stock-unreachable edited `DeliveryMission` test is intentionally not fabricated.
+- Next: review PR #136 and address any new review feedback. Do not merge until owner/reviewer approval; Package 3E/3F and residuals remain outside this authorization.
 
 
 ## 2. Package 3E — Governor (83 operations): audit accepted
@@ -40,7 +49,7 @@ Both residuals now have technical candidate dispositions, not implementation aut
 
 ## 4. UTF-8 migration preparation and implementation gate
 
-The read-only Package 3 work is consolidated in [docs/formatter-analytical-closure.md](../docs/formatter-analytical-closure.md). The 325-operation inventory, 55 merged operations and all 270 remaining raw dispositions are reconciled.
+The original 325-operation inventory is reconciled. PRs #131/#133 merged 55, PR #135 merged 68, and the active Package 3D branch migrates all 84 Tavern operations; 207 are migrated/under implementation and 118 remain unmigrated (Governor 83, Package 3F 33, residuals 2).
 
 The six historical formatter-core gaps now have individual dispositions in [docs/formatter-core-six-gap-disposition.md](../docs/formatter-core-six-gap-disposition.md):
 - Require complete UTF-8 buffer publication, SetText/AppendText semantics, wrapping order and atomic whole-chain fallback in each migrated consumer's production-linked tests.
@@ -50,6 +59,6 @@ The six historical formatter-core gaps now have individual dispositions in [docs
 
 Russian translations for the nine shared refusal literals are not part of the UTF-8 migration. Do not add catalogue rows in these formatter tasks; preserve the current English-source fallback. Translation can be reviewed separately after the technical migration.
 
-Package 3D–3F and the two residual groups still need their production-linked tests implemented, built and run with their implementation PRs. Package 3C now has a production-linked target and test matrix on its implementation branch; CI execution is pending and must be recorded before completion.
+Package 3D has a static source-scope contract plus 14 focused production-linked native CTest scenarios; CI #777 passed all 88 native tests. Its 37-category audit matrix is not fully covered; see `docs/testing-baseline.md` for exact uncovered areas. Package 3E/3F and the two residual groups remain unimplemented and require their own authorized implementation tasks.
 
-**Implementation guardrail:** Package 3C is explicitly authorized by the user's implementation task and is proceeding on a feature branch. Do not extend this authorization to Package 3D/3E/3F or separate residuals. Do not commit directly to main or merge the Package 3C PR.
+**Implementation guardrail:** Package 3C is complete and merged in PR #135. Package 3D implementation/focused test coverage is on `feat/formatter-package3d-tavern` and Draft PR #136. Do not extend this authorization to Package 3E/3F or separate residuals. Do not commit directly to main or merge the Package 3D PR before review and explicit owner approval.

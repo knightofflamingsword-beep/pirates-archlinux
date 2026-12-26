@@ -163,3 +163,50 @@ ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3
 \`\`\`
 
 **Execution status:** these tests and the build are pending CI validation. No local execution is claimed. The PR must report exact workflow commands/results and distinguish any skipped coverage. The static catalogue test does not substitute for the production resolver tests, and source-scope counts do not substitute for runtime caller assertions.
+
+
+## Current implementation and runtime coverage — Formatter Package 3D Tavern
+
+**Implementation branch:** `feat/formatter-package3d-tavern` in the user's fork.  
+**Upstream PR:** [#136 — Agent A: Migrate Formatter Package 3D Tavern](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/136) (Draft; awaiting review).  
+**Validated code/test commit:** `5376e21d373841d26494d94367f7b275d1e9c3b1` (CI run #777).  
+**Audit baseline:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.  
+**Merged dependency:** upstream PR #135 (Package 3C), merge commit `ff830672b1e2988d59877897e33fae28cdc47935`.
+
+The implementation migrates **all 84 audited source formatter operations** (55 `SetText` + 29 `AppendText`) to `TavernUtf8Chain`. No direct legacy formatter calls remain in `VisitTavern`. The two raw newline appends and English event suffix preserve their original raw-buffer semantics through `AppendRawLiteral`. All 17 `WordWrap` and seven `WordWrapToThreeLines` publication points preserve their original boundaries. EventLog, delivery and Raymondo helper sink overloads keep gameplay, ship, quest, logging and RNG side effects in their one-shot producers.
+
+### Production-linked target
+
+`formatter_package_3d_chain_check` compiles the real production `Tavern.cpp`, `EventLog.cpp`, `Missions.cpp`, `TextFormatter`, string table, UTF-8 name store and WordWrap implementation. It loads the real Russian `text.ini` and `strings.tsv`; only narrow scene/UI/audio/input/gameplay boundaries are stubbed. The `ShowMessageBox` hook captures the actual published `g_strBuffer`; `ChooseTavernPerson` accepts scripted production commands.
+
+The target registers 14 native production-linked scenarios:
+
+1. `typed_names_and_raw_separators`
+2. `event_log_sink`
+3. `delivery_mission_sink`
+4. `delivery_type_matrix`
+5. `raw_token_like_literal`
+6. `three_line_wrap_publication`
+7. `delivery_side_effects_not_replayed`
+8. `legacy_language_replay`
+9. `visit_tavern_leave`
+10. `hostile_pirate_haven_refusal`
+11. `visit_tavern_intro_matrix` (English/Russian × world/player event)
+12. `bartender_city_remark_matrix` (all five city-state remarks)
+13. `bartender_annoying_captain_refusal`
+14. `barmaid_guard_apology`
+
+The supplementary `game.formatter_package_3d.source_contract` checks all 84 callsite counts, chain/wrap/publication structure, helper sink cardinality, raw separator fallback and token mappings. It does not substitute for the production-linked target.
+
+### Commands and verified CI evidence
+
+```sh
+./build.sh
+ctest --test-dir build/linux --output-on-failure
+```
+
+CI run **#777** passed the Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, all **88/88 native CTest tests** (including the 14 Package 3D scenarios above), and package build. This is GitHub Actions evidence; no local checkout/build is claimed.
+
+### Explicit remaining coverage
+
+The accepted 37-category audit matrix is **not fully implemented**. Current tests give focused coverage of typed chains, event/delivery helpers, intro variants, the hostile-haven gate and selected bartender/barmaid paths. The following broader categories remain outside the current fixture: villain-name and criminal-letter matrices; all quest/reward/daughter/prison outcomes; both-gossip-helper fallback combinations; villain travel-state permutations; the full captain challenge/win/loss flow; all eight barmaid rumours and empty-rumour retry order; recruit/map/item/news/family traveller offer matrices and purchase state; exhaustive per-consumer buffer/window timing; DuelOptions ownership stress; full name-codepage/metadata matrix; gameplay-state snapshots; broad RNG parity; and visual sign-off. The stock-unreachable edited `DeliveryMission` scenario is intentionally not fabricated. Do not claim full 37-case or visual/gameplay parity from the 14 focused scenarios.
