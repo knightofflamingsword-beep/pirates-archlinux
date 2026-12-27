@@ -530,18 +530,41 @@ void TestRealRussianCatalogueTownDescription() {
             "catalogue integration must not silently fall back to the English source description");
 }
 
+StringTable*& MerchantRefusalCatalogueStorage()
+{
+    // StringTable::Close() touches engine globals, so destroy this fixture from
+    // main() while those globals are still alive rather than at static teardown.
+    static StringTable* catalogue = NULL;
+    return catalogue;
+}
+
 StringTable& MerchantRefusalCatalogue()
 {
-    static StringTable catalogue;
+    StringTable*& catalogue = MerchantRefusalCatalogueStorage();
+    if (catalogue == NULL) {
+        catalogue = new StringTable;
+    }
     static bool opened = false;
     if (!opened) {
         String path;
         path = "localization/ru/strings.tsv";
-        Require(catalogue.Open(&path, false, true) == STE_OK,
+        Require(catalogue->Open(&path, false, true) == STE_OK,
                 "the real Russian catalogue must open for merchant refusal tests");
         opened = true;
     }
-    return catalogue;
+    return *catalogue;
+}
+
+void DestroyMerchantRefusalCatalogue()
+{
+    StringTable*& catalogue = MerchantRefusalCatalogueStorage();
+    if (catalogue != NULL) {
+        if (g_textFormatter.m_stringTable == catalogue) {
+            g_textFormatter.m_stringTable = NULL;
+        }
+        delete catalogue;
+        catalogue = NULL;
+    }
 }
 
 void InitializeMerchantRefusalFormatter()
@@ -705,6 +728,7 @@ void TestAtSeaSideEffectsAndControlFlow() {
 } // namespace
 
 int main(int argc, char** argv) {
+    int result = 0;
     try {
         InitializeFormatter();
         const std::string name = argc > 1 ? argv[1] : "town_types";
@@ -731,10 +755,11 @@ int main(int argc, char** argv) {
         else if (name == "at_sea_side_effects") TestAtSeaSideEffectsAndControlFlow();
         else throw std::runtime_error("unknown VisitTown test scenario");
 
-        std::cout << "VisitTown scenario passed: " << name << '\n';
-        return 0;
+        std::cout << "VisitTown scenario passed: " << name << '\\n';
     } catch (const std::exception& error) {
-        std::cerr << "VisitTown test failure: " << error.what() << '\n';
-        return 1;
+        std::cerr << "VisitTown test failure: " << error.what() << '\\n';
+        result = 1;
     }
+    DestroyMerchantRefusalCatalogue();
+    return result;
 }
