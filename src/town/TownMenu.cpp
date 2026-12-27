@@ -275,6 +275,31 @@ bool CanCityBuyPlayerGoods(int cityIndex)
     return canBuy;
 }
 
+#ifdef PIRATES_MODERN
+// Publish one selected merchant refusal. UTF-8 is used only where its literal-only
+// contract preserves the legacy result; all other cases retain FormatV/OnTextFormatted.
+static bool PublishMerchantRefusalText(const char* refusal, size_t outputCapacity, bool forceUtf8Failure)
+{
+    if (refusal == NULL) {
+        return false;
+    }
+    if (!forceUtf8Failure && g_textFormatter.m_language == LANGUAGE_RUSSIAN &&
+        !g_bTalkLikeAPirateDay &&
+        TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, refusal, g_strBuffer, outputCapacity)) {
+        return true;
+    }
+    g_textFormatter.SetText(refusal);
+    return false;
+}
+
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+bool TownMenuTestPublishMerchantRefusal(const char* refusal, size_t outputCapacity, bool forceUtf8Failure)
+{
+    return PublishMerchantRefusalText(refusal, outputCapacity, forceUtf8Failure);
+}
+#endif
+#endif
+
 #ifndef PIRATES_TOWNMENU_VISIT_TESTING
 void VisitMerchant(int cityIndex)
 {
@@ -302,7 +327,7 @@ void VisitMerchant(int cityIndex)
             refusal = enemy ? g_textMerchantEnemy : g_textMerchantVillain;
         }
         if (refusal != NULL) {
-            g_textFormatter.SetText(refusal);
+            PublishMerchantRefusalText(refusal, sizeof(g_strBuffer), false);
             WordWrap(48, 0);
             ShowMessageBox(g_hudWidth / 16, g_hudHeight / 16, "", 0, MESSAGE_BOX_NO_TIMEOUT, NULL, UpdateLeaderScene,
                            -1, false, false);

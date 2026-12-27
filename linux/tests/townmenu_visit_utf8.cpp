@@ -20,9 +20,15 @@
 #include "game/GameTypes.h"
 #include "town/TownMenu.h"
 
+bool TownMenuTestPublishMerchantRefusal(const char* refusal, std::size_t outputCapacity, bool forceUtf8Failure);
+
 namespace {
 
 void Require(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+
+void Require(bool condition, const std::string& message) {
     if (!condition) throw std::runtime_error(message);
 }
 
@@ -524,6 +530,157 @@ void TestRealRussianCatalogueTownDescription() {
             "catalogue integration must not silently fall back to the English source description");
 }
 
+StringTable& MerchantRefusalCatalogue()
+{
+    static StringTable catalogue;
+    static bool opened = false;
+    if (!opened) {
+        String path;
+        path = "localization/ru/strings.tsv";
+        Require(catalogue.Open(&path, false, true) == STE_OK,
+                "the real Russian catalogue must open for merchant refusal tests");
+        opened = true;
+    }
+    return catalogue;
+}
+
+void InitializeMerchantRefusalFormatter()
+{
+    ResetWorld();
+    g_bTalkLikeAPirateDay = false;
+    g_bCanadian = 0;
+    g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+    g_textFormatter.m_stringTable = &MerchantRefusalCatalogue();
+    g_textFormatter.m_output = g_strBuffer;
+    g_textFormatter.m_outputSize = sizeof(g_strBuffer);
+}
+
+unsigned int MerchantRefusalHash(const char* source)
+{
+    unsigned int hash = 0;
+    for (const unsigned char* p = reinterpret_cast<const unsigned char*>(source); *p != 0; ++p) {
+        hash = hash * 33u + *p;
+    }
+    return hash;
+}
+
+struct MerchantRefusalFixture
+{
+    const char* name;
+    const char* source;
+};
+
+const MerchantRefusalFixture kMerchantRefusals[] = {
+    {"IndianNoHelp", "'Your people have shown no understanding of ours, only cruelty. Why should I help you?'"},
+    {"IndianCruel", "'You may understand our ways, but you are no less cruel to us than your ignorant countrymen.'"},
+    {"PirateHunter", "'You're a filthy pirate-hunter! Get out of here!'"},
+    {"CaptainGrudge", "'Get out of here! The cap'n 'll have me neck if I'm caught helpin' you!'"},
+    {"MerchantEnemy", "'I'll not sell a single biscuit to the enemies of my King. Be off with you!'"},
+    {"MerchantVillain",
+     "'Trade with villainous scum like you? Out of my shop before I call the guard, you black-hearted cutthroat!'"},
+};
+
+std::string ExpectedWrappedMerchantRefusal(const char* source)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const std::size_t length = std::strlen(source);
+    Require(length < sizeof(g_strBuffer), "merchant refusal fixture must fit the text buffer");
+    std::memcpy(g_strBuffer, source, length + 1);
+    WordWrap(48, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
+void TestRussianMerchantRefusalLiterals()
+{
+    InitializeMerchantRefusalFormatter();
+    StringTable& catalogue = MerchantRefusalCatalogue();
+    for (const MerchantRefusalFixture& fixture : kMerchantRefusals) {
+        Require(Utf8Text::IsValid(fixture.source),
+                "each production merchant refusal source must be valid UTF-8");
+        Utf8Text translation;
+        Require(!catalogue.LookupUtf8(MerchantRefusalHash(fixture.source), &translation),
+                "the migration must preserve the current English-source fallback without adding translations");
+
+        const bool utf8Published =
+            TownMenuTestPublishMerchantRefusal(fixture.source, sizeof(g_strBuffer), false);
+        Require(utf8Published,
+                "Russian merchant refusals must use the production UTF-8 literal path");
+        Require(std::string(g_strBuffer) == fixture.source,
+                std::string("the exact English-source fallback changed for ") + fixture.name);
+        Require(Utf8Text::IsValid(g_strBuffer),
+                std::string("the published result is not valid UTF-8 for ") + fixture.name);
+    }
+}
+
+void TestRussianMerchantRefusalFormattingFallback()
+{
+    InitializeMerchantRefusalFormatter();
+    const char* source = kMerchantRefusals[2].source;
+    std::strcpy(g_strBuffer, "old-buffer");
+    const bool utf8Published = TownMenuTestPublishMerchantRefusal(source, sizeof(g_strBuffer), true);
+    Require(!utf8Published, "forced UTF-8 formatting failure must take the legacy route");
+    Require(std::string(g_strBuffer) == source,
+            "a failed Russian UTF-8 attempt must replay the selected refusal through the legacy formatter");
+}
+
+void TestRussianMerchantRefusalBufferCopyFallback()
+{
+    InitializeMerchantRefusalFormatter();
+    const char* source = kMerchantRefusals[5].source;
+    std::strcpy(g_strBuffer, "old-buffer");
+    const bool utf8Published = TownMenuTestPublishMerchantRefusal(source, 1, false);
+    Require(!utf8Published, "a deliberately undersized destination must reject UTF-8 publication");
+    Require(std::string(g_strBuffer) == source,
+            "a UTF-8 buffer-copy failure must replay the complete selected refusal through the legacy formatter");
+}
+
+void TestNonRussianMerchantRefusalLegacyPath()
+{
+    InitializeMerchantRefusalFormatter();
+    g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
+    const char* source = kMerchantRefusals[4].source;
+    const bool utf8Published = TownMenuTestPublishMerchantRefusal(source, sizeof(g_strBuffer), false);
+    Require(!utf8Published, "non-Russian merchant refusal must not use the UTF-8 literal path");
+    Require(std::string(g_strBuffer) == source,
+            "non-Russian merchant refusal must retain the legacy source text");
+}
+
+void TestRussianMerchantRefusalPirateDayLegacyPath()
+{
+    InitializeMerchantRefusalFormatter();
+    const char* source = kMerchantRefusals[5].source;
+    g_bTalkLikeAPirateDay = true;
+    g_textFormatter.SetText(source);
+    const std::string expectedLegacy(g_strBuffer);
+    Require(expectedLegacy != source,
+            "the Pirate-Day fixture must exercise a visible legacy OnTextFormatted substitution");
+
+    g_strBuffer[0] = '\0';
+    const bool utf8Published = TownMenuTestPublishMerchantRefusal(source, sizeof(g_strBuffer), false);
+    Require(!utf8Published, "Pirate-Day mode must retain the legacy formatter path");
+    Require(std::string(g_strBuffer) == expectedLegacy,
+            "Pirate-Day substitutions must be identical to the legacy formatter result");
+}
+
+void TestRussianMerchantRefusalWrappedBoundary()
+{
+    InitializeMerchantRefusalFormatter();
+    const char* source = kMerchantRefusals[5].source;
+    const std::string expected = ExpectedWrappedMerchantRefusal(source);
+    const bool utf8Published = TownMenuTestPublishMerchantRefusal(source, sizeof(g_strBuffer), false);
+    Require(utf8Published, "the long Russian-locale refusal must be published through UTF-8");
+    WordWrap(48, 0);
+    Require(std::string(g_strBuffer) == expected,
+            "the wrapped text reaching the unchanged VisitMerchant MessageBox boundary must match the full refusal");
+    Require(Utf8Text::IsValid(g_strBuffer),
+            "WordWrap must leave the published merchant refusal valid UTF-8");
+    Require(std::string(g_strBuffer).find('\n') != std::string::npos,
+            "the long refusal fixture must exercise the existing 48-column wrap");
+}
+
 void TestNonRussianLegacyPath() {
     ResetWorld();
     g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
@@ -565,6 +722,12 @@ int main(int argc, char** argv) {
         else if (name == "notification_failure_fallback") TestNotificationFailureFallsBack();
         else if (name == "real_russian_catalogue") TestRealRussianCatalogueTownDescription();
         else if (name == "non_russian_legacy_path") TestNonRussianLegacyPath();
+        else if (name == "merchant_refusal_russian_literals") TestRussianMerchantRefusalLiterals();
+        else if (name == "merchant_refusal_utf8_failure") TestRussianMerchantRefusalFormattingFallback();
+        else if (name == "merchant_refusal_copy_failure") TestRussianMerchantRefusalBufferCopyFallback();
+        else if (name == "merchant_refusal_non_russian") TestNonRussianMerchantRefusalLegacyPath();
+        else if (name == "merchant_refusal_pirate_day") TestRussianMerchantRefusalPirateDayLegacyPath();
+        else if (name == "merchant_refusal_wrapped_boundary") TestRussianMerchantRefusalWrappedBoundary();
         else if (name == "at_sea_side_effects") TestAtSeaSideEffectsAndControlFlow();
         else throw std::runtime_error("unknown VisitTown test scenario");
 

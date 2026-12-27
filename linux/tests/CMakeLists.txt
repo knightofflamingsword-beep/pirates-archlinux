@@ -116,6 +116,20 @@ foreach(case_name IN ITEMS
     TIMEOUT 60)
 endforeach()
 
+foreach(case_name IN ITEMS
+    merchant_refusal_russian_literals
+    merchant_refusal_utf8_failure
+    merchant_refusal_copy_failure
+    merchant_refusal_non_russian
+    merchant_refusal_pirate_day
+    merchant_refusal_wrapped_boundary)
+  add_test(NAME game.formatter_package_3f.visit_merchant.${case_name}
+    COMMAND townmenu_visit_utf8_check ${case_name})
+  set_tests_properties(game.formatter_package_3f.visit_merchant.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3f;merchant;production"
+    TIMEOUT 60)
+endforeach()
+
 
 # Compile the production VisitTown translation unit without PIRATES_MODERN.
 # The test wrapper supplies Miles 6 type aliases for the legacy header branch; the
@@ -148,8 +162,16 @@ target_compile_definitions(utf8_format_buffer_check PRIVATE PIRATES_MODERN)
 add_test(NAME core.utf8_format_buffer COMMAND utf8_format_buffer_check)
 set_tests_properties(core.utf8_format_buffer PROPERTIES LABELS "linux;unit" TIMEOUT 30)
 
-# Production-linked typed UTF-8 token formatter regression test.
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
+
+# Source contract for the narrowly scoped VisitMerchant refusal migration.
+add_test(NAME game.formatter_package_3f.visit_merchant.source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3f_merchant_refusal.py)
+set_tests_properties(game.formatter_package_3f.visit_merchant.source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3f;merchant;source"
+  TIMEOUT 30)
+
+# Production-linked typed UTF-8 token formatter regression test.
 add_test(NAME core.textformatter_utf8_tokens
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_textformatter_utf8_tokens.py)
 set_tests_properties(core.textformatter_utf8_tokens PROPERTIES
