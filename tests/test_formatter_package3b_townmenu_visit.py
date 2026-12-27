@@ -153,7 +153,9 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         loot_start = SOURCE.index("bool DivideLoot()")
         loot_end = SOURCE.index("bool VisitTown(int cityIndex)", loot_start)
         loot = SOURCE[loot_start:loot_end]
-        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", merchant)), 3)
+        # VisitMerchant's six refusal literals now use the separately tested UTF-8
+        # publication helper; its independent NATIONALITY fallback remains legacy.
+        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", merchant)), 2)
         self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", loot)), 20)
 
 
