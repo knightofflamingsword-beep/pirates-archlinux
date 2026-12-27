@@ -276,14 +276,22 @@ bool CanCityBuyPlayerGoods(int cityIndex)
 }
 
 #ifdef PIRATES_MODERN
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+static bool s_forceMerchantRefusalUtf8Failure = false;
+#endif
+
 // Publish one selected merchant refusal. UTF-8 is used only where its literal-only
 // contract preserves the legacy result; all other cases retain FormatV/OnTextFormatted.
-static bool PublishMerchantRefusalText(const char* refusal, size_t outputCapacity, bool forceUtf8Failure)
+static bool PublishMerchantRefusalText(const char* refusal, size_t outputCapacity)
 {
     if (refusal == NULL) {
         return false;
     }
-    if (!forceUtf8Failure && g_textFormatter.m_language == LANGUAGE_RUSSIAN &&
+    bool allowUtf8 = true;
+#ifdef PIRATES_TOWNMENU_VISIT_TESTING
+    allowUtf8 = !s_forceMerchantRefusalUtf8Failure;
+#endif
+    if (allowUtf8 && g_textFormatter.m_language == LANGUAGE_RUSSIAN &&
         !g_bTalkLikeAPirateDay &&
         TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, refusal, g_strBuffer, outputCapacity)) {
         return true;
@@ -295,7 +303,10 @@ static bool PublishMerchantRefusalText(const char* refusal, size_t outputCapacit
 #ifdef PIRATES_TOWNMENU_VISIT_TESTING
 bool TownMenuTestPublishMerchantRefusal(const char* refusal, size_t outputCapacity, bool forceUtf8Failure)
 {
-    return PublishMerchantRefusalText(refusal, outputCapacity, forceUtf8Failure);
+    s_forceMerchantRefusalUtf8Failure = forceUtf8Failure;
+    const bool utf8Published = PublishMerchantRefusalText(refusal, outputCapacity);
+    s_forceMerchantRefusalUtf8Failure = false;
+    return utf8Published;
 }
 #endif
 #endif
@@ -327,7 +338,7 @@ void VisitMerchant(int cityIndex)
             refusal = enemy ? g_textMerchantEnemy : g_textMerchantVillain;
         }
         if (refusal != NULL) {
-            PublishMerchantRefusalText(refusal, sizeof(g_strBuffer), false);
+            PublishMerchantRefusalText(refusal, sizeof(g_strBuffer));
             WordWrap(48, 0);
             ShowMessageBox(g_hudWidth / 16, g_hudHeight / 16, "", 0, MESSAGE_BOX_NO_TIMEOUT, NULL, UpdateLeaderScene,
                            -1, false, false);

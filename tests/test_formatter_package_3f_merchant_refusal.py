@@ -51,7 +51,7 @@ require("else if (g_bEnemyMerchantsRefuse && g_cityStats[cityIndex].nation >= NA
 require("g_warPeace[nation * NATION_SLOTS + g_player.allegiance] == WP_War" in visit,
         "the enemy-merchant war relation must remain unchanged")
 
-publish = "PublishMerchantRefusalText(refusal, sizeof(g_strBuffer), false);"
+publish = "PublishMerchantRefusalText(refusal, sizeof(g_strBuffer));"
 wrap = "WordWrap(48, 0);"
 box = "ShowMessageBox(g_hudWidth / 16, g_hudHeight / 16, \"\", 0, MESSAGE_BOX_NO_TIMEOUT, NULL, UpdateLeaderScene,"
 require(publish in visit, "the selected refusal must use the new production publication helper")
