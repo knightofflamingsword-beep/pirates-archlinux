@@ -755,9 +755,9 @@ int main(int argc, char** argv) {
         else if (name == "at_sea_side_effects") TestAtSeaSideEffectsAndControlFlow();
         else throw std::runtime_error("unknown VisitTown test scenario");
 
-        std::cout << "VisitTown scenario passed: " << name << '\\n';
+        std::cout << "VisitTown scenario passed: " << name << '\n';
     } catch (const std::exception& error) {
-        std::cerr << "VisitTown test failure: " << error.what() << '\\n';
+        std::cerr << "VisitTown test failure: " << error.what() << '\n';
         result = 1;
     }
     DestroyMerchantRefusalCatalogue();
