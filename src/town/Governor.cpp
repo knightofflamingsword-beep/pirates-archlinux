@@ -35,7 +35,6 @@
 #include "town/TownGossip.h"
 #include "town/TownUtf8Chain.h"
 #include "town/TownLeaders.h"
-#include "town/TownUtf8Chain.h"
 #include "ui/MapScreen.h"
 #include "ui/MessageBox.h"
 

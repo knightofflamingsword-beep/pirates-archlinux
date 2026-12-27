@@ -1,32 +1,29 @@
 # Formatter Package 3 — source inventory and migration audit
 
-**Status:** historical 325-operation source inventory with implementation addenda below. The original source census and audit baseline remain unchanged; Package 3C is merged, and Package 3D's 84-operation source migration and 35-scenario test harness are implemented on its feature branch; CI #837 exposed a Linux compile blocker subsequently corrected in the squashed head, and Draft PR #136 still awaits full CI and formal review.
+**Status:** historical 325-operation source census with current implementation addenda below. The original audit and pinned source inventory are preserved; the merged implementation and validation state are summarized here.
 
-> **Implementation status update — 2026-12-26 (Package 3D branch; audit baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`):**
-> Post-audit implementation record. The original read-only inventory (§§1–11), its exact audited
-> baseline `d25baaae555ede05294f90f3c19cca7d2d2b918a`, the 325-operation count and all historical
-> conclusions are unchanged.
+> **Current implementation status — 2026-12-27 (upstream main `deac8b149560a2ccb413d6aa9f96a85921897cdf`):**
 >
-> | Group | Scope | Status | PR | Ops |
-> |---|---|---|---|---:|
-> | 3A | TradeScreen + Shipwright labels/prompts | **Complete** | #133 | 35 |
-> | 3B | TownMenu::VisitTown (town-card + notifications) | **Complete** | #131 | 20 |
-> | 3C | TownLeaders + TownGossip helpers | **Complete; merged** | #135 | 68 |
-> | 3D | Tavern narrative state machines | **84/84 migrated; 35 production-linked CTest scenarios + static source contract; CI #837 compile failure fixed; CI #838 source-contract regex fixed in amended squash; CI #839 CTest 106/109; three fixture/expectation fixes included in amended squash; CI #840/#841 CTest 108/109, family-offer assertion now emits diagnostic flags and escaped text; fresh full CI pending; formal review pending; broader 37-category matrix partial** | Draft PR #136 | 84 |
-> | 3E | Governor dialogue | Read-only audit accepted; implementation not authorized | — | 83 |
-> | 3F | VisitMerchant + DivideLoot + TradeScreen prize-ship panel | Read-only audit accepted; not implemented | — | 33 |
+> | Group | Scope | Merged implementation | Runtime coverage / evidence |
+> |---|---|---|---|
+> | 3A | TradeScreen + Shipwright labels/prompts | 35 operations, PR #133 | Existing Package 3A native suite |
+> | 3B | TownMenu::VisitTown | 20 operations, PR #131 | Existing VisitTown native suite |
+> | 3C | TownLeaders + TownGossip | 68 operations, PR #135 | Production-linked suite and catalogue/source contracts |
+> | 3D | Tavern | 84/84 operations, PR #136 | 36 production-linked CTest scenarios + source contract; 37-category audit matrix remains partial |
+> | 3E-A | Governor Letter of Marque, C05 / O29–O31 | 3 operations, PR #137 | Six production-linked CTest scenarios |
+> | 3E-B | Governor promotion, C06 / O32–O33 | 2 operations, PR #138 | Five production-linked CTest scenarios + source contract |
+> | 3E remainder | Other Governor chains | 78 operations remain | Not implemented |
+> | 3F | VisitMerchant + DivideLoot + prize-ship panel | 33 operations remain | Accepted read-only audit; not implemented |
+> | Separate residuals | TradeScreen fleet-full + Shipwright refusal | 2 operations remain | Accepted read-only dispositions; not implemented |
 >
-> Package 3F (33 operations) is accepted as read-only analysis: VisitMerchant (3), DivideLoot (20),
-> and TradeScreen prize-ship panel (10). Full report: [formatter-package-3f-exceptional-dialogues-audit.md](formatter-package-3f-exceptional-dialogues-audit.md).
-> Two separately scoped operations remain in the raw inventory: separate `Your fleet is full` (1) and Shipwright refusal (1); both now have accepted read-only UTF-8 candidate dispositions. See [TradeScreen audit](formatter-package-3-trade-fleet-full-audit.md) and [Shipwright audit](formatter-package-3-shipwright-refusal-audit.md). TradeScreen: 28 original = 17 migrated (#133) + 11 remaining =
-> **10 prize-ship panel (audited, not implemented) + 1 separate `Your fleet is full`**.
-> The original inventory remains 325 operations. PRs #131/#133 merged 55, PR #135 merged 68, and the Package 3D branch migrates all 84 Tavern operations. Thus 207 original operations are implemented or under implementation and 118 remain unmigrated (83 Governor, 33 Package 3F and two separately scoped residuals). Package 3D's focused production-linked CTest suite registers 35 production-linked scenarios; CI #777 validated only the earlier 14-scenario snapshot; the full 37-category audit matrix and visual/gameplay parity checks are not complete.
-> Package 3C TownLeaders (58) + TownGossip (10) is complete and merged in PR #135. Detailed TownGossip findings: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). Package 3D Tavern (84) has an accepted read-only audit and an implementation addendum below; the 84-call migration and 35-scenario harness are implemented in Draft PR #136. CI #837 failed Linux compilation because of a do/while brace error now corrected in the squashed head; CTest/package validation and the broader 37-category matrix remain incomplete. The follow-up closes B1 for unmodified stock-game reachability because invasion creates a `Mission` in `g_missions`, not an active `DeliveryMission` in `g_deliveryMissions`. External edited/modded records remain outside the established contract; no OOB is confirmed. Full report: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md), with [provenance follow-up](deliverymission-provenance-audit.md). Package 3E Governor (83) is accepted read-only; full report: [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md), with B1 and helper ownership constraints retained for implementation.
-> IntroScene Package 4A (6 captions, PR #132) is separate and NOT part of the 325-operation inventory.
-> Test commands and CI evidence: `docs/testing-baseline.md`, `docs/utf8-migration-audit.md` §23.
-> Current implementation status and sequencing: 
-> `docs/formatter-migration-roadmap.md`.
-
+> **Package 3 accounting:** 212 of the historical 325 operations are migrated; 113 remain (Governor 78, Package 3F 33, separate residuals 2). This is an inventory count, not authorization to implement every remaining operation.
+>
+> **Latest merged CI evidence:**
+> - PR #136, CI #844: Python/localization and Linux/Arch build passed; native CTest 110/110; package build passed.
+> - PR #137, CI #846: Python/localization and Linux/Arch build passed; native CTest 116/116; package build passed.
+> - PR #138, CI #849: Python/localization and Linux/Arch build passed; native CTest 122/122; package build passed.
+>
+> The original 37-category Tavern audit matrix remains partially covered. No exhaustive gameplay-state/RNG parity or in-game visual sign-off is claimed. The source census and immutable audit baselines in §§1–11 remain historical evidence and are not rewritten.
 
 - Repository: knightofflamingsword-beep/pirates-archlinux
 - Exact audited baseline: d25baaae555ede05294f90f3c19cca7d2d2b918a

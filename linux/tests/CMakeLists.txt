@@ -374,9 +374,9 @@ set_tests_properties(game.formatter_package_3c.source_scope_contract PROPERTIES
 
 # Static scope guard for the Tavern migration. The native integration target below
 # compiles and executes real Tavern.cpp with real formatter/RU resources and narrow
-# headless seams. Fourteen focused scenarios cover the typed chains, delivery paths,
-# scene leave, hostile-haven refusal, intro variants, bartender remarks/refusal and
-# barmaid apology and promotion/retry flow, recruit and villain-name matrices. The broader
+# headless seams. Thirty-six focused scenarios cover the typed chains, delivery paths,
+# scene leave, hostile-haven refusal, intro variants, bartender remarks/refusal, villain outcomes,
+# traveler offers, all barmaid rumour types, recruit bands and villain travel cases. The broader
 # 37-category audit matrix remains partial; focused cases do not establish exhaustive gameplay/RNG or visual parity.
 add_test(NAME game.formatter_package_3d.source_contract
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3d_source_contract.py)

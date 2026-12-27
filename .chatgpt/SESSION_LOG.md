@@ -218,3 +218,13 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - CI's generic assertion did not identify whether the fixed price, currency control byte or accept-choice phrase was absent. Replaced it with individual boolean checks and a diagnostic dump that escapes control bytes in the captured offer.
 - The other two CI #839 failures (gossip helper and villain travel) pass on #841.
 - Fresh full CI is required; PR #136 remains Draft, with no formal review submission or inline thread.
+
+
+## 2026-12-27 — Formatter Package 3D and Governor C05/C06 merged
+
+- PR #136 merged as `a6b592a3cb53844fd5ad6ebd97779789758912b2`: all 84 Tavern formatter operations migrated (55 `SetText`, 29 `AppendText`), with 36 production-linked CTest scenarios and a static source contract. Final CI #844 passed 110/110 native tests, Linux/Arch build and package build.
+- PR #137 merged as `4c3905f906b0c73ca490ceb630c9eb8de5a5d5aa`: Governor C05/O29–O31 migrated (3 operations), with six production-linked scenarios. Final CI #846 passed 116/116 native tests, Linux/Arch build and package build.
+- PR #138 merged as `deac8b149560a2ccb413d6aa9f96a85921897cdf`: Governor C06/O32–O33 migrated (2 operations), with five production-linked scenarios and a source contract. Final CI #849 passed 122/122 native tests, Linux/Arch build and package build.
+- Current Package 3 accounting: 212/325 migrated; 113 remain (Governor 78, Package 3F 33, separate residuals 2). The historical 325-operation census and audit baselines are unchanged.
+- Tavern's accepted 37-category matrix remains partial; no exhaustive gameplay/RNG parity or in-game visual sign-off is claimed. The remaining 78 Governor operations, Package 3F and residuals remain separate scopes.
+- The current implementation ledger is reconciled in `docs/formatter-package-3-inventory.md`, `docs/testing-baseline.md`, `docs/formatter-migration-roadmap.md` and §23 of `docs/utf8-migration-audit.md`.

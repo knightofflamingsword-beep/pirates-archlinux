@@ -1,6 +1,6 @@
 # Governor C06 promotion dialogue — implementation record
 
-**Baseline:** `ff830672b1e2988d59877897e33fae28cdc47935`  
+**Baseline before C05/C06 implementation:** `ff830672b1e2988d59877897e33fae28cdc47935`  
 **Production file:** `src/town/Governor.cpp`  
 **Scope:** C06 only; O32 and O33 only.
 
@@ -32,10 +32,10 @@ The native `formatter_package_3e_governor_check` target compiles the real `Gover
 
 | Inventory range | Disposition | Count |
 |---|---|---:|
-| O01–O31 | Legacy retained; not in this subtask | 31 |
-| O32 | Migrated to typed UTF-8 SetText chain with whole-chain legacy fallback | 1 |
-| O33 | Migrated to typed UTF-8 AppendText chain with whole-chain legacy fallback | 1 |
-| O34–O83 | Legacy retained; not in this subtask | 50 |
-| **Total** | **2 migrated; 81 legacy-retained** | **83** |
+| O01–O28 | Legacy retained | 28 |
+| O29–O31 (C05) | Migrated to typed UTF-8 in PR #137 | 3 |
+| O32–O33 (C06) | Migrated to typed UTF-8 in PR #138 | 2 |
+| O34–O83 | Legacy retained | 50 |
+| **Total** | **5 migrated; 78 legacy-retained** | **83** |
 
-The 81 operations outside C06 are intentionally untouched. This record accounts for the G3E-B increment only; it is not a claim that the full Governor Package 3E inventory is complete.
+The 81 operations outside C06 were untouched by PR #138 at merge time. PR #137 separately migrated C05/O29–O31; across both bounded Governor migrations, 78 operations remain legacy-retained. This record does not authorize further Governor work.
