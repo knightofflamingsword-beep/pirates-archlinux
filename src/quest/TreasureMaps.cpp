@@ -115,16 +115,22 @@ static const int s_buttonNext = PAUSE_MENU_PAGE_BUTTONS + 1;
 static const int s_regionPrevious = 0;
 static const int s_regionNext = 1;
 
-static bool CanUseTreasureMapUtf8Formatter()
+static bool CanUseTreasureMapUtf8Formatter(
+    char* destination, size_t capacity)
 {
 #if defined(PIRATES_MODERN)
     if (g_textFormatter.m_language != LANGUAGE_RUSSIAN ||
+        g_textFormatter.m_output != destination ||
+        g_textFormatter.m_outputSize <= 0 ||
+        capacity != static_cast<size_t>(g_textFormatter.m_outputSize) ||
         g_textFormatter.m_stringTable == NULL ||
         g_textFormatter.m_stringTable != g_pStringTable) {
         return false;
     }
     return g_textFormatter.m_stringTable->IsUtf8Catalogue();
 #else
+    (void)destination;
+    (void)capacity;
     return false;
 #endif
 }
@@ -135,7 +141,7 @@ static bool TrySetTreasureMapUtf8Literal(
     const char* source, char* destination, size_t capacity)
 {
 #if defined(PIRATES_MODERN)
-    if (!CanUseTreasureMapUtf8Formatter() || source == NULL) {
+    if (!CanUseTreasureMapUtf8Formatter(destination, capacity) || source == NULL) {
         return false;
     }
 
@@ -156,7 +162,7 @@ static bool TrySetTreasureMapUtf8Literal(
 static bool TrySetTreasureMapUtf8NoMapText(char* destination, size_t capacity)
 {
 #if defined(PIRATES_MODERN)
-    if (!CanUseTreasureMapUtf8Formatter()) {
+    if (!CanUseTreasureMapUtf8Formatter(destination, capacity)) {
         return false;
     }
 
@@ -183,7 +189,7 @@ static bool TrySetTreasureMapUtf8CityHint(
     char* destination, size_t capacity)
 {
 #if defined(PIRATES_MODERN)
-    if (!CanUseTreasureMapUtf8Formatter()) {
+    if (!CanUseTreasureMapUtf8Formatter(destination, capacity)) {
         return false;
     }
 
