@@ -98,6 +98,28 @@ SetDivisionMorale() зависит от FIX_DivideLootMorale:
 
 Сериализация не требует изменений. Форматирование не должно повторно вызывать GetAgeLevel(), SetDivisionMorale(), RNG, начисление/перерасчёт денег, обновление флагов, выход из карьеры или переход к новому плаванию.
 
+### 4.5 Реализация Task 3 — UTF-8 migration
+
+**Статус:** реализация добавлена; окончательная приёмка зависит от Linux/Arch CI и результатов CTest.
+
+Все 20 исходных formatter call sites SetText / AppendText в DivideLoot переведены на отдельные typed UTF-8 formatting helpers для Modern/Russian-пути:
+- первоначальное предложение с пятью вариантами доли;
+- SHIPNAME, DIFFICULTY, SHARE и числовые аргументы;
+- оба health-текста, refit-фрагмент и все три ветви карьерных вариантов;
+- retirement override с последующим NUM;
+- обычное подтверждение retirement;
+- самостоятельное MONTH + NUM сообщение внутри месячного цикла.
+
+Каждый исходный фрагмент проходит отдельный TextFormatter::FormatUtf8; fragment-level lookup не объединён в lookup всей строки. Для SHIPNAME используется Utf8FormatName::TryCreate, для list-токенов — Utf8FormatArgument::ListIndex, для чисел — Number. Literal-only API не используется.
+
+UTF-8 результат собирается во временной строке и публикуется целиком через bounded buffer adapter. Путь включён только для Russian и выключен в Pirate Day; non-Russian, Pirate Day и non-Modern используют legacy formatter. Перед публикацией проверяется, что m_output указывает на g_strBuffer и m_outputSize точно равен sizeof(g_strBuffer).
+
+Особое разделение сохранено в начальном предложении: исходный SetText и первый AppendText форматируются до SetDivisionMorale, остальные фрагменты — после него. При UTF-8 failure полный legacy replay выполняет только formatter operations и не повторяет morale/gameplay side effect. В legacy locale первые операции остаются на исходных местах относительно morale. В карьерном сообщении при retirement сначала обрабатываются исходные health/refit/choice fragments, затем retirement SetText заменяет видимый текст и добавляется NUM, как в исходной цепочке.
+
+Формулы playerShare / crewShare, вычисление shareStep, выборы twoChoices, GetAgeLevel, SetDivisionMorale, принудительный retirement, RNG loop и его повторное вычисление условия не менялись. rand() остаётся в исходном for condition; helper-ы не вызывают RNG, GetAgeLevel или morale-функции.
+
+**Тестовая граница:** production-linked tests вызывают узкие production formatter helpers через PIRATES_TOWNMENU_VISIT_TESTING wrappers. Эта конфигурация исключает полную интерактивную DivideLoot(); тесты не заявляют выполнение всей игровой функции, сцены или визуальную parity. Существующий CTest scenario game.formatter_package_3b.visit_town.at_sea_side_effects расширен formatter-chain checks, а уже зарегистрированный Package 3F source-contract test проверяет call-site count, типы аргументов, порядок morale/formatting, возрастной выбор и RNG condition. linux/tests/CMakeLists.txt и число CTest registrations не менялись.
+
 ## 5. TradeScreen prize-ship panel — 10 операций
 
 ### 5.1 Захват и fleet invariant
@@ -207,3 +229,8 @@ Package 3F — принятый read-only аудит 33 formatter operations: Vi
 Два замечания к предыдущей редакции закрыты: непрерывность слотов доказана через инициализацию, добавление, все найденные пути удаления, MakeFlagship и разделение NPC slots; ошибочные bytes «Daile» удалены, для «Sail Damage: 1%» оставлены только правильные bytes и hash 3410C5D8.
 
 **Package 3F принят аналитически.** Код, тесты, ресурсы, конфигурация и runtime не изменялись. Runtime formatter checks, game run, automated tests и visual parity не выполнялись. Реализация не авторизована; общий аналитический gate проекта остаётся открытым до завершения Package 3E, disposition двух остаточных операций, межпакетной сверки и явного одобрения владельца проекта.
+
+ 
+## Generic VisitMerchant NATIONALITY fallback
+
+Обе исходные ветки общего отказа «We do not trade with @NATIONALITY heretics.» используют отдельный typed UTF-8 helper. Аргумент allegiance передаётся как ListIndex; UTF-8 разрешён только для русского языка вне Pirate Day. При ошибке helper вызывает исходный SetText(source, allegiance), сохраняя legacy substitution. Шесть selected literal refusals остаются в отдельном helper. Тесты проверяют lookup каталога по hash развёрнутого предложения, substitution, formatter/copy fallback, non-Russian и Pirate Day.

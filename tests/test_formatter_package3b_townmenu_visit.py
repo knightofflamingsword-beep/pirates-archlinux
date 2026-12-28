@@ -146,17 +146,29 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         self.assertLess(VISIT.index("g_player.crew -= deserters;"),
                         VISIT.index("UpdateCrewAndCargoAllocation(0, 0);"))
 
-    def test_excluded_consumers_remain_legacy_and_unchanged(self):
+    def test_visitmerchant_legacy_fallback_and_divideloot_formatter_migration(self):
         merchant_start = SOURCE.index("void VisitMerchant(int cityIndex)")
         merchant_end = SOURCE.index("void VisitShipwright(int cityIndex)", merchant_start)
         merchant = SOURCE[merchant_start:merchant_end]
         loot_start = SOURCE.index("bool DivideLoot()")
-        loot_end = SOURCE.index("bool VisitTown(int cityIndex)", loot_start)
+        loot_end = SOURCE.index("void BuildTownCardScene", loot_start)
         loot = SOURCE[loot_start:loot_end]
-        # VisitMerchant's six refusal literals now use the separately tested UTF-8
-        # publication helper; its independent NATIONALITY fallback remains legacy.
-        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", merchant)), 2)
-        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", loot)), 20)
+        helper_start = SOURCE.index("static bool AppendDivideLootUtf8Fragment(")
+        helper_end = SOURCE.index("#ifndef PIRATES_TOWNMENU_VISIT_TESTING\nbool DivideLoot()", helper_start)
+        helpers = SOURCE[helper_start:helper_end]
+        # Both selected literal refusals and generic NATIONALITY use typed publication helpers.
+        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", merchant)), 0)
+        self.assertIn("PublishMerchantRefusalText(refusal, sizeof(g_strBuffer));", merchant)
+        self.assertEqual(merchant.count("PublishMerchantNationalityRefusal((int)g_player.allegiance, sizeof(g_strBuffer));"), 2)
+        # DivideLoot has moved its 20 original operations into typed UTF-8 fragment helpers
+        # with complete legacy fallback chains. Its interactive body no longer calls legacy
+        # formatting directly.
+        self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", loot)), 0)
+        self.assertEqual(len(re.findall(r"AppendDivideLootUtf8Fragment\(", helpers)) - 1, 20)
+        self.assertIn("FinishDivideLootOffer(offerStaging, shareText, crewShare, g_difficulty, playerShare);", loot)
+        self.assertIn("PublishDivideLootCareer(age, g_difficulty, g_elapsedYears, choiceText, age == s_plunderAgeRetired);", loot)
+        self.assertIn("PublishDivideLootRetirementConfirmation();", loot)
+        self.assertIn("PublishDivideLootMonth(", loot)
 
 
 if __name__ == "__main__":
