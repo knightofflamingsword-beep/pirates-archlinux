@@ -14,6 +14,8 @@
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "game/GameGlobals.h"
+#include "game/CrewAllocation.h"
+#include "core/FormatterPackage3ATestHooks.h"
 #include "input/Input.h"
 #include "render/HudDraw.h"
 #include "town/TradeScreen.h"
@@ -517,6 +519,251 @@ const Package3AHudTextCall* FindHudTextCall(const char* text) {
     return NULL;
 }
 
+
+int CountEvents(const char* source, bool utf8Only = false)
+{
+    int count = 0;
+    for (const Package3AEvent& event : Package3AEvents()) {
+        if (event.source == source && event.formatted && (!utf8Only || event.utf8Formatted)) ++count;
+    }
+    return count;
+}
+
+const Package3AEvent* FindPrizeDescriptionEvent()
+{
+    return Package3AFindLast("What shall we do with the enemy ship, Captain? ");
+}
+
+struct PrizePanelSnapshot {
+    int ships;
+    int crew;
+    int playerStock[GOOD_TYPE_COUNT];
+    int types[FLEET_SIZE];
+    int hull[FLEET_SIZE];
+    int sails[FLEET_SIZE];
+    int upgrades[FLEET_SIZE];
+    int shipCrew[FLEET_SIZE];
+};
+
+PrizePanelSnapshot CapturePrizePanelSnapshot()
+{
+    PrizePanelSnapshot snapshot{};
+    snapshot.ships = g_player.nShips;
+    snapshot.crew = g_player.crew;
+    memcpy(snapshot.playerStock, g_player.stock, sizeof(snapshot.playerStock));
+    for (int i = 0; i < FLEET_SIZE; ++i) {
+        snapshot.types[i] = g_ships[i].type;
+        snapshot.hull[i] = g_ships[i].hullDamage;
+        snapshot.sails[i] = g_ships[i].sailDamage;
+        snapshot.upgrades[i] = g_ships[i].upgrades;
+        snapshot.shipCrew[i] = g_ships[i].crewCount;
+    }
+    return snapshot;
+}
+
+void RequirePrizePanelSnapshot(const PrizePanelSnapshot& before)
+{
+    Require(g_player.nShips == before.ships && g_player.crew == before.crew,
+            "prize-panel formatting must not alter fleet size or available crew");
+    Require(memcmp(g_player.stock, before.playerStock, sizeof(before.playerStock)) == 0,
+            "prize-panel formatting must not change player cargo or gold");
+    for (int i = 0; i < FLEET_SIZE; ++i) {
+        Require(g_ships[i].type == before.types[i] && g_ships[i].hullDamage == before.hull[i] &&
+                    g_ships[i].sailDamage == before.sails[i] && g_ships[i].upgrades == before.upgrades[i] &&
+                    g_ships[i].crewCount == before.shipCrew[i],
+                "prize-panel formatting must not mutate fleet ship state");
+    }
+}
+
+int PreparePrizeFleet(int fleetSize)
+{
+    g_player.nShips = fleetSize;
+    g_hudWidth = 1024;
+    g_hudHeight = 768;
+    for (int i = 0; i < fleetSize; ++i) {
+        g_ships[i].type = ST_Sloop;
+        g_ships[i].hullDamage = 17;
+        g_ships[i].sailDamage = 29;
+        g_ships[i].upgrades = 0;
+        g_ships[i].crewCount = 10;
+    }
+    for (int i = fleetSize; i < FLEET_SIZE; ++i) g_ships[i].type = ST_None;
+    return fleetSize - 1;
+}
+
+void TradePrizePanelCrewSufficient()
+{
+    static_assert(FormatterPackage3A::DrawPrizePanel,
+                  "the prize panel must be compiled into this real TradeScreen::Draw test");
+    for (int fleetSize : {2, 4, 6}) {
+        Setup();
+        const int prize = PreparePrizeFleet(fleetSize);
+        int fleetCrew = 0;
+        for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
+        const int required = CalculateCrewRequirement(prize);
+        const int available = required + 7;
+        g_player.crew = fleetCrew + available;
+        int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+        PrepareLootStock(stock, prices);
+        TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+        Require(screen.m_prizeShip == fleetSize - 1 && screen.m_prizeOffered,
+                "the real Draw fixture must preserve the captured prize index at fleetSize - 1");
+        const PrizePanelSnapshot before = CapturePrizePanelSnapshot();
+        screen.Draw();
+
+        const Package3AEvent* description = FindPrizeDescriptionEvent();
+        Require(description != NULL && description->utf8Formatted,
+                "the complete three-fragment prize description must publish through UTF-8");
+        Require(description->text.find("Что прикажете сделать с вражеским кораблем, капитан?") != std::string::npos,
+                "the prize introduction must resolve through its Russian static string");
+        Require(description->text.find("Шлюп") != std::string::npos &&
+                    description->text.find("200 tons") != std::string::npos,
+                "typed SHIPTYPE ListIndex and cargo Number must be resolved in the real Draw output");
+        Require(description->text.find("Для управления кораблем требуется") != std::string::npos &&
+                    description->text.find(std::to_string(available)) != std::string::npos,
+                "the sufficient-crew branch must use both typed Number arguments");
+        Require(CountHudTextCalls("Оставить корабль") == 1 && CountHudTextCalls("Потопить корабль") == 1,
+                "both prize controls must be drawn once");
+        Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 1 &&
+                    CountEvents("(@SHIPTYPE, @NUM tons)", true) == 1 &&
+                    CountEvents(" We need @NUM of our @NUM available crew to keep her sailing.\n", true) == 1,
+                "all three description source fragments must be UTF-8 formatted");
+        const Package3AHudTextCall* message = nullptr;
+        for (const Package3AHudTextCall& call : Package3AHudTextCalls()) {
+            if (call.text.find("What shall we do") != std::string::npos) {
+                message = &call;
+                break;
+            }
+        }
+        const int expectedY = g_hudHeight / 14 * 3 / 2 + g_hudHeight * 7 / 14 -
+                              g_hudHeight / 56 + g_hudHeight / 8;
+        Require(message != nullptr && message->x == g_hudWidth / 4 + 10 &&
+                    message->y == expectedY && message->size == 60 &&
+                    message->alignment == HUD_ALIGN_LEFT,
+                "prize description must preserve its WordWrap(48) and HUD geometry");
+        const Package3AHudTextCall* keep = FindHudTextCall("Оставить корабль");
+        Require(keep != nullptr && keep->x == g_hudWidth / 4 + 26 &&
+                    keep->y == g_hudHeight - g_hudHeight * 5 / 32 + 1 && keep->size == 60,
+                "Keep control HUD geometry must remain unchanged");
+        RequirePrizePanelSnapshot(before);
+    }
+}
+
+void TradePrizePanelCrewShortfall()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(3);
+    int fleetCrew = 0;
+    for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
+    const int required = CalculateCrewRequirement(prize);
+    g_player.crew = fleetCrew + required - 1;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    screen.Draw();
+
+    const Package3AEvent* description = FindPrizeDescriptionEvent();
+    Require(description != NULL && description->utf8Formatted &&
+                description->text.find("We are short") != std::string::npos,
+            "the shortfall crew branch must publish as one UTF-8 chain");
+    Require(description->text.find("1 crew") != std::string::npos,
+            "shortfall crew calculation must preserve the one-person deficit");
+    Require(CountHudTextCalls("Предупреждение: скорость флота снижена") == 1,
+            "the Keep-prize fleet-speed warning must remain conditional on reduced speed");
+    Require(CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 1,
+            "the shortfall source fragment must use a typed Number argument");
+}
+
+void TradePrizePanelDamageAndUpgrades()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(2);
+    g_player.crew = CalculateCrewRequirement(0) + CalculateCrewRequirement(prize) + 5;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    screen.Draw();
+    Require(CountHudTextCalls("Повреждение корпуса: 17%") == 1 &&
+                CountHudTextCalls("Повреждение парусов: 29%") == 1,
+            "hull and sail damage must each use a typed Number and reach HUD draw");
+    Require(CountHudTextCalls("Нет улучшений") == 1,
+            "the no-upgrades state must retain its panel text");
+    Require(CountEvents("Hull Damage: @NUM%", true) == 1 &&
+                CountEvents("Sail Damage: @NUM%", true) == 1 &&
+                CountEvents("No Upgrades", true) == 1,
+            "damage and no-upgrades operations must all use UTF-8");
+}
+
+void TradePrizePanelWithUpgrades()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(2);
+    g_ships[prize].upgrades = 1;
+    g_player.crew = CalculateCrewRequirement(0) + CalculateCrewRequirement(prize) + 5;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    screen.Draw();
+    Require(CountHudTextCalls("No Upgrades") == 0,
+            "a ship with an upgrade must not publish the no-upgrades label");
+}
+
+void TradePrizePanelWholeChainFallback()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(4);
+    int fleetCrew = 0;
+    for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
+    const int required = CalculateCrewRequirement(prize);
+    g_player.crew = fleetCrew + required - 1;
+    DisableFormatterToken("SHIPTYPE");
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    const PrizePanelSnapshot before = CapturePrizePanelSnapshot();
+    screen.Draw();
+
+    const Package3AEvent* description = FindPrizeDescriptionEvent();
+    Require(description != NULL && !description->utf8Formatted &&
+                description->text.find("What shall we do") != std::string::npos &&
+                description->text.find("We are short") != std::string::npos,
+            "failure in the middle fragment must replay the complete legacy chain");
+    Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
+                CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
+                CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
+            "a failed fragment must not leave a partial UTF-8 chain");
+    RequirePrizePanelSnapshot(before);
+}
+
+void TradePrizePanelPirateDayLegacy()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(2);
+    g_player.crew = CalculateCrewRequirement(0) + CalculateCrewRequirement(prize) + 5;
+    g_bTalkLikeAPirateDay = true;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    screen.Draw();
+    Require(CountEvents("What shall we do with the enemy ship, Captain? ", false) == 1 &&
+                CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0,
+            "Pirate Day must retain the legacy formatter hooks for the prize chain");
+    Require(CountEvents("Keep her", false) == 1 && CountEvents("Hull Damage: @NUM%", false) == 1,
+            "Pirate Day must retain legacy formatting for all prize labels");
+}
+
+void TradePrizePanelNoPrizeGate()
+{
+    Setup();
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+    screen.Draw();
+    Require(FindPrizeDescriptionEvent() == NULL &&
+                CountHudTextCalls("Оставить корабль") == 0 && CountHudTextCalls("Потопить корабль") == 0,
+            "the prize panel must stay hidden without a captured prize");
+}
+
 void RequireFleetFullWarningNotDrawn() {
     Require(CountHudTextCalls(kFleetFullSource) == 0 &&
                 CountHudTextCalls(kFleetFullRussian) == 0,
@@ -671,6 +918,13 @@ int main(int argc, char** argv) {
         else if (name == "trade_fleet_full_warning_merchant") TradeFleetFullWarningMerchantMode();
         else if (name == "trade_fleet_full_warning_non_russian") TradeFleetFullWarningNonRussianLegacy();
         else if (name == "trade_fleet_full_warning_pirate_day") TradeFleetFullWarningPirateDay();
+        else if (name == "trade_prize_panel_crew_sufficient") TradePrizePanelCrewSufficient();
+        else if (name == "trade_prize_panel_crew_shortfall") TradePrizePanelCrewShortfall();
+        else if (name == "trade_prize_panel_damage_and_upgrades") TradePrizePanelDamageAndUpgrades();
+        else if (name == "trade_prize_panel_with_upgrades") TradePrizePanelWithUpgrades();
+        else if (name == "trade_prize_panel_whole_chain_fallback") TradePrizePanelWholeChainFallback();
+        else if (name == "trade_prize_panel_pirate_day_legacy") TradePrizePanelPirateDayLegacy();
+        else if (name == "trade_prize_panel_no_prize_gate") TradePrizePanelNoPrizeGate();
         else if (name == "trade_tooltips") TradeTooltips();
         else if (name == "shipwright_standard") ShipwrightStandard();
         else if (name == "shipwright_owned_upgrade") ShipwrightOwnedUpgrade();

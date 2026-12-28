@@ -156,6 +156,14 @@ Hash правильной строки «Sail Damage: 1%» — 3410C5D8. Точ�
 
 Ошибочная промежуточная запись с фрагментом «Daile» удалена. Остаётся только корректная последовательность. Hash рассчитан вручную; runtime-проверкой formatter он не является.
 
+### 5.4 Реализация UTF-8 и production-linked проверки
+
+Панель переведена на additive UTF-8 formatter без изменения английских source strings. Основная цепочка вступления, типа/вместимости и одной из двух crew-веток форматируется во временный буфер; она публикуется только после успешного форматирования всех трёх фрагментов. Ошибка любого фрагмента вызывает один полный replay исходной legacy-цепочки SetText/AppendText. SHIPTYPE передаётся как типизированный ListIndex, числовые параметры — как Number.
+
+Шесть независимых подписей панели форматируются отдельно: Keep her, Sink her, условное fleet-speed warning, Hull Damage, Sail Damage и No Upgrades. Pirate Day сохраняет legacy formatter hooks; не-русский язык также остаётся на legacy пути. Условия показа панели, prize index, расчёты crew, WordWrap(48, 0), HUD geometry, model/upgrade rendering и игровые state transitions не меняются.
+
+Production-linked target вызывает настоящий TradeScreen::Draw() с отдельным compile-time testing switch для выполнения prize-panel блока. Остальная часть экрана остаётся Headless; HUD text/measure/panel вызовы предоставляются test stubs, а вызов отрисовки 3D prize model остаётся renderer boundary. Сценарии покрывают fleetSize 2/4/6 и prize index = fleetSize - 1, обе crew-ветки, warning, damage, no-upgrades/upgrades, полный legacy fallback при ошибке второго фрагмента, Pirate Day и отсутствие панели без prize. В fallback-тесте сравнивается fleet/cargo snapshot до и после Draw, чтобы форматирование не меняло игровое состояние.
+
 ## 6. Тестовые границы и предлагаемые сценарии
 
 Существующий test configuration с PIRATES_TOWNMENU_VISIT_TESTING заменяет/исключает реальные VisitMerchant и DivideLoot через stub translation unit. Поэтому зелёные тесты этой конфигурации сами по себе не доказывают production-поведение этих функций. Нужен production-linked harness либо стабильная тестовая граница с реальными функциями и TextFormat implementation.
@@ -168,13 +176,13 @@ Hash правильной строки «Sail Damage: 1%» — 3410C5D8. Точ�
 5. DivideLoot age: возрастные тексты, уровень 7, принудительный retire и MBR_CANCELLED.
 6. DivideLoot morale: FIX_DivideLootMorale включён/выключен, повторное предложение и точное число side effects.
 7. DivideLoot RNG: фиксированный seed и журнал rand(), включая финальную проверку условия месячного цикла; одинаковая последовательность после форматирующего отказа.
-8. Prize ship: packed fleet sizes, захват, prize index = fleetSize - 1, fleetCrew/available и оба crew текста.
+8. Prize ship: production-linked тесты вызывают настоящий TradeScreen::Draw(), проверяют fleetSize 2/4/6, prize index = fleetSize - 1, обе crew-ветки, damage/upgrades, Keep/Sink/warning и whole-chain fallback.
 9. Fleet invariant: инициализация, CaptureShip, удаление каждого активного индекса, MakeFlagship, потопление/продажа/отказ, удаление prize и разграничение NPC slots.
 10. Prize controls: Keep/Sink, DumpCargoToFit, переключение обратно на Keep, Close() и удаление последнего корабля.
 11. RU dynamic lookup: реальные strings-dynamic.tsv, точный production format с запятой/скобками, оба NUM значения, Hull/Sail Damage и TTK_NUMBER=1.
-12. Build/UI boundaries: production non-Headless panel и Headless compile path; wrapping, layout и visual parity.
+12. Build/UI boundaries: panel body выполняется в настоящем Draw() через отдельный test switch; остальная часть screen остаётся Headless, 3D model call изолирован как renderer boundary. Проверяются WordWrap(48, 0) call path и HUD geometry.
 
-Это план тестов, а не отчёт об их запуске. Ни один сценарий не выполнялся в рамках данного аудита.
+Prize-panel CTest cases зарегистрированы в production-linked formatter_package_3a_check и запускаются CI этого PR; запись здесь описывает покрытие, но не подменяет результат CI. Остальные предложенные сценарии остаются планом и не заявляются как выполненные.
 
 ## 7. Источники и диапазоны
 
