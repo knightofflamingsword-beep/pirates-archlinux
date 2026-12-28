@@ -877,12 +877,16 @@ std::string FlattenRunOnLineBreaks(const std::string& text)
 {
     std::string flattened;
     flattened.reserve(text.size());
-    for (char byte : text) {
-        if (byte == '\r' || byte == '\n') {
-            if (!flattened.empty() && flattened.back() != ' ') flattened.push_back(' ');
-        } else {
-            flattened.push_back(byte);
+    bool pendingSpace = false;
+    for (unsigned char byte : text) {
+        if (byte == ' ' || byte == '\\t' || byte == '\\r' || byte == '\\n' ||
+            byte == '\\f' || byte == '\\v') {
+            pendingSpace = !flattened.empty();
+            continue;
         }
+        if (pendingSpace) flattened.push_back(' ');
+        flattened.push_back(static_cast<char>(byte));
+        pendingSpace = false;
     }
     return flattened;
 }
