@@ -642,7 +642,8 @@ foreach(case_name IN ITEMS
     c09_pirate_day_legacy
     c09_first_fragment_fallback
     c09_middle_fragment_fallback
-    c09_last_fragment_fallback)
+    c09_last_fragment_fallback
+    c09_o63_fallback)
   add_test(NAME game.formatter_package_3e.governor.${case_name}
     COMMAND formatter_package_3e_governor_check ${case_name})
   set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
