@@ -289,6 +289,7 @@ foreach(case_name IN ITEMS
     trade_prize_panel_with_upgrades
     trade_prize_panel_whole_chain_fallback
     trade_prize_panel_pirate_day_legacy
+    trade_prize_panel_warning_requires_keep
     trade_prize_panel_no_prize_gate
     trade_tooltips
     shipwright_standard

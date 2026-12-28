@@ -624,6 +624,8 @@ void TradePrizePanelCrewSufficient()
                 "the sufficient-crew branch must use both typed Number arguments");
         Require(CountHudTextCalls("Оставить корабль") == 1 && CountHudTextCalls("Потопить корабль") == 1,
                 "both prize controls must be drawn once");
+        Require(CountHudTextCalls("Предупреждение: скорость флота снижена") == 0,
+                "sufficient crew must suppress the fleet-speed warning");
         Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 1 &&
                     CountEvents("(@SHIPTYPE, @NUM tons)", true) == 1 &&
                     CountEvents(" We need @NUM of our @NUM available crew to keep her sailing.\n", true) == 1,
@@ -752,16 +754,42 @@ void TradePrizePanelPirateDayLegacy()
             "Pirate Day must retain legacy formatting for all prize labels");
 }
 
+
+void TradePrizePanelWarningRequiresKeep()
+{
+    Setup();
+    const int prize = PreparePrizeFleet(3);
+    int fleetCrew = 0;
+    for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
+    g_player.crew = fleetCrew + CalculateCrewRequirement(prize) - 1;
+    int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
+    PrepareLootStock(stock, prices);
+    TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
+    screen.m_keepPrize = false;
+    screen.Draw();
+    Require(CountHudTextCalls("Предупреждение: скорость флота снижена") == 0,
+            "fleet-speed warning must stay hidden after selecting Sink her");
+}
+
 void TradePrizePanelNoPrizeGate()
 {
     Setup();
+    int prizeStock[GOOD_TYPE_COUNT], prizePrices[GOOD_TYPE_COUNT];
+    PrepareLootStock(prizeStock, prizePrices);
+    const int prize = PreparePrizeFleet(2);
+    TradeScreen notOffered(false, 0, TM_Loot, prizeStock, prizePrices, prize);
+    notOffered.Draw();
+    Require(FindPrizeDescriptionEvent() == NULL,
+            "the prize panel must stay hidden when the captured-ship offer flag is false");
+
+    Setup();
     int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
     PrepareLootStock(stock, prices);
-    TradeScreen screen(false, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
-    screen.Draw();
+    TradeScreen noPrize(true, 0, TM_Loot, stock, prices, TRADE_NO_PRIZE);
+    noPrize.Draw();
     Require(FindPrizeDescriptionEvent() == NULL &&
                 CountHudTextCalls("Оставить корабль") == 0 && CountHudTextCalls("Потопить корабль") == 0,
-            "the prize panel must stay hidden without a captured prize");
+            "the prize panel must stay hidden without a prize index");
 }
 
 void RequireFleetFullWarningNotDrawn() {
@@ -924,6 +952,7 @@ int main(int argc, char** argv) {
         else if (name == "trade_prize_panel_with_upgrades") TradePrizePanelWithUpgrades();
         else if (name == "trade_prize_panel_whole_chain_fallback") TradePrizePanelWholeChainFallback();
         else if (name == "trade_prize_panel_pirate_day_legacy") TradePrizePanelPirateDayLegacy();
+        else if (name == "trade_prize_panel_warning_requires_keep") TradePrizePanelWarningRequiresKeep();
         else if (name == "trade_prize_panel_no_prize_gate") TradePrizePanelNoPrizeGate();
         else if (name == "trade_tooltips") TradeTooltips();
         else if (name == "shipwright_standard") ShipwrightStandard();
