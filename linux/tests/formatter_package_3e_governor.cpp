@@ -879,8 +879,8 @@ std::string FlattenRunOnLineBreaks(const std::string& text)
     flattened.reserve(text.size());
     bool pendingSpace = false;
     for (unsigned char byte : text) {
-        if (byte == ' ' || byte == '\\t' || byte == '\\r' || byte == '\\n' ||
-            byte == '\\f' || byte == '\\v') {
+        if (byte == ' ' || byte == '\t' || byte == '\r' || byte == '\n' ||
+            byte == '\f' || byte == '\v') {
             pendingSpace = !flattened.empty();
             continue;
         }
