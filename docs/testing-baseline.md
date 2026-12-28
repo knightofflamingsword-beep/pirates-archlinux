@@ -276,7 +276,7 @@ C06 keeps promotion, favor, allegiance, animation, sound, event-log and morale s
 
 C07 keeps the invitation and fencing-choice fragments distinct and ordered. Russian UTF-8 is gated away from non-Russian and Pirate-Day legacy paths. The owner retains lost-duel flag handling, animation, sound, camera, practice choice and single Duel side effects. CI #875 passed the complete workflow.
 
-### Next bounded Governor candidate — not implemented
+### Historical next Governor candidate — superseded by PR #162
 
 - C10/O64–O68: suitor duel invitation and choices (5 operations).
 - C11/O70–O71: lost-duel response (2 operations).
@@ -315,7 +315,7 @@ Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship pane
 **Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the complete interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; the full VisitMerchant scene is outside the harness. PR #156's DivideLoot and prize-panel tests exercise the production functions through narrow switches/stubs; stubbed engine function internals are not tested. No in-game visual sign-off is claimed. The 37-category Tavern matrix remains partial. No Russian refusal translation rows were added.
 
 
-## Pending G3E-14 — Governor nearest-enemy map notice and route label
+## Historical G3E-14/G3E-15/O63 implementation scope — merged by PR #172
 
 **Scope:** O37/O38/O39 only in `src/town/Governor.cpp`, branch `feat/governor-nearest-enemy-utf8`, based on upstream `main` after PR #167. The implementation uses the same production nearest-enemy selector as `SpeakToLeader`; test fixtures supply only distance and relation values. Real formatter, StringTable, UTF-8 name conversion, and WordWrap remain linked.
 
@@ -336,3 +336,16 @@ The existing `formatter_package_3e_governor_check` target is extended with produ
 The route seam captures the exact O39 buffer and city indexes at the production `ShowCityRouteOnMap` call boundary. This does not execute the interactive map renderer or establish visual parity.
 
 **Validation pending.** Do not add these three operations to the migrated count until the complete PR-head Linux/Arch workflow is green.
+
+
+## Current Governor Package 3E implementation baseline — PR #172
+
+**Merged main:** `c8aff93cd611e8286e4a974a0c1007eb5355bde3`.  
+**Merged PR:** [#172](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/172).  
+**PR CI:** [#1061](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52331409739) — success.
+
+The PR adds production-linked coverage for G3E-14 O37/O38/O39, G3E-15 O40/O41 and O63. Final CI passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch production build, native CTest **230/230**, and Arch package build. The artifact-upload step was skipped. The native suite contains 85 Package 3E cases.
+
+Coverage added or finalized includes nearest-enemy selection/route-label behavior, O40/O41 production ship paths and spawn failures, difficulty boundaries, all three trader hull classes, Russian text, non-Russian/Pirate-Day legacy paths, and independent fallback parity. For O40/O41, fallback parity checks all gameplay/RNG/ship/movement/presentation snapshots while comparing the fallback message against the exact legacy SetText/WordWrap output. These tests do not prove interactive map rendering or complete in-game visual parity.
+
+The merged Package 3 ledger is **285/325 (87.7%)**; Governor is **43/83 migrated, 40 remaining**. The original 325-operation denominator is unchanged. Refusal translations and interactive visual sign-off remain deferred.
