@@ -129,6 +129,12 @@ def load_static_translation(source: str) -> str:
 
 
 STUBS = {
+    "windows.h": r"""
+#pragma once
+#ifndef __cdecl
+#define __cdecl
+#endif
+""",
     "NiTArray.h": r"""
 #pragma once
 #include <vector>
@@ -207,6 +213,7 @@ HARNESS = r"""
 #include <utility>
 #include <vector>
 
+#include "windows.h"
 #include "core/Cp1251.h"
 #include "core/Cp1252.h"
 #include "core/TextFormat.h"
@@ -548,6 +555,7 @@ class TreasureMapsUtf8MigrationTests(unittest.TestCase):
                 "-Wall",
                 "-Wextra",
                 "-Werror",
+                "-Wno-unused-parameter",
                 "-I",
                 str(directory),
                 "-I",
