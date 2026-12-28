@@ -120,6 +120,7 @@ static bool CanUseTreasureMapUtf8Formatter(
 {
 #if defined(PIRATES_MODERN)
     if (g_textFormatter.m_language != LANGUAGE_RUSSIAN ||
+        g_bTalkLikeAPirateDay ||
         g_textFormatter.m_output != destination ||
         g_textFormatter.m_outputSize <= 0 ||
         capacity != static_cast<size_t>(g_textFormatter.m_outputSize) ||
