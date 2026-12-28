@@ -528,13 +528,13 @@ Open technical constraints remain:
 - no pure replay API exists for side-effecting helpers; retain their complete owner chains legacy;
 - production-linked tests, build, game run and visual parity are outstanding.
 
-**Final disposition:** Governor Package 3E is accepted as a complete read-only audit. The analytical report is complete; the implementation gate remains closed pending the overall cross-package gate, the two residual operation decisions, consolidated test/dependency review and the project owner's separate authorization to implement.
+**Historical audit disposition (at the original read-only baseline):** Governor Package 3E was accepted as a complete read-only audit. At that point, implementation was intentionally gated pending the overall cross-package gate and the owner's separate authorization. The implementation follow-ups below supersede that historical status for C08, C02 and C09; they do not imply that the rest of Package 3E has been migrated.
 
 ---
 
 ## 13. C08 implementation/evidence follow-up — O53–O58
 
-**Implementation baseline:** cdd20177498c6dfcca15293af35effac2a10929c  
+**Integration baseline:** main at 16205b6c7868f75785c568713a9e73cf1c77a65c; C08 production logic and operation trace are carried from the cumulative #150 implementation (which includes the #149 C08 work).  
 **Scope:** SpeakToLeader() RP_DancedWell jewelry request only. C09 (RP_GaveJewelry) and neighboring Governor chains remain separate.
 
 ### 13.1 Production path
@@ -567,14 +567,14 @@ No translation/catalogue data, shared global status files, save format or neighb
 
 ### 13.4 CI evidence
 
-CI evidence will be recorded against the final implementation commit after the focused C08 tests and complete Linux/Arch workflow pass.
+The C08 source-contract test and production-linked scenarios are registered in #156. The consolidated PR's Python/localization job passed at head fd5663ddb24693158bc5865569b66e5efae28ee8; the Linux build/CTest job is still running. No final Linux/Arch success is claimed here.
 
 
 ---
 
 ## 13.5 C02 implementation/evidence follow-up — O07–O18
 
-**Implementation branch:** task/governor-c08-c02-utf8  
+**Implementation branch:** consolidated in PR #156 (the original agent branch was task/governor-c08-c02-utf8).  
 **Implementation baseline:** upstream main at 16205b6c7868f75785c568713a9e73cf1c77a65c, with the complete C08 implementation from PR #149 carried forward.  
 **Scope:** the diplomatic war/treaty summary in SpeakToLeader() only. C03/C04 and the later nearest-enemy gameplay selection remain separate.
 
@@ -607,9 +607,18 @@ A dedicated C02 source-contract test checks the chain owner, typed nationality a
 
 ### Validation status
 
-The C02 implementation and test registration have been added to the fork branch. Focused C02 CTest, full native CTest, ./build.sh, and the complete Linux/Arch workflow remain to be run against the resulting branch head. No CI success is claimed in this addendum.
+The C02 implementation and all four focused scenarios plus its source-contract test are registered in #156. The consolidated Python/localization job passed at head fd5663ddb24693158bc5865569b66e5efae28ee8; the Linux build and native CTest are still running. The C02 English run-on oracle now normalizes WordWrap line breaks while preserving comma and final-conjunction assertions. No final Linux/Arch success is claimed yet.
 
 
 ## C09 — fiancée challenge O60–O62
 
 Consolidated from the separate C09 implementation: the O60–O62 opening, attention and duel fragments are staged as one UTF-8 chain with atomic fallback. O63 remains the separate legacy message box. The production-linked tests verify Russian output, non-Russian and Pirate Day legacy paths, failure at each of the three fragments, box coordinates/timeouts, animation, sound-release order, screen flash and the original romance/flag side effects.
+
+
+## Current consolidated implementation status — PR #156
+
+PR #156 gathers the C08 jewelry request, C02 diplomatic summary and C09 fiancé challenge into one production source/test integration. C08 and C02 share the cumulative #150 implementation base; C09 is added from #151. The C08 duplicate #154 is not required.
+
+The C08 production-linked scenarios cover inventory 0/1/2, APROP1/APROP2 selection, GIVE/keep, legacy locale/Pirate-Day paths, early/final fragment failure and bounded-copy failure. C02 scenarios cover Russian parity, English run-on punctuation, atomic fallback and output capacity. C09 scenarios cover Russian output, legacy paths, each fragment failure and original animation/box/sound/romance effects.
+
+All three are registered in the single formatter_package_3e_governor_check target. Python/source-contract and localization CI passed for consolidated head fd5663ddb24693158bc5865569b66e5efae28ee8; Linux build, native CTest and Arch package build have not yet completed at this audit update. Interactive game runtime and visual parity are not claimed.

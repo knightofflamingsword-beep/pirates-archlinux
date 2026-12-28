@@ -228,7 +228,7 @@ Package 3F — принятый read-only аудит 33 formatter operations: Vi
 
 Два замечания к предыдущей редакции закрыты: непрерывность слотов доказана через инициализацию, добавление, все найденные пути удаления, MakeFlagship и разделение NPC slots; ошибочные bytes «Daile» удалены, для «Sail Damage: 1%» оставлены только правильные bytes и hash 3410C5D8.
 
-**Package 3F принят аналитически.** Код, тесты, ресурсы, конфигурация и runtime не изменялись. Runtime formatter checks, game run, automated tests и visual parity не выполнялись. Реализация не авторизована; общий аналитический gate проекта остаётся открытым до завершения Package 3E, disposition двух остаточных операций, межпакетной сверки и явного одобрения владельца проекта.
+**Исторический аналитический вывод (на baseline e5c2cc66):** Package 3F был принят как read-only аудит; на тот момент код и тесты не менялись, runtime formatter checks и visual parity не выполнялись, а реализация не была авторизована. Последующие implementation follow-ups ниже отражают более позднее состояние и supersede эту формулировку для мигрированных частей пакета.
 
  
 ## Generic VisitMerchant NATIONALITY fallback
@@ -250,3 +250,13 @@ Production-linked target вызывает настоящий TradeScreen::Draw()
 ## DivideLoot production control-flow verification
 
 The production-linked `townmenu_visit_utf8_check` target now has a narrow `PIRATES_DIVIDE_LOOT_TESTING` switch that compiles the real `DivideLoot()` body while keeping unrelated VisitTown handlers headless. Two scenarios execute the actual offer → career-choice → age-7 forced-retirement path with a scripted `MBR_CANCELLED` result at the second message box. They verify exactly one age query, both scene lifecycles, the single player-share bank operation, retirement and quit/audio state, and the absence of new-voyage time/monthly/sound/player-reset/allocation side effects. Both enabled and disabled `FIX_DivideLootMorale` states are tested. Formatter-helper cases remain supplemental coverage for the full set of text fragments.
+
+
+## Текущий implementation status — PR #156
+
+В PR #156 сведены три направления Package 3F и отдельная R3 lifecycle regression:
+- VisitMerchant: шесть выбранных refusal strings и общий typed NATIONALITY fallback. Форматтерные helper-ы и fallback paths production-linked; source-contract тест проверяет реальные VisitMerchant call sites. Полный вход через VisitMerchant/leader scene в этом harness по-прежнему не исполняется.
+- DivideLoot: все 20 formatter operations переведены на typed UTF-8 chain. Помимо helper-тестов, узкий test switch включает настоящий DivideLoot() в TownMenu harness. Runtime cases исполняют offer → career → age-7 forced retirement с MBR_CANCELLED, проверяют однократный age query, scenes, banked share, обе настройки FIX_DivideLootMorale и отсутствие new-voyage side effects на retirement path. Полная месячная new-voyage RNG sequence и её parity при formatter failure пока остаются непроверенными runtime-сценариями; исходный RNG loop защищён source contract.
+- TradeScreen prize panel: настоящий TradeScreen::Draw() исполняет prize-panel block под отдельным test switch; сценарии покрывают fleet sizes/prize index, обе crew ветки, Keep/Sink warning, damage/upgrades, atomic legacy fallback, Pirate Day и отсутствие панели без prize.
+
+Python/localization CI passed for consolidated head fd5663ddb24693158bc5865569b66e5efae28ee8. Linux build/native CTest and Arch package build are still running at this update. Gameplay runtime and visual parity have not been verified interactively.
