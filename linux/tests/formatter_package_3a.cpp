@@ -770,9 +770,11 @@ void TradePrizePanelWholeChainFallback()
             break;
         }
     }
+    const std::string hudMismatch =
+        "legacy HUD output mismatch; expected [" + expectedLegacyWrapped +
+        "] actual [" + (renderedDescription != nullptr ? renderedDescription->text : "<missing>") + "]";
     Require(renderedDescription != nullptr && renderedDescription->text == expectedLegacyWrapped,
-            "legacy HUD output mismatch; expected [" + expectedLegacyWrapped +
-                "] actual [" + (renderedDescription != nullptr ? renderedDescription->text : "<missing>") + "]");
+            hudMismatch.c_str());
     Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
                 CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
                 CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
