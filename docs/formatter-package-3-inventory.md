@@ -915,3 +915,56 @@ Earlier addenda and immutable source-audit records remain historical. Their earl
 Governor's 35 migrated operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). The seven newly validated operations use the existing `formatter_package_3e_governor_check` production-linked target. The CI run reports **199/199** native tests, including 54 Package 3E cases. The new tests cover C10 fight/refusal, non-Russian and Pirate-Day legacy paths, complete-chain fallback at first/middle/final fragment points, C11 lost-duel behavior, and its failure fallback points.
 
 The 277/325 figure is the validated PR-branch ledger, not the merged-main count. Until PR #162 is merged, upstream `main` remains at PR #156/#160's 270/325. The accepted read-only 83-operation source census remains unchanged. The broader Tavern 37-category matrix and interactive visual parity remain partial and are not implied by this CI result.
+
+
+## 16. Current merged-main ledger — PRs #159–#165 (2026-12-28)
+
+**Verified upstream `main`:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`.  
+**Status:** all six PRs #159, #161, #162, #163, #164 and #165 are squash-merged. The historical census and source inventory in §§1–11 are unchanged.
+
+### Package 3 current operation ledger
+
+| Scope | Original | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A — TradeScreen + Shipwright | 35 | 35 | 0 |
+| 3B — TownMenu::VisitTown | 20 | 20 | 0 |
+| 3C — TownLeaders + TownGossip | 68 | 68 | 0 |
+| 3D — Tavern | 84 | 84 | 0 |
+| 3E — Governor | 83 | 35 | 48 |
+| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **277** | **48** |
+
+The 35 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). The 48 remaining operations are all in Governor Package 3E.
+
+### Additional consumer migrations outside this census
+
+The following are separate from the historical 325-operation Package 3 denominator:
+
+| PR | Consumer | Operations migrated | Merge commit |
+|---|---|---:|---|
+| #163 | TreasureMaps | 5 | `abf9e273c3cca352239d3dc37531ceedeb74019b` |
+| #164 | MapFeatures | 22 | `a7eb22f8b7518092da14a0beea2e92cfec5b0d94` |
+| #165 | EventLog::FormatLogbookEntry | 75 (1 SetText + 74 AppendText) | `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` |
+| **Total** | | **102** | |
+
+### Merged PR and CI evidence
+
+| PR | Scope | Squash merge commit | Individual CI |
+|---|---|---|---|
+| [#159](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/159) | TextFileStream short-read / malformed UTF-16 tests | `c6b5f213458b0ef86dc740e421125342c5d0559a` | [#52236344227](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52236344227) — passed |
+| [#161](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/161) | StringTable TSV/hash parser edge tests | `3951a5f91db2c20ff3b2aa6cc1d27090c98b545d` | [#52237543898](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52237543898) — passed |
+| [#162](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162) | Governor C10/C11, 7 operations | `7adafef3c7e5f907a5f9a0537c59b2bc0a0d7bf1` | [#52240695102](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240695102) — passed |
+| [#163](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/163) | TreasureMaps, 5 operations outside Package 3 | `abf9e273c3cca352239d3dc37531ceedeb74019b` | [#52240370296](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240370296) — passed |
+| [#164](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/164) | MapFeatures, 22 operations outside Package 3 | `a7eb22f8b7518092da14a0beea2e92cfec5b0d94` | [#52240974000](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240974000) — passed after correcting the TOP10 test fixture |
+| [#165](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/165) | EventLog, 75 operations outside Package 3 | `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` | [#52243537557](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52243537557) — passed |
+
+All six PRs were squash-merged. Their changed files were disjoint, and the repository has no remaining open PRs as of this update.
+
+PR #164's initial Python run exposed one TOP10 fixture mismatch. The fixture was corrected to use the complete translated source key, including the `__MALE0` placeholder suffix and following literal text. The final PR workflow [#52240974000](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240974000) passed. No production behavior change or weakened assertion was used to hide that failure.
+
+### Post-merge integrated CI
+
+The final source tree for this addendum is `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) has passed Python/tool tests, localization tests and Russian-catalogue validation. At the time this entry was written, the Linux/Arch build was still in progress, with native CTest and Arch package build pending. Record the final overall conclusion and native CTest count here once the workflow completes.
+
+The original 325-operation census remains the Package 3 denominator. The additional 102 operations are real migrations but are not retroactively counted as Package 3 work. Production-linked tests and CI do not establish complete interactive gameplay or visual parity; the Tavern 37-category matrix and in-game visual sign-off remain partial.
