@@ -1,8 +1,8 @@
 # UTF-8 Migration Audit
 
-**Status:** living UTF-8 migration record; broad subsystem boundaries are summarized in §20, and the latest Formatter Package 3 implementation ledger is §26  
+**Status:** living UTF-8 migration record; broad subsystem boundaries are summarized in §20, and the latest implementation update is §27  
 **Last updated:** 2026-12-28  
-**Current implementation base:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5` (upstream main after merged PR #156)  
+**Current implementation base:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` (upstream main after merged PRs #159–#165)  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2561,3 +2561,59 @@ These seven operations remain part of the 55-operation Governor remainder and mu
 - TradeScreen prize-panel tests execute the real `TradeScreen::Draw()` prize-panel block under a test switch. Coverage includes fleet size/prize index, crew branches, Keep/Sink warning, damage/upgrades, atomic fallback, Pirate Day and no-prize behavior.
 
 The broader 37-category Tavern matrix remains partial. These CI and production-linked tests do not establish exhaustive gameplay/RNG parity or interactive visual sign-off. Russian refusal translations remain deferred; no new translation rows are introduced. Global `String`/`WideString` semantics, save/P64X formats, resources and unrelated gameplay remain outside this migration.
+
+
+## 27. Merged UTF-8 consumer and regression-test updates — 2026-12-28
+
+**Verified upstream main:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`.  
+**Merged PRs:** #159, #161, #162, #163, #164 and #165. All were squash-merged after their individual PR workflows passed. No open PRs remained after this merge batch.
+
+### Package 3 ledger
+
+The immutable Package 3 source census remains 325 formatter operations across its original seven files. The merged-main implementation state is:
+
+| Group | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A | 35 | 35 | 0 |
+| 3B | 20 | 20 | 0 |
+| 3C | 68 | 68 | 0 |
+| 3D | 84 | 84 | 0 |
+| 3E Governor | 83 | 35 | 48 |
+| 3F Exceptional dialogues | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **277** | **48** |
+
+Governor's 35 migrated operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). PR #162 is merged; C10/C11 are part of the upstream-main count. The remaining 48 operations all belong to Governor Package 3E. See [the current Package 3 inventory](formatter-package-3-inventory.md).
+
+### Additional migrated consumers outside Package 3
+
+These three migrations are deliberately accounted separately from the 325-operation Package 3 denominator:
+
+| PR | Consumer | Formatter operations | Merge commit |
+|---|---|---:|---|
+| #163 | TreasureMaps labels and search hints | 5 | `abf9e273c3cca352239d3dc37531ceedeb74019b` |
+| #164 | MapFeatures descriptions | 22 | `a7eb22f8b7518092da14a0beea2e92cfec5b0d94` |
+| #165 | EventLog::FormatLogbookEntry | 75 (1 SetText, 74 AppendText) | `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` |
+| **Total** | | **102** | |
+
+Each consumer retains its own documented Russian Modern / non-Pirate-Day gate and complete legacy fallback behavior. Implementation details and test boundaries are recorded in [TreasureMaps](treasure-maps-utf8-migration.md), [MapFeatures](map-features-utf8-migration.md), and [EventLog](event-log-utf8-migration.md). The MapFeatures test fixture was corrected in PR #164 to hash and look up the full `@TOP10__MALE0's Treasure!` source key; the final workflow passed without weakening the output assertion.
+
+### Regression-only PRs
+
+- PR #159 adds production-linked TextFileStream tests for successful short reads, premature EOF, malformed/odd UTF-16LE payloads and atomic invalidation. It changes tests only; no new production fix was claimed.
+- PR #161 expands production-linked StringTable parser coverage for BOMs, reordered TSV columns, quotes/multiline fields, malformed catalogue rows, hash validation and CP1251 projection. It changes tests only.
+
+### PR and CI evidence
+
+| PR | Merge commit | CI run | Result |
+|---|---|---|---|
+| #159 | `c6b5f213458b0ef86dc740e421125342c5d0559a` | [#52236344227](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52236344227) | Passed |
+| #161 | `3951a5f91db2c20ff3b2aa6cc1d27090c98b545d` | [#52237543898](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52237543898) | Passed |
+| #162 | `7adafef3c7e5f907a5f9a0537c59b2bc0a0d7bf1` | [#52240695102](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240695102) | Passed |
+| #163 | `abf9e273c3cca352239d3dc37531ceedeb74019b` | [#52240370296](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240370296) | Passed |
+| #164 | `a7eb22f8b7518092da14a0beea2e92cfec5b0d94` | [#52240974000](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240974000) | Passed after TOP10 fixture correction |
+| #165 | `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` | [#52243537557](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52243537557) | Passed |
+
+The integrated post-merge workflow is [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), running on the exact main SHA above. Python/tool tests, localization tests and Russian catalogue validation passed. At the time of this ledger update the Linux/Arch build remained in progress, with native CTest and Arch package build pending. The final result and native CTest count must be appended after the workflow completes; do not infer green integrated CI from the individual PR workflows.
+
+The six merged PRs had disjoint changed-file ownership. This does not constitute an interactive game or visual-parity sign-off. The broader Tavern 37-category matrix remains partial, and Russian refusal translation work remains deferred. Global String/WideString semantics, save/P64X formats, resource data and Windows-specific work remain outside this migration.
