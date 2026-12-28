@@ -379,6 +379,24 @@ static void TestLanguageAndCatalogueGates() {
     Check(Equals(sentinel, "sentinel"), "language gate leaves the legacy buffer untouched");
 
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+
+    char differentDestination[128] = "destination-sentinel";
+    Check(!TrySetTreasureMapUtf8Literal(
+              "Next", differentDestination, sizeof(differentDestination)),
+          "a destination different from TextFormatter's configured output buffer is rejected");
+    Check(Equals(differentDestination, "destination-sentinel"),
+          "output-buffer pointer mismatch leaves the destination unchanged");
+
+    g_textFormatter.m_output = differentDestination;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(differentDestination) + 1);
+    Check(!TrySetTreasureMapUtf8Literal(
+              "Next", differentDestination, sizeof(differentDestination)),
+          "a capacity different from TextFormatter's configured output size is rejected");
+    Check(Equals(differentDestination, "destination-sentinel"),
+          "output-buffer size mismatch leaves the destination unchanged");
+
+    g_textFormatter.m_output = sentinel;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(sentinel));
     g_bTalkLikeAPirateDay = true;
     Check(!TrySetTreasureMapUtf8Literal("Previous", sentinel, sizeof(sentinel)),
           "an active Pirate Day flag retains the legacy formatter path");
