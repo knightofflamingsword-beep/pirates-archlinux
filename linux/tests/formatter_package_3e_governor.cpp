@@ -2548,27 +2548,33 @@ void TestG3E15FallbackParity(bool brig)
 
 int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text)
 {
-    ++s_messageBoxCalls;
-    s_messageBoxText = text != nullptr ? text : "";
-    if (s_captureEstateEvents) {
-        s_estateEvents.push_back("box");
-        s_estateBoxes.push_back({
-            x, y, timeoutMs, text != nullptr ? text : "",
-            g_cities[0].playerEstate,
-            g_player.favorWithNations[NAT_Spanish],
-            g_pendingScreenFlash
-        });
-    }
-    if (s_captureFianceEvents) {
-        s_fianceEvents.emplace_back("box");
-        s_fianceBoxes.push_back({x, y, timeoutMs, text != nullptr ? text : ""});
-    }
+    if (s_captureFianceEvents) s_fianceEvents.emplace_back("box");
+    s_fianceBoxes.push_back({x, y, timeoutMs, text != nullptr ? text : ""});
     return 0;
 }
 
 int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text)
 {
-    return GovernorPackage3ECaptureFianceBox(x, y, timeoutMs, text);
+    ++s_messageBoxCalls;
+    s_messageBoxText = text != nullptr ? text : "";
+    if (s_captureEstateEvents) s_estateEvents.push_back("box");
+    s_estateBoxes.push_back({
+        x, y, timeoutMs, text != nullptr ? text : "",
+        g_cities[0].playerEstate,
+        g_player.favorWithNations[NAT_Spanish],
+        g_pendingScreenFlash
+    });
+    return 0;
+}
+
+int GovernorPackage3ECaptureBlockadeTraderBox(int x, int y, unsigned int timeoutMs, const char* text)
+{
+    ++s_messageBoxCalls;
+    s_lastBoxX = x;
+    s_lastBoxY = y;
+    s_lastBoxTimeout = timeoutMs;
+    s_messageBoxText = text != nullptr ? text : "";
+    return 0;
 }
 
 int GovernorPackage3ECaptureSuitorBox(int x, int y, unsigned int timeoutMs, const char* text, int choice)
