@@ -2888,25 +2888,25 @@ int main(int argc, char** argv)
             TestC11AtomicFallback(1);
         } else if (scenario == "c11_last_fragment_fallback") {
             TestC11AtomicFallback(2);
-        } else if (scenario == "g3e15_russian_text") {
-            TestG3E15RussianText();
-        } else if (scenario == "g3e15_difficulty_boundaries") {
-            TestG3E15DifficultyBoundaries();
-        } else if (scenario == "g3e15_trader_class_coverage") {
-            TestG3E15TraderClassCoverage();
-        } else if (scenario == "g3e15_spawn_failure") {
-            TestG3E15SpawnFailures();
-        } else if (scenario == "g3e15_non_russian_legacy") {
-            TestG3E15LegacyPaths(false);
-        } else if (scenario == "g3e15_pirate_day_legacy") {
-            TestG3E15LegacyPaths(true);
-        } else if (scenario == "g3e15_o40_fallback_parity") {
-            TestG3E15FallbackParity(true);
-        } else if (scenario == "g3e15_o41_fallback_parity") {
-            TestG3E15FallbackParity(false);
-        } else {
-            throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
-        }
+        } else if (scenario == "c12_o34_first_grant") {
+            TestEstateO34FirstGrant();
+        } else if (scenario == "c12_o35_estate_increase") {
+            TestEstateO35Increase();
+        } else if (scenario == "c12_non_positive_standing") {
+            TestEstateNonPositiveStanding();
+        } else if (scenario == "c12_non_russian_legacy") {
+            TestEstateNonRussianLegacy();
+        } else if (scenario == "c12_pirate_day_legacy") {
+            TestEstatePirateDayLegacy();
+        } else if (scenario == "c12_atomic_fallback") {
+            TestEstateAtomicFallback();
+        } else if (scenario == "c12_reset_favor_enabled") {
+            TestEstateResetFavor(true);
+        } else if (scenario == "c12_reset_favor_disabled") {
+            TestEstateResetFavor(false);
+        } else if (scenario == "g3e14_russian_short_29") {
+            TestNearestEnemyRussianBoundary(29, true);
+        } else if (scenario == "g3e14_russian_long_30") {
             TestNearestEnemyRussianBoundary(30, false);
         } else if (scenario == "g3e14_no_enemy") {
             TestNearestEnemyNoEnemy();
@@ -2926,28 +2926,28 @@ int main(int argc, char** argv)
             TestNearestEnemyNoticeFallback(30, false);
         } else if (scenario == "g3e14_route_label_fallback") {
             TestNearestEnemyRouteLabelFallback();
-        } else {
-            throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
-        }
-            TestEstateO35Increase();
-        } else if (scenario == "c12_non_positive_standing") {
-            TestEstateNonPositiveStanding();
-        } else if (scenario == "c12_non_russian_legacy") {
-            TestEstateNonRussianLegacy();
-        } else if (scenario == "c12_pirate_day_legacy") {
-            TestEstatePirateDayLegacy();
-        } else if (scenario == "c12_atomic_fallback") {
-            TestEstateAtomicFallback();
-        } else if (scenario == "c12_reset_favor_enabled") {
-            TestEstateResetFavor(true);
-        } else if (scenario == "c12_reset_favor_disabled") {
-            TestEstateResetFavor(false);
+        } else if (scenario == "g3e15_russian_text") {
+            TestG3E15RussianText();
+        } else if (scenario == "g3e15_difficulty_boundaries") {
+            TestG3E15DifficultyBoundaries();
+        } else if (scenario == "g3e15_trader_class_coverage") {
+            TestG3E15TraderClassCoverage();
+        } else if (scenario == "g3e15_spawn_failure") {
+            TestG3E15SpawnFailures();
+        } else if (scenario == "g3e15_non_russian_legacy") {
+            TestG3E15LegacyPaths(false);
+        } else if (scenario == "g3e15_pirate_day_legacy") {
+            TestG3E15LegacyPaths(true);
+        } else if (scenario == "g3e15_o40_fallback_parity") {
+            TestG3E15FallbackParity(true);
+        } else if (scenario == "g3e15_o41_fallback_parity") {
+            TestG3E15FallbackParity(false);
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }
         return 0;
     } catch (const std::exception& error) {
-        std::cerr << error.what() << '\n';
+        std::cerr << error.what() << '\\n';
         return 1;
     }
 }
