@@ -2325,8 +2325,7 @@ bool SameBlockadeTraderEffects(const BlockadeTraderSnapshot& a, const BlockadeTr
         a.cityLastShipTick == b.cityLastShipTick &&
         a.gameFlags == b.gameFlags &&
         a.highlightMask == b.highlightMask &&
-        a.screenFlash == b.screenFlash &&
-        a.message == b.message;
+        a.screenFlash == b.screenFlash;
 }
 
 void VerifyGovernorOfferSuccess(const BlockadeTraderSnapshot& result, bool brig)
@@ -2468,7 +2467,7 @@ void TestG3E15RussianText()
             "O40 Russian blockade offer must be shown");
     const std::string expectedBrig =
         "Я собираюсь послать бриг 'Альбатрос' для блокады порта Сан-Хуан. Возможно, вы захотите "
-        "последовать за ним, чтобы перехватить несколько индейских призов!";
+        "последовать за ним, чтобы перехватить несколько индейских призов!\n";
     const std::string expectedBrigWrapped = WrappedOfferExpected(expectedBrig);
     Require(s_messageBoxText == expectedBrigWrapped,
             "O40 Russian text mismatch. Expected [" + expectedBrigWrapped + "] actual [" + s_messageBoxText + "]");
@@ -2483,7 +2482,7 @@ void TestG3E15RussianText()
             foundCoastalBarque = true;
             const std::string expectedTrader =
                 "Оказалось, что превосходный английский каботажный барк видели сегодня утром "
-                "плывущим в этом направлении!";
+                "плывущим в этом направлении!\n";
             Require(s_messageBoxText == WrappedOfferExpected(expectedTrader),
                     "O41 Russian text must match the exact NATIONALITY/SHIPTYPE translation");
         }
@@ -2595,10 +2594,6 @@ std::string DescribeBlockadeTraderDifference(const BlockadeTraderSnapshot& a,
     CHECK_BLOCKADE_FIELD(highlightMask)
     CHECK_BLOCKADE_FIELD(screenFlash)
 #undef CHECK_BLOCKADE_FIELD
-    if (a.message != b.message) {
-        if (!differences.empty()) differences += ", ";
-        differences += "message [" + a.message + "] vs [" + b.message + "]";
-    }
     return differences;
 }
 
@@ -2609,6 +2604,10 @@ void TestG3E15FallbackParity(bool brig)
     const BlockadeTraderSnapshot failed = RunBlockadeTraderSnapshot(brig, brig ? 1 : 2);
     Require(SameBlockadeTraderEffects(baseline, failed),
             "G3E-15 fallback state mismatch: " + DescribeBlockadeTraderDifference(baseline, failed));
+    const std::string expectedFallbackMessage =
+        brig ? LegacyBlockadeTextExpected() : LegacyTraderSightingExpected();
+    Require(failed.message == expectedFallbackMessage,
+            "G3E-15 fallback must replay the exact legacy SetText and WordWrap result");
     Require(baseline.fallbackDiagnostics == 0 && failed.fallbackDiagnostics == 1,
             "G3E-15 must report one and only one complete-message fallback");
     Require(baseline.shipCount == 2,
