@@ -567,7 +567,7 @@ No translation/catalogue data, shared global status files, save format or neighb
 
 ### 13.4 CI evidence
 
-The C08 source-contract test and production-linked scenarios are registered in #156. The consolidated PR's Python/localization job passed at head fd5663ddb24693158bc5865569b66e5efae28ee8; the Linux build/CTest job is still running. No final Linux/Arch success is claimed here.
+The C08 source-contract test and production-linked scenarios are registered in #156. The latest code/test integration adds the real C08 operation trace and is part of consolidated head 3935ce518ff4085188c3c2122a47c87e26b02449. A previous intermediate head passed Python/localization; the current full CI run is pending on this final test-integrated head. No Linux/Arch success is claimed here.
 
 
 ---
@@ -607,7 +607,7 @@ A dedicated C02 source-contract test checks the chain owner, typed nationality a
 
 ### Validation status
 
-The C02 implementation and all four focused scenarios plus its source-contract test are registered in #156. The consolidated Python/localization job passed at head fd5663ddb24693158bc5865569b66e5efae28ee8; the Linux build and native CTest are still running. The C02 English run-on oracle now normalizes WordWrap line breaks while preserving comma and final-conjunction assertions. No final Linux/Arch success is claimed yet.
+The C02 implementation and all four focused scenarios plus its source-contract test are registered in #156. The C02 English run-on oracle now normalizes WordWrap line breaks while preserving comma and final-conjunction assertions. The current full CI run on final test-integrated head 3935ce518ff4085188c3c2122a47c87e26b02449 is pending; no final Linux/Arch success is claimed yet.
 
 
 ## C09 — fiancée challenge O60–O62
@@ -621,4 +621,4 @@ PR #156 gathers the C08 jewelry request, C02 diplomatic summary and C09 fiancé 
 
 The C08 production-linked scenarios cover inventory 0/1/2, APROP1/APROP2 selection, GIVE/keep, legacy locale/Pirate-Day paths, early/final fragment failure and bounded-copy failure. C02 scenarios cover Russian parity, English run-on punctuation, atomic fallback and output capacity. C09 scenarios cover Russian output, legacy paths, each fragment failure and original animation/box/sound/romance effects.
 
-All three are registered in the single formatter_package_3e_governor_check target. Python/source-contract and localization CI passed for consolidated head fd5663ddb24693158bc5865569b66e5efae28ee8; Linux build, native CTest and Arch package build have not yet completed at this audit update. Interactive game runtime and visual parity are not claimed.
+All three are registered in the single formatter_package_3e_governor_check target. The latest test-integrated source head is 3935ce518ff4085188c3c2122a47c87e26b02449; a fresh full CI run is pending on that exact head. Interactive game runtime and visual parity are not claimed.
