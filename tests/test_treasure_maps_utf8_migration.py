@@ -263,7 +263,9 @@ static void Check(bool condition, const char* message) {
 }
 static unsigned int Hash(std::string_view bytes) {
     unsigned int hash = 0;
-    for (unsigned char byte : bytes) hash = hash * 33u + byte;
+    // Match TextFormatter::FormatUtf8's legacy source-key hash exactly:
+    // plain char signedness is part of the existing CP1251 hash contract.
+    for (char byte : bytes) hash = hash * 33u + byte;
     return hash;
 }
 static void Put(StringTable& table, std::string_view key, std::string_view value) {
