@@ -8,6 +8,12 @@
 #include <string>
 
 #include "audio/AudioControl.h"
+#include "audio/GameAudio.h"
+#include "game/Challenge.h"
+#include "game/MonthlyUpdate.h"
+#include "game/SaveGame.h"
+#include "scene/PlunderScene.h"
+#include "ui/RetirementScreen.h"
 #include "core/AssetIndex.h"
 #include "core/StringTable.h"
 #include "core/Thread.h"
@@ -60,6 +66,9 @@ bool g_fixEnabled[FIX_COUNT] = {};
 bool g_bIndianRelations = false;
 bool g_bPirateHavenRelations = false;
 bool g_bEnemyMerchantsRefuse = false;
+bool g_bReformedCrewHappiness = false;
+char g_bAudioDuringQuit = 0;
+int g_framesToSkip = 0;
 NiTArray<StringTable*>* g_openStringTables = nullptr;
 int g_tempFileCount = 0;
 
@@ -128,6 +137,19 @@ static bool s_landscapeAttached = true;
 static unsigned int s_streamingInterval = 0;
 static int s_crewAtAllocation = -1;
 static int s_allocationCalls = 0;
+static std::vector<int> s_divideLootChoices;
+static std::size_t s_divideLootChoiceIndex = 0;
+static int s_divideLootAgeLevel = 1;
+static int s_divideLootAgeLevelCalls = 0;
+static int s_divideLootBeginCalls = 0;
+static int s_divideLootEndCalls = 0;
+static int s_divideLootRetirementCalls = 0;
+static int s_divideLootMonthlyCalls = 0;
+static int s_divideLootSoundCalls = 0;
+static int s_divideLootPassTimeCalls = 0;
+static int s_divideLootResetPlayerCalls = 0;
+static std::vector<std::string> s_divideLootMessages;
+static std::vector<int> s_divideLootScenes;
 
 void Reset() {
     s_cards.clear();
@@ -142,12 +164,40 @@ void Reset() {
     s_streamingInterval = 0;
     s_crewAtAllocation = -1;
     s_allocationCalls = 0;
+    s_divideLootChoices.clear();
+    s_divideLootChoiceIndex = 0;
+    s_divideLootAgeLevel = 1;
+    s_divideLootAgeLevelCalls = 0;
+    s_divideLootBeginCalls = 0;
+    s_divideLootEndCalls = 0;
+    s_divideLootRetirementCalls = 0;
+    s_divideLootMonthlyCalls = 0;
+    s_divideLootSoundCalls = 0;
+    s_divideLootPassTimeCalls = 0;
+    s_divideLootResetPlayerCalls = 0;
+    s_divideLootMessages.clear();
+    s_divideLootScenes.clear();
 }
 
 void SetChoices(const std::vector<int>& choices) {
     s_choices = choices;
     s_choiceIndex = 0;
 }
+void SetDivideLootChoices(const std::vector<int>& choices) {
+    s_divideLootChoices = choices;
+    s_divideLootChoiceIndex = 0;
+}
+void SetDivideLootAgeLevel(int age) { s_divideLootAgeLevel = age; }
+const std::vector<std::string>& DivideLootMessages() { return s_divideLootMessages; }
+const std::vector<int>& DivideLootScenes() { return s_divideLootScenes; }
+int DivideLootAgeLevelCalls() { return s_divideLootAgeLevelCalls; }
+int DivideLootBeginCalls() { return s_divideLootBeginCalls; }
+int DivideLootEndCalls() { return s_divideLootEndCalls; }
+int DivideLootRetirementCalls() { return s_divideLootRetirementCalls; }
+int DivideLootMonthlyCalls() { return s_divideLootMonthlyCalls; }
+int DivideLootSoundCalls() { return s_divideLootSoundCalls; }
+int DivideLootPassTimeCalls() { return s_divideLootPassTimeCalls; }
+int DivideLootResetPlayerCalls() { return s_divideLootResetPlayerCalls; }
 void SetCrewHappiness(int value) { s_crewHappiness = value; }
 const std::vector<CapturedCard>& Cards() { return s_cards; }
 const std::vector<std::string>& Events() { return s_events; }
@@ -230,11 +280,13 @@ void VisitShipwright(int cityIndex) {
     (void)cityIndex;
     TownMenuVisitTest::RecordShipwrightVisit();
 }
+#ifndef PIRATES_DIVIDE_LOOT_TESTING
 bool DivideLoot() { return false; }
+#endif
 
 int AddLogEvent(char, int, int, int) { return 0; }
 int GetCrewHappiness() { return TownMenuVisitTest::CrewHappiness(); }
-int GetAgeLevel() { return 1; }
+int GetAgeLevel() { ++TownMenuVisitTest::s_divideLootAgeLevelCalls; return TownMenuVisitTest::s_divideLootAgeLevel; }
 eCityRank GetCityRank(int) { return CL_Colony; }
 void SetGoodPrices(int cityIndex) { (void)cityIndex; }
 int GetCityNearShip(int shipIndex) { return shipIndex + 17; }
@@ -244,7 +296,43 @@ void UpdateCrewAndCargoAllocation(int gatherFleet, int updateCargo) {
     (void)updateCargo;
     TownMenuVisitTest::RecordAllocation(g_player.crew);
 }
-void PassTime(int ticks) { (void)ticks; }
+void PassTime(int ticks) { (void)ticks; ++TownMenuVisitTest::s_divideLootPassTimeCalls; }
+
+int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions,
+                   unsigned int timeoutMs, MessageBoxSceneFn drawScene, MessageBoxFrameFn onFrame,
+                   int defaultOption, bool playMusic, bool noEscape)
+{
+    (void)x; (void)y; (void)image; (void)disabledOptions; (void)timeoutMs;
+    (void)drawScene; (void)onFrame; (void)defaultOption; (void)playMusic; (void)noEscape;
+    TownMenuVisitTest::s_divideLootMessages.emplace_back(g_strBuffer);
+    if (TownMenuVisitTest::s_divideLootChoiceIndex < TownMenuVisitTest::s_divideLootChoices.size()) {
+        return TownMenuVisitTest::s_divideLootChoices[TownMenuVisitTest::s_divideLootChoiceIndex++];
+    }
+    return 0;
+}
+void BeginPlunderScene(int scene, int specialist, bool bUnlit)
+{
+    (void)specialist; (void)bUnlit;
+    ++TownMenuVisitTest::s_divideLootBeginCalls;
+    TownMenuVisitTest::s_divideLootScenes.push_back(scene);
+}
+void DrawPlunderScene() {}
+void EndPlunderScene() { ++TownMenuVisitTest::s_divideLootEndCalls; }
+void OnNewMonth() { ++TownMenuVisitTest::s_divideLootMonthlyCalls; }
+void QueuePlaySound2D(int script, int volume, int pan, int pitch, Sound2D** handle, float fadeIn, int variant)
+{
+    (void)script; (void)volume; (void)pan; (void)pitch; (void)handle; (void)fadeIn; (void)variant;
+    ++TownMenuVisitTest::s_divideLootSoundCalls;
+}
+void ResetPlayer(bool bResetMissions, eResetPlayer resetType)
+{
+    (void)bResetMissions; (void)resetType;
+    ++TownMenuVisitTest::s_divideLootResetPlayerCalls;
+}
+void ShowRetirementScreen() { ++TownMenuVisitTest::s_divideLootRetirementCalls; }
+int GetReformedShareStep() { return 1; }
+int GetReformedDivisionMorale() { return 50; }
+
 void UpdateTownListener() {}
 void VisitTavern(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordTavernVisit(); }
 void SpeakToLeader(int cityIndex) { (void)cityIndex; TownMenuVisitTest::RecordLeaderVisit(); }

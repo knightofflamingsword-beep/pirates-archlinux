@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/town/TownMenu.cpp").read_text(encoding="utf-8")
+CMAKE = (ROOT / "linux/tests/CMakeLists.txt").read_text(encoding="utf-8")
+HARNESS = (ROOT / "linux/tests/townmenu_visit_utf8.cpp").read_text(encoding="utf-8")
 TEXT_INI = (ROOT / "localization/ru/text.ini").read_text(encoding="cp1251")
 
 START = SOURCE.index("bool VisitTown(int cityIndex)")
@@ -154,7 +156,7 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         loot_end = SOURCE.index("void BuildTownCardScene", loot_start)
         loot = SOURCE[loot_start:loot_end]
         helper_start = SOURCE.index("static bool AppendDivideLootUtf8Fragment(")
-        helper_end = SOURCE.index("#ifndef PIRATES_TOWNMENU_VISIT_TESTING\nbool DivideLoot()", helper_start)
+        helper_end = SOURCE.index("#if !defined(PIRATES_TOWNMENU_VISIT_TESTING) || defined(PIRATES_DIVIDE_LOOT_TESTING)\nbool DivideLoot()", helper_start)
         helpers = SOURCE[helper_start:helper_end]
         # Both selected literal refusals and generic NATIONALITY use typed publication helpers.
         self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", merchant)), 0)
@@ -166,6 +168,10 @@ class FormatterPackage3BTownMenuTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r"\bg_textFormatter\.(?:SetText|AppendText)\s*\(", loot)), 0)
         self.assertEqual(len(re.findall(r"AppendDivideLootUtf8Fragment\(", helpers)) - 1, 20)
         self.assertIn("FinishDivideLootOffer(offerStaging, shareText, crewShare, g_difficulty, playerShare);", loot)
+        self.assertIn("PIRATES_DIVIDE_LOOT_TESTING", CMAKE)
+        self.assertIn("divide_loot_production_morale_fix_enabled", CMAKE)
+        self.assertIn("divide_loot_production_morale_fix_disabled", CMAKE)
+        self.assertIn("TestDivideLootProductionForcedRetirement", HARNESS)
         self.assertIn("PublishDivideLootCareer(age, g_difficulty, g_elapsedYears, choiceText, age == s_plunderAgeRetired);", loot)
         self.assertIn("PublishDivideLootRetirementConfirmation();", loot)
         self.assertIn("PublishDivideLootMonth(", loot)

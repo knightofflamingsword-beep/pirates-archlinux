@@ -18,6 +18,8 @@
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
 #include "game/GameTypes.h"
+#include "game/Challenge.h"
+#include "scene/PlunderScene.h"
 #include "town/TownMenu.h"
 
 bool TownMenuTestPublishMerchantRefusal(const char* refusal, std::size_t outputCapacity, bool forceUtf8Failure);
@@ -875,6 +877,58 @@ void TestAtSeaSideEffectsAndControlFlow() {
             "streaming interval must be restored on the normal exit");
 }
 
+
+void TestDivideLootProductionForcedRetirement(bool moraleFixEnabled)
+{
+    ResetWorld();
+    g_difficulty = DIF_Apprentice;
+    g_player.stock[GT_Gold] = 20000;
+    g_player.crew = 10;
+    g_player.morale = 40;
+    g_player.bankedGold = 25;
+    g_bReformedCrewHappiness = false;
+    std::memset(g_fixEnabled, 0, sizeof(g_fixEnabled));
+    g_fixEnabled[FIX_DivideLootMorale] = moraleFixEnabled;
+    g_bQuitting = 0;
+    g_bAudioDuringQuit = 0;
+    TownMenuVisitTest::SetDivideLootAgeLevel(7);
+    TownMenuVisitTest::SetDivideLootChoices({PLUNDER_CHOICE_DIVIDE, MBR_CANCELLED});
+
+    const int expectedMorale = moraleFixEnabled ? (20000 / 10 / 4 + 40) / 2 : 40;
+    const int expectedPlayerShare = 20000 * 5 / 100;
+    const int originalBankedGold = g_player.bankedGold;
+    const bool startedNewVoyage = DivideLoot();
+
+    Require(!startedNewVoyage,
+            "forced retirement must return false rather than starting another voyage");
+    Require(TownMenuVisitTest::DivideLootMessages().size() == 2,
+            "real DivideLoot must show the offer box and the career-choice box exactly once each");
+    Require(TownMenuVisitTest::DivideLootAgeLevelCalls() == 1,
+            "the real forced-retirement path must query age exactly once");
+    Require(TownMenuVisitTest::DivideLootScenes() == std::vector<int>{PS_DIVIDE_PLUNDER_ASK, PS_DIVIDE_PLUNDER},
+            "the real path must create the ask and career plunder scenes in source order");
+    Require(TownMenuVisitTest::DivideLootBeginCalls() == 2 &&
+                TownMenuVisitTest::DivideLootEndCalls() == 2,
+            "both production plunder scenes must be closed exactly once");
+    Require(TownMenuVisitTest::DivideLootRetirementCalls() == 1,
+            "age-retired MBR_CANCELLED must be remapped into the forced-retirement path");
+    Require(g_player.bankedGold == originalBankedGold + expectedPlayerShare,
+            "forced retirement must bank the player's original share exactly once");
+    Require(g_player.morale == expectedMorale,
+            moraleFixEnabled ? "FIX_DivideLootMorale must divide morale once after accepting the offer"
+                             : "morale must remain unchanged when FIX_DivideLootMorale is disabled");
+    Require(g_bQuitting == 1 && g_bAudioDuringQuit == 1,
+            "the real retirement path must preserve the original quit/audio state transition");
+    Require(TownMenuVisitTest::DivideLootMonthlyCalls() == 0 &&
+                TownMenuVisitTest::DivideLootSoundCalls() == 0 &&
+                TownMenuVisitTest::DivideLootPassTimeCalls() == 0 &&
+                TownMenuVisitTest::DivideLootResetPlayerCalls() == 0 &&
+                TownMenuVisitTest::AllocationCalls() == 0,
+            "forced retirement must not enter new-voyage time, monthly, sound, reset or allocation side effects");
+    Require(g_pendingScreenFlash != 0.0f,
+            "the real DivideLoot prompt must preserve the pending screen flash");
+}
+
 void TestDivideLootFormatterChains() {
     ResetWorld();
     const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
@@ -1077,6 +1131,8 @@ int main(int argc, char** argv) {
         }
         else if (name == "merchant_refusal_wrapped_boundary") TestRussianMerchantRefusalWrappedBoundary();
         else if (name == "at_sea_side_effects") { TestAtSeaSideEffectsAndControlFlow(); TestDivideLootFormatterChains(); }
+        else if (name == "divide_loot_production_morale_fix_enabled") TestDivideLootProductionForcedRetirement(true);
+        else if (name == "divide_loot_production_morale_fix_disabled") TestDivideLootProductionForcedRetirement(false);
         else throw std::runtime_error("unknown VisitTown test scenario");
 
         std::cout << "VisitTown scenario passed: " << name << '\n';

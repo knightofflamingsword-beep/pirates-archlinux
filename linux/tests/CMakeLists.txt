@@ -83,7 +83,7 @@ target_include_directories(townmenu_visit_utf8_check PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/../miles/include
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(townmenu_visit_utf8_check PRIVATE
-  PIRATES_MODERN PIRATES_BUGFIX PIRATES_TOWNMENU_VISIT_TESTING
+  PIRATES_MODERN PIRATES_BUGFIX PIRATES_TOWNMENU_VISIT_TESTING PIRATES_DIVIDE_LOOT_TESTING
   PIRATES_TOWNMENU_REAL_FORMATTER PIRATES_TOWNMENU_REAL_WORDWRAP
   PIRATES_TEST_SOURCE_DIR="${ROOT}")
 target_compile_options(townmenu_visit_utf8_check PRIVATE
@@ -108,7 +108,9 @@ foreach(case_name IN ITEMS
     notification_failure_fallback
     real_russian_catalogue
     non_russian_legacy_path
-    at_sea_side_effects)
+    at_sea_side_effects
+    divide_loot_production_morale_fix_enabled
+    divide_loot_production_morale_fix_disabled)
   add_test(NAME game.formatter_package_3b.visit_town.${case_name}
     COMMAND townmenu_visit_utf8_check ${case_name})
   set_tests_properties(game.formatter_package_3b.visit_town.${case_name} PROPERTIES

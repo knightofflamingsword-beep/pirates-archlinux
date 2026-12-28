@@ -104,10 +104,10 @@ for name, literal in (
     require(literal in CHALLENGE, f"the original source literal for {name} changed")
 
 
-# Package 3F DivideLoot migration contract. The production function remains excluded from
-# the VisitTown headless harness; its narrow formatting helpers are production-linked.
+# Package 3F DivideLoot migration contract. Formatter helpers and a forced-retirement
+# control-flow scenario are production-linked in the focused town-menu harness.
 divide_helpers_start = TOWN_MENU.index("static bool AppendDivideLootUtf8Fragment(")
-divide_helpers_end = TOWN_MENU.index("#ifndef PIRATES_TOWNMENU_VISIT_TESTING\nbool DivideLoot()", divide_helpers_start)
+divide_helpers_end = TOWN_MENU.index("#if !defined(PIRATES_TOWNMENU_VISIT_TESTING) || defined(PIRATES_DIVIDE_LOOT_TESTING)\nbool DivideLoot()", divide_helpers_start)
 divide_helpers = TOWN_MENU[divide_helpers_start:divide_helpers_end]
 
 require(divide_helpers.count("g_textFormatter.SetText(") == 6,
@@ -178,5 +178,7 @@ require("TownMenuTestPublishDivideLootOffer" in TOWN_MENU
         and "TownMenuTestPublishDivideLootCareer" in TOWN_MENU
         and "TownMenuTestPublishDivideLootMonth" in TOWN_MENU,
         "production formatting helpers must be exposed only through narrow test wrappers")
+require("#if !defined(PIRATES_TOWNMENU_VISIT_TESTING) || defined(PIRATES_DIVIDE_LOOT_TESTING)" in TOWN_MENU,
+        "the focused harness must compile the real DivideLoot body for control-flow coverage")
 
 print("Package 3F TownMenu refusal/DivideLoot source contract passed")

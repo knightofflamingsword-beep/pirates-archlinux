@@ -15,6 +15,18 @@ struct CapturedCard {
 void Reset();
 void SetChoices(const std::vector<int>& choices);
 void SetCrewHappiness(int value);
+void SetDivideLootChoices(const std::vector<int>& choices);
+void SetDivideLootAgeLevel(int age);
+const std::vector<std::string>& DivideLootMessages();
+const std::vector<int>& DivideLootScenes();
+int DivideLootAgeLevelCalls();
+int DivideLootBeginCalls();
+int DivideLootEndCalls();
+int DivideLootRetirementCalls();
+int DivideLootMonthlyCalls();
+int DivideLootSoundCalls();
+int DivideLootPassTimeCalls();
+int DivideLootResetPlayerCalls();
 const std::vector<CapturedCard>& Cards();
 const std::vector<std::string>& Events();
 int MerchantVisits();

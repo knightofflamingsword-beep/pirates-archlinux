@@ -830,7 +830,7 @@ bool TownMenuTestPublishDivideLootMonth(int month, int year, bool forceUtf8Failu
 }
 #endif
 
-#ifndef PIRATES_TOWNMENU_VISIT_TESTING
+#if !defined(PIRATES_TOWNMENU_VISIT_TESTING) || defined(PIRATES_DIVIDE_LOOT_TESTING)
 bool DivideLoot()
 {
     short sharePercents[5];
