@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "audio/AudioScripts.h"
 #include "audio/GameAudio.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
