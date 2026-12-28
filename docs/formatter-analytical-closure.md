@@ -22,9 +22,11 @@ The Package 3 source inventory and all subsequent Package 3 analysis are now rec
 
 The six historical formatter-core compatibility gaps have individual dispositions in [the gap-disposition report](formatter-core-six-gap-disposition.md). They are not one blanket blocker: buffer publication is mandatory per consumer, literal API selection is constrained, and several global characterization suites are deferred until language expansion or legacy-path retirement.
 
-## 2. Reconciled Package 3 inventory
+## 2. Reconciled Package 3 inventory — historical implementation snapshot
 
 The original inventory enumerates 325 direct `g_textFormatter.SetText` / `AppendText` calls across seven town source files: 200 `SetText` and 125 `AppendText`. Its original audit baseline is retained in the inventory document; the subsequent focused Package 3 audits use the current source baseline listed above.
+
+**Historical implementation snapshot:** the implementation-status column below records the state at the original analytical closeout, before the later migrations in PRs #135–#156. It is retained as historical evidence only. For current progress and remaining scope, use §9; the figures in this table must not be read as the current ledger.
 
 | Group | Scope | Raw operations | Analytical status | Implementation status |
 |---|---|---:|---|---|
