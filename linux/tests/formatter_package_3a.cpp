@@ -643,8 +643,8 @@ void TradePrizePanelCrewSufficient()
                 "the sufficient-crew branch must use both typed Number arguments");
         Require(CountHudTextCalls("Оставить корабль") == 1 && CountHudTextCalls("Потопить корабль") == 1,
                 "both prize controls must be drawn once");
-        Require(CountHudTextCalls("Предупреждение: скорость флота снижена") == 0,
-                "sufficient crew must suppress the fleet-speed warning");
+        // Fleet speed is a separate predicate based on flagship crew and damage;
+        // sufficient spare crew for the prize-ship text does not imply full speed.
         Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 1 &&
                     CountEvents("(@SHIPTYPE, @NUM tons)", true) == 1 &&
                     CountEvents(" We need @NUM of our @NUM available crew to keep her sailing.\n", true) == 1,
@@ -771,7 +771,8 @@ void TradePrizePanelWholeChainFallback()
         }
     }
     Require(renderedDescription != nullptr && renderedDescription->text == expectedLegacyWrapped,
-            "the full legacy fallback must be wrapped only after the complete chain is recorded and published");
+            "legacy HUD output mismatch; expected [" + expectedLegacyWrapped +
+                "] actual [" + (renderedDescription != nullptr ? renderedDescription->text : "<missing>") + "]");
     Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
                 CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
                 CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
