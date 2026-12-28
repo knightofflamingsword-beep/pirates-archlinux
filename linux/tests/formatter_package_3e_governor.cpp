@@ -12,6 +12,7 @@
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "duel/Duel.h"
+#include "game/CityQueries.h"
 #include "formatter_package_3a_test_support.h"
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
@@ -1472,7 +1473,7 @@ void InitializeSuitor(int language = LANGUAGE_RUSSIAN, bool pirateDay = false)
     s_nearestEnemyDirectionY = 0;
 }
 
-void Initialize(int nation, int rankBeforePromotion)
+std::string RussianSuitorInvitationWrappedExpected()
 {
     const auto playerName = Utf8FormatName::TryCreate(g_playerName);
     Require(playerName.has_value(), "C10 PCNAME must have valid UTF-8 NameRecord metadata");
@@ -2549,20 +2550,19 @@ int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, cons
 {
     ++s_messageBoxCalls;
     s_messageBoxText = text != nullptr ? text : "";
-    if (s_captureEstateEvents) s_estateEvents.push_back("box");
-    s_estateBoxes.push_back({
-        x, y, timeoutMs, text != nullptr ? text : "",
-        g_cities[0].playerEstate,
-        g_player.favorWithNations[NAT_Spanish],
-        g_pendingScreenFlash
-    });
-    return 0;
-}
-
-int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text)
-{
-    if (s_captureFianceEvents) s_fianceEvents.emplace_back("box");
-    s_fianceBoxes.push_back({x, y, timeoutMs, text != nullptr ? text : ""});
+    if (s_captureEstateEvents) {
+        s_estateEvents.push_back("box");
+        s_estateBoxes.push_back({
+            x, y, timeoutMs, text != nullptr ? text : "",
+            g_cities[0].playerEstate,
+            g_player.favorWithNations[NAT_Spanish],
+            g_pendingScreenFlash
+        });
+    }
+    if (s_captureFianceEvents) {
+        s_fianceEvents.emplace_back("box");
+        s_fianceBoxes.push_back({x, y, timeoutMs, text != nullptr ? text : ""});
+    }
     return 0;
 }
 
@@ -2621,7 +2621,6 @@ void PlayTownSceneAnimation(int animation)
     if (s_captureFianceEvents) {
         s_fianceEvents.emplace_back(std::string("animation:") + std::to_string(animation));
     }
-    }
     if (s_captureJewelryEvents) {
         s_jewelryEvents.push_back(AnimationEvent(animation));
         s_jewelryAnimationStates.push_back({
@@ -2641,7 +2640,6 @@ unsigned int DrawTownScene()
 }
 
 void ReleaseSound2D(Sound2D** handle)
-{
 {
     ++s_releaseSpeechCalls;
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("release");
