@@ -20,6 +20,7 @@
 #include "game/GameTypes.h"
 #include "game/Challenge.h"
 #include "scene/PlunderScene.h"
+#include "ui/MessageBox.h"
 #include "town/TownMenu.h"
 
 bool TownMenuTestPublishMerchantRefusal(const char* refusal, std::size_t outputCapacity, bool forceUtf8Failure);
@@ -892,7 +893,7 @@ void TestDivideLootProductionForcedRetirement(bool moraleFixEnabled)
     g_bQuitting = 0;
     g_bAudioDuringQuit = 0;
     TownMenuVisitTest::SetDivideLootAgeLevel(7);
-    TownMenuVisitTest::SetDivideLootChoices({PLUNDER_CHOICE_DIVIDE, MBR_CANCELLED});
+    TownMenuVisitTest::SetDivideLootChoices({0, MBR_CANCELLED});
 
     const int expectedMorale = moraleFixEnabled ? (20000 / 10 / 4 + 40) / 2 : 40;
     const int expectedPlayerShare = 20000 * 5 / 100;
