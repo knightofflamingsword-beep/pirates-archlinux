@@ -745,8 +745,8 @@ void TradePrizePanelWholeChainFallback()
     char savedBuffer[sizeof(g_strBuffer)];
     std::memcpy(savedBuffer, g_strBuffer, sizeof(savedBuffer));
     g_textFormatter.SetText("What shall we do with the enemy ship, Captain? ");
-    g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[m_prizeShip].type,
-                                g_shipTypes[g_ships[m_prizeShip].type].maxCargo);
+    g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[screen.m_prizeShip].type,
+                                g_shipTypes[g_ships[screen.m_prizeShip].type].maxCargo);
     g_textFormatter.AppendText(" We are short @NUM crew to keep our fleet sailing at full speed.\n", 3);
     WordWrap(48, 0);
     const std::string expectedLegacy(g_strBuffer);
