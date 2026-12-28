@@ -2619,7 +2619,7 @@ The integrated post-merge workflow is [#52245308801](https://github.com/knightof
 The six merged PRs had disjoint changed-file ownership. This does not constitute an interactive game or visual-parity sign-off. The broader Tavern 37-category matrix remains partial, and Russian refusal translation work remains deferred. Global String/WideString semantics, save/P64X formats, resource data and Windows-specific work remain outside this migration.
 
 
-## 28. Post-PR-#167 main baseline and pending Governor O63 implementation
+## 28. Historical post-PR-#167 baseline and pending O63 proposal (superseded by §29)
 
 The current upstream `main` baseline is `cb563b2c593667aa80db4e2a948ce153990b9ac3`. Documentation PR #167 records the completed integrated workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build and native CTest **199/199** passed. The Arch package step was skipped by its explicit `push` event condition and no package artifact was produced by that run.
 
@@ -2632,3 +2632,14 @@ Branch `feat/governor-o63-utf8` adds the one remaining independent O63 operation
 Production-linked coverage adds an exact wrapped UTF-8 expectation at the second box and injected O63-only format failure; existing C09 coverage continues to assert both boxes, geometry/timeouts, animation, sound releases, screen flash, romance progress and selective flag clearing. The source contract checks independent ownership, locale gating, fallback and order.
 
 The proposed branch would be **278/325** overall and **36/83 Governor** (47 remaining) only after the complete PR workflow succeeds. Until that validation and merge, merged-main accounting remains **277/325**, **35/83 Governor**, 48 remaining. No PR CI result or interactive visual/gameplay parity is claimed in this addendum yet.
+
+
+## 29. Merged Governor UTF-8 batch — PR #172 (2026-12-28)
+
+Upstream `main` is now `c8aff93cd611e8286e4a974a0c1007eb5355bde3`, following squash-merge of [PR #172](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/172). The PR migrated G3E-14 O37/O38/O39, G3E-15 O40/O41, and the independent O63 return message. The six operations are now included in merged-main accounting.
+
+The final PR-head workflow [#1061](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52331409739) passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch production build, native CTest **230/230** (85 Package 3E tests), and Arch package build. Artifact upload was skipped. No interactive game or visual-parity sign-off is claimed.
+
+Current immutable Package 3 census: **285/325 (87.7%) migrated**. Governor: **43/83 migrated, 40 remaining**. The 102 additional TreasureMaps, MapFeatures and EventLog operations remain outside the denominator.
+
+O40/O41 retain the original control-flow and gameplay ordering, including the failed-spawn transfer to `fencingMaster`. Fallback parity tests now distinguish game-state parity from message encoding and compare the fallback against the exact legacy formatter/wrap output. Refusal translations remain deferred; no catalogue change is part of PR #172.
