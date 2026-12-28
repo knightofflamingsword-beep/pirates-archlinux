@@ -377,6 +377,50 @@ static __forceinline eWarPeace RelationOf(int nation, int other)
     return g_warPeace[nation * 8 + other];
 }
 
+// Governor fiancé challenge, C09 (O60–O62). O63 remains a separate legacy message.
+static const char s_governorFianceChallengeOpening[] =
+    "'@RANK @PCNAME, I was so hoping you would return. ";
+static const char s_governorFianceChallengeAttention[] =
+    "However, your generous gift has come to the attention of my fiance, a very jealous senior "
+    "lieutenant. ";
+static const char s_governorFianceChallengeDuel[] =
+    "In fact, he has challenged you to a duel upon your next visit!\n";
+
+#ifdef PIRATES_MODERN
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorFianceChallengeTestFailure = 0;
+#endif
+
+static void BuildGovernorFianceChallengeText(TownUtf8Chain& text, int rankIndex)
+{
+    const char* opening = s_governorFianceChallengeOpening;
+    const char* attention = s_governorFianceChallengeAttention;
+    const char* duel = s_governorFianceChallengeDuel;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorFianceChallengeTestFailure == 1) {
+        opening = "\xC0";
+    } else if (s_governorFianceChallengeTestFailure == 2) {
+        attention = "\xC0";
+    } else if (s_governorFianceChallengeTestFailure == 3) {
+        duel = "\xC0";
+    }
+#endif
+
+    text.SetTokens(opening,
+                   {GovernorRankArgument(rankIndex), TownUtf8Chain::Argument::Name(g_playerName)},
+                   [rankIndex] {
+                       g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+                   });
+    text.AppendLiteral(attention, [] {
+        g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+    });
+    text.AppendLiteral(duel, [] {
+        g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+    });
+}
+#endif
+
+
 #ifdef PIRATES_MODERN
 // Gameplay fix (FIX_AllegiancePledge): the allegiance follows only a promotion to a rank above every other, so ranks
 // tied at the top (Duke with every crown, at the end) hold it where it was for good. A governor may offer his crown's
@@ -404,6 +448,512 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
 {
     return ShowMessageBox(x, y, "", 0, timeoutMs, (MessageBoxSceneFn)DrawTownScene, NULL, -1, false, false);
 }
+
+
+// Diplomatic war/treaty summary, C02 (O07-O18). The complete chain owns the buffer through
+// WordWrap(48, 0); atWarMask and enemies remain outputs consumed by later gameplay logic.
+#ifdef PIRATES_MODERN
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorDiplomacyTestFailure = 0;
+#endif
+
+static void BuildGovernorDiplomacySummaryUtf8(TownUtf8Chain& text, CityStats& stats,
+                                               int& atWarMask, int& enemies)
+{
+    const bool runOn = GovernorListsRunOn();
+    const int rank = RankWith(stats.nation);
+    const char* source = runOn
+        ? (rank == R_None ? "You may be interested to know that we are at War with "
+                          : "As you know we are at War with ")
+        : (rank == R_None ? "You may be interested to know that we are at War with:"
+                          : "As you know we are at War with:");
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorDiplomacyTestFailure == 1) source = "\xC0";
+#endif
+    text.SetLiteral(source, [source = (rank == R_None
+        ? (runOn ? "You may be interested to know that we are at War with "
+                 : "You may be interested to know that we are at War with:")
+        : (runOn ? "As you know we are at War with "
+                 : "As you know we are at War with:"))] {
+        g_textFormatter.SetText(source);
+    });
+
+    atWarMask = 0;
+    int warCount = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_War) {
+            atWarMask |= 1 << other;
+            warCount++;
+        }
+    }
+    enemies = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_War) {
+            if (!runOn) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                const char* bullet = s_governorDiplomacyTestFailure == 2 ? "\xC0" : "\n- ";
+#else
+                const char* bullet = "\n- ";
+#endif
+                text.AppendLiteral(bullet, [] { strcat(g_strBuffer, "\n- "); });
+            } else if (enemies != 0) {
+                if (enemies == warCount - 1) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    const char* conjunction = s_governorDiplomacyTestFailure == 2 ? "\xC0" : " and ";
+#else
+                    const char* conjunction = " and ";
+#endif
+                    text.AppendLiteral(conjunction, [] { g_textFormatter.AppendText(" and "); });
+                } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    const char* comma = s_governorDiplomacyTestFailure == 2 ? "\xC0" : ", ";
+#else
+                    const char* comma = ", ";
+#endif
+                    text.AppendLiteral(comma, [] { strcat(g_strBuffer, ", "); });
+                }
+            }
+            const char* nationText = nullptr;
+            switch (other) {
+                case NAT_Spanish: nationText = "the evil Spanish"; break;
+                case NAT_English: nationText = "the perfidious English"; break;
+                case NAT_French: nationText = "the slimy French"; break;
+                case NAT_Dutch: nationText = "the greedy Dutch"; break;
+            }
+            if (nationText != nullptr) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (s_governorDiplomacyTestFailure == 3) nationText = "\xC0";
+#endif
+                text.AppendLiteral(nationText, [other] {
+                    switch (other) {
+                        case NAT_Spanish: g_textFormatter.AppendText("the evil Spanish"); break;
+                        case NAT_English: g_textFormatter.AppendText("the perfidious English"); break;
+                        case NAT_French: g_textFormatter.AppendText("the slimy French"); break;
+                        case NAT_Dutch: g_textFormatter.AppendText("the greedy Dutch"); break;
+                    }
+                });
+            }
+            enemies++;
+        }
+    }
+    if (enemies == 0) {
+        source = rank == R_None
+            ? "You may be interested to know that we are at peace with our neighbors."
+            : "As you know we are at peace with our neighbors.";
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorDiplomacyTestFailure == 4) source = "\xC0";
+#endif
+        text.SetLiteral(source, [rank] {
+            g_textFormatter.SetText(rank == R_None
+                ? "You may be interested to know that we are at peace with our neighbors."
+                : "As you know we are at peace with our neighbors.");
+        });
+    } else {
+        if (runOn) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            source = s_governorDiplomacyTestFailure == 4 ? "\xC0" : ".";
+#else
+            source = ".";
+#endif
+            text.AppendLiteral(source, [] { strcat(g_strBuffer, "."); });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            source = s_governorDiplomacyTestFailure == 4 ? "\xC0" : "\n";
+#else
+            source = "\n";
+#endif
+            text.AppendLiteral(source, [] { strcat(g_strBuffer, "\n"); });
+        }
+    }
+
+    int treatyCount = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
+            treatyCount++;
+        }
+    }
+    int treaties = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
+            if (runOn) {
+                if (treaties == 0) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    source = s_governorDiplomacyTestFailure == 5 ? "\xC0" : " We have a peace treaty with ";
+#else
+                    source = " We have a peace treaty with ";
+#endif
+                    text.AppendLiteral(source, [] { g_textFormatter.AppendText(" We have a peace treaty with "); });
+                } else if (treaties == treatyCount - 1) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    source = s_governorDiplomacyTestFailure == 5 ? "\xC0" : " and ";
+#else
+                    source = " and ";
+#endif
+                    text.AppendLiteral(source, [] { g_textFormatter.AppendText(" and "); });
+                } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    source = s_governorDiplomacyTestFailure == 5 ? "\xC0" : ", ";
+#else
+                    source = ", ";
+#endif
+                    text.AppendLiteral(source, [] { strcat(g_strBuffer, ", "); });
+                }
+            } else {
+                if (treaties == 0) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    source = s_governorDiplomacyTestFailure == 5 ? "\xC0" : "We have a peace treaty with:";
+#else
+                    source = "We have a peace treaty with:";
+#endif
+                    text.AppendLiteral(source, [] { g_textFormatter.AppendText("We have a peace treaty with:"); });
+                }
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                source = s_governorDiplomacyTestFailure == 5 ? "\xC0" : "\n- ";
+#else
+                source = "\n- ";
+#endif
+                text.AppendLiteral(source, [] { strcat(g_strBuffer, "\n- "); });
+            }
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            source = s_governorDiplomacyTestFailure == 6 ? "\xC0" : "the @NATIONALITY";
+#else
+            source = "the @NATIONALITY";
+#endif
+            text.AppendTokens(source, {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(other))},
+                              [other] { g_textFormatter.AppendText("the @NATIONALITY", other); });
+            treaties++;
+        }
+    }
+    if (runOn && treaties != 0) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        source = s_governorDiplomacyTestFailure == 7 ? "\xC0" : ".";
+#else
+        source = ".";
+#endif
+        text.AppendLiteral(source, [] { strcat(g_strBuffer, "."); });
+    }
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    source = s_governorDiplomacyTestFailure == 8 ? "\xC0" : "\n";
+#else
+    source = "\n";
+#endif
+    text.AppendLiteral(source, [] { strcat(g_strBuffer, "\n"); });
+}
+#endif
+
+static void BuildGovernorDiplomacySummaryLegacy(CityStats& stats, int& atWarMask, int& enemies)
+{
+    const char* format;
+    if (GovernorListsRunOn()) {
+        if (RankWith(stats.nation) == R_None) {
+            format = "You may be interested to know that we are at War with ";
+        } else {
+            format = "As you know we are at War with ";
+        }
+    } else if (RankWith(stats.nation) == R_None) {
+        format = "You may be interested to know that we are at War with:";
+    } else {
+        format = "As you know we are at War with:";
+    }
+    g_textFormatter.SetText(format);
+    atWarMask = 0;
+    int warCount = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_War) {
+            atWarMask |= 1 << other;
+            warCount++;
+        }
+    }
+    enemies = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_War) {
+            if (!GovernorListsRunOn()) {
+                strcat(g_strBuffer, "\n- ");
+            } else if (enemies != 0) {
+                if (enemies == warCount - 1) {
+                    g_textFormatter.AppendText(" and ");
+                } else {
+                    strcat(g_strBuffer, ", ");
+                }
+            }
+            switch (other) {
+                case NAT_Spanish: g_textFormatter.AppendText("the evil Spanish"); break;
+                case NAT_English: g_textFormatter.AppendText("the perfidious English"); break;
+                case NAT_French: g_textFormatter.AppendText("the slimy French"); break;
+                case NAT_Dutch: g_textFormatter.AppendText("the greedy Dutch"); break;
+            }
+            enemies++;
+        }
+    }
+    if (enemies == 0) {
+        if (RankWith(stats.nation) == R_None) {
+            g_textFormatter.SetText("You may be interested to know that we are at peace with our neighbors.");
+        } else {
+            g_textFormatter.SetText("As you know we are at peace with our neighbors.");
+        }
+    } else if (GovernorListsRunOn()) {
+        strcat(g_strBuffer, ".");
+    } else {
+        strcat(g_strBuffer, "\n");
+    }
+    int treatyCount = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
+            treatyCount++;
+        }
+    }
+    int treaties = 0;
+    for (int other = 0; other < NAT_Pirate; ++other) {
+        if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
+            if (GovernorListsRunOn()) {
+                if (treaties == 0) {
+                    g_textFormatter.AppendText(" We have a peace treaty with ");
+                } else if (treaties == treatyCount - 1) {
+                    g_textFormatter.AppendText(" and ");
+                } else {
+                    strcat(g_strBuffer, ", ");
+                }
+            } else {
+                if (treaties == 0) {
+                    g_textFormatter.AppendText("We have a peace treaty with:");
+                }
+                strcat(g_strBuffer, "\n- ");
+            }
+            g_textFormatter.AppendText("the @NATIONALITY", other);
+            treaties++;
+        }
+    }
+    if (GovernorListsRunOn() && treaties != 0) {
+        strcat(g_strBuffer, ".");
+    }
+    strcat(g_strBuffer, "\n");
+}
+
+static void ShowGovernorDiplomacySummary(CityStats& stats, int& atWarMask, int& enemies)
+{
+#ifdef PIRATES_MODERN
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        TownUtf8Chain text;
+        BuildGovernorDiplomacySummaryUtf8(text, stats, atWarMask, enemies);
+        text.Wrap(48, 0);
+        text.Publish();
+    } else {
+        BuildGovernorDiplomacySummaryLegacy(stats, atWarMask, enemies);
+        WordWrap(48, 0);
+    }
+#else
+    BuildGovernorDiplomacySummaryLegacy(stats, atWarMask, enemies);
+    WordWrap(48, 0);
+#endif
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunDiplomacySummary(int cityIndex, int failOperation, bool forceLegacy,
+                                      int expectedAtWarMask, int expectedEnemies)
+{
+    s_governorDiplomacyTestFailure = failOperation;
+    int atWarMask = 0;
+    int enemies = 0;
+    if (forceLegacy) {
+        BuildGovernorDiplomacySummaryLegacy(g_cityStats[cityIndex], atWarMask, enemies);
+        WordWrap(48, 0);
+    } else {
+        ShowGovernorDiplomacySummary(g_cityStats[cityIndex], atWarMask, enemies);
+    }
+    s_governorDiplomacyTestFailure = 0;
+    return atWarMask == expectedAtWarMask && enemies == expectedEnemies;
+}
+#endif
+
+
+static const char s_governorJewelryOpening[] =
+    "'@RANK @PCNAME, I understand you are quite a successful young swashbuckler. ";
+static const char s_governorJewelryContinuation[] =
+    "I have always dreamt of wearing a flashing ruby ring or sparkling diamond necklace. "
+    "Perhaps you shall come upon one in your travels.'";
+static const char s_governorJewelryEmptyAnswer[] = "\n I hope that I shall, madam.\n";
+static const char s_governorJewelryOneAnswer[] = "\n I just happen to have @APROP1!\n";
+static const char s_governorJewelryTwoAnswer[] = "\n I just happen to have @APROP2!\n";
+static const char s_governorJewelryUmmmAnswer[] = " Ummm, I wouldn't know where to look.\n";
+static const char s_governorJewelryThanks[] =
+    "Oh my goodness, you shouldn't.\nWell OK. I'm overwhelmed!\n";
+
+#ifdef PIRATES_MODERN
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorJewelryTestFailure = 0;
+static int s_governorJewelryTestChoice = 0;
+int GovernorPackage3ECaptureJewelryBox(int x, int y, unsigned int timeoutMs,
+                                       const char* text, int choice);
+void GovernorPackage3ERecordJewelryOperation(int operation);
+#endif
+
+static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
+{
+    const char* source = s_governorJewelryOpening;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorJewelryTestFailure == 1) {
+        source = "\xC0"; // Fail O53; the callback retains the original production source and arguments.
+    }
+#endif
+    text.SetTokens(source,
+                   {GovernorRankArgument(rankIndex), TownUtf8Chain::Argument::Name(g_playerName)},
+                   [rankIndex] {
+                       g_textFormatter.SetText(s_governorJewelryOpening, rankIndex, g_playerName);
+                   });
+
+    source = s_governorJewelryContinuation;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorJewelryTestFailure == 2) source = "\xC0";
+#endif
+    text.AppendLiteral(source, [] {
+        g_textFormatter.AppendText(s_governorJewelryContinuation);
+    });
+
+    if (g_player.specialItems[IT_Jewelry] == 0) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorPackage3ERecordJewelryOperation(55); // Observe the production O55 branch.
+#endif
+        source = s_governorJewelryEmptyAnswer;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorJewelryTestFailure == 3) source = "\xC0";
+#endif
+        text.AppendLiteral(source, [] {
+            g_textFormatter.AppendText(s_governorJewelryEmptyAnswer);
+        });
+    } else {
+        if (g_player.specialItems[IT_Jewelry] == 1) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorPackage3ERecordJewelryOperation(56); // Observe the production O56/APROP1 branch.
+#endif
+            source = s_governorJewelryOneAnswer;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            if (s_governorJewelryTestFailure == 4) source = "\xC0";
+#endif
+            text.AppendTokens(source, {TownUtf8Chain::Argument::ListIndex(IT_Jewelry)}, [] {
+                g_textFormatter.AppendText(s_governorJewelryOneAnswer, IT_Jewelry);
+            });
+        }
+        if (g_player.specialItems[IT_Jewelry] == 2) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorPackage3ERecordJewelryOperation(57); // Observe the production O57/APROP2 branch.
+#endif
+            source = s_governorJewelryTwoAnswer;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            if (s_governorJewelryTestFailure == 5) source = "\xC0";
+#endif
+            text.AppendTokens(source, {TownUtf8Chain::Argument::ListIndex(IT_Jewelry)}, [] {
+                g_textFormatter.AppendText(s_governorJewelryTwoAnswer, IT_Jewelry);
+            });
+        }
+        source = s_governorJewelryUmmmAnswer;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorJewelryTestFailure == 6) {
+            source = "\xC0"; // Fail the final O58 after the preceding fragments were staged.
+        }
+#endif
+        text.AppendLiteral(source, [] {
+            g_textFormatter.AppendText(s_governorJewelryUmmmAnswer);
+        });
+    }
+}
+#endif
+
+static void ShowGovernorJewelryRequest(CityStats& stats, City& town)
+{
+#ifdef PIRATES_MODERN
+    TownUtf8Chain jewelryText;
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        BuildGovernorJewelryRequestText(jewelryText, RankWith(stats.nation));
+        jewelryText.Wrap(56, 0);
+        jewelryText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorJewelryOpening, RankWith(stats.nation), g_playerName);
+        g_textFormatter.AppendText(s_governorJewelryContinuation);
+        if (g_player.specialItems[IT_Jewelry] == 0) {
+            g_textFormatter.AppendText(s_governorJewelryEmptyAnswer);
+        } else {
+            if (g_player.specialItems[IT_Jewelry] == 1) {
+                g_textFormatter.AppendText(s_governorJewelryOneAnswer, IT_Jewelry);
+            }
+            if (g_player.specialItems[IT_Jewelry] == 2) {
+                g_textFormatter.AppendText(s_governorJewelryTwoAnswer, IT_Jewelry);
+            }
+            g_textFormatter.AppendText(s_governorJewelryUmmmAnswer);
+        }
+        WordWrap(56, 0);
+    }
+#else
+    g_textFormatter.SetText(s_governorJewelryOpening, RankWith(stats.nation), g_playerName);
+    g_textFormatter.AppendText(s_governorJewelryContinuation);
+    if (g_player.specialItems[IT_Jewelry] == 0) {
+        g_textFormatter.AppendText(s_governorJewelryEmptyAnswer);
+    } else {
+        if (g_player.specialItems[IT_Jewelry] == 1) {
+            g_textFormatter.AppendText(s_governorJewelryOneAnswer, IT_Jewelry);
+        }
+        if (g_player.specialItems[IT_Jewelry] == 2) {
+            g_textFormatter.AppendText(s_governorJewelryTwoAnswer, IT_Jewelry);
+        }
+        g_textFormatter.AppendText(s_governorJewelryUmmmAnswer);
+    }
+    WordWrap(56, 0);
+#endif
+
+    g_pendingScreenFlash = s_governorBoxAnchor;
+    PlayTownSceneAnimation(DAUGHTER_ANIM_RING_REQUEST);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    const int choice = GovernorPackage3ECaptureJewelryBox(
+        g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer,
+        s_governorJewelryTestChoice);
+#else
+    const int choice = ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+    if (choice == JEWELRY_CHOICE_GIVE && g_player.specialItems[IT_Jewelry] != 0) {
+        g_textFormatter.SetText(s_governorJewelryThanks);
+        char jewelry = g_player.specialItems[IT_Jewelry];
+        town.romanceProgress++;
+        town.playerFavor++;
+        town.totalDanceScore += jewelry * s_daughterJewelryDanceScore;
+        g_player.specialItems[IT_Jewelry] = jewelry - 1;
+        PlayTownSceneAnimation(DAUGHTER_ANIM_JEWELRY_GIVEN);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorPackage3ECaptureJewelryBox(g_hudWidth / 4, 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer, -1);
+#else
+        ShowGovernorBox(g_hudWidth / 4, 16, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+        StopTownDialogSounds();
+    } else {
+        PlayTownSceneAnimation(g_player.specialItems[IT_Jewelry] == 0
+                                   ? DAUGHTER_ANIM_RING_HOPE
+                                   : DAUGHTER_ANIM_JEWELRY_KEPT);
+        g_strBuffer[0] = '\0';
+        g_sceneEndsBoxWait = 1;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorPackage3ECaptureJewelryBox(g_hudWidth / 4, 16, s_governorWaitTimeout, g_strBuffer, -1);
+#else
+        ShowGovernorBox(g_hudWidth / 4, 16, s_governorWaitTimeout);
+#endif
+        StopTownDialogSounds();
+        town.totalDanceScore -= town.totalDanceScore / 10;
+        g_sceneEndsBoxWait = 0;
+    }
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunJewelryRequest(int cityIndex, int inventory, int choice, int failOperation)
+{
+    s_governorJewelryTestFailure = failOperation;
+    s_governorJewelryTestChoice = choice;
+    g_player.specialItems[IT_Jewelry] = static_cast<char>(inventory);
+    ShowGovernorJewelryRequest(g_cityStats[cityIndex], g_cities[cityIndex]);
+    s_governorJewelryTestFailure = 0;
+    s_governorJewelryTestChoice = 0;
+    return true;
+}
+#endif
 
 static bool CompleteGovernorPromotion(CityStats& stats, City& town, int cityIndex)
 {
@@ -610,6 +1160,69 @@ bool GovernorTestRunFencingMasterOffer(int cityIndex, unsigned int gameFlags,
 }
 #endif
 
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, const char* text);
+#endif
+
+static void ShowGovernorFianceChallenge(CityStats& stats, City& town)
+{
+    const int rankIndex = RankWith(stats.nation);
+#ifdef PIRATES_MODERN
+    TownUtf8Chain fianceText;
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        BuildGovernorFianceChallengeText(fianceText, rankIndex);
+        fianceText.Wrap(56, 0);
+        fianceText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+        g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+        g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+        WordWrap(56, 0);
+    }
+#else
+    g_textFormatter.SetText(s_governorFianceChallengeOpening, rankIndex, g_playerName);
+    g_textFormatter.AppendText(s_governorFianceChallengeAttention);
+    g_textFormatter.AppendText(s_governorFianceChallengeDuel);
+    WordWrap(56, 0);
+#endif
+
+    PlayTownSceneAnimation(DAUGHTER_ANIM_FIANCE);
+    g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureFianceBox(
+        g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
+#else
+    ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+
+    // O63 remains a separate legacy SetText / WordWrap / box operation.
+    g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
+                            "a fearless swordsman upon your return.\n");
+    WordWrap(48, 0);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureFianceBox(
+        g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
+#else
+    ShowGovernorBox(g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+    stats.flags = (eCityFlags)(stats.flags & ~CF_DaughterCameThisVisit);
+    town.romanceProgress++;
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation)
+{
+    s_governorFianceChallengeTestFailure = failOperation;
+    ShowGovernorFianceChallenge(g_cityStats[cityIndex], g_cities[cityIndex]);
+    s_governorFianceChallengeTestFailure = 0;
+    return true;
+}
+#endif
+
+
 void SpeakToLeader(int cityIndex)
 {
     ForgetSound2D(&g_governorSpeech);
@@ -703,99 +1316,7 @@ void SpeakToLeader(int cityIndex)
 
     // The nation's wars and treaties.
     {
-        const char* format;
-        if (GovernorListsRunOn()) {
-            if (RankWith(stats.nation) == R_None) {
-                format = "You may be interested to know that we are at War with ";
-            } else {
-                format = "As you know we are at War with ";
-            }
-        } else if (RankWith(stats.nation) == R_None) {
-            format = "You may be interested to know that we are at War with:";
-        } else {
-            format = "As you know we are at War with:";
-        }
-        g_textFormatter.SetText(format);
-        atWarMask = 0;
-        int warCount = 0;
-        for (int other = 0; other < NAT_Pirate; ++other) {
-            if (RelationOf(stats.nation, other) == WP_War) {
-                atWarMask |= 1 << other;
-                warCount++;
-            }
-        }
-        enemies = 0;
-        for (int other = 0; other < NAT_Pirate; ++other) {
-            if (RelationOf(stats.nation, other) == WP_War) {
-                if (!GovernorListsRunOn()) {
-                    strcat(g_strBuffer, "\n- ");
-                } else if (enemies != 0) {
-                    if (enemies == warCount - 1) {
-                        g_textFormatter.AppendText(" and ");
-                    } else {
-                        strcat(g_strBuffer, ", ");
-                    }
-                }
-                switch (other) {
-                    case NAT_Spanish:
-                        g_textFormatter.AppendText("the evil Spanish");
-                        break;
-                    case NAT_English:
-                        g_textFormatter.AppendText("the perfidious English");
-                        break;
-                    case NAT_French:
-                        g_textFormatter.AppendText("the slimy French");
-                        break;
-                    case NAT_Dutch:
-                        g_textFormatter.AppendText("the greedy Dutch");
-                        break;
-                }
-                enemies++;
-            }
-        }
-        if (enemies == 0) {
-            if (RankWith(stats.nation) == R_None) {
-                g_textFormatter.SetText("You may be interested to know that we are at peace with our neighbors.");
-            } else {
-                g_textFormatter.SetText("As you know we are at peace with our neighbors.");
-            }
-        } else if (GovernorListsRunOn()) {
-            strcat(g_strBuffer, ".");
-        } else {
-            strcat(g_strBuffer, "\n");
-        }
-        int treatyCount = 0;
-        for (int other = 0; other < NAT_Pirate; ++other) {
-            if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
-                treatyCount++;
-            }
-        }
-        int treaties = 0;
-        for (int other = 0; other < NAT_Pirate; ++other) {
-            if (RelationOf(stats.nation, other) == WP_PeaceTreaty) {
-                if (GovernorListsRunOn()) {
-                    if (treaties == 0) {
-                        g_textFormatter.AppendText(" We have a peace treaty with ");
-                    } else if (treaties == treatyCount - 1) {
-                        g_textFormatter.AppendText(" and ");
-                    } else {
-                        strcat(g_strBuffer, ", ");
-                    }
-                } else {
-                    if (treaties == 0) {
-                        g_textFormatter.AppendText("We have a peace treaty with:");
-                    }
-                    strcat(g_strBuffer, "\n- ");
-                }
-                g_textFormatter.AppendText("the @NATIONALITY", other);
-                treaties++;
-            }
-        }
-        if (GovernorListsRunOn() && treaties != 0) {
-            strcat(g_strBuffer, ".");
-        }
-        strcat(g_strBuffer, "\n");
-        WordWrap(48, 0);
+        ShowGovernorDiplomacySummary(stats, atWarMask, enemies);
         PlayTownSceneAnimation(GOVERNOR_ANIM_WAR);
         g_pendingScreenFlash = s_governorBoxAnchor;
         ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
@@ -1311,64 +1832,10 @@ fencingMaster:
     }
 
     if (romance == RP_DancedWell) {
-        // The jewelry she dreams of.
-        g_textFormatter.SetText("'@RANK @PCNAME, I understand you are quite a successful young swashbuckler. ",
-                          RankWith(stats.nation), g_playerName);
-        g_textFormatter.AppendText("I have always dreamt of wearing a flashing ruby ring or sparkling diamond necklace. "
-                             "Perhaps you shall come upon one in your travels.'");
-        if (g_player.specialItems[IT_Jewelry] == 0) {
-            g_textFormatter.AppendText("\n I hope that I shall, madam.\n");
-        } else {
-            if (g_player.specialItems[IT_Jewelry] == 1) {
-                g_textFormatter.AppendText("\n I just happen to have @APROP1!\n", IT_Jewelry);
-            }
-            if (g_player.specialItems[IT_Jewelry] == 2) {
-                g_textFormatter.AppendText("\n I just happen to have @APROP2!\n", IT_Jewelry);
-            }
-            g_textFormatter.AppendText(" Ummm, I wouldn't know where to look.\n");
-        }
-        WordWrap(56, 0);
-        g_pendingScreenFlash = s_governorBoxAnchor;
-        PlayTownSceneAnimation(DAUGHTER_ANIM_RING_REQUEST);
-        int choice = ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        if (choice == JEWELRY_CHOICE_GIVE && g_player.specialItems[IT_Jewelry] != 0) {
-            g_textFormatter.SetText("Oh my goodness, you shouldn't.\nWell OK. I'm overwhelmed!\n");
-            char jewelry = g_player.specialItems[IT_Jewelry];
-            town.romanceProgress++;
-            town.playerFavor++;
-            town.totalDanceScore += jewelry * s_daughterJewelryDanceScore;
-            g_player.specialItems[IT_Jewelry] = jewelry - 1;
-            PlayTownSceneAnimation(DAUGHTER_ANIM_JEWELRY_GIVEN);
-            ShowGovernorBox(g_hudWidth / 4, 16, MESSAGE_BOX_NO_TIMEOUT);
-            StopTownDialogSounds();
-        } else {
-            PlayTownSceneAnimation(g_player.specialItems[IT_Jewelry] == 0 ? DAUGHTER_ANIM_RING_HOPE : DAUGHTER_ANIM_JEWELRY_KEPT);
-            g_strBuffer[0] = '\0';
-            g_sceneEndsBoxWait = 1;
-            ShowGovernorBox(g_hudWidth / 4, 16, s_governorWaitTimeout);
-            StopTownDialogSounds();
-            town.totalDanceScore -= town.totalDanceScore / 10;
-            g_sceneEndsBoxWait = 0;
-        }
+        // C08 (O53-O58) is staged as one message before the original choice/state sequence.
+        ShowGovernorJewelryRequest(stats, town);
     } else if (romance == RP_GaveJewelry) {
-        // The jealous fiance's challenge.
-        g_textFormatter.SetText("'@RANK @PCNAME, I was so hoping you would return. ", RankWith(stats.nation), g_playerName);
-        g_textFormatter.AppendText("However, your generous gift has come to the attention of my fiance, a very jealous senior "
-                             "lieutenant. ");
-        g_textFormatter.AppendText("In fact, he has challenged you to a duel upon your next visit!\n");
-        WordWrap(56, 0);
-        PlayTownSceneAnimation(DAUGHTER_ANIM_FIANCE);
-        g_pendingScreenFlash = s_governorBoxAnchor;
-        ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
-                          "a fearless swordsman upon your return.\n");
-        WordWrap(48, 0);
-        ShowGovernorBox(g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        stats.flags = (eCityFlags)(stats.flags & ~CF_DaughterCameThisVisit);
-        town.romanceProgress++;
+        ShowGovernorFianceChallenge(stats, town);
     } else if (romance == RP_WonDuel) {
         // The duel with the fiance.
         g_textFormatter.SetText("'@RANK @PCNAME, I knew that your courage would not desert you. ", RankWith(stats.nation),
