@@ -651,3 +651,20 @@ At the PR #156 snapshot, these seven operations were part of the 55-operation Go
 - **Exclusions:** O69 remains a legacy formatter call. O72–O74, C09, neighboring dialogue chains, Russian refusal translations, catalogue/resource/save changes, and interactive visual verification remain out of scope.
 
 **Validation:** passed in [PR workflow run #52238489718](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52238489718) on code head `9ef8f35ddbbf0b3f20967dbc7fdf0d8959592f36`. The Python job passed tool tests, localization tests and Russian catalogue validation. The Linux/Arch job passed the production build, native CTest **199/199**, and Arch package build. The Governor Package 3E group reports 54 passing CTest cases, including all C10/C11 runtime and source-contract scenarios. The validated PR branch ledger is **277/325 overall (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**; the last merged mainline ledger remains 270/325 until PR #162 is merged. No interactive in-game visual sign-off is claimed.
+
+## O63 implementation follow-up — separate second fiancé message
+
+**Scope:** O63 only, the independent return/courage sentence in `ShowGovernorFianceChallenge()`. This remains separate from the already merged C09/O60–O62 chain: O60–O62 retains `WordWrap(56, 0)`, while O63 has its own `WordWrap(48, 0)` and second message-box consumer.
+
+The implementation on branch `feat/governor-o63-utf8` uses the existing `TownUtf8Chain` literal-formatting path for Russian Modern outside Pirate Day. It stages the complete O63 literal, wraps it at width 48 and publishes it before the second box. Non-Russian, Pirate Day, and formatting/publication failures retain the original O63-only `SetText` + `WordWrap(48, 0)` behavior. A failed O63 stage replays only its own legacy SetText and wrap operations; it does not replay C09, the first box, animation, sound cleanup, or any gameplay/state mutation.
+
+The existing production-linked `formatter_package_3e_governor_check` target has been extended with:
+- the Russian UTF-8 O63 output assertion at the actual second message-box boundary, after width-48 wrapping;
+- an O63-only injected formatting failure that proves the first C09 message remains UTF-8 while the second box falls back to the original O63 output;
+- the existing non-Russian and Pirate-Day scenarios, which continue to exercise the legacy route;
+- the existing assertions for exactly two boxes, both geometries/timeouts, animation, sound releases, screen flash, one romance-progress increment and selective flag clearing;
+- an expanded C09 source contract for the separate owner, locale gate, fallback callback and source/consumer order.
+
+**Accounting and evidence boundary:** this is one additional operation in the historical 83-operation Governor census. Before this branch, merged upstream `main` at `cb563b2c593667aa80db4e2a948ce153990b9ac3` stood at **277/325 overall**, with **35/83 Governor operations migrated and 48 remaining**. If this change passes the complete PR workflow, the proposed branch total becomes **278/325**, with **36/83 Governor operations migrated and 47 remaining**. Do not treat the branch proposal as merged-main accounting until it is merged.
+
+**Validation status at this documentation snapshot:** PR workflow has not yet completed; no test pass, Linux build, CTest total, Arch package build, or interactive visual parity is claimed here.
