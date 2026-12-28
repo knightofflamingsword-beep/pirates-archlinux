@@ -151,7 +151,7 @@ require("PlayTownSceneAnimation" not in ROUTE and "ShowCityRouteOnMap" not in RO
         "route fallback must not replay map actions")
 
 # G3E-15 now owns the adjacent O40/O41 path, invoked at the original eligibility boundary.
-require("static bool ShowGovernorBlockadeTraderOffer(" in GOVERNOR and
+require("static bool ShowGovernorBlockadeTraderOffer(" in SOURCE and
         "ShowGovernorBlockadeTraderOffer(cityIndex, enemyCity, stats)" in SPEAK,
         "O40/O41 must remain owned by the migrated helper at the original Governor boundary")
 
