@@ -377,7 +377,7 @@ static __forceinline eWarPeace RelationOf(int nation, int other)
     return g_warPeace[nation * 8 + other];
 }
 
-// Governor fiancé challenge, C09 (O60–O62). O63 remains a separate legacy message.
+// Governor fiancé challenge, C09 (O60–O62). O63 is a separate message with its own wrap width.
 static const char s_governorFianceChallengeOpening[] =
     "'@RANK @PCNAME, I was so hoping you would return. ";
 static const char s_governorFianceChallengeAttention[] =
