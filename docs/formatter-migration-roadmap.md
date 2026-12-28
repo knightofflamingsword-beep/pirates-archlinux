@@ -36,7 +36,7 @@ Package 3 retains its historical census of 325 raw formatter operations across s
 | Separate residuals | 2 | 2 | 0 |
 | **Total** | **325** | **277** | **48** |
 
-**Merged upstream main: 277/325 (85.2%).** The 35 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). The branch has 48 remaining Governor operations. The merged upstream base remains at 270/325 (83.1%) until PR #162 is merged.
+**Merged upstream main: 277/325 (85.2%).** The 35 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). Upstream `main` has 48 remaining Governor operations.
 
 Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and the TradeScreen prize panel 10/10. The two separately scoped residuals are also complete: TradeScreen fleet-full warning (1) and Shipwright refusal (1). See [the full Package 3F audit](formatter-package-3f-exceptional-dialogues-audit.md).
 
@@ -48,7 +48,7 @@ PR #156's Governor implementation comprises:
 - C08/O53–O58: jewelry request/response, 6 operations.
 - C09/O60–O62: fiancé challenge, 3 operations.
 
-The 48 operations remaining on the validated PR #162 branch all belong to Governor Package 3E. C10/O64–O68 and C11/O70–O71 are implemented and CI-validated in PR #162; they are not yet part of merged `main`.
+The 48 operations remaining on merged upstream `main` all belong to Governor Package 3E. C10/O64–O68 and C11/O70–O71 are implemented, CI-validated, and merged in PR #162.
 
 The original 325-operation source census and accepted read-only audits remain immutable. The current count is an implementation ledger, not blanket authorization for any further migration.
 
