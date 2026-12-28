@@ -16,7 +16,7 @@ DIRECTION is deliberately represented by Utf8FormatArgument::ListIndex, not Numb
 
 ## Compatibility and publication
 
-The new path is used only for LANGUAGE_RUSSIAN when the formatter and global string-table pointers agree and the active table reports IsUtf8Catalogue(). Other languages, a missing or mismatched table, a legacy catalogue, invalid name metadata, token-formatting errors, and output-capacity failures retain the original complete SetText calls.
+The new path is used only for LANGUAGE_RUSSIAN when the caller's destination and capacity exactly match TextFormatter's configured output buffer, the formatter and global string-table pointers agree, and the active table reports IsUtf8Catalogue(). Other languages, a missing or mismatched table, a legacy catalogue, an output-buffer mismatch, invalid name metadata, token-formatting errors, and output-capacity failures retain the original complete SetText calls.
 
 The no-map label is treated as one logical result. The helper formats translated none, appends the three ASCII periods to a local Utf8Text, and copies the completed value to the destination only after all operations succeed. It never publishes none and then partially appends the suffix.
 
