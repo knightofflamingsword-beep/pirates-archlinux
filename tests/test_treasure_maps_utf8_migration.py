@@ -283,6 +283,8 @@ static void Configure() {
     cityToken.name = String("CITYNAME");
 
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+    g_textFormatter.m_output = g_strBuffer;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(g_strBuffer));
     g_textFormatter.m_stringTable = &table;
     g_textFormatter.m_variables.Add(&directionToken);
     g_textFormatter.m_variables.Add(&cityToken);
@@ -321,10 +323,14 @@ static void TestLiteralLabelsAndAtomicNoMapComposition() {
           "Next matches the Russian strings.tsv translation");
 
     char shortNoMap[8] = "old";
+    g_textFormatter.m_output = shortNoMap;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(shortNoMap));
     Check(!TrySetTreasureMapUtf8NoMapText(shortNoMap, sizeof(shortNoMap)),
           "undersized destination rejects none plus ellipsis");
     Check(Equals(shortNoMap, "old"),
           "no-map capacity failure leaves the destination unchanged");
+    g_textFormatter.m_output = g_strBuffer;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(g_strBuffer));
 }
 
 static void TestTypedCityAndDirectionArguments() {
@@ -339,12 +345,16 @@ static void TestTypedCityAndDirectionArguments() {
           "direction index 2 resolves the real Russian DIRECTION value and city name");
 
     char shortHint[12] = "untouched";
+    g_textFormatter.m_output = shortHint;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(shortHint));
     Check(!TrySetTreasureMapUtf8CityHint(true, 0, city, shortHint, sizeof(shortHint)),
           "undersized city-hint destination is rejected");
     Check(Equals(shortHint, "untouched"),
           "city-hint capacity failure leaves the destination unchanged");
 
     char sentinel[128] = "sentinel";
+    g_textFormatter.m_output = sentinel;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(sentinel));
     Check(!TrySetTreasureMapUtf8CityHint(false, 8, city, sentinel, sizeof(sentinel)),
           "out-of-range DIRECTION list index is rejected by the typed formatter");
     Check(Equals(sentinel, "sentinel"),
@@ -360,6 +370,8 @@ static void TestTypedCityAndDirectionArguments() {
 
 static void TestLanguageAndCatalogueGates() {
     char sentinel[128] = "sentinel";
+    g_textFormatter.m_output = sentinel;
+    g_textFormatter.m_outputSize = static_cast<int>(sizeof(sentinel));
     g_textFormatter.m_language = LANGUAGE_ENGLISH_US;
     Check(!TrySetTreasureMapUtf8Literal("Previous", sentinel, sizeof(sentinel)),
           "English and Pirate Day legacy language path is not intercepted");
@@ -430,6 +442,8 @@ class TreasureMapsUtf8MigrationTests(unittest.TestCase):
 
     def test_helpers_are_russian_utf8_catalogue_gated_and_publish_atomically(self):
         self.assertIn("g_textFormatter.m_language != LANGUAGE_RUSSIAN", self.source)
+        self.assertIn("g_textFormatter.m_output != destination", self.source)
+        self.assertIn("capacity != static_cast<size_t>(g_textFormatter.m_outputSize)", self.source)
         self.assertIn("g_textFormatter.m_stringTable != g_pStringTable", self.source)
         self.assertIn("IsUtf8Catalogue()", self.source)
         self.assertIn("CopyUtf8TextToBuffer(formatted, destination, capacity)", self.source)
@@ -447,7 +461,7 @@ class TreasureMapsUtf8MigrationTests(unittest.TestCase):
         helpers = "\n\n".join(
             extract_cpp_function(self.source, marker)
             for marker in (
-                "static bool CanUseTreasureMapUtf8Formatter()",
+                "static bool CanUseTreasureMapUtf8Formatter(",
                 "static bool TrySetTreasureMapUtf8Literal(",
                 "static bool TrySetTreasureMapUtf8NoMapText(",
                 "static bool TrySetTreasureMapUtf8CityHint(",
