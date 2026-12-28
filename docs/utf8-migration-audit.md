@@ -1,8 +1,8 @@
 # UTF-8 Migration Audit
 
-**Status:** living UTF-8 migration record; broad subsystem boundaries are summarized in §20, and the latest implementation update is §27  
+**Status:** living UTF-8 migration record; broad subsystem boundaries are summarized in §20, and the latest implementation update is §28  
 **Last updated:** 2026-12-28  
-**Current implementation base:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` (upstream main after merged PRs #159–#165)  
+**Current implementation base:** `cb563b2c593667aa80db4e2a948ce153990b9ac3` (upstream main after documentation PR #167; production state from merged PRs #159–#165)  
 **Historical source-audit baseline:** `c0a4d94c4c967ed23c275f7974c677265fa2eb77`  
 **Latest shared audit baseline:** `448b6a9bbf8aca7a883a82b876ca8fd37a23c1d6`  
 **Resources repository baseline used by the font and text-file audits:** `9670b872380232611887a65837e1841314b07fe7`
@@ -2617,3 +2617,18 @@ Each consumer retains its own documented Russian Modern / non-Pirate-Day gate an
 The integrated post-merge workflow is [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2, on code head `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. It completed successfully: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build and native CTest **199/199** passed. The Arch package-build step was intentionally skipped by the workflow's event condition (`push` to `main`); it runs for `pull_request` or `workflow_dispatch`. The integrated CI result is green, but this run did not produce an Arch package artifact.
 
 The six merged PRs had disjoint changed-file ownership. This does not constitute an interactive game or visual-parity sign-off. The broader Tavern 37-category matrix remains partial, and Russian refusal translation work remains deferred. Global String/WideString semantics, save/P64X formats, resource data and Windows-specific work remain outside this migration.
+
+
+## 28. Post-PR-#167 main baseline and pending Governor O63 implementation
+
+The current upstream `main` baseline is `cb563b2c593667aa80db4e2a948ce153990b9ac3`. Documentation PR #167 records the completed integrated workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build and native CTest **199/199** passed. The Arch package step was skipped by its explicit `push` event condition and no package artifact was produced by that run.
+
+The merged-main Package 3 ledger remains **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. The 102 migrated TreasureMaps, MapFeatures and EventLog operations remain outside the original Package 3 denominator. PRs #166–#167 are documentation-only and do not change formatter operation counts.
+
+### Governor O63 proposal — pending PR validation
+
+Branch `feat/governor-o63-utf8` adds the one remaining independent O63 operation from the accepted Governor audit. It does not combine O63 with C09/O60–O62. The Russian Modern / non-Pirate-Day implementation stages the literal through `TownUtf8Chain::SetLiteral`, applies `Wrap(48, 0)`, and publishes at the actual second message-box boundary. Non-Russian, Pirate Day and formatting-failure cases retain the original O63-only legacy SetText + WordWrap path. Fallback does not replay C09's first message, animation, message box, sound cleanup or gameplay state changes.
+
+Production-linked coverage adds an exact wrapped UTF-8 expectation at the second box and injected O63-only format failure; existing C09 coverage continues to assert both boxes, geometry/timeouts, animation, sound releases, screen flash, romance progress and selective flag clearing. The source contract checks independent ownership, locale gating, fallback and order.
+
+The proposed branch would be **278/325** overall and **36/83 Governor** (47 remaining) only after the complete PR workflow succeeds. Until that validation and merge, merged-main accounting remains **277/325**, **35/83 Governor**, 48 remaining. No PR CI result or interactive visual/gameplay parity is claimed in this addendum yet.
