@@ -607,6 +607,10 @@ void TradePrizePanelCrewSufficient()
     for (int fleetSize : {2, 4, 6}) {
         Setup();
         const int prize = PreparePrizeFleet(fleetSize);
+        // The speed warning also reflects flagship damage; keep this scenario focused
+        // on the sufficient-crew branch while leaving the captured prize damaged.
+        g_ships[0].hullDamage = 0;
+        g_ships[0].sailDamage = 0;
         int fleetCrew = 0;
         for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
         const int required = CalculateCrewRequirement(prize);
@@ -748,15 +752,26 @@ void TradePrizePanelWholeChainFallback()
     g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[screen.m_prizeShip].type,
                                 g_shipTypes[g_ships[screen.m_prizeShip].type].maxCargo);
     g_textFormatter.AppendText(" We are short @NUM crew to keep our fleet sailing at full speed.\n", 3);
+    const std::string expectedLegacyUnwrapped(g_strBuffer);
     WordWrap(48, 0);
-    const std::string expectedLegacy(g_strBuffer);
+    const std::string expectedLegacyWrapped(g_strBuffer);
     std::memcpy(g_strBuffer, savedBuffer, sizeof(savedBuffer));
 
     screen.Draw();
 
     const Package3AEvent* description = FindPrizeDescriptionEvent();
-    Require(description != NULL && !description->utf8Formatted && description->text == expectedLegacy,
+    Require(description != NULL && !description->utf8Formatted &&
+                description->text == expectedLegacyUnwrapped,
             "failure in the middle fragment must replay the complete original legacy chain byte-for-byte");
+    const Package3AHudTextCall* renderedDescription = nullptr;
+    for (const Package3AHudTextCall& call : Package3AHudTextCalls()) {
+        if (call.text.find("What shall we do") != std::string::npos) {
+            renderedDescription = &call;
+            break;
+        }
+    }
+    Require(renderedDescription != nullptr && renderedDescription->text == expectedLegacyWrapped,
+            "the full legacy fallback must be wrapped only after the complete chain is recorded and published");
     Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
                 CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
                 CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
