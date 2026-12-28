@@ -616,8 +616,9 @@ void TradePrizePanelCrewSufficient()
                 "the complete three-fragment prize description must publish through UTF-8");
         Require(description->text.find("Что прикажете сделать с вражеским кораблем, капитан?") != std::string::npos,
                 "the prize introduction must resolve through its Russian static string");
+        const std::string expectedCargo = std::to_string(g_shipTypes[ST_Sloop].maxCargo) + " tons";
         Require(description->text.find("Шлюп") != std::string::npos &&
-                    description->text.find("200 tons") != std::string::npos,
+                    description->text.find(expectedCargo) != std::string::npos,
                 "typed SHIPTYPE ListIndex and cargo Number must be resolved in the real Draw output");
         Require(description->text.find("Для управления кораблем требуется") != std::string::npos &&
                     description->text.find(std::to_string(available)) != std::string::npos,
