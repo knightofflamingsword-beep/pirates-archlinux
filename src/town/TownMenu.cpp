@@ -974,6 +974,7 @@ retire:
     return false;
 }
 
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 void BuildTownCardScene(int cityIndex)
 {
     if (g_spTownCardScene != 0) {
@@ -1101,6 +1102,8 @@ int ShowTownCard(int timeout, int disabledOptions, int cityIndex)
 
 
 
+
+#endif // !PIRATES_TOWNMENU_VISIT_TESTING
 
 #endif
 
