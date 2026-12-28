@@ -1096,7 +1096,7 @@ void VerifyFianceChallengeEffects(const std::string& firstExpected,
     Require(s_fianceBoxes[1].text == secondExpected,
             "the independent O63 second-box output must remain unchanged");
     Require(std::string(g_strBuffer) == secondExpected,
-            "O63 must remain the final legacy message after the second box");
+            "O63 must remain the final wrapped message after the second box");
     Require(s_fianceBoxes[0].x == g_hudWidth / 8 && s_fianceBoxes[0].y == 8 &&
                 s_fianceBoxes[0].timeout == MESSAGE_BOX_NO_TIMEOUT,
             "C09 first message box coordinates and timeout must remain unchanged");
