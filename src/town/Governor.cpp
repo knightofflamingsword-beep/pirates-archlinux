@@ -385,6 +385,9 @@ static const char s_governorFianceChallengeAttention[] =
     "lieutenant. ";
 static const char s_governorFianceChallengeDuel[] =
     "In fact, he has challenged you to a duel upon your next visit!\n";
+static const char s_governorFianceReturn[] =
+    "As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
+    "a fearless swordsman upon your return.\n";
 
 #ifdef PIRATES_MODERN
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
@@ -417,6 +420,38 @@ static void BuildGovernorFianceChallengeText(TownUtf8Chain& text, int rankIndex)
     text.AppendLiteral(duel, [] {
         g_textFormatter.AppendText(s_governorFianceChallengeDuel);
     });
+}
+
+static void SetGovernorFianceReturnText(TownUtf8Chain& text)
+{
+    const char* source = s_governorFianceReturn;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorFianceChallengeTestFailure == 4) {
+        source = "\xC0"; // Fail only O63; the preceding O60-O62 chain remains successful.
+    }
+#endif
+    text.SetLiteral(source, [] {
+        g_textFormatter.SetText(s_governorFianceReturn);
+    });
+}
+
+static void ShowGovernorFianceReturnMessage()
+{
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain fianceReturnText;
+        SetGovernorFianceReturnText(fianceReturnText);
+        fianceReturnText.Wrap(48, 0);
+        fianceReturnText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorFianceReturn);
+        WordWrap(48, 0);
+    }
+}
+#else
+static void ShowGovernorFianceReturnMessage()
+{
+    g_textFormatter.SetText(s_governorFianceReturn);
+    WordWrap(48, 0);
 }
 #endif
 
@@ -1197,10 +1232,8 @@ static void ShowGovernorFianceChallenge(CityStats& stats, City& town)
 #endif
     StopTownDialogSounds();
 
-    // O63 remains a separate legacy SetText / WordWrap / box operation.
-    g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
-                            "a fearless swordsman upon your return.\n");
-    WordWrap(48, 0);
+    // O63 is a separate message and retains its own UTF-8 / legacy publication boundary.
+    ShowGovernorFianceReturnMessage();
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     GovernorPackage3ECaptureFianceBox(
         g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
