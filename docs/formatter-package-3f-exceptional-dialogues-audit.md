@@ -249,7 +249,7 @@ Production-linked target вызывает настоящий TradeScreen::Draw()
 
 ## DivideLoot production control-flow verification
 
-The production-linked `townmenu_visit_utf8_check` target now has a narrow `PIRATES_DIVIDE_LOOT_TESTING` switch that compiles the real `DivideLoot()` body while keeping unrelated VisitTown handlers headless. Two scenarios execute the actual offer → career-choice → age-7 forced-retirement path with a scripted `MBR_CANCELLED` result at the second message box. They verify exactly one age query, both scene lifecycles, the single player-share bank operation, retirement and quit/audio state, and the absence of new-voyage time/monthly/sound/player-reset/allocation side effects. Both enabled and disabled `FIX_DivideLootMorale` states are tested. Formatter-helper cases remain supplemental coverage for the full set of text fragments.
+The production-linked `townmenu_visit_utf8_check` target now has a narrow `PIRATES_DIVIDE_LOOT_TESTING` switch that compiles the real `DivideLoot()` body while keeping unrelated VisitTown handlers headless. Two scenarios execute the age-7 forced-retirement path with a scripted `MBR_CANCELLED` result and verify exactly one age query, both scene lifecycles, the single player-share bank operation, retirement/quit state, both `FIX_DivideLootMorale` settings and the absence of new-voyage side effects. A third scenario executes the full new-voyage path and verifies PassTime, every OnNewMonth/ship-bell/message-box call, player reset/allocation, and the next RNG value after the loop so the original final condition draw is included. Formatter-helper cases remain supplemental coverage for all text fragments.
 
 
 ## Текущий implementation status — PR #156

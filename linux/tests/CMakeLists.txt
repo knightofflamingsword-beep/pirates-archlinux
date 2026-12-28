@@ -110,7 +110,8 @@ foreach(case_name IN ITEMS
     non_russian_legacy_path
     at_sea_side_effects
     divide_loot_production_morale_fix_enabled
-    divide_loot_production_morale_fix_disabled)
+    divide_loot_production_morale_fix_disabled
+    divide_loot_production_new_voyage_rng)
   add_test(NAME game.formatter_package_3b.visit_town.${case_name}
     COMMAND townmenu_visit_utf8_check ${case_name})
   set_tests_properties(game.formatter_package_3b.visit_town.${case_name} PROPERTIES

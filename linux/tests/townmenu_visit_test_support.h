@@ -27,6 +27,8 @@ int DivideLootMonthlyCalls();
 int DivideLootSoundCalls();
 int DivideLootPassTimeCalls();
 int DivideLootResetPlayerCalls();
+int DivideLootLastSoundScript();
+int DivideLootLastPassTime();
 const std::vector<CapturedCard>& Cards();
 const std::vector<std::string>& Events();
 int MerchantVisits();

@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "audio/GameAudio.h"
 #include "core/TextFormat.h"
 #include "core/TextWrap.h"
 #include "core/StringTable.h"
@@ -930,6 +931,82 @@ void TestDivideLootProductionForcedRetirement(bool moraleFixEnabled)
             "the real DivideLoot prompt must preserve the pending screen flash");
 }
 
+
+void TestDivideLootProductionNewVoyageRng()
+{
+    ResetWorld();
+    g_difficulty = DIF_Apprentice;
+    g_player.stock[GT_Gold] = 20000;
+    g_player.stock[GT_Food] = 17;
+    g_player.crew = 10;
+    g_player.morale = 40;
+    g_player.bankedGold = 25;
+    g_bReformedCrewHappiness = false;
+    std::memset(g_fixEnabled, 0, sizeof(g_fixEnabled));
+    g_fixEnabled[FIX_DivideLootMorale] = true;
+    g_bQuitting = 0;
+    g_bAudioDuringQuit = 0;
+    TownMenuVisitTest::SetDivideLootAgeLevel(1);
+    TownMenuVisitTest::SetDivideLootChoices({0, PLUNDER_CHOICE_CHANGE_LEVEL});
+
+    std::srand(0);
+    int expectedMonths = 0;
+    for (int month = 0; month < rand() % 6 + 6; ++month) ++expectedMonths;
+    const int expectedNextRng = rand();
+    std::srand(0);
+
+    const int initialTicks = g_elapsedGameTicks;
+    const int originalBankedGold = g_player.bankedGold;
+    const int expectedPlayerShare = 20000 * 5 / 100;
+    const bool startedNewVoyage = DivideLoot();
+    const int actualNextRng = rand();
+
+    Require(startedNewVoyage,
+            "the production career choice must start the new-voyage path");
+    Require(TownMenuVisitTest::DivideLootAgeLevelCalls() == 1,
+            "new-voyage path must query age exactly once");
+    Require(TownMenuVisitTest::DivideLootMessages().size() ==
+                static_cast<std::size_t>(expectedMonths + 2),
+            "production DivideLoot must show both decision boxes and one box per elapsed month");
+    Require(TownMenuVisitTest::DivideLootMonthlyCalls() == expectedMonths &&
+                TownMenuVisitTest::DivideLootSoundCalls() == expectedMonths,
+            "each production month must call OnNewMonth and the ship-bell sound exactly once");
+    Require(TownMenuVisitTest::DivideLootLastSoundScript() == S2D_Generic_ShipBell,
+            "the monthly loop must retain the original generic ship-bell script");
+    Require(TownMenuVisitTest::DivideLootPassTimeCalls() == 1 &&
+                TownMenuVisitTest::DivideLootLastPassTime() == 1500,
+            "new-voyage path must preserve its single 1500 ms PassTime call");
+    Require(g_elapsedGameTicks == initialTicks + expectedMonths * TICKS_PER_MONTH,
+            "each elapsed month must advance game ticks exactly once");
+    Require(actualNextRng == expectedNextRng,
+            "monthly RNG must preserve the original loop-condition calls, including the final post-loop draw");
+    Require(TownMenuVisitTest::DivideLootScenes() ==
+                std::vector<int>{PS_DIVIDE_PLUNDER_ASK, PS_DIVIDE_PLUNDER},
+            "new-voyage path must create ask and career scenes in their original order");
+    Require(TownMenuVisitTest::DivideLootBeginCalls() == 2 &&
+                TownMenuVisitTest::DivideLootEndCalls() == 2,
+            "both production plunder scenes must be closed exactly once");
+    Require(g_player.bankedGold == originalBankedGold + expectedPlayerShare,
+            "new-voyage path must bank the player's calculated share exactly once");
+    Require(g_player.stock[GT_Gold] == 1800 && g_player.stock[GT_Food] == 1000,
+            "new voyage must retain the original gold-per-share and new-voyage food calculations");
+    Require(g_difficulty == DIF_Journeyman,
+            "the selected Advance option must change Apprentice to Journeyman exactly once");
+    Require(g_player.morale == (20000 / 10 / 4 + 40) / 2,
+            "enabled FIX_DivideLootMorale must set morale once after accepting the offer");
+    Require(TownMenuVisitTest::DivideLootResetPlayerCalls() == 1 &&
+                TownMenuVisitTest::AllocationCalls() == 1 &&
+                TownMenuVisitTest::CrewAtAllocation() == 10,
+            "new-voyage path must reset the player and update crew/cargo allocation once");
+    Require(TownMenuVisitTest::DivideLootPassTimeCalls() == 1 &&
+                TownMenuVisitTest::DivideLootMonthlyCalls() == expectedMonths,
+            "the time-passing and monthly side-effect counts must match the scripted path");
+    Require((g_gameFlags & GF_PassingTime) == 0 && g_framesToSkip == 1,
+            "new-voyage path must clear the passing-time flag and request one skipped frame");
+    Require(g_talkedToInTavern == 0 && g_bQuitting == 0,
+            "new voyage must retain tavern reset and avoid the retirement quit transition");
+}
+
 void TestDivideLootFormatterChains() {
     ResetWorld();
     const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
@@ -1134,6 +1211,7 @@ int main(int argc, char** argv) {
         else if (name == "at_sea_side_effects") { TestAtSeaSideEffectsAndControlFlow(); TestDivideLootFormatterChains(); }
         else if (name == "divide_loot_production_morale_fix_enabled") TestDivideLootProductionForcedRetirement(true);
         else if (name == "divide_loot_production_morale_fix_disabled") TestDivideLootProductionForcedRetirement(false);
+        else if (name == "divide_loot_production_new_voyage_rng") TestDivideLootProductionNewVoyageRng();
         else throw std::runtime_error("unknown VisitTown test scenario");
 
         std::cout << "VisitTown scenario passed: " << name << '\n';

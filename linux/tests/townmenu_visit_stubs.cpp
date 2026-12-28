@@ -148,6 +148,8 @@ static int s_divideLootMonthlyCalls = 0;
 static int s_divideLootSoundCalls = 0;
 static int s_divideLootPassTimeCalls = 0;
 static int s_divideLootResetPlayerCalls = 0;
+static int s_divideLootLastSoundScript = -1;
+static int s_divideLootLastPassTime = 0;
 static std::vector<std::string> s_divideLootMessages;
 static std::vector<int> s_divideLootScenes;
 
@@ -175,6 +177,8 @@ void Reset() {
     s_divideLootSoundCalls = 0;
     s_divideLootPassTimeCalls = 0;
     s_divideLootResetPlayerCalls = 0;
+    s_divideLootLastSoundScript = -1;
+    s_divideLootLastPassTime = 0;
     s_divideLootMessages.clear();
     s_divideLootScenes.clear();
 }
@@ -198,6 +202,8 @@ int DivideLootMonthlyCalls() { return s_divideLootMonthlyCalls; }
 int DivideLootSoundCalls() { return s_divideLootSoundCalls; }
 int DivideLootPassTimeCalls() { return s_divideLootPassTimeCalls; }
 int DivideLootResetPlayerCalls() { return s_divideLootResetPlayerCalls; }
+int DivideLootLastSoundScript() { return s_divideLootLastSoundScript; }
+int DivideLootLastPassTime() { return s_divideLootLastPassTime; }
 void SetCrewHappiness(int value) { s_crewHappiness = value; }
 const std::vector<CapturedCard>& Cards() { return s_cards; }
 const std::vector<std::string>& Events() { return s_events; }
@@ -296,7 +302,7 @@ void UpdateCrewAndCargoAllocation(int gatherFleet, int updateCargo) {
     (void)updateCargo;
     TownMenuVisitTest::RecordAllocation(g_player.crew);
 }
-void PassTime(int ticks) { (void)ticks; ++TownMenuVisitTest::s_divideLootPassTimeCalls; }
+void PassTime(int ticks) { TownMenuVisitTest::s_divideLootLastPassTime = ticks; ++TownMenuVisitTest::s_divideLootPassTimeCalls; }
 
 int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions,
                    unsigned int timeoutMs, MessageBoxSceneFn drawScene, MessageBoxFrameFn onFrame,
@@ -321,7 +327,8 @@ void EndPlunderScene() { ++TownMenuVisitTest::s_divideLootEndCalls; }
 void OnNewMonth() { ++TownMenuVisitTest::s_divideLootMonthlyCalls; }
 void QueuePlaySound2D(int script, int volume, int pan, int pitch, Sound2D** handle, float fadeIn, int variant)
 {
-    (void)script; (void)volume; (void)pan; (void)pitch; (void)handle; (void)fadeIn; (void)variant;
+    (void)volume; (void)pan; (void)pitch; (void)handle; (void)fadeIn; (void)variant;
+    TownMenuVisitTest::s_divideLootLastSoundScript = script;
     ++TownMenuVisitTest::s_divideLootSoundCalls;
 }
 void ResetPlayer(bool bResetMissions, eResetPlayer resetType)
