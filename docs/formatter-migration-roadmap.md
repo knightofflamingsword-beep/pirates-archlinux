@@ -54,7 +54,7 @@ The original 325-operation source census and accepted read-only audits remain im
 
 ## 2. Read-only analytical closure and owner review
 
-The accepted Package 3 analysis remains reconciled in [docs/formatter-analytical-closure.md](formatter-analytical-closure.md). Its original audit baselines are historical and remain unchanged. The merged upstream `main` at `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` includes PR #162 and is at 277/325.
+The accepted Package 3 analysis remains reconciled in [docs/formatter-analytical-closure.md](formatter-analytical-closure.md). Its original audit baselines are historical and remain unchanged. The current merged upstream `main` is `cb563b2c593667aa80db4e2a948ce153990b9ac3` after documentation PR #167; its production ledger remains 277/325.
 
 PR #156 is merged. Its final PR-level CI run [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) completed successfully:
 - Python/tool tests passed.
