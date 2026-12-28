@@ -14,6 +14,11 @@
 #include "core/Angles.h"
 #include "core/Remarks.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/StringTable.h"
+#include "core/Utf8FormatBuffer.h"
+#include "core/Utf8FormatName.h"
+#endif
 #include "game/CityQueries.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
@@ -109,6 +114,109 @@ static const int s_buttonPrevious = PAUSE_MENU_PAGE_BUTTONS;
 static const int s_buttonNext = PAUSE_MENU_PAGE_BUTTONS + 1;
 static const int s_regionPrevious = 0;
 static const int s_regionNext = 1;
+
+static bool CanUseTreasureMapUtf8Formatter()
+{
+#if defined(PIRATES_MODERN)
+    if (g_textFormatter.m_language != LANGUAGE_RUSSIAN ||
+        g_textFormatter.m_stringTable == NULL ||
+        g_textFormatter.m_stringTable != g_pStringTable) {
+        return false;
+    }
+    return g_textFormatter.m_stringTable->IsUtf8Catalogue();
+#else
+    return false;
+#endif
+}
+
+// Publish a complete literal only after the UTF-8 formatter and buffer-capacity
+// checks succeed. The caller owns the complete legacy SetText fallback.
+static bool TrySetTreasureMapUtf8Literal(
+    const char* source, char* destination, size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (!CanUseTreasureMapUtf8Formatter() || source == NULL) {
+        return false;
+    }
+
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8Literal(source, &formatted) &&
+           CopyUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)source;
+    (void)destination;
+    (void)capacity;
+    return false;
+#endif
+}
+
+// The no-map label is one logical value: translated "none" plus the original
+// ASCII ellipsis. Stage both parts before publishing so a failure cannot leave
+// a translated prefix in the game's shared output buffer.
+static bool TrySetTreasureMapUtf8NoMapText(char* destination, size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (!CanUseTreasureMapUtf8Formatter()) {
+        return false;
+    }
+
+    Utf8Text formatted;
+    if (!g_textFormatter.FormatUtf8Literal("none", &formatted) ||
+        !formatted.AppendCodePoint('.') ||
+        !formatted.AppendCodePoint('.') ||
+        !formatted.AppendCodePoint('.')) {
+        return false;
+    }
+
+    return CopyUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)destination;
+    (void)capacity;
+    return false;
+#endif
+}
+
+// CITYNAME is a __PER NameRecord, while DIRECTION is a __VAR list index.
+// Keep those argument kinds explicit; a direction is not a numeric token.
+static bool TrySetTreasureMapUtf8CityHint(
+    bool missingPieces, int direction, const NameRecord& city,
+    char* destination, size_t capacity)
+{
+#if defined(PIRATES_MODERN)
+    if (!CanUseTreasureMapUtf8Formatter()) {
+        return false;
+    }
+
+    const auto cityArgument = Utf8FormatName::TryCreate(city);
+    if (!cityArgument) {
+        return false;
+    }
+
+    const char* source = missingPieces
+        ? "Search in the vicinity of @CITYNAME"
+        : "Search @DIRECTION of @CITYNAME";
+    std::vector<Utf8FormatArgument> arguments;
+    if (!missingPieces) {
+        if (direction < 0) {
+            return false;
+        }
+        arguments.push_back(Utf8FormatArgument::ListIndex(
+            static_cast<std::size_t>(direction)));
+    }
+    arguments.push_back(*cityArgument);
+
+    Utf8Text formatted;
+    return g_textFormatter.FormatUtf8(source, arguments, &formatted) &&
+           CopyUtf8TextToBuffer(formatted, destination, capacity);
+#else
+    (void)missingPieces;
+    (void)direction;
+    (void)city;
+    (void)destination;
+    (void)capacity;
+    return false;
+#endif
+}
 
 void LoadTreasureMapArt()
 {
@@ -379,8 +487,10 @@ int GiveMapPiece(eMapQuestType questType, int xPosLo, int yPosLo, int mode, bool
                         for (int corner = 0; corner < s_treasureMapCornerCount; ++corner) {
                             DrawTreasureMapArt(s_treasureMapMasks[corner]);
                         }
-                        g_textFormatter.SetText("none");
-                        strcat(g_strBuffer, "...");
+                        if (!TrySetTreasureMapUtf8NoMapText(g_strBuffer, sizeof(g_strBuffer))) {
+                            g_textFormatter.SetText("none");
+                            strcat(g_strBuffer, "...");
+                        }
                         DrawHudText(g_fonts[1], g_strBuffer, g_hudWidth / 2,
                                     g_hudHeight / 2 - s_treasureMapNoMapRaise,
                                     g_hudTextSize = s_treasureMapLabelSize, 0xffffffff, HUD_ALIGN_CENTRED, -1,
@@ -586,9 +696,15 @@ int GiveMapPiece(eMapQuestType questType, int xPosLo, int yPosLo, int mode, bool
                         int direction = GetDirectionFromVector(x - g_cityStats[city].xPosLo,
                                                                y - g_cityStats[city].yPosLo);
                         if (flags & MAP_QUEST_MISSING_PIECES) {
-                            g_textFormatter.SetText("Search in the vicinity of @CITYNAME", g_cityNames[city]);
+                            if (!TrySetTreasureMapUtf8CityHint(
+                                    true, 0, g_cityNames[city], g_strBuffer, sizeof(g_strBuffer))) {
+                                g_textFormatter.SetText("Search in the vicinity of @CITYNAME", g_cityNames[city]);
+                            }
                         } else {
-                            g_textFormatter.SetText("Search @DIRECTION of @CITYNAME", direction, g_cityNames[city]);
+                            if (!TrySetTreasureMapUtf8CityHint(
+                                    false, direction, g_cityNames[city], g_strBuffer, sizeof(g_strBuffer))) {
+                                g_textFormatter.SetText("Search @DIRECTION of @CITYNAME", direction, g_cityNames[city]);
+                            }
                         }
                         DrawHudText(g_fonts[2], g_strBuffer, g_hudWidth / 2,
                                     g_hudHeight - g_hudHeight / 4 + s_treasureMapHintBelow,
@@ -616,14 +732,20 @@ int GiveMapPiece(eMapQuestType questType, int xPosLo, int yPosLo, int mode, bool
             if (g_pPauseMenu->m_open) {
                 DrawPauseMenuBackdrop(g_pPauseMenu, true);
                 if (g_pPauseMenu->m_hoveredButton == s_buttonPrevious) {
-                    g_textFormatter.SetText("Previous");
+                    if (!TrySetTreasureMapUtf8Literal(
+                            "Previous", g_strBuffer, sizeof(g_strBuffer))) {
+                        g_textFormatter.SetText("Previous");
+                    }
                     DrawHudText(NULL, g_strBuffer, g_hudWidth / 15,
                                 g_hudHeight / 2 + s_treasureMapPageLabelBelow,
                                 g_hudTextSize = s_treasureMapPageLabelSize, 0xffffffff, HUD_ALIGN_CENTRED, -1,
                                 0);
                 }
                 if (g_pPauseMenu->m_hoveredButton == s_buttonNext) {
-                    g_textFormatter.SetText("Next");
+                    if (!TrySetTreasureMapUtf8Literal(
+                            "Next", g_strBuffer, sizeof(g_strBuffer))) {
+                        g_textFormatter.SetText("Next");
+                    }
                     DrawHudText(NULL, g_strBuffer, g_hudWidth - g_hudWidth / 15,
                                 g_hudHeight / 2 + s_treasureMapPageLabelBelow,
                                 g_hudTextSize = s_treasureMapPageLabelSize, 0xffffffff, HUD_ALIGN_CENTRED, -1,
