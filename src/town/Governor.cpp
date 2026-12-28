@@ -1780,6 +1780,7 @@ int GovernorTestEstateLegacySetCalls()
 int GovernorTestEstateLastLegacyMessage()
 {
     return s_governorEstateLastLegacyMessage;
+}
 #endif
 
 

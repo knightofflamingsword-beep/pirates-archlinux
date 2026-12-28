@@ -13,7 +13,6 @@
 #include "core/Utf8Text.h"
 #include "duel/Duel.h"
 #include "formatter_package_3a_test_support.h"
-#include "formatter_package_3a_test_support.h"
 #include "game/EventLog.h"
 #include "game/GameGlobals.h"
 #include "game/CityEconomy.h"
@@ -25,7 +24,6 @@
 #include "scene/TownInterior.h"
 #include "town/TownLeaders.h"
 #include "ui/MessageBox.h"
-#include "utf8_name_lifecycle_support.h"
 
 bool GovernorTestFormatPromotionText(int nationalityIndex, int rankIndex, int rankBonusIndex,
                                      int failOperation);
@@ -41,25 +39,22 @@ bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
 bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
                                     const unsigned char* atWarByNation, int failOperation,
                                     int* selectedCity, int* selectedDistance);
-
-float g_pendingScreenFlash = 0.0f;
-Sound2D* g_sceneSpeech = nullptr;
+bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure);
+void GovernorTestRunEstateGrant(int cityIndex, int standing, bool promoted, int failOperation);
+void GovernorTestSetResetFavorOnPromotion(bool enabled);
+int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
 
 #ifdef PIRATES_MODERN
-bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation);
-bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
-                                int invitationFailure, int lossFailure);
-bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure);
+// The production option is defined by the game host, which this focused test target does not link.
+bool g_bResetFavorOnPromotion = false;
+#endif
 
 float g_pendingScreenFlash = 0.0f;
 Sound2D* g_sceneSpeech = nullptr;
 Sound2D* g_daughterSpeech = nullptr;
 Sound2D* g_governorSpeech = nullptr;
 int g_sceneEndsBoxWait = 0;
-
-// The Governor target now links the real ShipSpawn.cpp producers. These are the
-// small world tables it normally receives from the complete game data owner.
 int g_dirToXOffset[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 int g_dirToYOffset[8] = {1, 1, 0, -1, -1, -1, 0, 1};
 int g_avgMajorCityPopulationLevel = 100;
@@ -94,6 +89,18 @@ int s_lastMovedShip = -1;
 int s_messagePictureCalls = 0;
 int s_lastMessagePicture = -1;
 int s_lastMessagePictureNation = -1;
+struct NearestEnemyBoxCall { int x; int y; unsigned int timeout; std::string text; };
+struct NearestEnemyRouteCall { std::string label; int fromCity; int toCity; };
+bool s_captureNearestEnemyEvents = false;
+std::vector<std::string> s_nearestEnemyEvents;
+std::vector<NearestEnemyBoxCall> s_nearestEnemyBoxes;
+std::vector<NearestEnemyRouteCall> s_nearestEnemyRoutes;
+int s_nearestEnemySleepCalls = 0;
+int s_nearestEnemySleepMilliseconds = 0;
+int s_nearestEnemyFlushCalls = 0;
+int s_nearestEnemyDirection = 2;
+int s_nearestEnemyDirectionX = 0;
+int s_nearestEnemyDirectionY = 0;
 int s_fencingBoxCalls = 0;
 int s_fencingBoxX = 0;
 int s_fencingBoxY = 0;
@@ -148,21 +155,8 @@ bool s_captureFianceEvents = false;
 std::vector<std::string> s_fianceEvents;
 std::vector<FianceBoxCall> s_fianceBoxes;
 bool s_captureEstateEvents = false;
-std::vector<std::string> s_fianceEvents;
-std::vector<FianceBoxCall> s_fianceBoxes;
-
-struct NearestEnemyBoxCall { int x; int y; unsigned int timeout; std::string text; };
-struct NearestEnemyRouteCall { std::string label; int fromCity; int toCity; };
-bool s_captureNearestEnemyEvents = false;
-std::vector<std::string> s_nearestEnemyEvents;
-std::vector<NearestEnemyBoxCall> s_nearestEnemyBoxes;
-std::vector<NearestEnemyRouteCall> s_nearestEnemyRoutes;
-int s_nearestEnemySleepCalls = 0;
-int s_nearestEnemySleepMilliseconds = 0;
-int s_nearestEnemyFlushCalls = 0;
-int s_nearestEnemyDirection = 2;
-int s_nearestEnemyDirectionX = 0;
-int s_nearestEnemyDirectionY = 0;
+std::vector<std::string> s_estateEvents;
+std::vector<EstateBoxCall> s_estateBoxes;
 
 void Require(bool condition, const std::string& message)
 {
