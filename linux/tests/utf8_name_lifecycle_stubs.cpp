@@ -14,6 +14,13 @@
 #include "formatter_package_3c_test_support.h"
 #endif
 
+#ifdef PIRATES_SHIPWRIGHT_REFUSAL_TESTING
+int ShipwrightPackage3CaptureMessageBox(int x, int y, const char* image,
+                                        unsigned int disabledOptions, unsigned int timeoutMs,
+                                        MessageBoxSceneFn drawScene, MessageBoxFrameFn onFrame,
+                                        int defaultOption, bool playMusic, bool noEscape);
+#endif
+
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
 int GovernorPackage3ECaptureMessageBox(const char* text);
 void GovernorPackage3ERecordQueuedSound(int script, int volume, int pan, int pitch,
@@ -73,9 +80,11 @@ unsigned short g_shipWakeAges[SHIP_COUNT];
 ShipWake* g_shipWakes[SHIP_WAKE_COUNT];
 HCURSOR g_hWaitCursor;
 char g_strBuffer[4096];
+#ifndef PIRATES_SHIPWRIGHT_REFUSAL_TESTING
 bool g_bIronManCareer, g_bIronManResolving;
 char g_ironManSaveName[IRON_MAN_SAVE_NAME_SIZE];
 IronManFight g_ironManFight;
+#endif
 String g_emptyString, g_numberText;
 int g_daysPerMonth[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
 int g_elapsedYears;
@@ -280,7 +289,16 @@ void ParseNameRecord(const String* line, NameRecord* name) {
 // Package 3A links FileStream.cpp for its real loose-file localization readers,
 // which already provides these two filesystem functions.
 #ifndef PIRATES_FORMATTER_PACKAGE_3A_TEST
-bool DoesPathExist(const char* path) { return fileExists; }
+bool DoesPathExist(const char* path) {
+#ifdef PIRATES_SHIPWRIGHT_REFUSAL_TESTING
+    if (path == nullptr) return false;
+    const std::string fullPath = std::string(PIRATES_TEST_SOURCE_DIR) + "/" + path;
+    std::ifstream input(fullPath, std::ios::binary);
+    return static_cast<bool>(input);
+#else
+    return fileExists;
+#endif
+}
 String GetUserGameDirectory() { return String(); }
 #endif
 #ifdef PIRATES_FORMATTER_PACKAGE_3C_TEST
@@ -303,6 +321,9 @@ int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions
 #elif defined(PIRATES_FORMATTER_PACKAGE_3C_TEST)
     return Package3CCaptureMessageBox(x, y, image, disabledOptions, timeoutMs, drawScene,
                                       onFrame, defaultOption, playMusic, noEscape);
+#elif defined(PIRATES_SHIPWRIGHT_REFUSAL_TESTING)
+    return ShipwrightPackage3CaptureMessageBox(x, y, image, disabledOptions, timeoutMs, drawScene,
+                                               onFrame, defaultOption, playMusic, noEscape);
 #elif defined(PIRATES_FORMATTER_PACKAGE_3A_TEST)
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     (void)x; (void)y; (void)image; (void)disabledOptions; (void)timeoutMs;
