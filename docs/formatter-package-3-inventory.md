@@ -23,7 +23,7 @@
 >
 > The accepted Tavern 37-category matrix remains partially covered. CI and production-linked test results do not establish exhaustive gameplay/RNG parity or interactive visual sign-off. The source census and immutable audit baselines in §§1–11 remain historical evidence and are not rewritten.
 
-> **Validated but unmerged implementation branch — PR #162:** C10/O64–O68 and C11/O70–O71 are implemented and passed CI on code head `9ef8f35ddbbf0b3f20967dbc7fdf0d8959592f36`. The validated branch ledger is **277/325 (85.2%)**, with Governor **35/83 migrated / 48 remaining**. Merged upstream `main` remains **270/325** until PR #162 is merged. [PR #162](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162) · [CI #52238489718](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52238489718) — all jobs passed, including native CTest **199/199** and Arch package build.
+> **Historical pre-merge snapshot — PR #162:** C10/O64–O68 and C11/O70–O71 are implemented and passed CI on code head `9ef8f35ddbbf0b3f20967dbc7fdf0d8959592f36`. The validated branch ledger is **277/325 (85.2%)**, with Governor **35/83 migrated / 48 remaining**. At the time this historical snapshot was recorded, merged upstream `main` remained **270/325**; PR #162 has since merged. See §16 for the current ledger. [PR #162](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162) · [CI #52238489718](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52238489718) — all jobs passed, including native CTest **199/199** and Arch package build.
 >
 > The PR #162 test record covers the production C10 fight/refusal paths, non-Russian/Pirate-Day legacy behavior, injected first/middle/final fragment failures, the C11 lost-duel path and first/final fragment failures. Interactive in-game visual parity is not claimed.
 
@@ -894,9 +894,9 @@ PR #156 was squash-merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958
 Earlier addenda and immutable source-audit records remain historical. Their earlier totals are retained only as dated snapshots; this section is the current ledger. The 37-category Tavern matrix remains partial, and no exhaustive gameplay/RNG or interactive visual-parity result is claimed.
 
 
-## 15. Validated but unmerged Governor implementation — PR #162
+## 15. Historical pre-merge Governor implementation snapshot — PR #162
 
-**PR:** [#162 — Governor C10/C11 UTF-8 migration](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162) (open, not merged).  
+**PR:** [#162 — Governor C10/C11 UTF-8 migration](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162). **State at this historical snapshot:** open and not yet merged; PR #162 was subsequently squash-merged. See §16.  
 **Base:** `8b63dd835eea1230d0a736b86328392fbcb0ccf4`.  
 **Validated implementation code head:** `9ef8f35ddbbf0b3f20967dbc7fdf0d8959592f36`.  
 **CI:** [#52238489718](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52238489718) — Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **199/199**, and Arch package build all passed.
@@ -914,7 +914,7 @@ Earlier addenda and immutable source-audit records remain historical. Their earl
 
 Governor's 35 migrated operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). The seven newly validated operations use the existing `formatter_package_3e_governor_check` production-linked target. The CI run reports **199/199** native tests, including 54 Package 3E cases. The new tests cover C10 fight/refusal, non-Russian and Pirate-Day legacy paths, complete-chain fallback at first/middle/final fragment points, C11 lost-duel behavior, and its failure fallback points.
 
-The 277/325 figure is the validated PR-branch ledger, not the merged-main count. Until PR #162 is merged, upstream `main` remains at PR #156/#160's 270/325. The accepted read-only 83-operation source census remains unchanged. The broader Tavern 37-category matrix and interactive visual parity remain partial and are not implied by this CI result.
+At the time of this historical snapshot, 277/325 was the validated PR-branch ledger and upstream `main` was still at 270/325. PR #162 has since been merged, making 277/325 the current upstream-main count; see §16. The accepted read-only 83-operation source census remains unchanged. The broader Tavern 37-category matrix and interactive visual parity remain partial and are not implied by this CI result.
 
 
 ## 16. Current merged-main ledger — PRs #159–#165 (2026-12-28)
