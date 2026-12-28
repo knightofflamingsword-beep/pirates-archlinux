@@ -519,6 +519,26 @@ const Package3AHudTextCall* FindHudTextCall(const char* text) {
     return NULL;
 }
 
+const Package3AHudTextCall* FindHudTextCallAt(int x, int y, int size, int alignment) {
+    for (const Package3AHudTextCall& call : Package3AHudTextCalls()) {
+        if (call.x == x && call.y == y && call.size == size && call.alignment == alignment)
+            return &call;
+    }
+    return NULL;
+}
+
+std::string WrappedPrizeText(const std::string& source) {
+    Require(source.size() < sizeof(g_strBuffer), "prize description exceeds the production text buffer");
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    std::memcpy(g_strBuffer, source.data(), source.size());
+    g_strBuffer[source.size()] = '\0';
+    WordWrap(48, 0);
+    const std::string wrapped(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return wrapped;
+}
+
 
 int CountEvents(const char* source, bool utf8Only = false)
 {
@@ -649,19 +669,14 @@ void TradePrizePanelCrewSufficient()
                     CountEvents("(@SHIPTYPE, @NUM tons)", true) == 1 &&
                     CountEvents(" We need @NUM of our @NUM available crew to keep her sailing.\n", true) == 1,
                 "all three description source fragments must be UTF-8 formatted");
-        const Package3AHudTextCall* message = nullptr;
-        for (const Package3AHudTextCall& call : Package3AHudTextCalls()) {
-            if (call.text.find("What shall we do") != std::string::npos) {
-                message = &call;
-                break;
-            }
-        }
+        const int expectedX = g_hudWidth / 4 + 10;
         const int expectedY = g_hudHeight / 14 * 3 / 2 + g_hudHeight * 7 / 14 -
                               g_hudHeight / 56 + g_hudHeight / 8;
-        Require(message != nullptr && message->x == g_hudWidth / 4 + 10 &&
-                    message->y == expectedY && message->size == 60 &&
-                    message->alignment == HUD_ALIGN_LEFT,
-                "prize description must preserve its WordWrap(48) and HUD geometry");
+        const Package3AHudTextCall* message =
+            FindHudTextCallAt(expectedX, expectedY, 60, HUD_ALIGN_LEFT);
+        const std::string expectedRenderedDescription = WrappedPrizeText(description->text);
+        Require(message != nullptr && message->text == expectedRenderedDescription,
+                "prize description must preserve WordWrap(48), HUD position, size and alignment");
         const Package3AHudTextCall* keep = FindHudTextCall("Оставить корабль");
         Require(keep != nullptr && keep->x == g_hudWidth / 4 + 26 &&
                     keep->y == g_hudHeight - g_hudHeight * 5 / 32 + 1 && keep->size == 60,
@@ -763,13 +778,11 @@ void TradePrizePanelWholeChainFallback()
     Require(description != NULL && !description->utf8Formatted &&
                 description->text == expectedLegacyUnwrapped,
             "failure in the middle fragment must replay the complete original legacy chain byte-for-byte");
-    const Package3AHudTextCall* renderedDescription = nullptr;
-    for (const Package3AHudTextCall& call : Package3AHudTextCalls()) {
-        if (call.text.find("What shall we do") != std::string::npos) {
-            renderedDescription = &call;
-            break;
-        }
-    }
+    const int expectedX = g_hudWidth / 4 + 10;
+    const int expectedY = g_hudHeight / 14 * 3 / 2 + g_hudHeight * 7 / 14 -
+                          g_hudHeight / 56 + g_hudHeight / 8;
+    const Package3AHudTextCall* renderedDescription =
+        FindHudTextCallAt(expectedX, expectedY, 60, HUD_ALIGN_LEFT);
     const std::string hudMismatch =
         "legacy HUD output mismatch; expected [" + expectedLegacyWrapped +
         "] actual [" + (renderedDescription != nullptr ? renderedDescription->text : "<missing>") + "]";
