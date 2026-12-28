@@ -1461,7 +1461,8 @@ void TestFianceChallengeAtomicFallback(int failOperation)
 {
     InitializeFianceChallenge();
     const std::string firstExpected = LegacyFianceFirstWrappedExpected();
-    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    // C09 alone falls back to legacy; the independent O63 message still uses Russian UTF-8.
+    const std::string secondExpected = RussianFianceO63WrappedExpected();
     Require(GovernorTestRunFianceChallenge(0, failOperation),
             "formatting failure must not suppress either C09/O63 dialogue box");
     VerifyFianceChallengeEffects(firstExpected, secondExpected);
