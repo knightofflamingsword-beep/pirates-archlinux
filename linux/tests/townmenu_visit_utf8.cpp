@@ -947,7 +947,7 @@ void TestDivideLootProductionNewVoyageRng()
     g_bQuitting = 0;
     g_bAudioDuringQuit = 0;
     TownMenuVisitTest::SetDivideLootAgeLevel(1);
-    TownMenuVisitTest::SetDivideLootChoices({0, PLUNDER_CHOICE_CHANGE_LEVEL});
+    TownMenuVisitTest::SetDivideLootChoices({0, 1}); // ShowMessageBox returns the public choice index.
 
     std::srand(0);
     int expectedMonths = 0;
