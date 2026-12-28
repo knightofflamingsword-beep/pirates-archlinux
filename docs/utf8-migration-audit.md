@@ -2506,3 +2506,46 @@ ctest --test-dir build/linux --output-on-failure -R '^game\\.formatter_package_3
 \`\`\`
 
 Do not describe the implementation as validated until the new native target, both Python contract tests, \`./build.sh\`, and the relevant native CTest suite have actually passed. Any skipped or unavailable step must be reported separately. The PR is intentionally unmerged; no direct commit is made to \`main\`.
+
+
+## 26. Formatter consumer migration update — 2026-12-28
+
+**Verified upstream main:** `744e9ca94f635c14fc4fd90c72142128f8622114`.  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
+**Historical formatter census:** 325 raw operations across seven source files.
+
+This addendum supersedes the 212/325 implementation snapshot in §23. It updates implementation state only; the original audits, baselines and compatibility decisions remain historical evidence.
+
+| PR | Merge commit | UTF-8 consumer scope | Raw operations migrated |
+|---|---|---|---:|
+| #140 | `1dcaaba24569d57fe3258c3aef545233caebe9c0` | TradeScreen fleet-full warning | 1 residual |
+| #141 | `3ad035e200f4afa2969b4be717c916042b5c85bc` | Shipwright PirateHunter/CaptainGrudge refusal | 1 residual |
+| #143 | `33f8eedf452d3ab7663ed9e86e084c52a6d0a290` | TownMenu::VisitMerchant selected refusal | 1 operation (six literal alternatives) |
+| #144 | `744e9ca94f635c14fc4fd90c72142128f8622114` | Governor C07 fencing-master offer, O42–O43 | 2 |
+
+All four associated GitHub Actions workflows completed with conclusion `success`: [CI #853](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52139542896), [CI #871](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52205382539), [CI #867](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52145184774), and [CI #875](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52208472092). CI #875 passed Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, native CTest and package build.
+
+### Current Package 3 ledger
+
+| Scope | Original | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A — TradeScreen + Shipwright labels/prompts | 35 | 35 | 0 |
+| 3B — TownMenu::VisitTown | 20 | 20 | 0 |
+| 3C — TownLeaders + TownGossip | 68 | 68 | 0 |
+| 3D — Tavern | 84 | 84 | 0 |
+| 3E — Governor | 83 | 7 | 76 |
+| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 1 | 32 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **217** | **108** |
+
+The six static VisitMerchant refusals migrated by PR #143 are alternatives at one formatter callsite and count as one raw operation. The two remaining VisitMerchant operations are the generic `NATIONALITY` fallback callsites in the Modern and non-Modern branches. Package 3F therefore has 32 operations remaining: VisitMerchant 2, DivideLoot 20 and prize-ship panel 10.
+
+### Test and evidence boundaries
+
+- PR #140 adds six production-linked TradeScreen cases and preserves its Pirate-Day legacy path.
+- PR #141 adds a dedicated non-Headless harness for the production Shipwright refusal helper plus a source contract. The complete interactive `Shipwright::Run()` loop and rendered visual parity are not claimed.
+- PR #143 exercises the production VisitMerchant refusal-publication helper for all six selected literals, its failure fallback, non-Russian and Pirate-Day behavior, wrapping and message-box parameters. The current test configuration excludes the complete `VisitMerchant()` scene function; a source contract checks the production callsite and surrounding control flow.
+- PR #144 keeps C07 O42 and O43 as two distinct ordered operations, with atomic `TownUtf8Chain` fallback. Six production-linked cases cover Russian output, non-Russian legacy, Pirate-Day legacy, first/second-fragment failures, condition and choice; a separate source contract checks the callsite.
+- PR #142 was superseded and closed; PR #144 is the merged conflict-resolved implementation.
+
+Package 3 is **217/325 (66.8%)** migrated. The remaining 76 Governor operations and 32 Package 3F operations are still task-scoped. These formatter migrations do not complete the wider UTF-8 migration: global `String`/`WideString` semantics, all text-file consumers, other narrative consumers, name lifecycle, persistence boundaries and complete font/rendering behavior retain their separately documented status. No Russian refusal translations, save/P64X schema changes, global string changes or unrelated gameplay changes are included.

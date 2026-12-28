@@ -1,11 +1,13 @@
 # Formatter migration — consolidated analytical closeout
 
-**Status:** consolidated analysis; Package 3C implementation is on a feature branch, with PR review and Linux/Arch validation pending  
+**Status:** historical analytical closeout; current implementation state is recorded in §9 (217/325 Package 3 operations migrated on main `744e9ca94f635c14fc4fd90c72142128f8622114`).  
 **Repository:** `knightofflamingsword-beep/pirates-archlinux`  
 **Primary runtime and CI platform:** Linux / Arch Linux. Preserve the cl 13.10 / x86 matching-oracle compile path as a C++03-compatible non-`PIRATES_MODERN` branch.  
 **Current source baseline used by the Package 3 audits:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Original Package 3 inventory baseline:** `d25baaae555ede05294f90f3c19cca7d2d2b918a`  
 **Resources submodule baseline used by the font/text audits:** `9670b872380232611887a65837e1841314b07fe7`
+
+> **Historical-snapshot note:** Sections 1–8 preserve the analytical closeout as it stood before the later implementation PRs. Their old implementation counts and pending-state statements are not the live ledger; use §9 and `docs/formatter-migration-roadmap.md` for the current state.
 
 ## 1. Executive conclusion
 
@@ -174,3 +176,28 @@ No translation text or catalogue row is added in this workstream. The current En
 **Still open:** PR review and Linux/Arch build/CTest proof for the implemented Package 3C branch; implementation/build proof for Package 3D–3F and residual test harnesses; and owner review for those separately scoped tasks. The Package 3C implementation was explicitly authorized by the user's implementation task; that authorization does not extend to other packages. The six formatter-core questions now have documented dispositions; they do not all block incremental Russian consumer migrations.
 
 **Decision:** Package 3C is implemented on a feature branch and awaits one coherent upstream PR review plus CI validation; it must not be merged until the required checks pass and the owner directs merge. Package 3D–3F and the two residuals remain read-only analysis and are not authorized by the Package 3C task.
+
+
+## 9. Implementation follow-up after analytical closeout — 2026-12-28
+
+**Verified upstream main:** `744e9ca94f635c14fc4fd90c72142128f8622114`.  
+**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.
+
+The implementation ledger has advanced since this document's analytical snapshot. The accepted source inventory remains 325 raw operations; current migration is 217/325 (66.8%), with 108 remaining.
+
+| Scope | Original operations | Migrated | Remaining | Current evidence |
+|---|---:|---:|---:|---|
+| 3A | 35 | 35 | 0 | PR #133 |
+| 3B | 20 | 20 | 0 | PR #131 |
+| 3C | 68 | 68 | 0 | PR #135 |
+| 3D | 84 | 84 | 0 | PR #136; 37-category matrix still partial |
+| 3E Governor | 83 | 7 | 76 | C05 #137, C06 #138, C07 #144 |
+| 3F exceptional dialogues | 33 | 1 | 32 | #143 migrates the single selected-refusal operation in VisitMerchant |
+| Separate residuals | 2 | 2 | 0 | TradeScreen #140 and Shipwright #141 |
+| **Total** | **325** | **217** | **108** | **66.8%** |
+
+CI for #140/#141/#143/#144 completed successfully (#853/#871/#867/#875 respectively). The six VisitMerchant refusal literals are branches of one raw formatter operation, not six operations. The remaining Package 3F scope is VisitMerchant 2, DivideLoot 20 and prize-ship panel 10. The remaining Governor scope is 76 operations; C07 O42–O43 is now migrated.
+
+The two residuals are no longer candidates: PR #140 migrates the TradeScreen fleet-full warning, and PR #141 migrates the Shipwright PirateHunter/CaptainGrudge refusal. PR #141's non-Headless harness tests the production helper and source guard, not the complete interactive Run loop. PR #143 exercises the VisitMerchant refusal-publication helper and uses a source contract for the production callsite; the full VisitMerchant scene remains outside the test harness. PR #144 adds six production-linked C07 cases plus a source contract.
+
+The historical analytical decisions remain binding: preserve the English-source fallback; do not add Russian refusal translations in these migrations; keep legacy language/Pirate-Day behavior; keep formatter fallback atomic and text-only; do not replay RNG, choices or gameplay side effects; do not change global `String`/`WideString`, save/P64X formats, resources or unrelated gameplay. The broad Tavern matrix and in-game visual sign-off remain incomplete.
