@@ -852,75 +852,8 @@ This is the historical implementation record for PR #136. The PR was subsequentl
 
 ## 14. Historical merged implementation ledger — PR #156 (2026-12-28)
 
-**Verified upstream main / PR #156 merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`.  
-**PR:** [#156 — Integrate pending UTF-8 formatter migrations](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/156).  
-**PR head:** `233500473dec95d93f848f7a6d7e8d6044f604cd`.  
-**CI:** [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) — success.  
-**Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  
-**Historical inventory baseline:** `d25baaae555ede05294f90f3c19cca7d2d2b918a`.
-
-| Group | Total | Migrated | Remaining |
-|---|---:|---:|---:|
-| 3A | 35 | 35 | 0 |
-| 3B | 20 | 20 | 0 |
-| 3C | 68 | 68 | 0 |
-| 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 28 | 55 |
-| 3F Exceptional dialogues | 33 | 33 | 0 |
-| Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **270** | **55** |
-
-**Overall Package 3 migration: 270/325 (83.1%).** The 28 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). All 55 remaining operations belong to Governor Package 3E.
-
-| Governor group | Operations | Migrated | Remaining |
-|---|---|---:|---:|
-| C02 | O07–O18 | 12 | 0 |
-| C05 | O29–O31 | 3 | 0 |
-| C06 | O32–O33 | 2 | 0 |
-| C07 | O42–O43 | 2 | 0 |
-| C08 | O53–O58 | 6 | 0 |
-| C09 | O60–O62 | 3 | 0 |
-| Other Governor operations | All other O-ranges | 0 | 55 |
-| **Governor total** | **83** | **28** | **55** |
-
-C10/O64–O68 (suitor duel invitation and choices) and C11/O70–O71 (lost-duel response) are the next bounded implementation candidate. Neither has been implemented or counted as migrated. All 55 remaining operations are in Governor Package 3E.
-
-Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and TradeScreen prize-ship panel 10/10. The separate residuals are also complete: TradeScreen fleet-full warning (1) and Shipwright refusal (1).
-
-### PR #156 and CI #958 evidence
-
-PR #156 was squash-merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on PR head `233500473dec95d93f848f7a6d7e8d6044f604cd` and passed all jobs: Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and Arch package build.
-
-Earlier addenda and immutable source-audit records remain historical. Their earlier totals are retained only as dated snapshots; this section is the current ledger. The 37-category Tavern matrix remains partial, and no exhaustive gameplay/RNG or interactive visual-parity result is claimed.
-
-
-## 15. Historical pre-merge Governor implementation snapshot — PR #162
-
-**PR:** [#162 — Governor C10/C11 UTF-8 migration](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/162). **State at this historical snapshot:** open and not yet merged; PR #162 was subsequently squash-merged. See §16.  
-**Base:** `8b63dd835eea1230d0a736b86328392fbcb0ccf4`.  
-**Validated implementation code head:** `9ef8f35ddbbf0b3f20967dbc7fdf0d8959592f36`.  
-**CI:** [#52238489718](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52238489718) — Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **199/199**, and Arch package build all passed.
-
-| Group | Total | Migrated on PR #162 branch | Remaining |
-|---|---:|---:|---:|
-| 3A | 35 | 35 | 0 |
-| 3B | 20 | 20 | 0 |
-| 3C | 68 | 68 | 0 |
-| 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 35 | 48 |
-| 3F Exceptional dialogues | 33 | 33 | 0 |
-| Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **277** | **48** |
-
-Governor's 35 migrated operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). The seven newly validated operations use the existing `formatter_package_3e_governor_check` production-linked target. The CI run reports **199/199** native tests, including 54 Package 3E cases. The new tests cover C10 fight/refusal, non-Russian and Pirate-Day legacy paths, complete-chain fallback at first/middle/final fragment points, C11 lost-duel behavior, and its failure fallback points.
-
-At the time of this historical snapshot, 277/325 was the validated PR-branch ledger and upstream `main` was still at 270/325. PR #162 has since been merged, making 277/325 the current upstream-main count; see §16. The accepted read-only 83-operation source census remains unchanged. The broader Tavern 37-category matrix and interactive visual parity remain partial and are not implied by this CI result.
-
-
-## 16. Current merged-main ledger — PRs #159–#165 (2026-12-28)
-
-**Verified upstream `main`:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`.  
-**Status:** all six PRs #159, #161, #162, #163, #164 and #165 are squash-merged. The historical census and source inventory in §§1–11 are unchanged.
+**Verified upstream `main`:** `cb563b2c593667aa80db4e2a948ce153990b9ac3`.  
+**Status:** production PRs #159 and #161–#165 are squash-merged; documentation PRs #166 and #167 are also merged. The historical census and source inventory in §§1–11 are unchanged. The merged-main ledger remains 277/325; the O63 proposal below is not counted until its PR is validated and merged.
 
 ### Package 3 current operation ledger
 
@@ -968,3 +901,12 @@ PR #164's initial Python run exposed one TOP10 fixture mismatch. The fixture was
 The final code tree for this addendum is `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. The post-merge integrated workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2, completed with conclusion `success`: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch build and native CTest **199/199** passed. The Arch package-build step was skipped by its explicit workflow condition because the event was `push` to `main`; it runs for pull requests and manual dispatches. No package artifact is claimed from this push run.
 
 The original 325-operation census remains the Package 3 denominator. The additional 102 operations are real migrations but are not retroactively counted as Package 3 work. Production-linked tests and CI do not establish complete interactive gameplay or visual parity; the Tavern 37-category matrix and in-game visual sign-off remain partial.
+
+
+## 17. Pending Governor O63 branch proposal
+
+The merged-main ledger above is intentionally unchanged by the unmerged branch `feat/governor-o63-utf8`. That branch adds only O63, the separate second message in the already migrated C09 fiancé challenge. The proposed branch state is **278/325 overall, 36/83 Governor migrated, 47 remaining**; these figures are provisional until the complete PR workflow passes and the change is merged. The authoritative merged-main state remains **277/325 overall, 35/83 Governor migrated, 48 remaining** at `cb563b2c593667aa80db4e2a948ce153990b9ac3`.
+
+O63 remains one operation in the original Package 3 denominator; it is not an additional consumer outside the census. It does not combine with O60–O62: its literal is staged separately, wrapped at width 48, and published at the second message-box boundary. Its complete legacy fallback is limited to O63's original SetText and WordWrap operations. See the O63 follow-up in [the accepted Governor audit](formatter-package-3e-governor-audit.md).
+
+No O63 validation result is claimed in this snapshot. Update the provisional branch count only after observing the final PR workflow; update the merged-main count only after merge.
