@@ -230,6 +230,7 @@ public:
 
 static char g_strBuffer[4096];
 static StringTable* g_pStringTable = nullptr;
+bool g_bTalkLikeAPirateDay = false;
 TextFormatter g_textFormatter;
 
 __FORMATTER_METHODS__
@@ -378,6 +379,11 @@ static void TestLanguageAndCatalogueGates() {
     Check(Equals(sentinel, "sentinel"), "language gate leaves the legacy buffer untouched");
 
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
+    g_bTalkLikeAPirateDay = true;
+    Check(!TrySetTreasureMapUtf8Literal("Previous", sentinel, sizeof(sentinel)),
+          "an active Pirate Day flag retains the legacy formatter path");
+    g_bTalkLikeAPirateDay = false;
+
     table.m_isUtf8Catalogue = false;
     Check(!TrySetTreasureMapUtf8Literal("Next", sentinel, sizeof(sentinel)),
           "a non-UTF-8 catalogue uses the legacy formatter");
@@ -442,6 +448,7 @@ class TreasureMapsUtf8MigrationTests(unittest.TestCase):
 
     def test_helpers_are_russian_utf8_catalogue_gated_and_publish_atomically(self):
         self.assertIn("g_textFormatter.m_language != LANGUAGE_RUSSIAN", self.source)
+        self.assertIn("g_bTalkLikeAPirateDay", self.source)
         self.assertIn("g_textFormatter.m_output != destination", self.source)
         self.assertIn("capacity != static_cast<size_t>(g_textFormatter.m_outputSize)", self.source)
         self.assertIn("g_textFormatter.m_stringTable != g_pStringTable", self.source)
