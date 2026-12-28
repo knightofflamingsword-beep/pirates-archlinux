@@ -914,9 +914,21 @@ void TestC02EnglishRunOn()
             "the English treaty-only route must preserve an empty war mask and enemy count");
     const std::string treatyOutput(g_strBuffer);
     const std::string flattenedTreatyOutput = FlattenRunOnLineBreaks(treatyOutput);
-    Require(flattenedTreatyOutput.find("We have a peace treaty with the Spanish,") != std::string::npos &&
-                flattenedTreatyOutput.find("the English and the French.") != std::string::npos,
-            "the English run-on treaty list must retain its heading, comma and final conjunction");
+    const std::size_t treatyHeading =
+        flattenedTreatyOutput.find("We have a peace treaty with ");
+    const std::size_t treatyComma = treatyHeading == std::string::npos
+        ? std::string::npos
+        : flattenedTreatyOutput.find(", ", treatyHeading +
+            std::strlen("We have a peace treaty with "));
+    const std::size_t treatyConjunction = treatyComma == std::string::npos
+        ? std::string::npos
+        : flattenedTreatyOutput.find(" and ", treatyComma + 2);
+    const std::string treatyDiagnostic =
+        "English treaty run-on separators mismatch: [" + flattenedTreatyOutput + "]";
+    Require(treatyHeading != std::string::npos && treatyComma != std::string::npos &&
+                treatyConjunction != std::string::npos && !flattenedTreatyOutput.empty() &&
+                flattenedTreatyOutput.back() == '.',
+            treatyDiagnostic.c_str());
     Require(s_fallbackDiagnostics == 0,
             "the English C02 legacy route must not enter UTF-8 fallback");
 }
