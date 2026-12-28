@@ -556,6 +556,8 @@ class TreasureMapsUtf8MigrationTests(unittest.TestCase):
                 "-Wextra",
                 "-Werror",
                 "-Wno-unused-parameter",
+                "-include",
+                str(directory / "windows.h"),
                 "-I",
                 str(directory),
                 "-I",
