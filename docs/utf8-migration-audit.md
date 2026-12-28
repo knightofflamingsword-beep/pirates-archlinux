@@ -2294,7 +2294,7 @@ The audit found the following risks:
 
 The remaining name-lifecycle coverage gaps are outside the R4 fleet paths: full `SaveGame.cpp` reset/reconcile/write/read journeys and caller behavior after failed loads still need separate work. PR #129 now compiles and drives the production `Utf8Names.cpp` wrappers and `GameState.cpp` fleet operations for the two audited collision scenarios.
 
-### 21.5. Current follow-up work queue
+### 21.5. Historical follow-up work queue (superseded by §26)
 
 This is the historical follow-up queue at main `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`. Packages A–C (#104, #107, #111), P64X save-failure propagation (#109), Formatter Packages 1 and 2 (#115, #119, #123, #124), name-lifecycle coverage (#116) and R4 collision regressions (#129) were complete at that snapshot. Later formatter implementation progress is maintained in §26.
 
@@ -2310,7 +2310,7 @@ This is the historical follow-up queue at main `e5c2cc66c9fa67a8c6df719efb137b20
 
 **Global platform and test rule:** Linux/Arch is the only supported project target. Preserve legacy save core bytes, P64X tag 0–4 meanings/schema, runtime hashes, token order, `String`/`WideString` semantics and transactional publication.
 
-## 22. Consolidated findings from the four follow-up reports
+## 22. Historical consolidated findings from the four follow-up reports
 
 **Historical main baseline for this synthesis:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5` (includes merged formatter PRs #131–#133); see §26 for current implementation status.  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`.  

@@ -52,19 +52,19 @@ Do not repeat these accepted audits without a concrete source discrepancy. Prese
 
 The analytical material remains reconciled. The merged implementation now covers Package 3A–3D, Governor C05/C06/C07, one VisitMerchant refusal operation, and both separately scoped residuals. The remaining 76 Governor operations and 32 Package 3F operations remain task-scoped and are not implicitly authorized by the completed migrations.
 
-## 3. Provisional implementation sequence after approval
+## 3. Package status and remaining implementation sequence
 
 The provisional order follows the accepted Package 3 inventory. Once the owner authorizes implementation, adjust sequencing only for a concrete dependency or risk found during implementation review; do not reopen accepted audits without a source discrepancy.
 
-### Stage 3C — TownLeaders + TownGossip
+### Stage 3C — TownLeaders + TownGossip (complete, PR #135)
 
 - TownLeaders: 58 operations; all operations migrated through the town-only typed UTF-8 chain adapter.
 - TownGossip: 10 operations; all operations migrated with independent typed lookups and preserved helper return/buffer semantics.
-- Combined inventory: 68 operations; one coherent implementation PR with production-linked native CTest and static catalogue/source-scope contracts. Linux/Arch CI validation pending.
+- Combined inventory: 68 operations, implemented and merged in PR #135. The production-linked native CTest suite and static catalogue/source-scope contracts passed the required Linux/Arch CI.
 
 Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-package-3c-towngossip-audit.md). The implementation was completed and merged in upstream PR #135 after its Linux CI jobs passed. TownLeaders TL-A / TL-B / TL-C remain internal coverage groupings, not separate PRs. The target compiles the real two production TUs with narrow scene/UI/gameplay seams; TownScene and PirateCaptainEncounter renderers remain outside the test.
 
-### Stage 3D — Tavern
+### Stage 3D — Tavern (complete, PR #136)
 
 - Inventory: 84 original operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - Full evidence: [formatter-package-3d-tavern-audit.md](formatter-package-3d-tavern-audit.md).
@@ -75,15 +75,21 @@ Detailed TownGossip audit: [formatter-package-3c-towngossip-audit.md](formatter-
 - The Linux production-linked target compiles and executes the real `Tavern.cpp`, `TextFormatter`, `WordWrap`, EventLog/delivery producers and real Russian resources through narrow headless seams. Thirty-six production-linked Package 3D CTest scenarios cover typed names/raw separators, event and delivery chains, delivery-type/side-effect behavior, non-Russian replay, actual scene leave, hostile-haven refusal, the four intro variants, five bartender remarks, captain refusal and barmaid apology. CI #844 passed 110/110 native tests, Linux/Arch build and package build. No visual parity check or full 37-category matrix is claimed.
 - Do not invent a stock `DeliveryMission` fixture or infer a modded field contract. The 37-category matrix remains partial; `docs/testing-baseline.md` maps every audit ID to existing evidence and remaining gaps. PR #136 is merged; no complete visual/gameplay parity is claimed.
 
-### Stage 3E — Governor
+### Stage 3E — Governor (partial: 7/83 operations migrated)
 
 - Inventory: 83 operations; read-only audit accepted at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`.
 - Full evidence: [formatter-package-3e-governor-audit.md](formatter-package-3e-governor-audit.md).
 - The shared B1 producer question is resolved for stock-game reachability; preserve defensive behavior for nonstandard edited/modded records without inventing a value domain. B14's conditional overwrite/unconditional consumer and buffer carry-forward must be preserved.
 - DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains remain legacy until a one-shot action / pure replay boundary exists.
-- C05/O29–O31 is merged in PR #137 (six production-linked scenarios; CI #846 passed). C06/O32–O33 is merged in PR #138 (five production-linked scenarios plus source contract; CI #849 passed). C07/O42–O43 is merged in PR #144 (six production-linked scenarios plus source contract; CI #875 passed). The remaining 76 Governor operations are not implemented by those bounded PRs; preserve B14 and the side-effecting helper constraints.
+- C05/O29–O31 is merged in PR #137 (six production-linked scenarios; CI #846 passed). C06/O32–O33 is merged in PR #138 (five production-linked scenarios plus source contract; CI #849 passed). C07/O42–O43 is merged in PR #144 (six production-linked scenarios plus source contract; CI #875 passed). The remaining 76 Governor operations are not implemented by those bounded PRs. C08/O53–O58 (six operations, the jewelry request/response chain) remains a discrete next candidate; preserve B14 and the side-effecting helper constraints.
 
-### Separately scoped residuals
+### Stage 3F — Exceptional dialogues (partial: 1/33 operations migrated)
+
+The accepted audit covers 33 operations: VisitMerchant (3), DivideLoot (20), and the TradeScreen prize-ship panel (10). PR #143 migrated one VisitMerchant selected-refusal operation, covering six refusal literals; it did not migrate six separate operations. Two VisitMerchant operations remain: the generic `NATIONALITY` fallback in the Modern and non-Modern branches. Its token argument is `g_player.allegiance`, not the current city's nation. Preserve its distinct message-box geometry (`g_hudWidth / 4`, `g_hudHeight / 12`), scene setup/cleanup order, Spanish heretics condition, and original English source fallback. Do not switch to the generic refusal when selected-refusal UTF-8 formatting fails.
+
+All 20 DivideLoot operations and all 10 prize-ship-panel operations remain. They retain their accepted read-only audit scope; do not batch them into the bounded VisitMerchant task. DivideLoot requires its own arithmetic, choice, age, morale, RNG and side-effect parity matrix.
+
+### Separately scoped residuals (complete in PRs #140 and #141)
 
 The two raw residual operations remain separately accounted for and are now implemented: TradeScreen fleet-full warning in PR #140, and Shipwright's dynamic PirateHunter/CaptainGrudge refusal in PR #141. Their focused audits remain linked above; CI #853 and #871 passed. The Shipwright harness exercises the production helper and non-Headless guard, not the full interactive Run loop. Refusal translations remain deferred; the current English fallback is unchanged.
 
