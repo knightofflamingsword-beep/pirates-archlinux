@@ -2,6 +2,8 @@
 
 #include <NiD3DShaderFactory.h>
 
+#include <cstring>
+#include <initializer_list>
 #include <type_traits>
 
 #include "audio/GameAudio.h"
@@ -104,6 +106,84 @@ bool TryPackage3ASetName(const char* source, const NameRecord& record, LegacyFor
         return true;
     }
     legacyFormat();
+    return true;
+}
+
+template <typename LegacyFormat>
+bool TryPackage3ASetPrizeLiteral(const char* source, LegacyFormat&& legacyFormat)
+{
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    const bool utf8Formatted = useUtf8 &&
+        TryFormatUtf8LiteralToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source, g_strBuffer, sizeof(g_strBuffer));
+    if (!utf8Formatted) {
+        legacyFormat();
+    }
+    FormatterPackage3A::Record(source, true, utf8Formatted, g_strBuffer);
+    return true;
+}
+
+template <typename LegacyFormat>
+bool TryPackage3ASetPrizeTokens(const char* source,
+                                std::initializer_list<Utf8FormatArgument> arguments,
+                                LegacyFormat&& legacyFormat)
+{
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    const bool utf8Formatted = useUtf8 &&
+        TryFormatUtf8TokensToBuffer(g_textFormatter, LANGUAGE_RUSSIAN, source, arguments,
+                                    g_strBuffer, sizeof(g_strBuffer));
+    if (!utf8Formatted) {
+        legacyFormat();
+    }
+    FormatterPackage3A::Record(source, true, utf8Formatted, g_strBuffer);
+    return true;
+}
+
+template <typename LegacyFormat>
+bool TryPackage3ASetPrizeDescription(int shipType, int cargoCapacity, bool shortfall,
+                                     int requiredCrew, int shortfallCrew, int availableCrew,
+                                     LegacyFormat&& legacyFormat)
+{
+    static constexpr char intro[] = "What shall we do with the enemy ship, Captain? ";
+    static constexpr char ship[] = "(@SHIPTYPE, @NUM tons)";
+    static constexpr char shortfallText[] =
+        " We are short @NUM crew to keep our fleet sailing at full speed.\n";
+    static constexpr char sufficientText[] =
+        " We need @NUM of our @NUM available crew to keep her sailing.\n";
+    const char* crewSource = shortfall ? shortfallText : sufficientText;
+
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    char staged[sizeof(g_strBuffer)] = {};
+    bool utf8Formatted = false;
+    if (useUtf8) {
+        utf8Formatted = TryFormatUtf8LiteralToBuffer(
+            g_textFormatter, LANGUAGE_RUSSIAN, intro, staged, sizeof(staged));
+        if (utf8Formatted) {
+            utf8Formatted = TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN, ship,
+                {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(shipType)),
+                 Utf8FormatArgument::Number(cargoCapacity)},
+                staged, sizeof(staged));
+        }
+        if (utf8Formatted && shortfall) {
+            utf8Formatted = TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN, shortfallText,
+                {Utf8FormatArgument::Number(shortfallCrew)}, staged, sizeof(staged));
+        } else if (utf8Formatted) {
+            utf8Formatted = TryAppendUtf8TokensToBuffer(
+                g_textFormatter, LANGUAGE_RUSSIAN, sufficientText,
+                {Utf8FormatArgument::Number(requiredCrew), Utf8FormatArgument::Number(availableCrew)},
+                staged, sizeof(staged));
+        }
+        if (utf8Formatted) {
+            std::memcpy(g_strBuffer, staged, std::strlen(staged) + 1);
+        }
+    }
+    if (!utf8Formatted) {
+        legacyFormat();
+    }
+    FormatterPackage3A::Record(intro, true, utf8Formatted, g_strBuffer);
+    FormatterPackage3A::Record(ship, true, utf8Formatted, g_strBuffer);
+    FormatterPackage3A::Record(crewSource, true, utf8Formatted, g_strBuffer);
     return true;
 }
 }  // namespace
@@ -1125,7 +1205,7 @@ if constexpr (!FormatterPackage3A::Headless) {
         }
     }
 
-if constexpr (!FormatterPackage3A::Headless) {
+if constexpr (FormatterPackage3A::DrawPrizePanel) {
     // The prize: what she needs, keep or sink, her model, damage and upgrades.
     int prize = m_prizeShip;
     if (prize != TRADE_NO_PRIZE && m_prizeOffered) {
@@ -1133,31 +1213,60 @@ if constexpr (!FormatterPackage3A::Headless) {
         for (int i = 0; i < prize; ++i) {
             fleetCrew += CalculateCrewRequirement(i);
         }
+        int available = g_player.crew - fleetCrew;
+        const int requiredCrew = CalculateCrewRequirement(m_prizeShip);
+        const bool shortfall = available < requiredCrew;
+        const int shortfallCrew = requiredCrew + fleetCrew - g_player.crew;
+#ifdef PIRATES_MODERN
+        TryPackage3ASetPrizeDescription(
+            g_ships[m_prizeShip].type, g_shipTypes[g_ships[m_prizeShip].type].maxCargo,
+            shortfall, requiredCrew, shortfallCrew, available,
+            [&] {
+                g_textFormatter.SetText("What shall we do with the enemy ship, Captain? ");
+                g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[m_prizeShip].type,
+                                            g_shipTypes[g_ships[m_prizeShip].type].maxCargo);
+                if (shortfall) {
+                    g_textFormatter.AppendText(" We are short @NUM crew to keep our fleet sailing at full speed.\n",
+                                               shortfallCrew);
+                } else {
+                    g_textFormatter.AppendText(" We need @NUM of our @NUM available crew to keep her sailing.\n",
+                                               requiredCrew, available);
+                }
+            });
+#else
         g_textFormatter.SetText("What shall we do with the enemy ship, Captain? ");
         g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[m_prizeShip].type,
-                             g_shipTypes[g_ships[m_prizeShip].type].maxCargo);
-        int available = g_player.crew - fleetCrew;
-        if (available < CalculateCrewRequirement(m_prizeShip)) {
+                                    g_shipTypes[g_ships[m_prizeShip].type].maxCargo);
+        if (shortfall) {
             g_textFormatter.AppendText(" We are short @NUM crew to keep our fleet sailing at full speed.\n",
-                                 CalculateCrewRequirement(m_prizeShip) + fleetCrew - g_player.crew);
+                                       shortfallCrew);
         } else {
             g_textFormatter.AppendText(" We need @NUM of our @NUM available crew to keep her sailing.\n",
-                                 CalculateCrewRequirement(m_prizeShip), available);
+                                       requiredCrew, available);
         }
+#endif
         WordWrap(48, 0);
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 4 + 10,
                     g_hudHeight / 14 * 3 / 2 + g_hudHeight * 7 / 14 - g_hudHeight / 56 +
                         g_hudHeight / 8,
                     60, s_tradeWhite, HUD_ALIGN_LEFT, -1, 0);
 
+#ifdef PIRATES_MODERN
+        TryPackage3ASetPrizeLiteral("Keep her", [&] { g_textFormatter.SetText("Keep her"); });
+#else
         g_textFormatter.SetText("Keep her");
+#endif
         m_labelWidths[TRADE_LABEL_KEEP] = (int)MeasureTextScaled(NULL, g_strBuffer);
         int keepTop = g_hudHeight - g_hudHeight * 5 / 32 + 1;
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 4 + 26, keepTop, 60, s_tradeWhite, HUD_ALIGN_LEFT, -1, 0);
         int left = g_hudWidth / 4 + 6;
         AddClickRegion(TR_KeepPrize, left, keepTop, m_labelWidths[TRADE_LABEL_KEEP] + 20 + left,
                        g_hudHeight / 14 * 2 / 3 + keepTop);
+#ifdef PIRATES_MODERN
+        TryPackage3ASetPrizeLiteral("Sink her", [&] { g_textFormatter.SetText("Sink her"); });
+#else
         g_textFormatter.SetText("Sink her");
+#endif
         m_labelWidths[TRADE_LABEL_SINK] = (int)MeasureTextScaled(NULL, g_strBuffer);
         int rowHeight = g_hudHeight / 14 * 2 / 3;
         int sinkTop = rowHeight - g_hudHeight * 5 / 32 + 1 + g_hudHeight;
@@ -1165,7 +1274,12 @@ if constexpr (!FormatterPackage3A::Headless) {
         left = g_hudWidth / 4 + 6;
         AddClickRegion(TR_SinkPrize, left, sinkTop, m_labelWidths[TRADE_LABEL_SINK] + 20 + left, rowHeight + sinkTop);
         if (IsFleetSpeedReduced() && m_keepPrize) {
+#ifdef PIRATES_MODERN
+            TryPackage3ASetPrizeLiteral("Warning - Fleet speed reduced",
+                                        [&] { g_textFormatter.SetText("Warning - Fleet speed reduced"); });
+#else
             g_textFormatter.SetText("Warning - Fleet speed reduced");
+#endif
             DrawHudText(NULL, g_strBuffer, g_hudWidth / 4 + 28 + m_labelWidths[TRADE_LABEL_KEEP],
                         g_hudHeight - g_hudHeight * 5 / 32 + 1, 51, s_tradeWarningColour, HUD_ALIGN_LEFT, -1, 0);
         }
@@ -1175,13 +1289,27 @@ if constexpr (!FormatterPackage3A::Headless) {
         int angle;
         int yOffset;
         GetShipHudModelPose(&xOffset, &size, &angle, &yOffset, (eShipType)g_ships[m_prizeShip].type);
-        DrawInterfaceModelAt(-30, g_hudWidth / 8 - 16 + xOffset, g_hudHeight * 7 / 8 + yOffset - 5, m_prizeModel,
-                     angle + 0xeaaaaaab, 0xf8e38e39, 0, size, 0, g_currentScaledInputLogTimeMs)
-            ->Animate();
+        if constexpr (!FormatterPackage3A::Headless) {
+            DrawInterfaceModelAt(-30, g_hudWidth / 8 - 16 + xOffset, g_hudHeight * 7 / 8 + yOffset - 5,
+                                 m_prizeModel, angle + 0xeaaaaaab, 0xf8e38e39, 0, size, 0,
+                                 g_currentScaledInputLogTimeMs)->Animate();
+        }
+#ifdef PIRATES_MODERN
+        TryPackage3ASetPrizeTokens("Hull Damage: @NUM%",
+                                   {Utf8FormatArgument::Number(g_ships[m_prizeShip].hullDamage)},
+                                   [&] { g_textFormatter.SetText("Hull Damage: @NUM%", g_ships[m_prizeShip].hullDamage); });
+#else
         g_textFormatter.SetText("Hull Damage: @NUM%", g_ships[m_prizeShip].hullDamage);
+#endif
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 8, g_hudHeight * 7 / 8, 51, s_tradeWarningColour, HUD_ALIGN_CENTRED,
                     -1, 0);
+#ifdef PIRATES_MODERN
+        TryPackage3ASetPrizeTokens("Sail Damage: @NUM%",
+                                   {Utf8FormatArgument::Number(g_ships[m_prizeShip].sailDamage)},
+                                   [&] { g_textFormatter.SetText("Sail Damage: @NUM%", g_ships[m_prizeShip].sailDamage); });
+#else
         g_textFormatter.SetText("Sail Damage: @NUM%", g_ships[m_prizeShip].sailDamage);
+#endif
         DrawHudText(NULL, g_strBuffer, g_hudWidth / 8, g_hudHeight * 7 / 8 + 10, 51, s_tradeWarningColour,
                     HUD_ALIGN_CENTRED, -1, 0);
 
@@ -1195,7 +1323,11 @@ if constexpr (!FormatterPackage3A::Headless) {
             }
         }
         if (lastUpgrade == -1) {
+#ifdef PIRATES_MODERN
+            TryPackage3ASetPrizeLiteral("No Upgrades", [&] { g_textFormatter.SetText("No Upgrades"); });
+#else
             g_textFormatter.SetText("No Upgrades");
+#endif
             g_hudTextSize = 51;
             int width = (int)MeasureTextScaled(NULL, g_strBuffer) + 12;
             DrawHudPanel(g_hudWidth / 8 - width / 2 - 4, upgradesTop + 3, width, 6, 2);

@@ -234,3 +234,14 @@ Package 3F — принятый read-only аудит 33 formatter operations: Vi
 ## Generic VisitMerchant NATIONALITY fallback
 
 Обе исходные ветки общего отказа «We do not trade with @NATIONALITY heretics.» используют отдельный typed UTF-8 helper. Аргумент allegiance передаётся как ListIndex; UTF-8 разрешён только для русского языка вне Pirate Day. При ошибке helper вызывает исходный SetText(source, allegiance), сохраняя legacy substitution. Шесть selected literal refusals остаются в отдельном helper. Тесты проверяют lookup каталога по hash развёрнутого предложения, substitution, formatter/copy fallback, non-Russian и Pirate Day.
+
+
+## TradeScreen prize-ship panel — реализация UTF-8
+
+### 5.4 Реализация UTF-8 и production-linked проверки
+
+Панель переведена на additive UTF-8 formatter без изменения английских source strings. Основная цепочка вступления, типа/вместимости и одной из двух crew-веток форматируется во временный буфер; она публикуется только после успешного форматирования всех трёх фрагментов. Ошибка любого фрагмента вызывает один полный replay исходной legacy-цепочки SetText/AppendText. SHIPTYPE передаётся как типизированный ListIndex, числовые параметры — как Number.
+
+Шесть независимых подписей панели форматируются отдельно: Keep her, Sink her, условное fleet-speed warning, Hull Damage, Sail Damage и No Upgrades. Pirate Day сохраняет legacy formatter hooks; не-русский язык также остаётся на legacy пути. Условия показа панели, prize index, расчёты crew, WordWrap(48, 0), HUD geometry, model/upgrade rendering и игровые state transitions не меняются.
+
+Production-linked target вызывает настоящий TradeScreen::Draw() с отдельным compile-time testing switch для выполнения prize-panel блока. Остальная часть экрана остаётся Headless; HUD text/measure/panel вызовы предоставляются test stubs, а вызов отрисовки 3D prize model остаётся renderer boundary. Сценарии покрывают fleetSize 2/4/6 и prize index = fleetSize - 1, обе crew-ветки, оба состояния fleet-speed warning (Keep/Sink), damage, no-upgrades/upgrades, полный legacy fallback при ошибке второго фрагмента, Pirate Day и отсутствие панели без prize. В fallback-тесте сравнивается fleet/cargo snapshot до и после Draw, чтобы форматирование не меняло игровое состояние.

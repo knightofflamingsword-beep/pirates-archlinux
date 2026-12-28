@@ -263,7 +263,8 @@ target_include_directories(formatter_package_3a_check PRIVATE
   ${CMAKE_CURRENT_LIST_DIR}/../miles/include
   ${CMAKE_CURRENT_LIST_DIR}/../bink/include)
 target_compile_definitions(formatter_package_3a_check PRIVATE
-  PIRATES_MODERN PIRATES_BUGFIX PIRATES_FORMATTER_PACKAGE_3A_TEST PIRATES_LEGACY_CODEPAGE=1251
+  PIRATES_MODERN PIRATES_BUGFIX PIRATES_FORMATTER_PACKAGE_3A_TEST
+  PIRATES_TRADE_SCREEN_PRIZE_PANEL_TESTING PIRATES_LEGACY_CODEPAGE=1251
   PIRATES_PACKAGE3A_RU_TEXT_INI=\"${ROOT}/localization/ru/text.ini\"
   PIRATES_PACKAGE3A_RU_STRINGS_TSV=\"${ROOT}/localization/ru/strings.tsv\")
 target_compile_options(formatter_package_3a_check PRIVATE
@@ -282,6 +283,14 @@ foreach(case_name IN ITEMS
     trade_fleet_full_warning_merchant
     trade_fleet_full_warning_non_russian
     trade_fleet_full_warning_pirate_day
+    trade_prize_panel_crew_sufficient
+    trade_prize_panel_crew_shortfall
+    trade_prize_panel_damage_and_upgrades
+    trade_prize_panel_with_upgrades
+    trade_prize_panel_whole_chain_fallback
+    trade_prize_panel_pirate_day_legacy
+    trade_prize_panel_warning_requires_keep
+    trade_prize_panel_no_prize_gate
     trade_tooltips
     shipwright_standard
     shipwright_owned_upgrade

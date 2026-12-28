@@ -28,11 +28,30 @@ void TestSignupResetAndReconciliation() {
     g_textFormatter.m_language = LANGUAGE_RUSSIAN;
     SetRecord(g_playerName, "Signup captain", NG_FEMALE, 0);
     Require(ResetUtf8NamesFromLegacy(), "production signup reset failed");
+    const auto resetCityNames = GetUtf8Names().cityNames;
 
     cityVersion = "signup";
     Require(LoadCityNames(), "production signup city-table load failed");
     Require(std::strcmp(g_cityNames[0].text.m_chars, "City_signup_0") == 0,
             "production city publisher did not publish the new career");
+
+    // Characterization test for the current R3 interval: this assertion deliberately
+    // requires the UTF-8 store to remain at its pre-load reset values until SaveGame.
+    // If production synchronization is later added after successful publication, update
+    // this expectation rather than treating the changed behavior as an accidental regression.
+    bool staleCitySlotObserved = false;
+    for (std::size_t i = 0; i < CITY_COUNT; ++i) {
+        const std::string expected = i < 47 ? "City_signup_" + std::to_string(i) : "";
+        const std::string legacy = g_cityNames[i].text.m_chars;
+        const std::string utf8 = GetUtf8Names().cityNames[i];
+        Require(legacy == expected,
+                "production city publisher produced an unexpected city slot");
+        Require(utf8 == resetCityNames[i],
+                "LoadCityNames unexpectedly changed the reset UTF-8 city store");
+        if (utf8 != expected) staleCitySlotObserved = true;
+    }
+    Require(staleCitySlotObserved,
+            "signup load did not reproduce the pre-reconciliation city-name interval");
 
     // Exercise the real pre-persistence route rather than calling reconciliation
     // directly: SaveGame must reconcile the city table before opening the file.
