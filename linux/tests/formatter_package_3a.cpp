@@ -658,7 +658,7 @@ void TradePrizePanelCrewShortfall()
     int fleetCrew = 0;
     for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
     const int required = CalculateCrewRequirement(prize);
-    g_player.crew = fleetCrew + required - 1;
+    g_player.crew = fleetCrew + required - 3;
     int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
     PrepareLootStock(stock, prices);
     TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
@@ -666,10 +666,10 @@ void TradePrizePanelCrewShortfall()
 
     const Package3AEvent* description = FindPrizeDescriptionEvent();
     Require(description != NULL && description->utf8Formatted &&
-                description->text.find("We are short") != std::string::npos,
-            "the shortfall crew branch must publish as one UTF-8 chain");
-    Require(description->text.find("1 crew") != std::string::npos,
-            "shortfall crew calculation must preserve the one-person deficit");
+                description->text.find("Для полной скорости флота не хватает") != std::string::npos,
+            "the shortfall crew branch must use its Russian catalogue translation");
+    Require(description->text.find("3 моряков") != std::string::npos,
+            "shortfall crew translation must preserve the exact three-person deficit");
     Require(CountHudTextCalls("Предупреждение: скорость флота снижена") == 1,
             "the Keep-prize fleet-speed warning must remain conditional on reduced speed");
     Require(CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 1,
@@ -717,7 +717,7 @@ void TradePrizePanelWholeChainFallback()
     int fleetCrew = 0;
     for (int i = 0; i < prize; ++i) fleetCrew += CalculateCrewRequirement(i);
     const int required = CalculateCrewRequirement(prize);
-    g_player.crew = fleetCrew + required - 1;
+    g_player.crew = fleetCrew + required - 3;
     DisableFormatterToken("SHIPTYPE");
     int stock[GOOD_TYPE_COUNT], prices[GOOD_TYPE_COUNT];
     PrepareLootStock(stock, prices);
@@ -727,9 +727,9 @@ void TradePrizePanelWholeChainFallback()
 
     const Package3AEvent* description = FindPrizeDescriptionEvent();
     Require(description != NULL && !description->utf8Formatted &&
-                description->text.find("What shall we do") != std::string::npos &&
-                description->text.find("We are short") != std::string::npos,
-            "failure in the middle fragment must replay the complete legacy chain");
+                description->text.find("Что прикажете сделать с вражеским кораблем, капитан?") != std::string::npos &&
+                description->text.find("Для полной скорости флота не хватает 3 моряков") != std::string::npos,
+            "failure in the middle fragment must replay the complete legacy chain through the legacy Russian catalogue");
     Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
                 CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
                 CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
