@@ -492,7 +492,9 @@ static bool s_governorEstateTestCapture = false;
 static int s_governorEstateTestFailure = 0;
 static int s_governorEstateLegacySetCalls = 0;
 static int s_governorEstateLastLegacyMessage = 0;
+static bool s_governorBlockadeTraderTestCapture = false;
 int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text);
+int GovernorPackage3ECaptureBlockadeTraderBox(int x, int y, unsigned int timeoutMs, const char* text);
 #endif
 
 static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
@@ -500,6 +502,9 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     if (s_governorEstateTestCapture) {
         return GovernorPackage3ECaptureEstateBox(x, y, timeoutMs, g_strBuffer);
+    }
+    if (s_governorBlockadeTraderTestCapture) {
+        return GovernorPackage3ECaptureBlockadeTraderBox(x, y, timeoutMs, g_strBuffer);
     }
 #endif
     return ShowMessageBox(x, y, "", 0, timeoutMs, (MessageBoxSceneFn)DrawTownScene, NULL, -1, false, false);
@@ -659,7 +664,9 @@ bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int diffic
 {
     g_difficulty = difficulty;
     s_governorBlockadeTraderTestFailure = failure;
+    s_governorBlockadeTraderTestCapture = true;
     const bool shown = ShowGovernorBlockadeTraderOffer(cityIndex, enemyCity, g_cityStats[cityIndex]);
+    s_governorBlockadeTraderTestCapture = false;
     s_governorBlockadeTraderTestFailure = 0;
     return shown;
 }
