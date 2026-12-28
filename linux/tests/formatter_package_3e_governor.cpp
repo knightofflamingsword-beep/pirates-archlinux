@@ -2566,6 +2566,11 @@ int GovernorPackage3ECaptureFianceBox(int x, int y, unsigned int timeoutMs, cons
     return 0;
 }
 
+int GovernorPackage3ECaptureEstateBox(int x, int y, unsigned int timeoutMs, const char* text)
+{
+    return GovernorPackage3ECaptureFianceBox(x, y, timeoutMs, text);
+}
+
 int GovernorPackage3ECaptureSuitorBox(int x, int y, unsigned int timeoutMs, const char* text, int choice)
 {
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("box");
