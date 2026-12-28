@@ -240,6 +240,18 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - PR #136 merged as `a6b592a3cb53844fd5ad6ebd97779789758912b2`: all 84 Tavern formatter operations migrated (55 `SetText`, 29 `AppendText`), with 36 production-linked CTest scenarios and a static source contract. Final CI #844 passed 110/110 native tests, Linux/Arch build and package build.
 - PR #137 merged as `4c3905f906b0c73ca490ceb630c9eb8de5a5d5aa`: Governor C05/O29–O31 migrated (3 operations), with six production-linked scenarios. Final CI #846 passed 116/116 native tests, Linux/Arch build and package build.
 - PR #138 merged as `deac8b149560a2ccb413d6aa9f96a85921897cdf`: Governor C06/O32–O33 migrated (2 operations), with five production-linked scenarios and a source contract. Final CI #849 passed 122/122 native tests, Linux/Arch build and package build.
-- Current Package 3 accounting: 212/325 migrated; 113 remain (Governor 78, Package 3F 33, separate residuals 2). The historical 325-operation census and audit baselines are unchanged.
-- Tavern's accepted 37-category matrix remains partial; no exhaustive gameplay/RNG parity or in-game visual sign-off is claimed. The remaining 78 Governor operations, Package 3F and residuals remain separate scopes.
+- Historical snapshot at the time of this 2026-12-27 entry (before PRs #140, #141, #143 and #144): 212/325 migrated; 113 remained (Governor 78, Package 3F 33, separate residuals 2). Superseded by the 2026-12-28 reconciliation below.
+- At this historical 2026-12-27 snapshot, the Governor, Package 3F and residual scopes were still open. Tavern's accepted 37-category matrix remains partial; no exhaustive gameplay/RNG parity or in-game visual sign-off was claimed.
 - The current implementation ledger is reconciled in `docs/formatter-package-3-inventory.md`, `docs/testing-baseline.md`, `docs/formatter-migration-roadmap.md` and §23 of `docs/utf8-migration-audit.md`.
+
+
+## 2026-12-28 — Package 3 implementation ledger reconciled; next task batch prepared
+
+- PR #140 merged the TradeScreen fleet-full warning (one residual); merge commit `1dcaaba24569d57fe3258c3a3ef545233caebe9c0`; CI #853 passed.
+- PR #141 merged the Shipwright PirateHunter/CaptainGrudge refusal (one residual); merge commit `3ad035e200f4afa2969b4be717c916042b5c85bc`; CI #871 passed. The test covers the production refusal helper and non-Headless guard, not the full interactive Run loop.
+- PR #143 merged one VisitMerchant selected-refusal formatter operation, covering six literal alternatives; merge commit `33f8eedf452d3ab7663ed9e86e084c52a6d0a290`; CI #867 passed.
+- PR #144 merged Governor C07/O42–O43 (two operations); merge commit `744e9ca94f635c14fc4fd90c72142128f8622114`; CI #875 passed Python/tool, localization/catalogue, Linux/Arch, native CTest and package build. PR #142 was superseded by the conflict-resolved #144.
+- PR #145 merged the canonical documentation reconciliation for #140–#144; merge commit and current upstream main are `cdd20177498c6dfcca15293af35effac2a10929c`. Resources submodule remains `9670b872380232611887a65837e1841314b07fe7`.
+- Current Package 3 accounting: **217/325 migrated; 108 remain** (Governor 76, Package 3F 32, no separate residuals). PR #143 counts as one formatter operation, not six.
+- Three bounded task briefs are prepared and awaiting agent handoff/results: Governor C08/O53–O58; the two remaining VisitMerchant generic NATIONALITY fallback operations; and R3 city-name synchronization reproduction with a conditional minimal fix. No implementation PRs for these tasks had been submitted at this reconciliation.
+- File ownership: Task 1 alone may edit `linux/tests/CMakeLists.txt`; Tasks 2 and 3 must reuse existing test registrations; this notebook task changes only the five specified `.chatgpt/` Markdown files.

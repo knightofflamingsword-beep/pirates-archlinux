@@ -1,8 +1,8 @@
 # Project audit register
 
-**Last reconciled:** 2026-12-27  
+**Last reconciled:** 2026-12-28  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Current migration documentation baseline:** deac8b149560a2ccb413d6aa9f96a85921897cdf  
+**Current migration documentation baseline:** cdd20177498c6dfcca15293af35effac2a10929c  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
 **Scope:** Linux / Arch Linux only.
 
@@ -47,7 +47,7 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Localization catalogue, tokens and hashing | Audited and revalidated | [UTF-8 audit §§11 and 17](../../docs/utf8-migration-audit.md) | Static/dynamic TSV, text.ini, token expansion, placeholder indices, catalogue hashes, source-less rows and load behavior. |
 | Font, glyph and rendering compatibility | Audited; later implementation work must be considered | [docs/unicode-font-audit.md](../../docs/unicode-font-audit.md), [UTF-8 audit §§3, 15](../../docs/utf8-migration-audit.md) | Original font audit baseline: 127238952d6906f9800ae90d0e76251304fdc0f0. Five active legacy font families and Russian glyph demand were inspected. Later .ufnt and font-path changes must be checked against the current source before drawing new conclusions. |
 | Text input and name entry | Audited; Linux path relevant, Windows scope excluded | [UTF-8 audit §§4, 15](../../docs/utf8-migration-audit.md) | SDL text-input and active Modern name-entry paths are covered by later current-main revalidation. Windows-only IME/ACP work is not a project requirement: this repository targets Linux/Arch only. |
-| UTF-8 name lifecycle and persistence | Audited; production-linked test evidence exists | [docs/name-lifecycle-audit.md](../../docs/name-lifecycle-audit.md), [docs/name-lifecycle-production-test-report.md](../../docs/name-lifecycle-production-test-report.md) | Original source audit baseline: f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d. PR #114's player-name pipe handling is a later correction recorded in the audit. Test report records the exact production translation units and stub boundaries. |
+| UTF-8 name lifecycle and persistence | Audited; production-linked test evidence exists. R3 is source-confirmed but latent; targeted reproduction task prepared, no runtime defect demonstrated yet. | [docs/name-lifecycle-audit.md](../../docs/name-lifecycle-audit.md), [docs/name-lifecycle-production-test-report.md](../../docs/name-lifecycle-production-test-report.md) | Original source audit baseline: f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d. PR #114's player-name pipe handling is a later correction. R3 concerns the interval after city-name publication and before save-time reconciliation; validated tables are CP1251-representable, QuickStart is not classified as stale, and a production fix is conditional on reproduction. |
 | Save serialization and binary compatibility | Audited; compatibility constraints accepted | [UTF-8 audit §18](../../docs/utf8-migration-audit.md), [docs/p64x-format-proposal.md](../../docs/p64x-format-proposal.md) | Keep the legacy save core and existing P64X chunk envelope stable. The P64X document is a design proposal / compatibility record, not authorization to change the schema. |
 | P64X UTF-8 name payload | Implemented and documented; no schema rewrite authorized | [UTF-8 audit §19](../../docs/utf8-migration-audit.md), [P64X proposal](../../docs/p64x-format-proposal.md) | The tag-4 UTF-8 names payload is separately versioned and must retain its validation, publication and legacy fallback contracts. |
 
@@ -58,29 +58,27 @@ These compact notes are stored in this folder so a resumed session can load dura
 | Formatter compatibility audit | Historical compatibility analysis with a current-status addendum and individual gap dispositions | [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md), [six-gap disposition](../../docs/formatter-core-six-gap-disposition.md). Buffer publication and API selection are per-consumer requirements; broader parity/hook/legacy characterization is deferred to explicit gates. |
 | Formatter Package 1 | 159 sites across 9 files; 146 migrated, 13 kept legacy/frozen. Implementation merged in PRs #115 and #119. | [docs/formatter-package-1-inventory.md](../../docs/formatter-package-1-inventory.md). Inventory baseline f5ee0c5a000a922c2d6a4d9f387b8c30fa2cca3d. |
 | Formatter Package 2 | 209 active migrations, with three scoped exclusions; implementation merged in PRs #123 and #124. | Status and historical compatibility notes are consolidated in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md) and [docs/utf8-migration-audit.md](../../docs/utf8-migration-audit.md). Do not reopen completed consumer inventories without a concrete defect or missing dependency. |
-| Package 3 master inventory | 325 original formatter operations across seven town files; 200 SetText + 125 AppendText. PRs #131/#133 migrated 55, #135 migrated 68, #136 migrated 84, #137 migrated 3 and #138 migrated 2: 212 migrated, 113 remain (Governor 78, Package 3F 33, residuals 2). Final CI #844/#846/#849 passed 110/110, 116/116 and 122/122 native CTest tests with Linux/Arch and package builds. | [Inventory](../../docs/formatter-package-3-inventory.md), [consolidated analytical closeout](../../docs/formatter-analytical-closure.md), [roadmap](../../docs/formatter-migration-roadmap.md). Source baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5; original inventory baseline d25baaae555ede05294f90f3c19cca7d2d2b918a. |
+| Package 3 master inventory | 325 original formatter operations across seven town files; 200 SetText + 125 AppendText. PRs #131/#133 migrated 55, #135 migrated 68, #136 migrated 84, #137 migrated 3, #138 migrated 2, #140/#141 migrated both separate residuals, #143 migrated one VisitMerchant selected-refusal operation, and #144 migrated two Governor C07 operations: **217 migrated, 108 remain** (Governor 76, Package 3F 32; no separate residuals). CI #853/#871/#867/#875 passed; CI #875 included Python/tool, localization/catalogue, Linux/Arch, native CTest and package build. | [Inventory](../../docs/formatter-package-3-inventory.md), [consolidated analytical closeout](../../docs/formatter-analytical-closure.md), [roadmap](../../docs/formatter-migration-roadmap.md). Audit baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5; original inventory baseline d25baaae555ede05294f90f3c19cca7d2d2b918a. |
 | Package 3A — TradeScreen + Shipwright | 35 operations migrated and merged in PR #133. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). |
 | Package 3B — TownMenu::VisitTown | 20 operations migrated and merged in PR #131. Does not include VisitMerchant or DivideLoot. | [docs/formatter-package-3-inventory.md](../../docs/formatter-package-3-inventory.md), [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). |
 | Package 3C — TownLeaders | 58 operations; migrated and merged in upstream PR #135. | [formatter-package-3c-townleaders.md](formatter-package-3c-townleaders.md). Groups: TL-A 17, TL-B 21, TL-C 20. |
 | Package 3C — TownGossip | 10 operations across two helpers; migrated and merged in upstream PR #135. | [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md). Complete caller/buffer/state map and proposed production-linked test boundary. |
-| Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; not implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Both `@TOP10` bounds and `@UPGRADE` / `@UPGRADED` semantic alignment are resolved in focused reports. The Shipwright refusal test-harness design is specified but not implemented: compile the separate target with Headless=false, extract and directly test the refusal helper, and avoid the constructor / full interactive loop. The TownLeaders report records why TownScene / PirateCaptainEncounter should be stubbed and the required non-null fake captain model; token alignment maps `VillainQuests.cpp` and records that `Link` metadata is not runtime-enforced. Russian refusal translations are deferred outside UTF-8 migration; current English-source fallback remains unchanged. |
+| Package 3C — cross-cutting dependencies and test plan | Read-only cross-package map accepted; focused test/harness work partly implemented. | [formatter-package-3c-cross-cutting.md](formatter-package-3c-cross-cutting.md). Both `@TOP10` bounds and `@UPGRADE` / `@UPGRADED` semantic alignment are resolved. The non-Headless Shipwright refusal helper harness was implemented in #141 and validates the production helper/guard, but not the full interactive Run loop. The TownLeaders report records the required TownScene / PirateCaptainEncounter stubs and non-null fake captain model; token alignment maps `VillainQuests.cpp` and records that `Link` metadata is not runtime-enforced. Russian refusal translations remain deferred; current English-source fallback is unchanged. |
 | Package 3D — Tavern | 84 original operations; all 84 migrated in merged PR #136; no direct legacy formatter calls remain in `VisitTavern`. EventLog/delivery/Raymondo helper side effects stay outside formatter fallback callbacks. Static source contract and 36 focused production-linked scenarios are registered; final CI #844 passed 110/110 native CTest plus Linux/Arch and package build. The 37-category matrix remains partial. | [Full Tavern audit](../../docs/formatter-package-3d-tavern-audit.md), [DeliveryMission provenance follow-up](../../docs/deliverymission-provenance-audit.md), [compact digest](formatter-package-3d-tavern.md), [roadmap](../../docs/formatter-migration-roadmap.md). External edited/modded records remain outside the established field contract; OOB is not confirmed. |
-| Package 3E — Governor | 83 operations; C05/O29–O31 (3) and C06/O32–O33 (2) migrated in merged PRs #137/#138; 78 remain legacy. CI #846 and #849 passed their full integrated suites. | [Full Governor audit](../../docs/formatter-package-3e-governor-audit.md), [C05 implementation](../../docs/formatter-package-3e-governor-letter.md), [C06 implementation](../../docs/formatter-package-3e-governor-promotion.md), [compact digest](../../docs/formatter-package-3e-governor.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
-| Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; read-only audit accepted; not implemented. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
-| Package 3 residuals | 2 raw operations; both read-only UTF-8 candidate dispositions accepted, neither implemented. | [TradeScreen fleet-full consumer audit](../../docs/formatter-package-3-trade-fleet-full-audit.md) and [Shipwright refusal consumer audit](../../docs/formatter-package-3-shipwright-refusal-audit.md); the latter links to the separate non-Headless harness design. Russian refusal translations are deferred outside UTF-8 migration; current English fallback remains unchanged. See [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3E — Governor | 83 operations; C05/O29–O31 (3), C06/O32–O33 (2) and C07/O42–O43 (2) migrated in #137/#138/#144: **7 complete, 76 remain**. CI #846/#849/#875 passed their required integrated suites. C08/O53–O58 is the next prepared task; no implementation PR has been submitted yet. | [Full Governor audit](../../docs/formatter-package-3e-governor-audit.md), [C05 implementation](../../docs/formatter-package-3e-governor-letter.md), [C06 implementation](../../docs/formatter-package-3e-governor-promotion.md), [compact digest](../../docs/formatter-package-3e-governor.md), [roadmap](../../docs/formatter-migration-roadmap.md). |
+| Package 3F — VisitMerchant, DivideLoot and prize-ship panel | 33 operations; one VisitMerchant selected-refusal formatter operation migrated in #143, covering six literal alternatives; **32 remain** (two generic VisitMerchant NATIONALITY fallback operations, 20 DivideLoot, 10 prize panel). The two generic fallback operations are the next prepared task; no implementation PR has been submitted. | [Full Package 3F audit](../../docs/formatter-package-3f-exceptional-dialogues-audit.md), [compact digest](formatter-package-3f-exceptional-dialogues.md). |
+| Package 3 residuals | Both separately scoped residual operations are implemented and merged: TradeScreen fleet-full warning in #140 and Shipwright PirateHunter/CaptainGrudge refusal in #141. No residual operations remain. | [TradeScreen fleet-full consumer audit](../../docs/formatter-package-3-trade-fleet-full-audit.md) and [Shipwright refusal consumer audit](../../docs/formatter-package-3-shipwright-refusal-audit.md). The Shipwright harness covers the production helper and non-Headless guard, not the full interactive Run loop. Refusal translations remain deferred; English fallback is unchanged. See [roadmap](../../docs/formatter-migration-roadmap.md). |
 | Package 4A — IntroScene narrative captions | Six captions migrated in PR #132. | Current completion is noted in [docs/formatter-compatibility-audit.md](../../docs/formatter-compatibility-audit.md). This did not migrate the full engine-heavy IntroScene translation unit. |
 
 | Governor C05 implementation | Letter of Marque O29–O31 migrated in PR #137; six production-linked scenarios cover negative/positive favor, zero cost, clamp, whole-chain fallback and non-Russian legacy behavior. | [C05 implementation record](../../docs/formatter-package-3e-governor-letter.md), [PR #137](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/137). |
-### Package 3 residual inventory
+### Package 3 residual inventory — complete
 
-These are separately scoped and remain unresolved until read-only analysis records a disposition:
+The two separately scoped residual operations are migrated and merged:
 
-- Separate TradeScreen “Your fleet is full” message — 1 operation; consumer audit accepts a UTF-8 migration candidate using `TryPackage3ASetLiteral()`.
-- Shipwright refusal — 1 operation; read-only UTF-8 candidate accepted with legacy pirate-day guard; [focused audit](../../docs/formatter-package-3-shipwright-refusal-audit.md).
+- TradeScreen “Your fleet is full” warning — PR #140; focused consumer audit and production-linked test evidence are recorded in [the fleet-full audit](../../docs/formatter-package-3-trade-fleet-full-audit.md).
+- Shipwright PirateHunter/CaptainGrudge refusal — PR #141; see [the refusal audit](../../docs/formatter-package-3-shipwright-refusal-audit.md). Its test harness covers the production helper and non-Headless guard, not the full interactive Run loop.
 
-VisitMerchant (3), DivideLoot (20) and the TradeScreen prize-ship panel (10) are covered by the accepted Package 3F audit; they are not implemented.
-
-Do not infer permanent exclusion from their separation in the inventory.
+No separately scoped residual operations remain. The remaining 32 operations belong to Package 3F: two VisitMerchant generic fallbacks, 20 DivideLoot operations and 10 prize-ship panel operations.
 
 ## C. Content, architecture and engine investigations
 
@@ -99,29 +97,28 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 
 ### TownLeaders
 - 58 operations, grouped TL-A 17 / TL-B 21 / TL-C 20.
-- Four literal-only call sites at TownLeaders.cpp lines 173, 175, 322 and 452 belong in the UTF-8 candidate set through FormatUtf8Literal.
-- All 58 are migration candidates; no 54+4 deferred split.
-- Accepted analytically, not implemented.
+- Four literal-only call sites at TownLeaders.cpp lines 173, 175, 322 and 452 were migrated through FormatUtf8Literal as part of PR #135.
+- All 58 operations are migrated and merged in PR #135; production-linked tests and source/catalogue contracts are part of the merged implementation.
+
 
 ### Governor (Package 3E)
 - Accepted read-only audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: 83 operations, 45 SetText + 38 AppendText.
-- Corrected operation map O01–O83 and local composite chains C01–C13; C12/C13 are the mutually exclusive new peace/ultimatum chains, while O75/O76 report an existing errand.
-- Exact pleased-event told semantics, event scan boundaries, helper output ownership, token argument order, side-effect-safe fallback and immutable gameplay constraints are recorded.
-- The shared MT_NationAttacksTown helper case is unreachable through the stock producer path: invasion creates a Mission in g_missions, not a DeliveryMission. External edited/modded records remain unknown; preserve the branch defensively. See [provenance report](../../docs/deliverymission-provenance-audit.md).
-- B14 closes the O75/O76 consumer gap: conditional SetText replacements feed an unconditional wrap/box/route block; unknown detailedType preserves and displays current g_strBuffer, which can carry previous text. ShowMessageBox saves/restores the buffer.
-- daughterBeauty initialization, raw serialization and LE_PlayerMarried & 3 are separated; potential out-of-range loaded data is not asserted to occur in normal play.
-- Side-effecting helpers must not be re-entered for fallback. DescribeNearbyDeliveryMission, CreateMendozaQuest and ReceiveGiftFromDaughter owner chains remain legacy until pure replay data exists.
-- Implementation follow-up: C05/O29–O31 is recorded in [the C05 implementation note](../../docs/formatter-package-3e-governor-letter.md); C06/O32–O33 is recorded in [the C06 implementation note](../../docs/formatter-package-3e-governor-promotion.md). The remaining 78 Governor operations are unimplemented.
-- Full report: [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md); digest: [formatter-package-3e-governor.md](formatter-package-3e-governor.md).
+- Corrected operation map O01–O83 and local composite chains C01–C13 are documented; C12/C13 are mutually exclusive new peace/ultimatum chains, while O75/O76 report an existing errand.
+- The shared MT_NationAttacksTown helper case is stock-game-unreachable; edited/modded record semantics remain unknown and are preserved defensively. B14's conditional overwrite/unconditional consumer behavior remains binding.
+- Side-effecting helpers must not be re-entered for formatting fallback.
+- C05/O29–O31, C06/O32–O33 and C07/O42–O43 are migrated in #137/#138/#144 (7 of 83); CI #846/#849/#875 passed their scoped validation. C08/O53–O58 is the next prepared implementation task; 76 operations remain legacy.
+- Full report: [docs/formatter-package-3e-governor-audit.md](../../docs/formatter-package-3e-governor-audit.md); compact digest: [formatter-package-3e-governor.md](formatter-package-3e-governor.md).
+
 
 ### Package 3F — exceptional dialogue chains
-- Accepted read-only audit at baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5: 33 operations — VisitMerchant (3), DivideLoot (20), prize-ship panel (10).
-- VisitMerchant's six static refusal literals and general NATIONALITY fallback are mapped; g_textIndianNoRisk is correctly excluded from this consumer.
-- DivideLoot's fragment chains, share calculation, morale fix, age/career choices, repeated RNG condition and side-effect boundaries are documented.
+- Accepted read-only audit at baseline `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`: 33 operations — VisitMerchant (3), DivideLoot (20), prize-ship panel (10).
+- PR #143 migrated one VisitMerchant selected-refusal formatter operation, covering six static refusal literal alternatives. This is one operation, not six.
+- Two generic VisitMerchant `NATIONALITY` fallback operations remain (Modern and non-Modern call sites); their argument is `(int)g_player.allegiance`. Task 2 is prepared to migrate these with existing test registrations.
+- DivideLoot's fragment chains, share calculation, morale fix, age/career choices, repeated RNG condition and side-effect boundaries remain part of the accepted audit; all 20 operations remain legacy. All 10 prize-ship panel operations also remain legacy.
 - Prize ship analysis confirms the normal-play fleet prefix invariant [0,nShips), the fleetSize - 1 prize index, crew accounting and Keep/Sink side effects. Invalid manually modified saves are not normalized by the loader.
-- Manual dynamic-key hashes and correct Sail Damage: 1% bytes are recorded; these are not runtime formatter checks.
-- Proposed test matrix is not executed. No code/tests/runtime changes and no implementation authorization.
+- Manual dynamic-key hashes and correct Sail Damage: 1% bytes are recorded; these are not runtime formatter checks. The full DivideLoot/prize-panel test matrix is not executed.
 - Full report: [docs/formatter-package-3f-exceptional-dialogues-audit.md](../../docs/formatter-package-3f-exceptional-dialogues-audit.md); digest: [formatter-package-3f-exceptional-dialogues.md](formatter-package-3f-exceptional-dialogues.md).
+
 
 ### Tavern (Package 3D)
 - 84 original formatter operations in VisitTavern: 55 SetText + 29 AppendText. The active implementation has migrated all 84: 55 SetText + 29 AppendText; no direct legacy calls remain in `VisitTavern`. Two raw newlines and the English event suffix use `AppendRawLiteral`; EventLog's dashed prefix/newline use the same raw-buffer sink semantics.
@@ -133,13 +130,13 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 
 ### TownGossip
 - 10 raw operations in two helpers; 87 applicable catalogue keys.
-- Exact ordered-sequence census: 86 preserve source order; the only benign reorder is 306D04D1.
-- D17701D0 is an order-preserving branch-B control. Its FEMALE CITYNAME index 1 is the starting/observed city; MALE CITYNAME index 2 is the destination.
-- Placeholder resolution is indexed. Runtime acceptance of duplicated/omitted valid indices differs from static catalogue-contract validation.
-- The production-linked `formatter_package_3c_check` target now compiles the real TownGossip.cpp and formatter/text stack with real RU resources. It registers branch-A/B, return-zero buffer, goods, all eight upgrade pairs, daughter, invalid argument and whole-chain fallback cases. Static catalogue/source-scope tests are separate CTest entries. CI validation is pending.
-- Detailed source report is the canonical record linked above.
+- Exact ordered-sequence census: 86 preserve source order; the only benign reorder is 306D04D1. D17701D0 is an order-preserving branch-B control; FEMALE CITYNAME index 1 is the starting/observed city and MALE CITYNAME index 2 is the destination.
+- Placeholder resolution is indexed; runtime formatting behavior and static catalogue-contract validation are distinct.
+- The production-linked `formatter_package_3c_check` target compiles the real TownGossip.cpp and formatter/text stack with real RU resources. Its production-linked cases and static catalogue/source-scope contracts were implemented and merged in PR #135.
+- Full report: [docs/formatter-package-3c-towngossip-audit.md](../../docs/formatter-package-3c-towngossip-audit.md).
 
-### Package 3C implementation status — 2026-12-26
+
+### Package 3C implementation status — 2026-12-26 (historical snapshot; superseded by merged PR #135)
 
 - Current implementation base: \`db945a6713508994d1a7ddaccb57c8e2bacd58e5\`; original accepted audit baseline remains \`e5c2cc66c9fa67a8c6df719efb137b207a1d45a5\`.
 - One coherent feature branch contains 58 TownLeaders + 10 TownGossip operation migrations, a reusable town-only chain adapter, the production-linked CTest target and the static catalogue/source-scope contracts.
@@ -155,4 +152,4 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 4. Keep historical baselines visible. Do not rewrite an old baseline as if it had been audited against current main.
 5. Distinguish source fact, static reachability, runtime evidence, proposed test and owner-accepted decision.
 6. Record accepted audit outcomes in WORKLOG.md and meaningful project sessions in SESSION_LOG.md. Do not store hidden chain-of-thought or raw private deliberation.
-7. Before assigning implementation, reconcile all pending rows and require the project owner's explicit declaration that the complete analysis phase is closed.
+7. Implementation authorization is task-scoped: require an owner-approved brief and accepted relevant audit for each bounded task. A completed task does not authorize adjacent Package 3 operations; keep prepared tasks distinct from submitted PRs, reviewed changes and merged implementations.
