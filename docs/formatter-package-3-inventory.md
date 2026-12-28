@@ -975,7 +975,7 @@ The original 325-operation census remains the Package 3 denominator. The additio
 Created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. PR #168 has since squash-merged this G3E-12 work. The current merged-main ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining**. Both source fragments and the Russian dynamic catalogue lookups remain independent. CI workflow [#52251295831](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52251295831) passed on 2026-12-28: 409 Python/tool tests, 89 localization tests, Russian catalogue validation, Linux/Arch build, native CTest 208/208 (including all eight G3E-12 runtime scenarios and its source contract), and Arch package build. The separate Actions artifact-upload step was skipped, not passed.
 
 
-## 18. Consolidated Governor UTF-8 batch — pending validation
+## 18. Consolidated Governor UTF-8 batch — historical proposal (superseded by §19)
 
 **Integration base:** `b8300f47c85350bba4caa21c10bb1d1294d4ff60` (current main after PR #168).  
 **Pending scope:** G3E-14 O37/O38/O39, G3E-15 O40/O41, and O63.  
@@ -991,3 +991,26 @@ Created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and update
 The three groups are combined because they modify the same Governor implementation and production-linked test target. G3E-14 retains nearest-enemy selection and map-route ordering; G3E-15 retains difficulty-dependent ship production and now propagates failed spawn back to the original `fencingMaster` path; O63 remains independent of C09 and owns its own width-48 second-box publication.
 
 The combined ledger is provisional. Do not count O37–O41 or O63 as migrated until the consolidated PR passes Python/tool, localization/catalogue, Linux/Arch build, native CTest and Arch package-build checks on its final head. No interactive visual parity is inferred from these tests.
+
+
+## 19. Merged Governor UTF-8 batch — PR #172 (2026-12-28)
+
+**Merged main:** `c8aff93cd611e8286e4a974a0c1007eb5355bde3`.  
+**PR:** [#172](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/172), squash-merged.  
+**PR head:** `758fb4ef34d4c3244498df1af594fae2bd9ca4cf`.  
+**CI:** [#1061](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52331409739) — success.
+
+The six migrated operations are G3E-14 O37/O38/O39, G3E-15 O40/O41 and O63. The PR-level workflow passed Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **230/230**, and Arch package build. Artifact upload was skipped. The native suite includes **85 Package 3E tests**.
+
+| Package 3 ledger | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A | 35 | 35 | 0 |
+| 3B | 20 | 20 | 0 |
+| 3C | 68 | 68 | 0 |
+| 3D | 84 | 84 | 0 |
+| 3E Governor | 83 | 43 | 40 |
+| 3F | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **285** | **40** |
+
+The 102 TreasureMaps, MapFeatures and EventLog operations remain separate from the 325-operation census. This update does not claim interactive in-game visual or complete gameplay parity.
