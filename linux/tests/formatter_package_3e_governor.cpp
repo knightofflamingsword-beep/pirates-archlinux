@@ -2469,8 +2469,9 @@ void TestG3E15RussianText()
     const std::string expectedBrig =
         "Я собираюсь послать бриг 'Альбатрос' для блокады порта Сан-Хуан. Возможно, вы захотите "
         "последовать за ним, чтобы перехватить несколько индейских призов!";
-    Require(s_messageBoxText == WrappedOfferExpected(expectedBrig),
-            "O40 Russian text must match the exact SHIPNAME/CITYNAME/NATIONALITY translation");
+    const std::string expectedBrigWrapped = WrappedOfferExpected(expectedBrig);
+    Require(s_messageBoxText == expectedBrigWrapped,
+            "O40 Russian text mismatch. Expected [" + expectedBrigWrapped + "] actual [" + s_messageBoxText + "]");
 
     bool foundCoastalBarque = false;
     for (unsigned int seed = 0; seed < 256 && !foundCoastalBarque; ++seed) {
@@ -2548,13 +2549,66 @@ void TestG3E15LegacyPaths(bool pirateDay)
     RunLegacyOfferAndCompare(false, language, pirateDay);
 }
 
+std::string DescribeBlockadeTraderDifference(const BlockadeTraderSnapshot& a,
+                                               const BlockadeTraderSnapshot& b)
+{
+    std::string differences;
+#define CHECK_BLOCKADE_FIELD(field) \
+    if (a.field != b.field) { \
+        if (!differences.empty()) differences += ", "; \
+        differences += #field; \
+        differences += " [" + std::to_string(a.field) + "] vs [" + std::to_string(b.field) + "]"; \
+    }
+    CHECK_BLOCKADE_FIELD(shown)
+    CHECK_BLOCKADE_FIELD(nextRandom)
+    CHECK_BLOCKADE_FIELD(shipCount)
+    CHECK_BLOCKADE_FIELD(shipType)
+    CHECK_BLOCKADE_FIELD(shipNation)
+    CHECK_BLOCKADE_FIELD(shipDestination)
+    CHECK_BLOCKADE_FIELD(shipStartingCity)
+    CHECK_BLOCKADE_FIELD(shipFlags)
+    CHECK_BLOCKADE_FIELD(shipCareer)
+    CHECK_BLOCKADE_FIELD(shipManeuverability)
+    CHECK_BLOCKADE_FIELD(shipNameIndex)
+    CHECK_BLOCKADE_FIELD(shipCrew)
+    CHECK_BLOCKADE_FIELD(shipCannons)
+    CHECK_BLOCKADE_FIELD(shipGold)
+    CHECK_BLOCKADE_FIELD(shipSpice)
+    CHECK_BLOCKADE_FIELD(shipLuxuries)
+    CHECK_BLOCKADE_FIELD(shipX)
+    CHECK_BLOCKADE_FIELD(shipY)
+    CHECK_BLOCKADE_FIELD(moveCalls)
+    CHECK_BLOCKADE_FIELD(moveWithPassingTime)
+    CHECK_BLOCKADE_FIELD(moveWithoutPassingTime)
+    CHECK_BLOCKADE_FIELD(lastMovedShip)
+    CHECK_BLOCKADE_FIELD(pictureCalls)
+    CHECK_BLOCKADE_FIELD(picture)
+    CHECK_BLOCKADE_FIELD(pictureNation)
+    CHECK_BLOCKADE_FIELD(animations)
+    CHECK_BLOCKADE_FIELD(boxes)
+    CHECK_BLOCKADE_FIELD(boxX)
+    CHECK_BLOCKADE_FIELD(boxY)
+    CHECK_BLOCKADE_FIELD(boxTimeout)
+    CHECK_BLOCKADE_FIELD(speechReleases)
+    CHECK_BLOCKADE_FIELD(cityLastShipTick)
+    CHECK_BLOCKADE_FIELD(gameFlags)
+    CHECK_BLOCKADE_FIELD(highlightMask)
+    CHECK_BLOCKADE_FIELD(screenFlash)
+#undef CHECK_BLOCKADE_FIELD
+    if (a.message != b.message) {
+        if (!differences.empty()) differences += ", ";
+        differences += "message [" + a.message + "] vs [" + b.message + "]";
+    }
+    return differences;
+}
+
 void TestG3E15FallbackParity(bool brig)
 {
     InitializeBlockadeTraderFixture(brig ? NAT_Indian : NAT_English);
     const BlockadeTraderSnapshot baseline = RunBlockadeTraderSnapshot(brig, 0);
     const BlockadeTraderSnapshot failed = RunBlockadeTraderSnapshot(brig, brig ? 1 : 2);
     Require(SameBlockadeTraderEffects(baseline, failed),
-            "G3E-15 formatting fallback must not repeat RNG, ship creation, ship setup, flags, movement, or message ownership");
+            "G3E-15 fallback state mismatch: " + DescribeBlockadeTraderDifference(baseline, failed));
     Require(baseline.fallbackDiagnostics == 0 && failed.fallbackDiagnostics == 1,
             "G3E-15 must report one and only one complete-message fallback");
     Require(baseline.shipCount == 2,
