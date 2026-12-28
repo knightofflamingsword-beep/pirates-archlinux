@@ -1458,7 +1458,7 @@ void InitializeSuitor(int language = LANGUAGE_RUSSIAN, bool pirateDay = false)
     g_hudHeight = 480;
     g_pendingScreenFlash = 0.0f;
     g_sceneEndsBoxWait = 0;
-    s_captureFianceEvents = false;
+    s_captureFianceEvents = true;
     s_fianceEvents.clear();
     s_fianceBoxes.clear();
     s_captureNearestEnemyEvents = false;
@@ -2626,6 +2626,7 @@ void PlayTownSceneAnimation(int animation)
 {
     ++s_animationCalls;
     s_lastAnimation = animation;
+    if (s_captureEstateEvents) s_estateEvents.push_back("animation");
     if (s_captureNearestEnemyEvents && animation == 1030) {
         s_nearestEnemyEvents.emplace_back("map-animation");
     }
@@ -2653,6 +2654,7 @@ unsigned int DrawTownScene()
 void ReleaseSound2D(Sound2D** handle)
 {
     ++s_releaseSpeechCalls;
+    if (s_captureEstateEvents) s_estateEvents.push_back("sound-release");
     if (s_captureFianceEvents) s_fianceEvents.emplace_back("release");
     if (s_captureNearestEnemyEvents) s_nearestEnemyEvents.emplace_back("sound-release");
     if (s_captureJewelryEvents) s_jewelryEvents.push_back("release");
