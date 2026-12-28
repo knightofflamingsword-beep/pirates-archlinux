@@ -529,6 +529,15 @@ int CountEvents(const char* source, bool utf8Only = false)
     return count;
 }
 
+std::string ExpectedPrizeUtf8(const char* source, const std::vector<Utf8FormatArgument>& arguments)
+{
+    Utf8Text formatted;
+    Require(g_textFormatter.FormatUtf8(source, arguments, &formatted),
+            "reference UTF-8 formatting must accept the prize-panel typed arguments");
+    const std::string_view bytes = formatted.Bytes();
+    return std::string(bytes.data(), bytes.size());
+}
+
 const Package3AEvent* FindPrizeDescriptionEvent()
 {
     return Package3AFindLast("What shall we do with the enemy ship, Captain? ");
@@ -614,14 +623,19 @@ void TradePrizePanelCrewSufficient()
         const Package3AEvent* description = FindPrizeDescriptionEvent();
         Require(description != NULL && description->utf8Formatted,
                 "the complete three-fragment prize description must publish through UTF-8");
-        Require(description->text.find("Что прикажете сделать с вражеским кораблем, капитан?") != std::string::npos,
-                "the prize introduction must resolve through its Russian static string");
-        const std::string expectedCargo = std::to_string(g_shipTypes[ST_Sloop].maxCargo) + " tons";
-        Require(description->text.find("Шлюп") != std::string::npos &&
-                    description->text.find(expectedCargo) != std::string::npos,
+        const std::string expectedIntro = ExpectedPrizeUtf8(
+            "What shall we do with the enemy ship, Captain? ", {});
+        const std::string expectedShip = ExpectedPrizeUtf8(
+            "(@SHIPTYPE, @NUM tons)",
+            {Utf8FormatArgument::ListIndex(static_cast<std::size_t>(ST_Sloop)),
+             Utf8FormatArgument::Number(g_shipTypes[ST_Sloop].maxCargo)});
+        const std::string expectedCrew = ExpectedPrizeUtf8(
+            " We need @NUM of our @NUM available crew to keep her sailing.\n",
+            {Utf8FormatArgument::Number(required), Utf8FormatArgument::Number(available)});
+        Require(description->text.find(expectedIntro) != std::string::npos &&
+                    description->text.find(expectedShip) != std::string::npos,
                 "typed SHIPTYPE ListIndex and cargo Number must be resolved in the real Draw output");
-        Require(description->text.find("Для управления кораблем требуется") != std::string::npos &&
-                    description->text.find(std::to_string(available)) != std::string::npos,
+        Require(description->text.find(expectedCrew) != std::string::npos,
                 "the sufficient-crew branch must use both typed Number arguments");
         Require(CountHudTextCalls("Оставить корабль") == 1 && CountHudTextCalls("Потопить корабль") == 1,
                 "both prize controls must be drawn once");
@@ -686,8 +700,12 @@ void TradePrizePanelDamageAndUpgrades()
     PrepareLootStock(stock, prices);
     TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
     screen.Draw();
-    Require(CountHudTextCalls("Повреждение корпуса: 17%") == 1 &&
-                CountHudTextCalls("Повреждение парусов: 29%") == 1,
+    const std::string expectedHull = ExpectedPrizeUtf8(
+        "Hull Damage: @NUM%", {Utf8FormatArgument::Number(17)});
+    const std::string expectedSails = ExpectedPrizeUtf8(
+        "Sail Damage: @NUM%", {Utf8FormatArgument::Number(29)});
+    Require(CountHudTextCalls(expectedHull.c_str()) == 1 &&
+                CountHudTextCalls(expectedSails.c_str()) == 1,
             "hull and sail damage must each use a typed Number and reach HUD draw");
     Require(CountHudTextCalls("Нет улучшений") == 1,
             "the no-upgrades state must retain its panel text");
@@ -724,13 +742,21 @@ void TradePrizePanelWholeChainFallback()
     PrepareLootStock(stock, prices);
     TradeScreen screen(true, 0, TM_Loot, stock, prices, prize);
     const PrizePanelSnapshot before = CapturePrizePanelSnapshot();
+    char savedBuffer[sizeof(g_strBuffer)];
+    std::memcpy(savedBuffer, g_strBuffer, sizeof(savedBuffer));
+    g_textFormatter.SetText("What shall we do with the enemy ship, Captain? ");
+    g_textFormatter.AppendText("(@SHIPTYPE, @NUM tons)", g_ships[m_prizeShip].type,
+                                g_shipTypes[g_ships[m_prizeShip].type].maxCargo);
+    g_textFormatter.AppendText(" We are short @NUM crew to keep our fleet sailing at full speed.\n", 3);
+    WordWrap(48, 0);
+    const std::string expectedLegacy(g_strBuffer);
+    std::memcpy(g_strBuffer, savedBuffer, sizeof(savedBuffer));
+
     screen.Draw();
 
     const Package3AEvent* description = FindPrizeDescriptionEvent();
-    Require(description != NULL && !description->utf8Formatted &&
-                description->text.find("Что прикажете сделать с вражеским кораблем, капитан?") != std::string::npos &&
-                description->text.find("Для полной скорости флота не хватает 3 моряков") != std::string::npos,
-            "failure in the middle fragment must replay the complete legacy chain through the legacy Russian catalogue");
+    Require(description != NULL && !description->utf8Formatted && description->text == expectedLegacy,
+            "failure in the middle fragment must replay the complete original legacy chain byte-for-byte");
     Require(CountEvents("What shall we do with the enemy ship, Captain? ", true) == 0 &&
                 CountEvents("(@SHIPTYPE, @NUM tons)", true) == 0 &&
                 CountEvents(" We are short @NUM crew to keep our fleet sailing at full speed.\n", true) == 0,
