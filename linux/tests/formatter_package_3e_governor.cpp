@@ -1068,6 +1068,12 @@ std::string LegacyFianceFirstWrappedExpected()
     return wrapped;
 }
 
+std::string RussianFianceO63WrappedExpected()
+{
+    return WrappedExpectedAtWidth(
+        ExpectedFianceUtf8Fragment(kFianceO63, {}), 48);
+}
+
 std::string LegacyFianceO63WrappedExpected()
 {
     char saved[sizeof(g_strBuffer)];
@@ -1088,7 +1094,7 @@ void VerifyFianceChallengeEffects(const std::string& firstExpected,
             "C09 O60–O62 first-box output mismatch. Expected: [" + firstExpected +
                 "] Actual: [" + s_fianceBoxes[0].text + "]");
     Require(s_fianceBoxes[1].text == secondExpected,
-            "the independent legacy O63 second-box output must remain unchanged");
+            "the independent O63 second-box output must remain unchanged");
     Require(std::string(g_strBuffer) == secondExpected,
             "O63 must remain the final legacy message after the second box");
     Require(s_fianceBoxes[0].x == g_hudWidth / 8 && s_fianceBoxes[0].y == 8 &&
@@ -1121,10 +1127,22 @@ void TestRussianFianceChallenge()
 {
     InitializeFianceChallenge();
     const std::string firstExpected = RussianFianceFirstWrappedExpected();
-    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    const std::string secondExpected = RussianFianceO63WrappedExpected();
     Require(GovernorTestRunFianceChallenge(0, 0), "production C09 handler must run");
     VerifyFianceChallengeEffects(firstExpected, secondExpected);
     Require(s_fallbackDiagnostics == 0, "valid Russian C09 must not fall back");
+}
+
+void TestFianceChallengeO63AtomicFallback()
+{
+    InitializeFianceChallenge();
+    const std::string firstExpected = RussianFianceFirstWrappedExpected();
+    const std::string secondExpected = LegacyFianceO63WrappedExpected();
+    Require(GovernorTestRunFianceChallenge(0, 4),
+            "an O63 formatting failure must still complete the production C09 owner");
+    VerifyFianceChallengeEffects(firstExpected, secondExpected);
+    Require(s_fallbackDiagnostics == 1,
+            "an O63-only failure must trigger exactly one legacy fallback diagnostic");
 }
 
 void TestLegacyFianceChallenge(int language, bool pirateDay)
@@ -1700,6 +1718,8 @@ int main(int argc, char** argv)
             TestFianceChallengeAtomicFallback(2);
         } else if (scenario == "c09_last_fragment_fallback") {
             TestFianceChallengeAtomicFallback(3);
+        } else if (scenario == "c09_o63_fallback") {
+            TestFianceChallengeO63AtomicFallback();
         } else if (scenario == "c10_russian_fight_choice") {
             TestC10RussianChoice(0);
         } else if (scenario == "c10_russian_refusal_choice") {
