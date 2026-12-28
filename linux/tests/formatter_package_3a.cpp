@@ -779,6 +779,7 @@ void TradePrizePanelNoPrizeGate()
     PrepareLootStock(prizeStock, prizePrices);
     const int prize = PreparePrizeFleet(2);
     TradeScreen notOffered(false, 0, TM_Loot, prizeStock, prizePrices, prize);
+    notOffered.m_prizeShip = prize;
     notOffered.Draw();
     Require(FindPrizeDescriptionEvent() == NULL,
             "the prize panel must stay hidden when the captured-ship offer flag is false");
