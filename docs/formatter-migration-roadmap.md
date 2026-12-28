@@ -1,7 +1,7 @@
 # Formatter migration roadmap — plan after analytical closure
 
-**Status:** Six PRs (#159, #161–#165) have been squash-merged into upstream `main`. The Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count.
-**Current upstream main:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` (PR #165 merge commit).  
+**Status:** Production PRs #159 and #161–#165 and documentation PRs #166–#167 are merged into upstream `main`. The merged-main Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count. The separate O63 implementation on `feat/governor-o63-utf8` is a pending proposal and is not included in merged-main totals.
+**Current upstream main:** `cb563b2c593667aa80db4e2a948ce153990b9ac3` (after documentation PR #167).
 **Historical audit baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **PR #156 historical merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
@@ -19,7 +19,7 @@
 
 All six PRs were squash-merged. Their changed files were disjoint, and the repository has no remaining open PRs as of this update.
 
-**Integrated main CI:** [run #52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) is the post-merge workflow for `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. At the time of this documentation update, Python/tool tests, localization tests and Russian catalogue validation have passed; the Linux/Arch build is still running, and native CTest plus Arch package build have not yet completed. Do not treat the integrated run as green until its final conclusion is success.
+**Integrated main CI:** [run #52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2, on code head `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`, completed successfully: Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch build and native CTest **199/199** passed. Arch package creation was skipped by the workflow condition because the event was a push to `main`; the package step runs for pull requests and manual dispatch. No package artifact is claimed from this run.
 
 ## 1. Current inventory and status
 
@@ -165,3 +165,10 @@ For each approved coherent migration group:
 ## 8. Current integration evidence — 2026-12-28
 
 All six individual PR workflows passed before merge. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2 on code head `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`, completed successfully: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build, and native CTest **199/199** all passed. The Arch package-build step was intentionally skipped because this run was triggered by `push` to `main`; `.github/workflows/ci.yml` runs that packaging step only for `pull_request` or `workflow_dispatch`. This is a successful integrated build/test run, but it does not claim a package artifact was produced.
+
+
+## 9. Pending O63 proposal on branch `feat/governor-o63-utf8`
+
+The accepted Governor audit's O63 operation is implemented as a separate staged literal for the Russian Modern / non-Pirate-Day path. The independent second message retains `WordWrap(48, 0)`; formatting failure replays only O63's original SetText and wrap, without replaying the first C09 message or scene/gameplay side effects. Production-linked coverage and the C09 source contract have been extended.
+
+This branch would raise the Package 3 branch ledger to **278/325** and Governor to **36/83** (47 remaining) after successful validation. The actual merged upstream-main ledger at `cb563b2c593667aa80db4e2a948ce153990b9ac3` remains **277/325**, Governor **35/83**, 48 remaining, until the proposed change is validated and merged. PR CI and Arch package build results are pending; no in-game visual parity is claimed.
