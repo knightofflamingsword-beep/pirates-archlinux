@@ -2103,6 +2103,23 @@ std::string WrappedOfferExpected(const std::string& value)
     return wrapped;
 }
 
+void SetGovernorTokenListValue(const char* tokenName, int index, const char* value)
+{
+    TextVariable* variable = nullptr;
+    for (unsigned int i = 0; i < g_textFormatter.m_variables.GetSize(); ++i) {
+        TextVariable* candidate = g_textFormatter.m_variables.GetAt(i);
+        if (candidate != nullptr && _stricmp(candidate->name.m_chars, tokenName) == 0) {
+            variable = candidate;
+            break;
+        }
+    }
+    Require(variable != nullptr && variable->kind == TTK_LIST && variable->values != nullptr &&
+                index >= 0 && static_cast<unsigned int>(index) < variable->values->GetSize(),
+            std::string("the production text.ini list must contain token ") + tokenName);
+    variable->values->SetAt(static_cast<unsigned int>(index), String(value));
+    variable->valuesAreUtf8 = false;
+}
+
 void ConfigureBlockadeTraderWorld(int enemyNation)
 {
     Package3AResetGameState();
@@ -2121,6 +2138,13 @@ void ConfigureBlockadeTraderWorld(int enemyNation)
     g_avgMajorCityPopulationLevel = 100;
     std::memset(g_traderShipTypes, 0, sizeof(g_traderShipTypes));
     g_traderShipTypes[0] = ST_CoastalBarque;
+
+    // The shipped game loads the original English text.ini from its assets.
+    // These source-language token values are part of the string-table hash key;
+    // the Russian text.ini fixture would otherwise hash localized words instead.
+    SetGovernorTokenListValue("NATIONALITY", NAT_English, "English");
+    SetGovernorTokenListValue("NATIONALITY", NAT_Indian, "Indian");
+    SetGovernorTokenListValue("SHIPTYPE", ST_CoastalBarque, "Coastal Barque");
     std::memset(g_cityLastShipTicks, 0, sizeof(g_cityLastShipTicks));
     g_cityLastShipTicks[0] = -777;
 
