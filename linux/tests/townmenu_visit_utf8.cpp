@@ -897,7 +897,10 @@ void TestDivideLootProductionForcedRetirement(bool moraleFixEnabled)
     TownMenuVisitTest::SetDivideLootAgeLevel(7);
     TownMenuVisitTest::SetDivideLootChoices({0, MBR_CANCELLED});
 
-    const int expectedMorale = moraleFixEnabled ? (20000 / 10 / 4 + 40) / 2 : 40;
+    // With the fix enabled, morale changes after the player accepts the offer.
+    // With the legacy policy, it changes when the offer is shown. By the forced-retirement
+    // outcome both policies must have applied the same single division.
+    const int expectedMorale = (20000 / 10 / 4 + 40) / 2;
     const int expectedPlayerShare = 20000 * 5 / 100;
     const int originalBankedGold = g_player.bankedGold;
     const bool startedNewVoyage = DivideLoot();
@@ -918,8 +921,7 @@ void TestDivideLootProductionForcedRetirement(bool moraleFixEnabled)
     Require(g_player.bankedGold == originalBankedGold + expectedPlayerShare,
             "forced retirement must bank the player's original share exactly once");
     Require(g_player.morale == expectedMorale,
-            moraleFixEnabled ? "FIX_DivideLootMorale must divide morale once after accepting the offer"
-                             : "morale must remain unchanged when FIX_DivideLootMorale is disabled");
+            "the selected DivideLoot morale policy must apply exactly one division by the forced-retirement outcome");
     Require(g_bQuitting == 1 && g_bAudioDuringQuit == 1,
             "the real retirement path must preserve the original quit/audio state transition");
     Require(TownMenuVisitTest::DivideLootMonthlyCalls() == 0 &&
