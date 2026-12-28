@@ -32,12 +32,12 @@ Package 3 retains its historical census of 325 raw formatter operations across s
 | 3B | 20 | 20 | 0 |
 | 3C | 68 | 68 | 0 |
 | 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 37 | 46 |
+| 3E Governor | 83 | 43 | 40 |
 | 3F Exceptional dialogues | 33 | 33 | 0 |
 | Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **279** | **46** |
+| **Total** | **325** | **285** | **40** |
 
-**Merged upstream main: 279/325 (85.8%).** The 37 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). Upstream `main` has 48 remaining Governor operations.
+**Merged upstream main: 285/325 (87.7%).** Governor has 43/83 migrated operations: C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 and O63 (4), C10/O64–O68 (5), C11/O70–O71 (2), G3E-12 O34/O35 (2), G3E-14 O37/O38/O39 (3), and G3E-15 O40/O41 (2). Upstream `main` has 40 remaining Governor operations.
 
 Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and the TradeScreen prize panel 10/10. The two separately scoped residuals are also complete: TradeScreen fleet-full warning (1) and Shipwright refusal (1). See [the full Package 3F audit](formatter-package-3f-exceptional-dialogues-audit.md).
 
@@ -55,7 +55,7 @@ The original 325-operation source census and accepted read-only audits remain im
 
 ## 2. Read-only analytical closure and owner review
 
-The accepted Package 3 analysis remains reconciled in [docs/formatter-analytical-closure.md](formatter-analytical-closure.md). Its original audit baselines are historical and remain unchanged. The merged upstream `main` at `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` includes PR #162 and is at 277/325.
+The accepted Package 3 analysis remains reconciled in [docs/formatter-analytical-closure.md](formatter-analytical-closure.md). Its original audit baselines are historical and remain unchanged. The implementation counts in this section are a historical snapshot at `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` before PRs #168 and #172; the current merged-main state is recorded in §10 and Section 1.
 
 PR #156 is merged. Its final PR-level CI run [#958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050) completed successfully:
 - Python/tool tests passed.
@@ -167,12 +167,12 @@ For each approved coherent migration group:
 - docs/formatter-compatibility-audit.md — legacy/modern formatter compatibility gaps.
 
 
-## 8. Current integration evidence — 2026-12-28
+## 8. Historical integration evidence before Governor batch PR #172 — 2026-12-28
 
 All six individual PR workflows passed before merge. The post-merge workflow [#52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801), attempt 2 on code head `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`, completed successfully: Python/tool tests, localization tests, Russian-catalogue validation, Linux/Arch production build, and native CTest **199/199** all passed. The Arch package-build step was intentionally skipped because this run was triggered by `push` to `main`; `.github/workflows/ci.yml` runs that packaging step only for `pull_request` or `workflow_dispatch`. This is a successful integrated build/test run, but it does not claim a package artifact was produced.
 
 
-### G3E-12 — estate award O34/O35 (implementation branch)
+### G3E-12 — estate award O34/O35 (historical branch record; merged by PR #168)
 
 The focused branch `feat/governor-estate-utf8-o34-o35`, created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, migrates the first-estate grant (O34) and estate increase (O35). Its branch ledger is 37/83 Governor operations; the merged-main ledger remains 35/83 pending PR integration.
 
