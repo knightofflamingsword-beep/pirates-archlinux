@@ -959,7 +959,7 @@ The following are separate from the historical 325-operation Package 3 denominat
 | [#164](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/164) | MapFeatures, 22 operations outside Package 3 | `a7eb22f8b7518092da14a0beea2e92cfec5b0d94` | [#52240974000](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240974000) — passed after correcting the TOP10 test fixture |
 | [#165](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/165) | EventLog, 75 operations outside Package 3 | `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1` | [#52243537557](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52243537557) — passed |
 
-All six PRs were squash-merged. Their changed files were disjoint, and the repository has no remaining open PRs as of this update.
+The six implementation/test PRs #159 and #161–#165 were squash-merged; documentation PRs #166 and #167 are also merged. The six implementation/test PRs had disjoint changed-file ownership. PR #170 is the current open O63 proposal; it is not part of merged-main accounting.
 
 PR #164's initial Python run exposed one TOP10 fixture mismatch. The fixture was corrected to use the complete translated source key, including the `__MALE0` placeholder suffix and following literal text. The final PR workflow [#52240974000](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52240974000) passed. No production behavior change or weakened assertion was used to hide that failure.
 
