@@ -693,7 +693,7 @@ No CompleteGovernorPromotion/C06 logic, promotion reset algorithm, unrelated Gov
 
 ---
 
-## Consolidated Governor UTF-8 implementation batch — pending validation
+## Consolidated Governor UTF-8 implementation batch — historical pre-merge snapshot (superseded by PR #172)
 
 **Current merged-main baseline:** PR #168 has merged G3E-12 O34/O35. Current main is `b8300f47c85350bba4caa21c10bb1d1294d4ff60`, with **37/83 Governor operations migrated**, **46 remaining**, and Package 3 at **279/325 (85.8%)**.
 
@@ -705,3 +705,20 @@ No CompleteGovernorPromotion/C06 logic, promotion reset algorithm, unrelated Gov
 The combined set proposes **six** operations. If validated, Package 3 will become **285/325 (87.7%)**, Governor **43/83 migrated**, **40 remaining**. These are branch-projected counts only; the current merged-main count stays at 279/325 until the single consolidated PR is merged.
 
 The integrated target combines the existing C09/C12 coverage with G3E-14 and G3E-15 production-linked runtime scenarios and source contracts. The final PR must pass Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, the full native CTest suite, and Arch package build. These tests do not establish interactive in-game visual parity, which remains unclaimed.
+
+
+---
+
+## Governor implementation status after PR #172 — 2026-12-28
+
+PR #172 is squash-merged into upstream `main` at `c8aff93cd611e8286e4a974a0c1007eb5355bde3`. Its source head was `758fb4ef34d4c3244498df1af594fae2bd9ca4cf`. It migrates six accepted audit operations:
+
+- G3E-14: O37/O38 nearest-enemy notices and O39 route label.
+- G3E-15: O40 Brig blockade notice and O41 trader sighting.
+- O63: independent fiancé return message (second box), not part of C09/O60–O62.
+
+The integrated PR workflow [#1061](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52331409739) passed Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch production build, native CTest **230/230**, and Arch package build. Artifact upload was skipped. The CTest suite contained 85 Package 3E cases.
+
+The final merged-main Governor ledger is **43/83 migrated, 40 remaining**; Package 3 is **285/325 (87.7%)**. The O40/O41 caller retains the original failed-spawn transfer to `fencingMaster`. Each fallback is an immutable text-only replay; the test snapshots continue to compare gameplay, RNG, ship state, movement, UI presentation and ownership separately from CP1251/UTF-8 text representation. Exact fallback output is checked against the legacy formatter and wrap path.
+
+The accepted audit still controls the remaining scope. In particular, C03/C04 must retain their helper-owned `DescribeLogEvent` buffer and event-selection semantics; C12/C13, O75/O76 and O83 must preserve mission, route, unconditional-consumer and carry-forward behavior. No blanket authorization or complete-package parity claim is implied by this merged batch.
