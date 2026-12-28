@@ -326,7 +326,7 @@ static bool PublishMerchantNationalityRefusal(int allegiance, size_t outputCapac
 #ifdef PIRATES_MODERN
     bool allowUtf8 = true;
 #ifdef PIRATES_TOWNMENU_VISIT_TESTING
-    allowUtf8 = !s_forceVisitMerchantUtf8Failure;
+    allowUtf8 = !s_forceMerchantRefusalUtf8Failure;
 #endif
     if (allowUtf8 && g_textFormatter.m_language == LANGUAGE_RUSSIAN &&
         !g_bTalkLikeAPirateDay &&
@@ -346,9 +346,9 @@ static bool PublishMerchantNationalityRefusal(int allegiance, size_t outputCapac
 bool TownMenuTestPublishMerchantNationalityRefusal(int allegiance, size_t outputCapacity,
                                                     bool forceUtf8Failure)
 {
-    s_forceVisitMerchantUtf8Failure = forceUtf8Failure;
+    s_forceMerchantRefusalUtf8Failure = forceUtf8Failure;
     const bool utf8Published = PublishMerchantNationalityRefusal(allegiance, outputCapacity);
-    s_forceVisitMerchantUtf8Failure = false;
+    s_forceMerchantRefusalUtf8Failure = false;
     return utf8Published;
 }
 #endif

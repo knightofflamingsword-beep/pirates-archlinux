@@ -950,11 +950,11 @@ void TestDivideLootProductionNewVoyageRng()
     TownMenuVisitTest::SetDivideLootAgeLevel(1);
     TownMenuVisitTest::SetDivideLootChoices({0, 1}); // ShowMessageBox returns the public choice index.
 
-    std::srand(0);
+    srand(0);
     int expectedMonths = 0;
     for (int month = 0; month < rand() % 6 + 6; ++month) ++expectedMonths;
     const int expectedNextRng = rand();
-    std::srand(0);
+    srand(0);
 
     const int initialTicks = g_elapsedGameTicks;
     const int originalBankedGold = g_player.bankedGold;
