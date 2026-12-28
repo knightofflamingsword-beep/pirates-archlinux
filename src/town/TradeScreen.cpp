@@ -3,6 +3,7 @@
 #include <NiD3DShaderFactory.h>
 
 #include <cstring>
+#include <initializer_list>
 #include <type_traits>
 
 #include "audio/GameAudio.h"
