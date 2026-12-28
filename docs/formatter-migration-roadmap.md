@@ -1,12 +1,12 @@
 # Formatter migration roadmap — plan after analytical closure
 
-**Status:** Six PRs (#159, #161–#165) have been squash-merged into upstream `main`. The merged Package 3 ledger is **277/325 (85.2%)**, with **35/83 Governor operations migrated and 48 remaining**. G3E-12 implements O34/O35 on `feat/governor-estate-utf8-o34-o35`; that branch ledger is **279/325 (85.8%)**, with **37/83 Governor operations migrated and 46 remaining after integration**. Three additional consumer migrations outside the historical Package 3 census add **102 operations**: TreasureMaps (5), MapFeatures (22), and EventLog (75). Test-only PRs #159 and #161 add regression coverage without changing the Package 3 operation count.
-**Current upstream main:** `cb563b2c593667aa80db4e2a948ce153990b9ac3` (upstream documentation refresh after PR #165).  
+**Status:** PRs #159, #161–#165 and #168 have been squash-merged into upstream `main`. The current merged Package 3 ledger is **279/325 (85.8%)**, with **37/83 Governor operations migrated and 46 remaining**. PR #168 integrated G3E-12 (O34/O35). The consolidated Governor UTF-8 batch proposes six further operations—G3E-14 O37/O38/O39, G3E-15 O40/O41 and O63—pending final integrated CI. If validated, the ledger will become **285/325 (87.7%)**, Governor **43/83**, with **40 remaining**. Three additional consumer migrations outside the historical Package 3 census add 102 operations: TreasureMaps (5), MapFeatures (22), and EventLog (75).
+**Current upstream main:** `b8300f47c85350bba4caa21c10bb1d1294d4ff60` (after PR #168 / G3E-12).  
 **Historical audit baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5  
 **PR #156 historical merge commit:** `ef193d43b0308e8baaab542df0ec6d007a8ceba5`  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
 **Platform:** Linux/Arch only.  
-**Remaining Package 3 inventory:** 48 Governor operations on merged `main`.
+**Remaining Package 3 inventory:** 46 Governor operations on merged `main`; 40 after the pending six-operation batch is validated and merged.
 
 | PR | Scope | Squash merge commit | Individual CI |
 |---|---|---|---|
@@ -31,12 +31,12 @@ Package 3 retains its historical census of 325 raw formatter operations across s
 | 3B | 20 | 20 | 0 |
 | 3C | 68 | 68 | 0 |
 | 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 35 | 48 |
+| 3E Governor | 83 | 37 | 46 |
 | 3F Exceptional dialogues | 33 | 33 | 0 |
 | Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **277** | **48** |
+| **Total** | **325** | **279** | **46** |
 
-**Merged upstream main: 277/325 (85.2%).** The 35 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). Upstream `main` has 48 remaining Governor operations.
+**Merged upstream main: 279/325 (85.8%).** The 37 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 (3), C10/O64–O68 (5), and C11/O70–O71 (2). Upstream `main` has 48 remaining Governor operations.
 
 Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and the TradeScreen prize panel 10/10. The two separately scoped residuals are also complete: TradeScreen fleet-full warning (1) and Shipwright refusal (1). See [the full Package 3F audit](formatter-package-3f-exceptional-dialogues-audit.md).
 
@@ -178,3 +178,16 @@ The two original English fragments remain distinct and retain independent dynami
 The complete selected text is published at the original SetText position, before the estate and scene side effects. On a typed-format failure, only the selected original SetText callback is replayed; estate mutation, animation, WordWrap(48, 0), flash, message box, bugfix sound cleanup and national-favor mutation each execute once in their original order. The existing Modern promotion-favor reset remains after the estate sequence and is shared with the production-linked scenarios.
 
 The existing `formatter_package_3e_governor_check` target adds eight O34/O35 scenarios and a supplementary source contract. It exercises the real Governor.cpp, formatter, StringTable/dynamic Russian catalogue and WordWrap implementation, with narrow message-box/audio/animation seams. The scenarios cover O34/O35 selection and acreage, standing <= 0, Canadian legacy behavior, Pirate Day, selected-message fallback and both reset-option settings. **CI validation:** workflow [#52251295831](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52251295831) completed successfully on 2026-12-28 for source/test commit \`8f893de950b10a4ad9d03c09e9ce9195cf15cdcf\`. Python/tool tests: **409 passed**; localization tests: **89 passed**; Russian catalogue validation: **passed**; Linux/Arch production build: **passed**; native CTest: **208/208 passed**, including all eight G3E-12 runtime scenarios and the G3E-12 source contract; Arch package build: **passed** (created \`pirates64.tar.gz\`). The separate Actions artifact-upload step was skipped by the workflow and is not counted as passed. No interactive in-game visual sign-off is claimed.
+
+
+## 9. Consolidated Governor UTF-8 batch — pending validation
+
+**Integration branch:** `integration/governor-utf8-batch`  
+**Base:** `b8300f47c85350bba4caa21c10bb1d1294d4ff60`  
+**Scope:** G3E-14 O37/O38/O39 (nearest-enemy notice and map route label), G3E-15 O40/O41 (Brig blockade and trader sighting), and O63 (fiancé return message). G3E-12 O34/O35 is already included in current main through PR #168.
+
+The three source groups share the existing `formatter_package_3e_governor_check` target. They preserve independent text-chain ownership, typed arguments, Russian/non-Pirate-Day gates, legacy paths, and original message consumers. The O40/O41 review found and corrected a control-flow regression: failed ship creation must still jump to the existing `fencingMaster` path, as the original inline implementation did.
+
+**Accounting:** current merged main remains **279/325**, Governor **37/83**, 46 remaining. The pending batch adds six operations; projected validated branch total is **285/325**, Governor **43/83**, 40 remaining. These are not merged-main counts until the integrated PR's complete CI succeeds.
+
+**Validation gate:** Python/tool tests, localization tests, Russian catalogue validation, Linux/Arch production build, full native CTest suite, and Arch package build must all pass on the final consolidated PR head. Production-linked tests do not establish complete in-game visual parity; no interactive visual sign-off is claimed.

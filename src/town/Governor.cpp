@@ -247,6 +247,14 @@ static TownUtf8Chain::Argument GovernorNationalityArgument(int index)
     return TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(index));
 }
 
+static TownUtf8Chain::Argument GovernorDirectionArgument(int index)
+{
+    if (index < 0 || index >= 8) {
+        return {};
+    }
+    return TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(index));
+}
+
 static TownUtf8Chain::Argument GovernorRankArgument(int index)
 {
     if (index < R_None || index > R_Duke) {
@@ -377,7 +385,7 @@ static __forceinline eWarPeace RelationOf(int nation, int other)
     return g_warPeace[nation * 8 + other];
 }
 
-// Governor fiancé challenge, C09 (O60–O62). O63 remains a separate legacy message.
+// Governor fiancé challenge, C09 (O60–O62). O63 is a separate message with its own wrap width.
 static const char s_governorFianceChallengeOpening[] =
     "'@RANK @PCNAME, I was so hoping you would return. ";
 static const char s_governorFianceChallengeAttention[] =
@@ -385,6 +393,9 @@ static const char s_governorFianceChallengeAttention[] =
     "lieutenant. ";
 static const char s_governorFianceChallengeDuel[] =
     "In fact, he has challenged you to a duel upon your next visit!\n";
+static const char s_governorFianceReturn[] =
+    "As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
+    "a fearless swordsman upon your return.\n";
 
 #ifdef PIRATES_MODERN
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
@@ -417,6 +428,38 @@ static void BuildGovernorFianceChallengeText(TownUtf8Chain& text, int rankIndex)
     text.AppendLiteral(duel, [] {
         g_textFormatter.AppendText(s_governorFianceChallengeDuel);
     });
+}
+
+static void SetGovernorFianceReturnText(TownUtf8Chain& text)
+{
+    const char* source = s_governorFianceReturn;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (s_governorFianceChallengeTestFailure == 4) {
+        source = "\xC0"; // Fail only O63; the preceding O60-O62 chain remains successful.
+    }
+#endif
+    text.SetLiteral(source, [] {
+        g_textFormatter.SetText(s_governorFianceReturn);
+    });
+}
+
+static void ShowGovernorFianceReturnMessage()
+{
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain fianceReturnText;
+        SetGovernorFianceReturnText(fianceReturnText);
+        fianceReturnText.Wrap(48, 0);
+        fianceReturnText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorFianceReturn);
+        WordWrap(48, 0);
+    }
+}
+#else
+static void ShowGovernorFianceReturnMessage()
+{
+    g_textFormatter.SetText(s_governorFianceReturn);
+    WordWrap(48, 0);
 }
 #endif
 
@@ -461,6 +504,166 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
 #endif
     return ShowMessageBox(x, y, "", 0, timeoutMs, (MessageBoxSceneFn)DrawTownScene, NULL, -1, false, false);
 }
+
+
+#ifdef PIRATES_MODERN
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorBlockadeTraderTestFailure = 0;
+#endif
+#endif
+
+// The ship producers and every gameplay write are completed before either formatter chain is published.
+// The two notices deliberately have separate owners: a failure in one message can only replay that message.
+static bool ShowGovernorBlockadeTraderOffer(int cityIndex, int enemyCity, CityStats& stats)
+{
+#ifdef PIRATES_MODERN
+    TownUtf8Chain brigNotice;
+    TownUtf8Chain traderSighting;
+    bool useUtf8BrigNotice = false;
+    bool useUtf8TraderSighting = false;
+#endif
+
+    const CityStats& enemy = g_cityStats[enemyCity];
+    if (g_difficulty >= DIF_Adventurer) {
+        int shipIndex = SpawnShip(cityIndex, ST_Brig);
+#ifdef PIRATES_BUGFIX
+        // SpawnShip returns -1 when every ship slot is taken; the original fills in g_ships[-1] first.
+        if (shipIndex == -1) {
+            return false;
+        }
+#endif
+        Ship& brig = g_ships[shipIndex];
+        brig.destinationCity = (short)enemyCity;
+        brig.flags = (eShipFlags)(brig.flags | SF_TippedOff);
+        brig.career = CAR_Raider;
+        brig.maneuverability = s_governorBrigManeuverability;
+        brig.startingCity = (short)GetCityNearShip(shipIndex);
+        if (shipIndex == -1) {
+            return false;
+        }
+        GetShipName(shipIndex);
+
+        // Snapshot the completed producer outputs once. The formatter and its fallback must never re-run
+        // SpawnShip, GetCityNearShip, GetShipName, or any random selection.
+        const NameRecord shipNameSnapshot = g_sTmpShipName;
+        const NameRecord cityNameSnapshot = g_cityNames[enemyCity];
+        const int nationalitySnapshot = (int)enemy.nation;
+        static const char source[] =
+            "I am about to send the Brig '@SHIPNAME' to blockade @CITYNAME. Perhaps you would "
+            "like to tag along and pluck a few @NATIONALITY prizes!\n";
+#ifdef PIRATES_MODERN
+        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            const TownUtf8Chain::Argument shipNameArgument = s_governorBlockadeTraderTestFailure == 1
+                ? TownUtf8Chain::Argument::Number(0)
+                : TownUtf8Chain::Argument::Name(shipNameSnapshot);
+#else
+            const TownUtf8Chain::Argument shipNameArgument = TownUtf8Chain::Argument::Name(shipNameSnapshot);
+#endif
+            brigNotice.SetTokens(source,
+                {shipNameArgument,
+                 TownUtf8Chain::Argument::Name(cityNameSnapshot),
+                 TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nationalitySnapshot))},
+                [shipNameSnapshot, cityNameSnapshot, nationalitySnapshot] {
+                    g_textFormatter.SetText(source, shipNameSnapshot, cityNameSnapshot, nationalitySnapshot);
+                });
+            useUtf8BrigNotice = true;
+        } else
+#endif
+        {
+            g_textFormatter.SetText(source, shipNameSnapshot, cityNameSnapshot, nationalitySnapshot);
+        }
+        SetMessagePicture(PIC_SHIP_CLASS + ST_Brig % s_governorShipClasses, stats.nation);
+    } else {
+        int shipIndex = SpawnTradeShip(cityIndex);
+        if (shipIndex == -1) {
+            return false;
+        }
+        Ship& trader = g_ships[shipIndex];
+        trader.nation = enemy.nation;
+        trader.type = (short)(rand() % s_governorShipTiers * s_governorShipClasses + ST_CoastalBarque);
+        trader.destinationCity = (short)enemyCity;
+        trader.flags = (eShipFlags)(trader.flags | SF_TippedOff);
+        int quarter = g_shipTypes[trader.type].maxCrew / 4;
+        int extra = quarter > 0 ? rand() % quarter : 0;
+        trader.crewCount = (short)(g_shipTypes[trader.type].maxCrew / 4 + extra);
+        quarter = g_shipTypes[trader.type].maxCannons / 4;
+        extra = quarter > 0 ? rand() % quarter : 0;
+        // an even number of cannon
+        trader.cannon = (short)((g_shipTypes[trader.type].maxCannons / 4 + extra + 1) & 0xfe);
+        int gold = rand() % s_governorTraderGoldSpread;
+        trader.stock.normal.spice = s_governorTraderCargo;
+        trader.stock.normal.luxuries = s_governorTraderCargo;
+        trader.maneuverability = s_governorTraderManeuverability;
+        trader.stock.normal.gold += (short)(gold + s_governorTraderGold);
+
+        // Snapshot the completed ship setup. Formatting fallback is intentionally limited to the old SetText call.
+        const int nationalitySnapshot = (int)trader.nation;
+        const int shipTypeSnapshot = (int)trader.type;
+        static const char source[] =
+            "In fact a juicy @NATIONALITY @SHIPTYPE was seen this morning headed in that "
+            "direction!\n";
+#ifdef PIRATES_MODERN
+        if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            const TownUtf8Chain::Argument nationalityArgument = s_governorBlockadeTraderTestFailure == 2
+                ? TownUtf8Chain::Argument::Number(nationalitySnapshot)
+                : TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nationalitySnapshot));
+#else
+            const TownUtf8Chain::Argument nationalityArgument =
+                TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(nationalitySnapshot));
+#endif
+            traderSighting.SetTokens(source,
+                {nationalityArgument,
+                 TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipTypeSnapshot))},
+                [nationalitySnapshot, shipTypeSnapshot] {
+                    g_textFormatter.SetText(source, nationalitySnapshot, shipTypeSnapshot);
+                });
+            useUtf8TraderSighting = true;
+        } else
+#endif
+        {
+            g_textFormatter.SetText(source, nationalitySnapshot, shipTypeSnapshot);
+        }
+
+        g_cityLastShipTicks[cityIndex] = g_elapsedGameTicks;
+        SetMessagePicture(PIC_SHIP_CLASS + ST_CoastalBarque, enemy.nation);
+        g_gameFlags |= GF_PassingTime;
+        for (int move = 0; move < s_governorTraderHeadStart; ++move) {
+            MoveShip(shipIndex);
+        }
+        g_gameFlags &= ~GF_PassingTime;
+    }
+    PlayTownSceneAnimation(GOVERNOR_ANIM_PLUCK_PRIZES);
+    g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_MODERN
+    if (useUtf8BrigNotice) {
+        brigNotice.Wrap(40, 0);
+        brigNotice.Publish();
+    } else if (useUtf8TraderSighting) {
+        traderSighting.Wrap(40, 0);
+        traderSighting.Publish();
+    } else
+#endif
+    {
+        WordWrap(40, 0);
+    }
+    ShowGovernorBox(g_hudWidth / 4, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
+    StopTownDialogSounds();
+    g_tavernHighlightMask = s_governorHighlightProps;
+    return true;
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunBlockadeTraderOffer(int cityIndex, int enemyCity, int difficulty, int failure)
+{
+    g_difficulty = difficulty;
+    s_governorBlockadeTraderTestFailure = failure;
+    const bool shown = ShowGovernorBlockadeTraderOffer(cityIndex, enemyCity, g_cityStats[cityIndex]);
+    s_governorBlockadeTraderTestFailure = 0;
+    return shown;
+}
+#endif
 
 
 // Diplomatic war/treaty summary, C02 (O07-O18). The complete chain owns the buffer through
@@ -1210,10 +1413,8 @@ static void ShowGovernorFianceChallenge(CityStats& stats, City& town)
 #endif
     StopTownDialogSounds();
 
-    // O63 remains a separate legacy SetText / WordWrap / box operation.
-    g_textFormatter.SetText("As much as I detest the thought of bloodshed, I do hope that you will prove yourself to be "
-                            "a fearless swordsman upon your return.\n");
-    WordWrap(48, 0);
+    // O63 is a separate message and retains its own UTF-8 / legacy publication boundary.
+    ShowGovernorFianceReturnMessage();
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     GovernorPackage3ECaptureFianceBox(
         g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
@@ -1579,8 +1780,168 @@ int GovernorTestEstateLegacySetCalls()
 int GovernorTestEstateLastLegacyMessage()
 {
     return s_governorEstateLastLegacyMessage;
+#endif
+
+
+// Governor's nearest-enemy notice and the separate map-route label (O37/O38/O39).
+static const char s_governorNearestEnemyShortNotice[] =
+    "As this map will show, the nearest enemy city is the @NATIONALITY city of @CITYNAME, "
+    "which lies a short distance to the @DIRECTION.\n";
+static const char s_governorNearestEnemyLongNotice[] =
+    "As this map will show, the nearest enemy city is the @NATIONALITY city of @CITYNAME, "
+    "which lies a long distance to the @DIRECTION.\n";
+static const char s_governorNearestEnemyRouteLabel[] = "Nearest Enemy City: @CITYNAME";
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorNearestEnemyTestFailure = 0;
+int GovernorPackage3ECaptureNearestEnemyBox(int x, int y, unsigned int timeoutMs, const char* text);
+void GovernorPackage3ECaptureCityRoute(const char* label, int fromCity, int toCity);
+void GovernorPackage3ERecordNearestEnemySleep(int milliseconds);
+void GovernorPackage3ERecordNearestEnemyFlushInput();
+#endif
+
+static void FormatGovernorNearestEnemyNotice(bool shortDistance, int nationalityIndex,
+                                             const NameRecord& cityName, int direction)
+{
+    const char* source = shortDistance
+        ? s_governorNearestEnemyShortNotice
+        : s_governorNearestEnemyLongNotice;
+
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain::Argument nationality = GovernorNationalityArgument(nationalityIndex);
+        const TownUtf8Chain::Argument name = TownUtf8Chain::Argument::Name(cityName);
+        TownUtf8Chain::Argument directionArgument = GovernorDirectionArgument(direction);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorNearestEnemyTestFailure == 1) {
+            // Fail only O37/O38 staging; its legacy replay inputs remain untouched.
+            nationality = TownUtf8Chain::Argument::Number(nationalityIndex);
+        }
+#endif
+        TownUtf8Chain notice;
+        notice.SetTokens(source, {nationality, name, directionArgument},
+                         [source, nationalityIndex, &cityName, direction] {
+                             g_textFormatter.SetText(source, nationalityIndex, cityName, direction);
+                         });
+        notice.Wrap(48, 0);
+        notice.Publish();
+        return;
+    }
+#endif
+
+    // Non-Russian, Pirate-Day and Matching builds retain the original SetText / WordWrap path.
+    g_textFormatter.SetText(source, nationalityIndex, cityName, direction);
+    WordWrap(48, 0);
+}
+
+static void FormatGovernorNearestEnemyRouteLabel(const NameRecord& cityName)
+{
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain::Argument name = TownUtf8Chain::Argument::Name(cityName);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorNearestEnemyTestFailure == 2) {
+            // Fail only O39 staging; the notice above is already published and is not replayed.
+            name = TownUtf8Chain::Argument::Number(0);
+        }
+#endif
+        TownUtf8Chain routeLabel;
+        routeLabel.SetTokens(s_governorNearestEnemyRouteLabel, {name}, [&cityName] {
+            g_textFormatter.SetText(s_governorNearestEnemyRouteLabel, cityName);
+        });
+        routeLabel.Publish();
+        return;
+    }
+#endif
+
+    g_textFormatter.SetText(s_governorNearestEnemyRouteLabel, cityName);
+}
+
+template <typename GetDistance, typename GetRelation>
+static void SelectGovernorNearestEnemy(int cityIndex, eNation nation,
+                                       int& enemyCity, int& enemyDistance,
+                                       GetDistance getDistance, GetRelation getRelation)
+{
+    // Preserve the original scan, strict closer-than comparison, and predicate order exactly.
+    enemyCity = -1;
+    enemyDistance = ANY_DISTANCE;
+    for (int other = 0; other < MAJOR_CITY_COUNT; ++other) {
+        if (!(g_cityStats[other].flags & (CF_Invisible | CF_NoHarbour))) {
+            int distance = getDistance(cityIndex, other);
+            if (distance < enemyDistance && getRelation(nation, g_cityStats[other].nation) == WP_War &&
+                (g_cityStats[other].flags & CF_HasPort)) {
+                enemyCity = other;
+                enemyDistance = distance;
+            }
+        }
+    }
+}
+
+static void ShowGovernorNearestEnemyMapNotice(int cityIndex, int enemyCity, int enemyDistance)
+{
+    PlayTownSceneAnimation(GOVERNOR_ANIM_MAP);
+    const CityStats& town = g_cityStats[cityIndex];
+    const CityStats& enemy = g_cityStats[enemyCity];
+    const int direction = GetDirectionFromVector(enemy.xPosLo - town.xPosLo, enemy.yPosLo - town.yPosLo);
+
+    FormatGovernorNearestEnemyNotice(
+        enemyDistance < s_governorShortDistance, static_cast<int>(enemy.nation),
+        g_cityNames[enemyCity], direction);
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureNearestEnemyBox(
+        g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT, g_strBuffer);
+#else
+    ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
+#endif
+    StopTownDialogSounds();
+
+    // O39 is a route title, not a governor message box. Publish it only after the notice box is closed.
+    FormatGovernorNearestEnemyRouteLabel(g_cityNames[enemyCity]);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorPackage3ECaptureCityRoute(g_strBuffer, cityIndex, enemyCity);
+    GovernorPackage3ERecordNearestEnemySleep(s_governorMapWaitMs);
+    GovernorPackage3ERecordNearestEnemyFlushInput();
+#else
+    ShowCityRouteOnMap(g_strBuffer, cityIndex, enemyCity);
+    Sleep(s_governorMapWaitMs);
+    FlushInput();
+#endif
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
+                                    const unsigned char* atWarByNation, int failOperation,
+                                    int* selectedCity, int* selectedDistance)
+{
+    s_governorNearestEnemyTestFailure = failOperation;
+    CityStats& stats = g_cityStats[cityIndex];
+    int enemyCity = -1;
+    int enemyDistance = ANY_DISTANCE;
+    SelectGovernorNearestEnemy(
+        cityIndex, static_cast<eNation>(stats.nation), enemyCity, enemyDistance,
+        [distances](int, int other) { return distances[other]; },
+        [atWarByNation](eNation, char other) {
+            return atWarByNation[static_cast<int>(other)] ? WP_War : WP_Neutral;
+        });
+    if (selectedCity != nullptr) {
+        *selectedCity = enemyCity;
+    }
+    if (selectedDistance != nullptr) {
+        *selectedDistance = enemyDistance;
+    }
+
+    const bool showMap = enemyCity != -1 &&
+                         RankWith(stats.nation) == R_LetterOfMarque &&
+                         enemyDistance < s_governorMapReach;
+    if (showMap) {
+        ShowGovernorNearestEnemyMapNotice(cityIndex, enemyCity, enemyDistance);
+    }
+    s_governorNearestEnemyTestFailure = 0;
+    return showMap;
 }
 #endif
+
 
 void SpeakToLeader(int cityIndex)
 {
@@ -1682,19 +2043,11 @@ void SpeakToLeader(int cityIndex)
         StopTownDialogSounds();
     }
 
-    // The nearest enemy port among the major cities.
-    enemyCity = -1;
-    enemyDistance = ANY_DISTANCE;
-    for (int other = 0; other < MAJOR_CITY_COUNT; ++other) {
-        if (!(g_cityStats[other].flags & (CF_Invisible | CF_NoHarbour))) {
-            int distance = GetRoughDistanceBetweenCities(cityIndex, other);
-            if (distance < enemyDistance && RelationOf(stats.nation, g_cityStats[other].nation) == WP_War &&
-                (g_cityStats[other].flags & CF_HasPort)) {
-                enemyCity = other;
-                enemyDistance = distance;
-            }
-        }
-    }
+    // The nearest enemy port among the major cities. The shared helper retains the original scan verbatim.
+    SelectGovernorNearestEnemy(
+        cityIndex, static_cast<eNation>(stats.nation), enemyCity, enemyDistance,
+        [](int fromCity, int toCity) { return GetRoughDistanceBetweenCities(fromCity, toCity); },
+        [](eNation nation, char other) { return RelationOf(nation, other); });
 
     // What the player did lately that pleased the nation, and what offended it.
     {
@@ -1919,89 +2272,14 @@ nearestEnemy:
 #endif
     // A new privateer is shown the nearest enemy port and, sailing for his first nation, a ship to follow there.
     if (enemyCity != -1 && RankWith(stats.nation) == R_LetterOfMarque && enemyDistance < s_governorMapReach) {
-        PlayTownSceneAnimation(GOVERNOR_ANIM_MAP);
+        ShowGovernorNearestEnemyMapNotice(cityIndex, enemyCity, enemyDistance);
         const CityStats& enemy = g_cityStats[enemyCity];
-        int direction = GetDirectionFromVector(enemy.xPosLo - stats.xPosLo, enemy.yPosLo - stats.yPosLo);
-        if (enemyDistance < s_governorShortDistance) {
-            g_textFormatter.SetText("As this map will show, the nearest enemy city is the @NATIONALITY city of @CITYNAME, "
-                              "which lies a short distance to the @DIRECTION.\n",
-                              (int)enemy.nation, g_cityNames[enemyCity], direction);
-        } else {
-            g_textFormatter.SetText("As this map will show, the nearest enemy city is the @NATIONALITY city of @CITYNAME, "
-                              "which lies a long distance to the @DIRECTION.\n",
-                              (int)enemy.nation, g_cityNames[enemyCity], direction);
-        }
-        WordWrap(48, 0);
-        ShowGovernorBox(g_hudWidth / 12, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
-        StopTownDialogSounds();
-        g_textFormatter.SetText("Nearest Enemy City: @CITYNAME", g_cityNames[enemyCity]);
-        ShowCityRouteOnMap(g_strBuffer, cityIndex, enemyCity);
-        Sleep(s_governorMapWaitMs);
-        FlushInput();
         if (g_player.allegiance == stats.nation &&
             GetRoughDistanceBetweenCities(enemyCity, cityIndex) > s_governorBlockadeMinDistance &&
             (stats.flags & CF_HasPort)) {
-            if (g_difficulty >= DIF_Adventurer) {
-                int shipIndex = SpawnShip(cityIndex, ST_Brig);
-#ifdef PIRATES_BUGFIX
-                // SpawnShip returns -1 when every ship slot is taken; the original fills in g_ships[-1] first.
-                if (shipIndex == -1) {
-                    goto fencingMaster;
-                }
-#endif
-                Ship& brig = g_ships[shipIndex];
-                brig.destinationCity = (short)enemyCity;
-                brig.flags = (eShipFlags)(brig.flags | SF_TippedOff);
-                brig.career = CAR_Raider;
-                brig.maneuverability = s_governorBrigManeuverability;
-                brig.startingCity = (short)GetCityNearShip(shipIndex);
-                if (shipIndex == -1) {
-                    goto fencingMaster;
-                }
-                GetShipName(shipIndex);
-                g_textFormatter.SetText("I am about to send the Brig '@SHIPNAME' to blockade @CITYNAME. Perhaps you would "
-                                  "like to tag along and pluck a few @NATIONALITY prizes!\n",
-                                  g_sTmpShipName, g_cityNames[enemyCity], (int)enemy.nation);
-                SetMessagePicture(PIC_SHIP_CLASS + ST_Brig % s_governorShipClasses, stats.nation);
-            } else {
-                int shipIndex = SpawnTradeShip(cityIndex);
-                if (shipIndex == -1) {
-                    goto fencingMaster;
-                }
-                Ship& trader = g_ships[shipIndex];
-                trader.nation = enemy.nation;
-                trader.type = (short)(rand() % s_governorShipTiers * s_governorShipClasses + ST_CoastalBarque);
-                trader.destinationCity = (short)enemyCity;
-                trader.flags = (eShipFlags)(trader.flags | SF_TippedOff);
-                int quarter = g_shipTypes[trader.type].maxCrew / 4;
-                int extra = quarter > 0 ? rand() % quarter : 0;
-                trader.crewCount = (short)(g_shipTypes[trader.type].maxCrew / 4 + extra);
-                quarter = g_shipTypes[trader.type].maxCannons / 4;
-                extra = quarter > 0 ? rand() % quarter : 0;
-                // an even number of cannon
-                trader.cannon = (short)((g_shipTypes[trader.type].maxCannons / 4 + extra + 1) & 0xfe);
-                int gold = rand() % s_governorTraderGoldSpread;
-                trader.stock.normal.spice = s_governorTraderCargo;
-                trader.stock.normal.luxuries = s_governorTraderCargo;
-                trader.maneuverability = s_governorTraderManeuverability;
-                trader.stock.normal.gold += (short)(gold + s_governorTraderGold);
-                g_textFormatter.SetText("In fact a juicy @NATIONALITY @SHIPTYPE was seen this morning headed in that "
-                                  "direction!\n",
-                                  (int)trader.nation, (int)trader.type);
-                g_cityLastShipTicks[cityIndex] = g_elapsedGameTicks;
-                SetMessagePicture(PIC_SHIP_CLASS + ST_CoastalBarque, enemy.nation);
-                g_gameFlags |= GF_PassingTime;
-                for (int move = 0; move < s_governorTraderHeadStart; ++move) {
-                    MoveShip(shipIndex);
-                }
-                g_gameFlags &= ~GF_PassingTime;
+            if (!ShowGovernorBlockadeTraderOffer(cityIndex, enemyCity, stats)) {
+                goto fencingMaster;
             }
-            PlayTownSceneAnimation(GOVERNOR_ANIM_PLUCK_PRIZES);
-            g_pendingScreenFlash = s_governorBoxAnchor;
-            WordWrap(40, 0);
-            ShowGovernorBox(g_hudWidth / 4, g_hudHeight / 16, MESSAGE_BOX_NO_TIMEOUT);
-            StopTownDialogSounds();
-            g_tavernHighlightMask = s_governorHighlightProps;
         }
     }
 

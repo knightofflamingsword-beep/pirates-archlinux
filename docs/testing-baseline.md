@@ -313,3 +313,26 @@ PR #156 merge commit: `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on
 Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations are complete as well. Governor has 28/83 migrated (C02, C05, C06, C07, C08, C09) and 55 remaining; C10/O64–O68 and C11/O70–O71 are the next bounded candidate, not implemented.
 
 **Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the complete interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; the full VisitMerchant scene is outside the harness. PR #156's DivideLoot and prize-panel tests exercise the production functions through narrow switches/stubs; stubbed engine function internals are not tested. No in-game visual sign-off is claimed. The 37-category Tavern matrix remains partial. No Russian refusal translation rows were added.
+
+
+## Pending G3E-14 — Governor nearest-enemy map notice and route label
+
+**Scope:** O37/O38/O39 only in `src/town/Governor.cpp`, branch `feat/governor-nearest-enemy-utf8`, based on upstream `main` after PR #167. The implementation uses the same production nearest-enemy selector as `SpeakToLeader`; test fixtures supply only distance and relation values. Real formatter, StringTable, UTF-8 name conversion, and WordWrap remain linked.
+
+The existing `formatter_package_3e_governor_check` target is extended with production scenarios:
+
+| Scenario | Assertions |
+|---|---|
+| Russian 29 / 30 | Short/long threshold, substitutions, wrapping, box geometry and route label |
+| No enemy | `-1` / `ANY_DISTANCE`; no animation, box, route or sound cleanup |
+| Equal distance | Strict closer-than comparison keeps the first ascending city |
+| Port flags | Invisible, no-harbour and no-port candidates are excluded |
+| Rank / map reach | Existing rank and strict distance-to-map boundary suppress display |
+| Non-Russian / Pirate-Day | Original legacy formatter behavior, box and route sequence |
+| O37/O38 fallback | Short and long notice each replay their own complete SetText/WordWrap chain once |
+| O39 fallback | Only the route-label SetText is replayed; notice and map actions are not repeated |
+| Source contract | Exact argument types/order, selection predicate order, and animation/box/route/wait/flush order |
+
+The route seam captures the exact O39 buffer and city indexes at the production `ShowCityRouteOnMap` call boundary. This does not execute the interactive map renderer or establish visual parity.
+
+**Validation pending.** Do not add these three operations to the migrated count until the complete PR-head Linux/Arch workflow is green.

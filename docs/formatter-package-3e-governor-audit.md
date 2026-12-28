@@ -689,3 +689,19 @@ The existing `formatter_package_3e_governor_check` target compiles the real `Gov
 No CompleteGovernorPromotion/C06 logic, promotion reset algorithm, unrelated Governor chain, CMake infrastructure outside the existing native test registration, localization/catalogue data, resources, save format or gameplay rule is changed.
 
 **CI validation:** workflow [#52251295831](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52251295831) completed successfully on 2026-12-28 for source/test commit \`8f893de950b10a4ad9d03c09e9ce9195cf15cdcf\`. Python/tool tests: **409 passed**; localization tests: **89 passed**; Russian catalogue validation: **passed**; Linux/Arch production build: **passed**; native CTest: **208/208 passed**, including all eight G3E-12 runtime scenarios and the G3E-12 source contract; Arch package build: **passed** (created \`pirates64.tar.gz\`). The separate Actions artifact-upload step was skipped by the workflow and is not counted as passed. No interactive in-game visual sign-off is claimed.
+
+
+---
+
+## Consolidated Governor UTF-8 implementation batch — pending validation
+
+**Current merged-main baseline:** PR #168 has merged G3E-12 O34/O35. Current main is `b8300f47c85350bba4caa21c10bb1d1294d4ff60`, with **37/83 Governor operations migrated**, **46 remaining**, and Package 3 at **279/325 (85.8%)**.
+
+**Pending implementation scope:**
+- **G3E-14 O37/O38/O39:** short/long nearest-enemy notices and the separate route label. The shared production selector preserves scan order, filters, distance thresholds, tie behavior and rank/map reach gates. Notice and route-label chains fail independently.
+- **G3E-15 O40/O41:** Brig blockade and trader sighting. The original difficulty split, ship setup, random selection, flags, city tick, movement and presentation are kept outside formatter replay. Review correction: if either ship producer fails, the caller now jumps to the original `fencingMaster` label rather than silently continuing.
+- **O63:** the fiancé return sentence remains a distinct second message/box, separate from C09 O60–O62, with its own width-48 UTF-8/legacy publication and fallback.
+
+The combined set proposes **six** operations. If validated, Package 3 will become **285/325 (87.7%)**, Governor **43/83 migrated**, **40 remaining**. These are branch-projected counts only; the current merged-main count stays at 279/325 until the single consolidated PR is merged.
+
+The integrated target combines the existing C09/C12 coverage with G3E-14 and G3E-15 production-linked runtime scenarios and source contracts. The final PR must pass Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, the full native CTest suite, and Arch package build. These tests do not establish interactive in-game visual parity, which remains unclaimed.

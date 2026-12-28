@@ -66,6 +66,8 @@ def function_body(signature: str) -> str:
 
 
 BUILD = function_body("static void BuildGovernorFianceChallengeText(")
+RETURN_BUILDER = function_body("static void SetGovernorFianceReturnText(")
+RETURN_OWNER = function_body("static void ShowGovernorFianceReturnMessage(")
 OWNER = function_body("static void ShowGovernorFianceChallenge(")
 
 ordered = [
@@ -101,6 +103,28 @@ for forbidden in (
 ):
     require(forbidden not in BUILD, f"side effect {forbidden} entered the C09 formatter builder")
 
+require("text.SetLiteral(source, [] {" in RETURN_BUILDER,
+        "O63 must stage its independent literal through SetLiteral")
+require("s_governorFianceChallengeTestFailure == 4" in RETURN_BUILDER,
+        "O63 fault injection must be independent of O60-O62 fragment failures")
+require("g_textFormatter.SetText(s_governorFianceReturn);" in RETURN_BUILDER,
+        "O63 fallback must replay only its original SetText operation")
+require("PlayTownSceneAnimation" not in RETURN_BUILDER and
+        "ShowGovernorBox" not in RETURN_BUILDER and
+        "StopTownDialogSounds" not in RETURN_BUILDER and
+        "romanceProgress" not in RETURN_BUILDER and
+        "stats.flags" not in RETURN_BUILDER,
+        "O63 formatter callback must not own scene or gameplay side effects")
+
+require("g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay" in RETURN_OWNER,
+        "O63 UTF-8 path must preserve the Russian-only non-Pirate-Day gate")
+require(RETURN_OWNER.index("fianceReturnText.Wrap(48, 0);") <
+        RETURN_OWNER.index("fianceReturnText.Publish();"),
+        "O63 must wrap its staged text before publication")
+require("g_textFormatter.SetText(s_governorFianceReturn);" in RETURN_OWNER and
+        "WordWrap(48, 0);" in RETURN_OWNER,
+        "O63 legacy locale and formatting-failure path must retain SetText and WordWrap(48, 0)")
+
 require("g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay" in OWNER,
         "C09 must remain Russian-only and preserve the Talk Like a Pirate Day legacy path")
 require(OWNER.index("fianceText.Wrap(56, 0);") <
@@ -113,8 +137,7 @@ owner_order = [
     "g_pendingScreenFlash = s_governorBoxAnchor;",
     "GovernorPackage3ECaptureFianceBox(",
     "StopTownDialogSounds();",
-    'g_textFormatter.SetText("As much as I detest the thought of bloodshed',
-    "WordWrap(48, 0);",
+    "ShowGovernorFianceReturnMessage();",
     "GovernorPackage3ECaptureFianceBox(",
     "StopTownDialogSounds();",
     "stats.flags = (eCityFlags)(stats.flags & ~CF_DaughterCameThisVisit);",

@@ -972,4 +972,22 @@ The original 325-operation census remains the Package 3 denominator. The additio
 
 ### G3E-12 implementation branch — O34/O35
 
-Created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. The branch ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining after integration**. The merged-main ledger remains **277/325**, Governor **35/83**, until the focused PR is merged. Both source fragments and the Russian dynamic catalogue lookups remain independent. CI workflow [#52251295831](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52251295831) passed on 2026-12-28: 409 Python/tool tests, 89 localization tests, Russian catalogue validation, Linux/Arch build, native CTest 208/208 (including all eight G3E-12 runtime scenarios and its source contract), and Arch package build. The separate Actions artifact-upload step was skipped, not passed.
+Created from task baseline `22b1c4ed917390c92df62c450a1386627a601ce1` and updated to include upstream `cb563b2c593667aa80db4e2a948ce153990b9ac3`, branch `feat/governor-estate-utf8-o34-o35` migrates the two estate-award formatter operations O34/O35. PR #168 has since squash-merged this G3E-12 work. The current merged-main ledger is **279/325 (85.8%)**, with Governor **37/83 migrated and 46 remaining**. Both source fragments and the Russian dynamic catalogue lookups remain independent. CI workflow [#52251295831](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52251295831) passed on 2026-12-28: 409 Python/tool tests, 89 localization tests, Russian catalogue validation, Linux/Arch build, native CTest 208/208 (including all eight G3E-12 runtime scenarios and its source contract), and Arch package build. The separate Actions artifact-upload step was skipped, not passed.
+
+
+## 18. Consolidated Governor UTF-8 batch — pending validation
+
+**Integration base:** `b8300f47c85350bba4caa21c10bb1d1294d4ff60` (current main after PR #168).  
+**Pending scope:** G3E-14 O37/O38/O39, G3E-15 O40/O41, and O63.  
+**Already merged:** G3E-12 O34/O35 is part of PR #168 and current main.
+
+| Ledger | Current merged main | After pending batch, if validated |
+|---|---:|---:|
+| Governor Package 3E | 37/83 | 43/83 |
+| Governor remaining | 46 | 40 |
+| Package 3 overall | 279/325 | 285/325 |
+| Package 3 percentage | 85.8% | 87.7% |
+
+The three groups are combined because they modify the same Governor implementation and production-linked test target. G3E-14 retains nearest-enemy selection and map-route ordering; G3E-15 retains difficulty-dependent ship production and now propagates failed spawn back to the original `fencingMaster` path; O63 remains independent of C09 and owns its own width-48 second-box publication.
+
+The combined ledger is provisional. Do not count O37–O41 or O63 as migrated until the consolidated PR passes Python/tool, localization/catalogue, Linux/Arch build, native CTest and Arch package-build checks on its final head. No interactive visual parity is inferred from these tests.

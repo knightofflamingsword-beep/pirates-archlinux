@@ -197,7 +197,9 @@ add_executable(utf8_name_lifecycle_check
   ${ROOT}/src/game/GameState.cpp
   ${ROOT}/src/game/NameTables.cpp
   ${ROOT}/src/game/SaveGame.cpp
-  ${ROOT}/src/game/ShipSpawn.cpp)
+  ${ROOT}/src/game/ShipSpawn.cpp
+  ${ROOT}/src/game/CityEconomy.cpp
+  ${ROOT}/src/sailing/ShipNavigation.cpp)
 target_include_directories(utf8_name_lifecycle_check PRIVATE
   ${ROOT}/src
   ${CMAKE_BINARY_DIR}/generated
@@ -534,7 +536,10 @@ add_executable(formatter_package_3e_governor_check
   ${ROOT}/src/core/StringTable.cpp
   ${ROOT}/src/core/Utf8FormatName.cpp
   ${ROOT}/src/core/TextWrap.cpp
-  ${ROOT}/src/game/EventLog.cpp)
+  ${ROOT}/src/game/EventLog.cpp
+  ${ROOT}/src/game/ShipSpawn.cpp
+  ${ROOT}/src/game/CityEconomy.cpp
+  ${ROOT}/src/sailing/ShipNavigation.cpp)
 target_include_directories(formatter_package_3e_governor_check PRIVATE
   ${ROOT}/src
   ${CMAKE_BINARY_DIR}/generated
@@ -642,7 +647,8 @@ foreach(case_name IN ITEMS
     c09_pirate_day_legacy
     c09_first_fragment_fallback
     c09_middle_fragment_fallback
-    c09_last_fragment_fallback)
+    c09_last_fragment_fallback
+    c09_o63_fallback)
   add_test(NAME game.formatter_package_3e.governor.${case_name}
     COMMAND formatter_package_3e_governor_check ${case_name})
   set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
@@ -701,6 +707,56 @@ endforeach()
 add_test(NAME game.formatter_package_3e.governor.c12_source_contract
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_estate.py)
 set_tests_properties(game.formatter_package_3e.governor.c12_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 60)
+
+# G3E-14: real Governor formatter, NameRecord bridge, and route consumer boundary.
+foreach(case_name IN ITEMS
+    g3e14_russian_short_29
+    g3e14_russian_long_30
+    g3e14_no_enemy
+    g3e14_equal_distance_tie
+    g3e14_port_flags
+    g3e14_rank_map_reach_gates
+    g3e14_non_russian_legacy
+    g3e14_pirate_day_legacy
+    g3e14_short_notice_fallback
+    g3e14_long_notice_fallback
+    g3e14_route_label_fallback)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production;g3e14"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.g3e14_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_g3e14.py)
+set_tests_properties(game.formatter_package_3e.governor.g3e14_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 60)
+
+# G3E-15: production-linked O40/O41 blocker notices. ShipSpawn.cpp, UTF-8
+# formatter, names, string table and WordWrap stay real; only engine boundaries are stubbed.
+foreach(case_name IN ITEMS
+    g3e15_russian_text
+    g3e15_difficulty_boundaries
+    g3e15_trader_class_coverage
+    g3e15_spawn_failure
+    g3e15_non_russian_legacy
+    g3e15_pirate_day_legacy
+    g3e15_o40_fallback_parity
+    g3e15_o41_fallback_parity)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.g3e15_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_g3e15.py)
+set_tests_properties(game.formatter_package_3e.governor.g3e15_source_contract PROPERTIES
   LABELS "linux;unit;utf8;formatter;package3e;governor;source"
   TIMEOUT 60)
 
