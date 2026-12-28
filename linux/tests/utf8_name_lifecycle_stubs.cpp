@@ -310,6 +310,7 @@ int GetClosestCity(int, int, int, int, int) { return 0; }
 #endif
 void ResetInputLogTime(double) {}
 void ShowTransientPopupMessage() {}
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions,
                    unsigned int timeoutMs, MessageBoxSceneFn drawScene,
                    MessageBoxFrameFn onFrame, int defaultOption, bool playMusic, bool noEscape) {
@@ -341,10 +342,13 @@ int ShowMessageBox(int x, int y, const char* image, unsigned int disabledOptions
     return 0;
 #endif
 }
+#endif // !PIRATES_TOWNMENU_VISIT_TESTING
+
 #if !defined(PIRATES_FORMATTER_PACKAGE_3A_TEST) && !defined(PIRATES_TOWNMENU_REAL_WORDWRAP)
 int WordWrap(int, int) { return 0; }
 #endif
 void InitializeMinDistFromCoastMap() {}
+#ifndef PIRATES_TOWNMENU_VISIT_TESTING
 void QueuePlaySound2D(int script, int volume, int pan, int pitch,
                        Sound2D** handle, float fadeIn, int variant) {
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
@@ -353,6 +357,8 @@ void QueuePlaySound2D(int script, int volume, int pan, int pitch,
     (void)script; (void)volume; (void)pan; (void)pitch; (void)handle; (void)fadeIn; (void)variant;
 #endif
 }
+#endif // !PIRATES_TOWNMENU_VISIT_TESTING
+
 ShipWake::~ShipWake() {}
 HCURSOR SdlLoadCursor(LPCSTR) { return nullptr; }
 HCURSOR SdlSetCursor(HCURSOR cursor) { return cursor; }
