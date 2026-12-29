@@ -3542,10 +3542,20 @@ GovernorPledgeRun RunGovernorPledge(int language, bool pirateDay, int choice,
                                     bool fixEnabled = true, int failure = 0,
                                     int spanishRank = R_Duke, int spanishFavor = 45,
                                     int englishRank = R_None, int englishFavor = 0,
-                                    int initialAllegiance = NAT_Dutch, bool atWar = false)
+                                    int initialAllegiance = NAT_Dutch, bool atWar = false,
+                                    bool equalAllCrowns = false)
 {
     InitializeGovernorPledge(language, pirateDay, fixEnabled, spanishRank, spanishFavor,
                              englishRank, englishFavor, initialAllegiance, atWar);
+    if (equalAllCrowns) {
+        // Test the production gate when every other crown is exactly equal in rank and favour.
+        // Disabling the town discount prevents any pre-pledge promotion from changing the fixture.
+        g_bNoGovernorDiscount = true;
+        for (int nation = NAT_Spanish; nation <= NAT_Dutch; ++nation) {
+            g_player.promotions[nation] = static_cast<short>(R_Duke);
+            g_player.favorWithNations[nation] = 50;
+        }
+    }
     s_captureGovernorOpeningEvents = true;
     s_captureGovernorPledgeTrace = true;
     Require(GovernorTestRunSpeakToLeaderPledge(0, choice, failure),
@@ -3783,6 +3793,25 @@ void TestGovernorO36WholeMessageFallback()
             fallback.directLegacySetCalls == 0,
             "one typed O36 failure must replay exactly one original SetText and one WordWrap");
     RequireSameGovernorPledgeEffects(success, fallback);
+}
+
+void TestGovernorO36EqualityBoundary()
+{
+    const GovernorPledgeRun run = RunGovernorPledge(
+        LANGUAGE_RUSSIAN, false, 0, true, 0,
+        R_Duke, 50, R_Duke, 50, NAT_Dutch, false, true);
+    const std::string expected =
+        RussianGovernorPledgeWrappedExpected(R_Duke, g_playerName, NAT_Spanish);
+    VerifyGovernorPledgeBox(run, expected, true, NAT_Dutch);
+    Require(run.fallbackDiagnostics == 0 && run.legacyReplayCalls == 0,
+            "the equal-rank/equal-favour O36 path must succeed without legacy fallback");
+    Require(run.spanishRank == R_Duke && run.spanishFavor == 50,
+            "the Spanish candidate must remain Duke/favour 50 when O36 evaluates eligibility");
+    for (int nation = NAT_Spanish; nation <= NAT_Dutch; ++nation) {
+        Require(g_player.promotions[nation] == R_Duke &&
+                g_player.favorWithNations[nation] == 50,
+                "all four crowns must have exactly equal rank and favour at the O36 eligibility boundary");
+    }
 }
 
 std::string LegacyGovernorOpeningExpected(int operation)
@@ -5053,6 +5082,8 @@ int main(int argc, char** argv)
             TestGovernorO36HigherFavorIneligible();
         } else if (scenario == "g3e_o36_whole_message_fallback") {
             TestGovernorO36WholeMessageFallback();
+        } else if (scenario == "g3e_o36_equality_boundary") {
+            TestGovernorO36EqualityBoundary();
         } else {
             throw std::runtime_error("unknown Governor formatter scenario: " + scenario);
         }
