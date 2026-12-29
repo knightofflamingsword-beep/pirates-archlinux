@@ -49,6 +49,7 @@ bool GovernorTestRunJewelryRequest(int cityIndex, int inventory, int choice, int
 bool GovernorTestRunDiplomacySummary(int cityIndex, int failOperation, bool forceLegacy,
                                       int expectedAtWarMask, int expectedEnemies);
 bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation);
+bool GovernorTestRunWeddingPronouncement(int failure);
 bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
                                 int invitationFailure, int lossFailure, int labelFailure = 0);
 bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
@@ -767,6 +768,68 @@ std::string WrappedExpectedAtWidth(const std::string& text, int width)
     const std::string wrapped(g_strBuffer);
     std::memcpy(g_strBuffer, saved, sizeof(saved));
     return wrapped;
+}
+
+const char kGovernorWeddingPronouncementSource[] =
+    "'I now pronounce you man and wife - you may kiss the bride.'\n";
+const char kGovernorWeddingPronouncementRussian[] =
+    "'Объявляю вас мужем и женой - можете поцеловать невесту.'\n";
+
+std::string LegacyWeddingPronouncementExpected()
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText(kGovernorWeddingPronouncementSource);
+    WordWrap(40, 0);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void TestO74WeddingPronouncement(int language, bool pirateDay, bool injectFailure)
+{
+    Initialize(NAT_Spanish, R_Captain);
+    g_textFormatter.m_language = language;
+    g_bTalkLikeAPirateDay = pirateDay;
+
+    const bool useUtf8 = language == LANGUAGE_RUSSIAN && !pirateDay;
+    const std::string expected = useUtf8 && !injectFailure
+        ? WrappedExpectedAtWidth(kGovernorWeddingPronouncementRussian, 40)
+        : LegacyWeddingPronouncementExpected();
+
+    Require(GovernorTestRunWeddingPronouncement(injectFailure ? 1 : 0),
+            "the production O74 wedding-pronouncement owner must complete");
+    Require(g_strBuffer == expected,
+            "O74 must preserve the exact translated/legacy text and original WordWrap(40, 0) output");
+    Require(s_fallbackDiagnostics == (injectFailure ? 1 : 0),
+            "only the injected O74 UTF-8 failure may replay SetText plus WordWrap");
+
+    if (useUtf8 && !injectFailure) {
+        Require(Utf8Text::IsValid(g_strBuffer),
+                "Russian non-Pirate-Day O74 must produce valid UTF-8");
+        Require(std::string(g_strBuffer).find("Объявляю вас мужем и женой") != std::string::npos,
+                "O74 must use the existing Russian catalogue sentence");
+    }
+}
+
+void TestO74RussianWeddingPronouncement()
+{
+    TestO74WeddingPronouncement(LANGUAGE_RUSSIAN, false, false);
+}
+
+void TestO74NonRussianLegacy()
+{
+    TestO74WeddingPronouncement(LANGUAGE_ENGLISH_US, false, false);
+}
+
+void TestO74PirateDayLegacy()
+{
+    TestO74WeddingPronouncement(LANGUAGE_RUSSIAN, true, false);
+}
+
+void TestO74AtomicFallback()
+{
+    TestO74WeddingPronouncement(LANGUAGE_RUSSIAN, false, true);
 }
 
 std::string LegacyJewelryWrappedExpected()
@@ -4962,6 +5025,14 @@ int main(int argc, char** argv)
             TestO59PirateDayLegacy();
         } else if (scenario == "o59_fallback") {
             TestO59GiftReplyFallback();
+        } else if (scenario == "o74_russian_wedding_pronouncement") {
+            TestO74RussianWeddingPronouncement();
+        } else if (scenario == "o74_non_russian_legacy") {
+            TestO74NonRussianLegacy();
+        } else if (scenario == "o74_pirate_day_legacy") {
+            TestO74PirateDayLegacy();
+        } else if (scenario == "o74_fallback") {
+            TestO74AtomicFallback();
         } else if (scenario == "g3e_o36_russian_accept") {
             TestGovernorO36RussianAccept();
         } else if (scenario == "g3e_o36_russian_decline") {
