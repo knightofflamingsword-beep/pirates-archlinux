@@ -22,7 +22,7 @@
 
 PRs #159, #161–#165, #168 and #172–#174 are squash-merged. PR #173 is documentation-only; PR #174 changes the Governor owner, its production-linked test target, the shared test fixture and its focused implementation record. The six O01–O06 operations are now included in the merged-main ledger.
 
-**Integrated main CI:** [run #52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) is the post-merge workflow for `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. At the time of this documentation update, Python/tool tests, localization tests and Russian catalogue validation have passed; the Linux/Arch build is still running, and native CTest plus Arch package build have not yet completed. Do not treat the integrated run as green until its final conclusion is success.
+**Integrated main CI (historical pre-PR-#172 snapshot):** [run #52245308801](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52245308801) was the post-merge workflow for `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`. At the time of that earlier snapshot, Python/tool tests, localization tests and Russian catalogue validation had passed while the Linux/Arch build was still running. This pending status is historical and is superseded by the later merged PR evidence recorded below; it must not be interpreted as the current CI state.
 
 ## 1. Current inventory and status
 
