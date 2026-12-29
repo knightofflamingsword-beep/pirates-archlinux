@@ -13,6 +13,10 @@
 #include "core/Angles.h"
 #include "core/MathUtil.h"
 #include "core/TextFormat.h"
+#ifdef PIRATES_MODERN
+#include "core/Utf8FormatName.h"
+#include "sailing/LandingPartyText.h"
+#endif
 #include "core/TextWrap.h"
 #include "duel/Duel.h"
 #include "game/Challenge.h"
@@ -726,10 +730,24 @@ void MoveLandingParty()
                                 && !(treasure.flags & MQF_Found)) {
                                 treasure.flags |= MQF_Found;
                                 int gold = (11 - treasure.topPirate) * s_treasureGoldPerRank;
-                                g_textFormatter.SetText(
-                                    "A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold "
-                                    "pieces!\n",
-                                    g_topPirateNames[treasure.topPirate], gold);
+#ifdef PIRATES_MODERN
+                                const auto topPirateName =
+                                    (!g_bTalkLikeAPirateDay && g_textFormatter.m_language == LANGUAGE_RUSSIAN)
+                                        ? Utf8FormatName::TryCreate(g_topPirateNames[treasure.topPirate])
+                                        : std::nullopt;
+                                if (!topPirateName || !LandingPartyText::TrySetTokens(
+                                        g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN,
+                                        "A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold "
+                                        "pieces!\n",
+                                        {*topPirateName, Utf8FormatArgument::Number(gold)},
+                                        g_strBuffer, sizeof(g_strBuffer)))
+#endif
+                                {
+                                    g_textFormatter.SetText(
+                                        "A few hours of digging uncovers @TOP10's buried treasure worth @NUM gold "
+                                        "pieces!\n",
+                                        g_topPirateNames[treasure.topPirate], gold);
+                                }
                                 WordWrapToThreeLines(44);
                                 PlayTreasureDigScene();
                                 g_player.stock[GT_Gold] += gold;
@@ -743,8 +761,11 @@ void MoveLandingParty()
                             if (relative.xPosLo == g_landExpedition_xPosLo && relative.yPosLo == g_landExpedition_yPosLo
                                 && !(relative.flags & MQF_Found)) {
                                 relative.flags |= MQF_Found;
+// Keep the caller-owned R1 prefix on the legacy route until the MaroonAndPrison
+                                // callee migrates the complete R1-R4 chain; publishing UTF-8 here
+                                // would let its existing CP1251 AppendText mix encodings.
                                 g_textFormatter.SetText("You have rescued your long lost @RELATIVE! ",
-                                                  (int)g_player.nRelativesFound);
+                                                        (int)g_player.nRelativesFound);
                                 PlayFoundPersonAnimationAndUpdateState(g_player.nRelativesFound, -1, true);
                                 g_framesToSkip = 1;
                             }
@@ -756,9 +777,21 @@ void MoveLandingParty()
                                 g_player.stock[GT_Gold] += gold;
                                 g_topPirates[0].goldPlundered += gold;
                                 g_topPirates[0].treasuresFound++;
-                                g_textFormatter.SetText("A thorough search of the legendary lost city of the @LOSTCITY "
-                                                  "reveals treasure worth over 50,000 gold pieces!\n",
-                                                  (int)g_player.nLostCitiesFound);
+#ifdef PIRATES_MODERN
+                                if (!LandingPartyText::TrySetTokens(
+                                        g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN,
+                                        "A thorough search of the legendary lost city of the @LOSTCITY "
+                                        "reveals treasure worth over 50,000 gold pieces!\n",
+                                        {Utf8FormatArgument::ListIndex(
+                                            static_cast<std::size_t>(g_player.nLostCitiesFound))},
+                                        g_strBuffer, sizeof(g_strBuffer)))
+#endif
+                                {
+                                    g_textFormatter.SetText(
+                                        "A thorough search of the legendary lost city of the @LOSTCITY "
+                                        "reveals treasure worth over 50,000 gold pieces!\n",
+                                        (int)g_player.nLostCitiesFound);
+                                }
                                 WordWrapToThreeLines(32);
                                 PlayLostCityScene(NULL);
                                 AddLogEvent(LE_PlayerFoundLostCity, g_player.nLostCitiesFound++, 0, 0);
