@@ -722,3 +722,42 @@ The integrated PR workflow [#1061](https://github.com/knightofflamingsword-beep/
 The final merged-main Governor ledger is **43/83 migrated, 40 remaining**; Package 3 is **285/325 (87.7%)**. The O40/O41 caller retains the original failed-spawn transfer to `fencingMaster`. Each fallback is an immutable text-only replay; the test snapshots continue to compare gameplay, RNG, ship state, movement, UI presentation and ownership separately from CP1251/UTF-8 text representation. Exact fallback output is checked against the legacy formatter and wrap path.
 
 The accepted audit still controls the remaining scope. In particular, C03/C04 must retain their helper-owned `DescribeLogEvent` buffer and event-selection semantics; C12/C13, O75/O76 and O83 must preserve mission, route, unconditional-consumer and carry-forward behavior. No blanket authorization or complete-package parity claim is implied by this merged batch.
+
+## Governor implementation status after PR #174 — 2026-12-29
+
+PR #174 is squash-merged into upstream `main` at `bc6d9b1d2948c050d81327002d72e47973e87cbe`. It migrates the six opening/rescued-daughter operations O01–O06:
+
+- O01, O05 and O06 are independent complete messages with typed RANK/PCNAME arguments.
+- O02, O03 and O04 remain separate source fragments and lookups in the atomic C01 story chain; LOSTCITY uses the validated four-entry production list.
+- The typed path is gated to Russian and non-Pirate-Day. Other locales and Pirate Day use the original legacy hooks.
+- Fallback replays only the original selected formatter operations and wrapping. Rescue score, romance, favor, event-log, map reward, animation, message-box, sound cleanup and scene teardown remain in the production owner and are not replayed.
+
+Final PR-head CI [#1075](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52351573897) passed Python/tool tests (414), localization tests (89), Russian catalogue validation, Linux/Arch build, native CTest (246/246), and Arch package build. The production-linked runner now invokes the real `SpeakToLeader`; the former formatter-only dispatcher was removed after review finding B1. The correction and review close-out are documented in PR #174's discussion. No interactive in-game visual sign-off is claimed.
+
+The merged-main ledger is now **49/83 Governor operations migrated, 34 remaining**, and Package 3 is **291/325 (89.5%)**.
+
+### Next bounded implementation scope: C03/C04, O19–O28
+
+This is a task-scoped continuation of the accepted read-only audit, not a reason to reopen or reinterpret its rules.
+
+**C03 — pleased events and standings (O19–O25):**
+- O19 is the run-on lead-in; O20 is the multiline lead-in. Preserve `GovernorListsRunOn()` selection and the exact punctuation/newline behavior.
+- Scan newest-first with `event > g_logEventCount - s_governorPleasedEvents`, where the window constant is 15, and stop before index 0 or after two accepted events.
+- A candidate is eligible only when its pleased bit contains the Governor nation. `told` starts at -1 and changes only after acceptance. Duplicate suppression compares only `(type,arg1)` with the last accepted event; ignore arg2. Skipped candidates must not update `told`; this is not global deduplication.
+- O21's "and" is inserted only for run-on output and only before the second accepted event. The run-on period separator and newline writes retain their exact positions.
+- O22 is the positive reputation suffix. O23–O25 are conditional next-rank suffixes chosen using the original rank and standing thresholds. Preserve the existing rank/standing calculations and their order; do not pull gameplay calculations into formatter fallback.
+
+**C04 — offended events (O26–O28):**
+- Preserve all four lead-in variants selected by run-on/multiline mode and whether C03 accepted events.
+- Scan newest-first with `event > g_logEventCount - s_governorOffendedEvents`, where the window constant is 16; stop before index 0 or after two accepted offenses. This inspects at most 15 candidate indexes (count-1 through count-15).
+- Accept offended-bit matches without a `told` or duplicate-suppression check. O27's "and" is run-on only and appears before the second accepted offense.
+- O28's warning suffix, wrap, flash, message box and sound cleanup occur only when at least one offense was accepted. Preserve the existing `standing <= 0` gate and the no-offense behavior.
+
+**Shared production and fallback constraints:**
+- Keep the production `DescribeLogEvent(int eventIndex, TavernUtf8Chain* textChain)` overload in `src/game/EventLog.cpp` as the event-description owner. Do not duplicate its event-type switch. It is already adapted through `TavernTextSink`.
+- Snapshot the selected event indexes for each message before publication. A formatting failure may replay the complete selected text chain from those cached indexes, but must not re-run selection or inspect/mutate the event log a second time.
+- Preserve the legacy `g_strBuffer` ownership, overwrite/carry-forward, direct `strcat` punctuation and unconditional/conditional consumer behavior described in §§2 and 5.2–5.3. In particular, O19/O20 and the C04 lead-in can overwrite the buffer even when no events are accepted; empty-list output must match the source exactly.
+- Keep animation, standing computation, flash, message boxes, sound cleanup and all non-text side effects outside formatter fallback callbacks. Preserve exact ordering and `WordWrap(52, 0)`.
+- Use Russian/non-Pirate-Day typed UTF-8 and preserve complete legacy formatter behavior for other locales/Pirate Day. No catalogue/resource translation work is in scope.
+
+Do not expand this task to C12/C13, O75/O76, O83, other Governor operations, global String/WideString semantics, save/P64X, resources, or gameplay changes. The production implementation PR must include production-linked C03/C04 tests, a supplementary source contract, and `docs/formatter-package-3e-governor-event-summaries.md`.
