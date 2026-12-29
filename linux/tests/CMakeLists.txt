@@ -846,7 +846,8 @@ foreach(case_name IN ITEMS
     g3e_o36_no_rank_ineligible
     g3e_o36_higher_rank_ineligible
     g3e_o36_higher_favor_ineligible
-    g3e_o36_whole_message_fallback)
+    g3e_o36_whole_message_fallback
+    g3e_o36_equality_boundary)
   add_test(NAME game.formatter_package_3e.governor.${case_name}
     COMMAND formatter_package_3e_governor_check ${case_name})
   set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
