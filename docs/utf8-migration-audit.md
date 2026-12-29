@@ -2643,3 +2643,15 @@ The final PR-head workflow [#1061](https://github.com/knightofflamingsword-beep/
 Current immutable Package 3 census: **285/325 (87.7%) migrated**. Governor: **43/83 migrated, 40 remaining**. The 102 additional TreasureMaps, MapFeatures and EventLog operations remain outside the denominator.
 
 O40/O41 retain the original control-flow and gameplay ordering, including the failed-spawn transfer to `fencingMaster`. Fallback parity tests now distinguish game-state parity from message encoding and compare the fallback against the exact legacy formatter/wrap output. Refusal translations remain deferred; no catalogue change is part of PR #172.
+
+## 30. Merged Governor opening messages O01–O06 — PR #174 (2026-12-29)
+
+Upstream `main` is now `bc6d9b1d2948c050d81327002d72e47973e87cbe`, following squash-merge of [PR #174](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/174). PR #173 immediately before it synchronized the migration documentation after PR #172; its documentation-only merge commit is `bd5c1283362a6e19d0a0b7ab5c265f2ebe42eed5`.
+
+PR #174 migrated six accepted Governor operations in `SpeakToLeader`: independent O01/O05/O06 complete messages, and O02/O03/O04 as three independent source fragments in atomic C01. RANK and PCNAME use typed arguments, LOSTCITY is range-checked against its four-entry production list, and the UTF-8 path is limited to Russian/non-Pirate-Day. Non-Russian and Pirate Day retain legacy formatter behavior and its hooks. Failure callbacks replay only the original text and wrap operations.
+
+The final PR-head workflow [#1075](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52351573897) passed Python/tool tests (**414**), localization tests (**89**), Russian catalogue validation, Linux/Arch production build, native CTest (**246/246**) and Arch package build. The optional artifact-upload step was skipped. Production-linked coverage invokes the real `SpeakToLeader` and compares success/fallback text and gameplay/presentation snapshots. The previous formatter-only dispatcher was removed after review finding B1; the correction and review close-out are recorded in the PR discussion. No interactive in-game or visual-parity sign-off is claimed.
+
+The merged-main Package 3 census is now **291/325 (89.5%)**; Governor is **49/83 migrated, 34 remaining**. The denominator remains 325. The 102 TreasureMaps, MapFeatures and EventLog operations remain outside that census. Refusal translations remain deferred.
+
+The next bounded Governor scope is C03/C04, O19–O28, under the unchanged accepted audit semantics. See the current status and implementation constraints in `docs/formatter-package-3e-governor-audit.md`.
