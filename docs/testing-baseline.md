@@ -251,9 +251,9 @@ ctest --test-dir build/linux --output-on-failure
 This is GitHub Actions evidence only; no local checkout/build is claimed. No in-game visual-parity run is claimed. The stock-unreachable edited `DeliveryMission` scenario is intentionally not fabricated.
 
 
-## Current implementation and runtime coverage — Formatter Package 3E Governor
+## Historical Governor implementation snapshot — PRs #137–#156 (superseded by current status below)
 
-The accepted read-only Governor inventory contains 83 original operations (45 `SetText`, 38 `AppendText`). **28/83 are now migrated; 55 remain**, all within Package 3E.
+The accepted read-only Governor inventory contains 83 original operations (45 `SetText`, 38 `AppendText`). At this historical PR #156 snapshot, **28/83 were migrated and 55 remained**.
 
 | Chain | Operations | Migrated | Evidence |
 |---|---|---:|---|
@@ -295,7 +295,7 @@ These seven operations are part of the 55 remaining and are not included in the 
 
 PR #156 merge commit: `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on PR head `233500473dec95d93f848f7a6d7e8d6044f604cd`; both jobs completed successfully. Python/tool tests, localization, Russian catalogue validation, Linux/Arch build, native CTest **186/186**, and Arch package build all passed. Exact workflow: [CI #958](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52232507050).
 
-### Current Package 3 accounting
+### Historical Package 3 accounting at the PR #156 snapshot (superseded below)
 
 | Group | Total | Migrated | Remaining |
 |---|---:|---:|---:|
@@ -303,14 +303,14 @@ PR #156 merge commit: `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on
 | 3B | 20 | 20 | 0 |
 | 3C | 68 | 68 | 0 |
 | 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 28 | 55 |
+| 3E Governor | 83 | 49 | 34 |
 | 3F Exceptional dialogues | 33 | 33 | 0 |
 | Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **270** | **55** |
+| **Total** | **325** | **291** | **34** |
 
-**Overall Package 3 migration: 270/325 (83.1%).** The 28 migrated Governor operations are C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). All 55 remaining operations belong to Governor Package 3E.
+**Current merged-main Package 3 migration: 291/325 (89.5%).** Governor has 49/83 migrated operations: C01/O01–O06 (6), C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 plus independent O63 (4), C10/O64–O68 (5), C11/O70–O71 (2), G3E-12 O34/O35 (2), G3E-14 O37/O38/O39 (3), and G3E-15 O40/O41 (2). The remaining 34 operations all belong to Governor Package 3E.
 
-Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations are complete as well. Governor has 28/83 migrated (C02, C05, C06, C07, C08, C09) and 55 remaining; C10/O64–O68 and C11/O70–O71 are the next bounded candidate, not implemented.
+Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations are complete as well. The next bounded Governor implementation scope is C03/C04, O19–O28; see the latest implementation baseline below.
 
 **Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the complete interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; the full VisitMerchant scene is outside the harness. PR #156's DivideLoot and prize-panel tests exercise the production functions through narrow switches/stubs; stubbed engine function internals are not tested. No in-game visual sign-off is claimed. The 37-category Tavern matrix remains partial. No Russian refusal translation rows were added.
 
@@ -349,3 +349,22 @@ The PR adds production-linked coverage for G3E-14 O37/O38/O39, G3E-15 O40/O41 an
 Coverage added or finalized includes nearest-enemy selection/route-label behavior, O40/O41 production ship paths and spawn failures, difficulty boundaries, all three trader hull classes, Russian text, non-Russian/Pirate-Day legacy paths, and independent fallback parity. For O40/O41, fallback parity checks all gameplay/RNG/ship/movement/presentation snapshots while comparing the fallback message against the exact legacy SetText/WordWrap output. These tests do not prove interactive map rendering or complete in-game visual parity.
 
 The merged Package 3 ledger is **285/325 (87.7%)**; Governor is **43/83 migrated, 40 remaining**. The original 325-operation denominator is unchanged. Refusal translations and interactive visual sign-off remain deferred.
+
+## Current Governor Package 3E implementation baseline — PRs #173/#174
+
+**Merged main:** `bc6d9b1d2948c050d81327002d72e47973e87cbe`.  
+**Documentation PR:** [#173](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/173), squash commit `bd5c1283362a6e19d0a0b7ab5c265f2ebe42eed5`; five Markdown files synchronized after PR #172.  
+**Implementation PR:** [#174](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/174), squash commit equal to current `main`; O01–O06.  
+**PR #174 CI:** [#1075](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52351573897) — success.
+
+PR #174 adds 15 production-path CTest scenarios plus a Python source contract. The test runner calls the real `SpeakToLeader(cityIndex)`; it does not duplicate the rescued/ordinary branch conditions or call the formatter helpers directly. Observation seams capture the production Governor message-box consumer, animations, sound cleanup, event log, map-piece request and scene lifecycle. Success/fallback visits compare text representation separately from gameplay and presentation snapshots.
+
+Final CI passed Python/tool tests **414**, localization tests **89**, Russian catalogue validation, Linux/Arch production build, native CTest **246/246**, and Arch package build. The optional Actions artifact-upload step was skipped. The former formatter-only dispatcher was removed after finding B1; the correction and review close-out are recorded in the PR discussion. No interactive visual sign-off is claimed.
+
+The merged ledger is **291/325 (89.5%)**, with **49/83 Governor operations migrated and 34 remaining**. Refusal translations and interactive visual parity remain deferred.
+
+### Next production-linked test scope — C03/C04 O19–O28
+
+The next task is ten operations in the Governor event-summary section. Tests must cover C03's newest-first 15-candidate window, max two accepted events, Governor pleased-bit filtering and last-accepted-only `(type,arg1)` duplicate semantics; run-on/multiline separators; O22 and O23–O25 standing/rank branches; C04's four lead-ins, newest-first 16-boundary/15-candidate scan, max two offended events without deduplication, O27 conjunction and O28 only when offenses exist.
+
+Use the production `DescribeLogEvent(int eventIndex, TavernUtf8Chain* textChain)` overload rather than duplicating event descriptions. Cache the selected event indexes so fallback replays the complete text chain without rerunning event selection. Preserve `g_strBuffer` overwrite/carry-forward and direct punctuation writes, the `standing <= 0` gate, WordWrap(52, 0), actual box/flash/sound order, and all gameplay state calculations outside fallback. Exercise the actual `SpeakToLeader` consumer path where feasible; supplement it with focused tests for selection bounds and fallback parity. See `docs/formatter-package-3e-governor-audit.md` §§5.2–5.3 and its latest PR #174 addendum.
