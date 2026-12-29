@@ -917,7 +917,7 @@ Governor's 35 migrated operations are C02/O07–O18 (12), C05/O29–O31 (3), C06
 At the time of this historical snapshot, 277/325 was the validated PR-branch ledger and upstream `main` was still at 270/325. PR #162 has since been merged, making 277/325 the current upstream-main count; see §16. The accepted read-only 83-operation source census remains unchanged. The broader Tavern 37-category matrix and interactive visual parity remain partial and are not implied by this CI result.
 
 
-## 16. Current merged-main ledger — PRs #159–#165 (2026-12-28)
+## 16. Historical merged-main ledger — PRs #159–#165 (2026-12-28; superseded by §20)
 
 **Verified upstream `main`:** `53d5bc68fcda1315fe76ee6397f0d6e02f8fd8b1`.  
 **Status:** all six PRs #159, #161, #162, #163, #164 and #165 are squash-merged. The historical census and source inventory in §§1–11 are unchanged.
@@ -993,7 +993,7 @@ The three groups are combined because they modify the same Governor implementati
 The combined ledger is provisional. Do not count O37–O41 or O63 as migrated until the consolidated PR passes Python/tool, localization/catalogue, Linux/Arch build, native CTest and Arch package-build checks on its final head. No interactive visual parity is inferred from these tests.
 
 
-## 19. Merged Governor UTF-8 batch — PR #172 (2026-12-28)
+## 19. Historical Governor UTF-8 batch — PR #172 (2026-12-28; superseded by §20)
 
 **Merged main:** `c8aff93cd611e8286e4a974a0c1007eb5355bde3`.  
 **PR:** [#172](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/172), squash-merged.  
@@ -1014,3 +1014,37 @@ The six migrated operations are G3E-14 O37/O38/O39, G3E-15 O40/O41 and O63. The 
 | **Total** | **325** | **285** | **40** |
 
 The 102 TreasureMaps, MapFeatures and EventLog operations remain separate from the 325-operation census. This update does not claim interactive in-game visual or complete gameplay parity.
+
+## 20. Current merged-main ledger — PRs #173 and #174 (2026-12-29)
+
+**Verified upstream `main`:** `bc6d9b1d2948c050d81327002d72e47973e87cbe`.  
+**Merged documentation PR:** [#173](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/173), squash commit `bd5c1283362a6e19d0a0b7ab5c265f2ebe42eed5`; documentation-only synchronization after PR #172. CI run `52336525543` passed Python/tool, localization/catalogue, Linux/Arch build, native CTest and package-build jobs.  
+**Merged implementation PR:** [#174](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/174), squash commit `bc6d9b1d2948c050d81327002d72e47973e87cbe`; Governor opening and rescued-daughter messages O01–O06.  
+**PR #174 CI:** [#1075](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52351573897) — success on final PR head.
+
+### Current Package 3 operation ledger
+
+| Scope | Original | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A — TradeScreen + Shipwright | 35 | 35 | 0 |
+| 3B — TownMenu::VisitTown | 20 | 20 | 0 |
+| 3C — TownLeaders + TownGossip | 68 | 68 | 0 |
+| 3D — Tavern | 84 | 84 | 0 |
+| 3E — Governor | 83 | 49 | 34 |
+| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **291** | **34** |
+
+Governor's 49 migrated operations are C01/O01–O06 (6), C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 plus independent O63 (4), C10/O64–O68 (5), C11/O70–O71 (2), G3E-12 O34/O35 (2), G3E-14 O37/O38/O39 (3), and G3E-15 O40/O41 (2).
+
+### PR #174 implementation and validation
+
+O01, O05 and O06 use separate complete-message owners with typed RANK and PCNAME arguments. O02–O04 remain distinct source fragments and independent lookups inside atomic C01; LOSTCITY is validated against the four-entry production domain. The Russian/non-Pirate-Day path uses typed UTF-8; other locales and Pirate Day retain the legacy formatter hook path. Fallback callbacks replay text formatting and wrapping only.
+
+The final CI run passed: Python/tool tests **414**, localization tests **89**, Russian catalogue validation, Linux/Arch production build, native CTest **246/246**, and Arch package build. The optional Actions artifact-upload step was skipped. The test harness invokes the real `SpeakToLeader` path, captures the actual Governor message-box consumer, scene/presentation order and gameplay snapshots, and compares success/fallback effects. The earlier formatter-only dispatcher was removed after finding B1; the correction and review close-out are recorded in the PR discussion.
+
+No localization/resource changes, gameplay-rule changes, save/P64X changes, global String/WideString redesign, or interactive visual sign-off are claimed. The 102 TreasureMaps, MapFeatures and EventLog operations remain outside the original 325-operation denominator.
+
+### Next bounded Governor implementation scope
+
+C03/C04, O19–O28 (ten operations), are the next task-scoped candidate. The exact event-selection and buffer invariants are in `docs/formatter-package-3e-governor-audit.md` §§5.2–5.3. Keep `DescribeLogEvent(eventIndex, TavernUtf8Chain*)` as the production description helper; do not duplicate its event-type switch or re-run the event selection during fallback. The production implementation PR must add production-linked cases and a focused event-summary implementation record.
