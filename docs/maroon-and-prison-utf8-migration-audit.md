@@ -4,7 +4,7 @@
 >
 > **Терминология цепей.** Четыре форматтерных AppendText-вызова FoundPerson — это строки 1008, 1013, 1016 и 1020. Обозначение R4 в схеме относится к отдельному пути `GiveMontalbanMission(1)` с последующим wrap уже накопленного текста, а не к пятому formatter-вызову.
 >
-> **Статус.** Аудит зарегистрирован как read-only анализ. Реализация не разрешена этой записью. Перед implementation brief остаются каталоговые hash/key-проверки, кодировка и provenance `g_cityNames`, пределы уровней `specialItems`, а также production-linked подтверждение сквозного R1 fallback при сочетании с PR #179.
+> **Статус ревизии 2.** Текущий main 40bdef0aa5447ada927070a808b34df5954dbf8b повторно проверен; blob исходника совпадает с историческим. Provenance g_cityNames, домен specialItems, факты по R1-префиксу/вызывающему и счётчики R1–R4 закрыты. Каталоговый метод и ключи вычислены, но построчное членство Maroon-ключей в strings.tsv не наблюдалось. Контракт whole-chain fallback R1 при открытом PR #179 остаётся обязательным. Реализация и предложенные тесты не авторизованы/не исполнены. Подробности — в разделе Revision 2 ниже.
 
 ---
 
@@ -211,3 +211,61 @@ R1: App(1008, префикс вызывающего) → ветвление:
 ---
 
 **Итог:** 27 операций полностью инвентаризованы и blob‑верифицированы; цепи, потребители, типы токенов, порядок RNG/состояния и контракт локали/fallback установлены по коду. Production‑linked покрытие достижимо через существующий CTest‑паттерн с реальным `MaroonAndPrison.cpp` + текстовым стеком и узкими швами (`DrawPrisonScene`, `ShowMessageBox`, `SneakAroundTown`, `MeasureTextScaled`, seeded `PiratesRand`). Ключевые риски — внешний префикс R1, покрытие каталога и намеренные quirk‑и, которые нельзя «исправлять». Отчёт готов к ревью владельцем; реализация не начиналась.
+
+---
+
+## Revision 2 — analytic gate closeout and current-main revalidation (2026-12-29)
+
+**Current-main revalidation:** commit 40bdef0aa5447ada927070a808b34df5954dbf8b was checked independently of the historical audit baseline. GitHub Contents API returned the same source blob as the original audit: b2ae561778c0acc622f5ee2c9941f1ed5a429714 (48,659 bytes; 1,149 source lines). The historical baseline and line inventory are preserved. The lexical inventory remains **27 calls: 13 SetText + 14 AppendText**. No source, test, CMake, asset, resource, save-format, branch or runtime change is part of this audit record.
+
+### Gate disposition
+
+| Gate | Revision 2 status | Accepted finding / remaining boundary |
+|---|---|---|
+| 1. Russian catalogue keys, hashes and placeholder order | **Partially closed** | Hash/expansion method is verified by exact catalogue anchors; Maroon keys are computed. Exact Maroon row membership is not observed because the available extractor exposes only the head window of strings.tsv. The production contract test must read raw text.ini (CP1251), especially for inline LIST values. |
+| 2. g_cityNames[cityIndex] provenance and encoding | **Closed** | Modern Russian LoadCityNames loads CityNames_UTF8_ENU.txt first and falls back to CityNames_ENU.txt. NameTableText::DecodeUtf8Lines decodes UTF-8 input into the CP1251 legacy representation; PublishCityNames publishes that record, including gender/plural, to g_cityNames. Utf8FormatName::TryCreate(g_cityNames[city]) is therefore the correct bridge. The city portion of Utf8NamesStore supports synchronization/save reconciliation; these consumers still read the legacy mirror. The gender-dependent PW/PR token forms require male and female branches. |
+| 3. specialItems domain for IT_ShipSignal / IT_Lockpicks | **Closed** | eItemLevel is {0,1,2} (IL_None, IL_Basic, IL_Advanced); SPECIAL_ITEM_COUNT=17, IT_Lockpicks=15 and IT_ShipSignal=16. Tavern purchase increments through 0→1→2 and excludes already-advanced items. Maroon's ==1 / ==2 branches cover every nonzero level; level 0 contributes no rescue fragment. @PROP1 / @PROP2 receive item IDs 15/16, not levels. |
+| 4. R1 caller prefix and interaction with PR #179 | **Facts closed; integration contract remains binding** | LandingParty.cpp::MoveLandingParty calls SetText("You have rescued your long lost @RELATIVE! ", nRelativesFound) before the rescue animation. The Mendoza daughter path passes bOfferLostCityMap=false and does not enter R1–R4. PR #179 is still **open / not merged**, head 284765005de4a380b71dc10133b3533d9d372b42, base ebd8bb9767d6d44934faae91ae3205a4ab5ef91b; its migrated R1 prefix is not in current main. If caller formatting succeeds as UTF-8 but callee typed formatting later fails, a legacy AppendText would mix CP1251 bytes into the UTF-8 prefix. Whole-chain fallback must regenerate the known caller prefix in legacy form (using the literal and nRelativesFound) before replaying callee fragments, or move prefix ownership into the callee chain. Coordinate the choice with #179 before any R1 implementation. |
+| 5. R1–R4 operation counts | **Closed** | R1 = 1 AppendText; R2 = 2 AppendText plus WordWrapToThreeLines(36); R3 = 1 AppendText with no wrap; R4 = 0 formatter operations and wraps the already-built R1 buffer after GiveMontalbanMission(1). Reunion total = four formatter operations. |
+| 6. m_output initialization | **Previously closed; not re-investigated** | Same-baseline InitEngine evidence establishes the formatter output pointer/capacity. The current source was not re-audited for this item and does not contradict that evidence. |
+
+### Hash method and catalogue evidence
+
+The legacy route expands tokens before hashing. The hash is hash = hash * 33 + (signed char)byte over the expanded narrow bytes. Inline LIST values (@MONTH/@PROP1/@PROP2/@LOSTCITY, and the other inline-list families) are inserted as raw CP1251 bytes even during translation; @__NUM<n> is used when the number is not 1; @CITYNAME__MALE0/FEMALE0 depends on the gender of the name record. Placeholder indices follow source order, with independent name/number/string counters.
+
+Four exact VQ anchors validate the method, encoding and placeholder ordering: VQ-27 Wanted Criminal = 14822E12; VQ-45 Next = 002C831F; VQ-48 Exit = 0027E29A; VQ-35 Home port: @CITYNAME__MALE0 = 142D1E8F. The following Maroon keys were computed with the validated method; **computed key does not prove a row exists**:
+
+~~~text
+M1-open                 88C98EC1
+M1-PROP1[16]            D7C7EB1F
+M1-PROP2[16]            1F59443D
+MONTH[0..11]            D0AF8A62 BBDA1B1A 48147AD6 32AD80F3
+                        1A34AF3D 5F70D1B7 54B76735 CDA8C7C3
+                        D5F49F29 C9586CDE BFA17D6F A85BD9A8
+PB                      CBF9ACEA
+PL-PROP1[15]            62D2121F
+PL-PROP2[15]            8E57AFC3
+PL-append               6E8FB54A
+PW-set MALE/FEMALE      2148FE02 / 36C5490D
+PW-append-1/2           84440E16 / C2BFDDD3
+PR-set MALE/FEMALE      9E372386 / 0F0839D1
+PR-append               0BDE5CB8
+R1 he/she               9834794C / 0998E13F
+R2-LOST[0..3]           AC91D269 7D617541 B4FB0BD6 734A4DBA
+R2-append               C4497341
+R3                      ED5A7199
+~~~
+
+**Important inline-LIST correction:** reconstructing VQ-41 from the canonical catalogue.tsv value did not match observed hash 025B3FF1. The key consumes the raw Value bytes from text.ini, which may differ in case or form from the normalized catalogue representation. Therefore, both Maroon and VillainQuests catalogue-contract tests must read raw text.ini as CP1251; catalogue.tsv alone is not authoritative for inline-LIST key reconstruction.
+
+### Preserved control-flow and test plan
+
+The 27 calls retain the original chains: M1 island opener/append branches; non-displayed M2; monthly prison loop; bribery PB; lockpick PL; ship-window PW; desertion PR; and reunion R1–R4. Normal/Ironman duplicate sites are text/argument/width-identical but differ in side-effect, RNG and save ordering; they must not be deduplicated. Fifteen rand() sites are present. Month-loop random draws happen on every iteration; formatting itself consumes no RNG. DrawPrisonScene can consume RNG inside message boxes, so headless tests need a deterministic seam. Preserve normal-vs-Ironman desertion ordering, cancel-as-stay behavior, Ironman resume/forced-loss behavior and the stale buffer on resume.
+
+Proposed production-linked target: maroon_prison_utf8_check using real MaroonAndPrison.cpp, the real text stack and TextWrap.cpp, with narrow seams for message boxes, prison scene, sneaking, month/time/player transitions, map/mission helpers and text measurement; seed/wrap PiratesRand. Proposed batches MP-0 through MP-6 are: source/catalogue contract; legacy parity seam; M1/M2; P0; PB/PL; PW/PR; R1–R4. MP-0 must assert all 27 call sites, widths 36/32/44, message-box parameters, side-effect order, raw text.ini key membership, R1 prefix and city-name encoding. **None of these proposed tests has been executed.**
+
+### Remaining items / implementation boundary
+
+1. Exact membership of all Maroon computed keys in strings.tsv remains unobserved; MP-0 must establish it.
+2. R1 whole-chain fallback must be coordinated with open PR #179 as described above.
+3. No new runtime reachability claims are made for the preserved quirks; the audit does not authorize implementation.
