@@ -616,6 +616,25 @@ set_tests_properties(game.formatter_package_3e.governor.c07_source_contract PROP
   LABELS "linux;unit;utf8;formatter;package3e;governor"
   TIMEOUT 60)
 
+foreach(case_name IN ITEMS
+    o59_russian_gift_reply
+    o59_non_russian_legacy
+    o59_pirate_day_legacy
+    o59_fallback)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.o59_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o59.py)
+set_tests_properties(game.formatter_package_3e.governor.o59_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 30)
+
+
 add_test(NAME game.formatter_package_3e.governor.c08_source_contract
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_c08.py)
 set_tests_properties(game.formatter_package_3e.governor.c08_source_contract PROPERTIES
