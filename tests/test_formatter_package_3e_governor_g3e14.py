@@ -36,7 +36,7 @@ DISPLAY = body_after(
 )
 TEST_SEAM = body_after(
     "bool GovernorTestRunNearestEnemyMap",
-    "#endif\n\n\nvoid SpeakToLeader",
+    "static const char s_governorWeddingPronouncement[]",
 )
 SPEAK = SOURCE[SOURCE.index("void SpeakToLeader(int cityIndex)") :]
 
