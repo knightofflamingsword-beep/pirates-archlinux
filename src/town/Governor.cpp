@@ -1166,6 +1166,31 @@ static void BuildGovernorJewelryRequestText(TownUtf8Chain& text, int rankIndex)
 }
 #endif
 
+
+static void SetGovernorJewelryThanks()
+{
+#ifdef PIRATES_MODERN
+    const bool useUtf8 = g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        TownUtf8Chain thanksText;
+        const char* source = s_governorJewelryThanks;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorJewelryTestFailure == 7) {
+            source = "\\xC0"; // Exercise only O59's SetText fallback.
+        }
+#endif
+        thanksText.SetLiteral(source, [] {
+            g_textFormatter.SetText(s_governorJewelryThanks);
+        });
+        thanksText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorJewelryThanks);
+    }
+#else
+    g_textFormatter.SetText(s_governorJewelryThanks);
+#endif
+}
+
 static void ShowGovernorJewelryRequest(CityStats& stats, City& town)
 {
 #ifdef PIRATES_MODERN
@@ -1219,7 +1244,7 @@ static void ShowGovernorJewelryRequest(CityStats& stats, City& town)
 #endif
     StopTownDialogSounds();
     if (choice == JEWELRY_CHOICE_GIVE && g_player.specialItems[IT_Jewelry] != 0) {
-        g_textFormatter.SetText(s_governorJewelryThanks);
+        SetGovernorJewelryThanks();
         char jewelry = g_player.specialItems[IT_Jewelry];
         town.romanceProgress++;
         town.playerFavor++;
