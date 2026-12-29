@@ -5,6 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = (ROOT / "src/town/Governor.cpp").read_text(encoding="utf-8")
+HARNESS = (ROOT / "linux/tests/formatter_package_3e_governor.cpp").read_text(encoding="utf-8")
+CMAKE = (ROOT / "linux/tests/CMakeLists.txt").read_text(encoding="utf-8")
 
 
 def require(condition: bool, message: str) -> None:
@@ -131,9 +133,31 @@ require("PlayTownSceneAnimation(DAUGHTER_ANIM_DUEL_ACCEPTED);" in RUN_SUITOR and
 require(RUN_SUITOR.count("*Duel(") == 1 and
         "HandleGovernorSuitorDuelResult(cityIndex, stats, town, outcome)" in RUN_SUITOR,
         "C10 must enter exactly one production duel and hand its result to C11")
-require('g_textFormatter.SetText("Fiance");' in RUN_SUITOR and
-        RUN_SUITOR.index('g_textFormatter.SetText("Fiance");') < RUN_SUITOR.index("*Duel("),
-        "out-of-scope O69 must remain the original legacy formatter call immediately before the suitor duel")
+require("if (useUtf8DuelLabel)" in RUN_SUITOR and
+        "TownUtf8Chain fianceDuelLabel;" in RUN_SUITOR,
+        "O69 must use a separate typed UTF-8 label only for Russian non-Pirate-Day")
+require('fianceDuelLabel.SetLiteral(labelSource, [] { g_textFormatter.SetText("Fiance"); });' in RUN_SUITOR and
+        "fianceDuelLabel.Publish();" in RUN_SUITOR,
+        "O69 must publish one literal and retain only the original SetText operation for fallback")
+require('g_textFormatter.SetText("Fiance");' in RUN_SUITOR,
+        "O69 must preserve the original SetText operation for non-Russian, Pirate-Day and fallback paths")
+require("s_governorSuitorDuelLabelTestFailure == 1" in RUN_SUITOR and
+        'labelSource = "\\xC0";' in RUN_SUITOR,
+        "O69 failure injection must invalidate only its typed label source")
+require(RUN_SUITOR.index("fianceDuelLabel.Publish();") < RUN_SUITOR.index("*Duel(") and
+        RUN_SUITOR.count("*Duel(") == 1,
+        "O69 must publish immediately before the unchanged single production Duel call")
+require("void TestO69DuelLabel" in HARNESS and '"Жених"' in HARNESS and
+        "TestO69AtomicFallback" in HARNESS,
+        "O69 must have production-linked Russian text and isolated fallback scenarios")
+for scenario in (
+    "o69_russian_label",
+    "o69_non_russian_legacy",
+    "o69_pirate_day_legacy",
+    "o69_fallback",
+):
+    require(scenario in HARNESS and f"    {scenario}" in CMAKE,
+            f"O69 production-linked CTest scenario is missing: {scenario}")
 require("town.romanceProgress++;" in RUN_SUITOR and
         "town.playerFavor++;" in RUN_SUITOR,
         "a won C10 duel must preserve the original romance and favor increments")

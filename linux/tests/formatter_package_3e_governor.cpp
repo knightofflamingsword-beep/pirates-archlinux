@@ -50,7 +50,7 @@ bool GovernorTestRunDiplomacySummary(int cityIndex, int failOperation, bool forc
                                       int expectedAtWarMask, int expectedEnemies);
 bool GovernorTestRunFianceChallenge(int cityIndex, int failOperation);
 bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
-                                int invitationFailure, int lossFailure);
+                                int invitationFailure, int lossFailure, int labelFailure = 0);
 bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
                                     const unsigned char* atWarByNation, int failOperation,
                                     int* selectedCity, int* selectedDistance);
@@ -1714,6 +1714,16 @@ void VerifySuitorAcceptedWin(const std::string& expected)
             "C10 accepted path must restore wait state and release both dialog sound groups");
 }
 
+std::string LegacySuitorDuelLabelExpected()
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText("Fiance");
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
 void TestC10RussianChoice(int choice)
 {
     InitializeSuitor();
@@ -1830,6 +1840,54 @@ void TestC11AtomicFallback(int failOperation)
     VerifySuitorLossState(invitation, loss);
     Require(s_fallbackDiagnostics == 1,
             "one failed C11 fragment must replay the complete two-operation legacy chain");
+}
+
+void TestO69DuelLabel(int language, bool pirateDay, bool injectFailure)
+{
+    InitializeSuitor(language, pirateDay);
+    const bool useUtf8 = language == LANGUAGE_RUSSIAN && !pirateDay;
+    const bool expectUtf8 = useUtf8 && !injectFailure;
+    const std::string expectedInvitation = useUtf8
+        ? RussianSuitorInvitationWrappedExpected()
+        : LegacySuitorInvitationWrappedExpected();
+    const std::string expectedLabel = expectUtf8
+        ? std::string("Жених")
+        : LegacySuitorDuelLabelExpected();
+
+    Require(!GovernorTestRunSuitorDuel(0, 0, DO_Won, 0, 0, injectFailure ? 1 : 0),
+            "O69 label migration must retain the original accepted-duel transition");
+    VerifySuitorAcceptedWin(expectedInvitation);
+    Require(s_fencingTextAtDuel == expectedLabel,
+            "O69 must publish the complete Fiance label before the original Duel consumer");
+    if (expectUtf8) {
+        Require(Utf8Text::IsValid(s_fencingTextAtDuel) && s_fencingTextAtDuel == "Жених",
+                "Russian non-Pirate-Day O69 must deliver the exact UTF-8 catalogue translation");
+    } else if (language == LANGUAGE_RUSSIAN) {
+        Require(!Utf8Text::IsValid(s_fencingTextAtDuel),
+                "Russian Pirate-Day / fallback O69 must retain the original CP1251 label");
+    }
+    Require(s_fallbackDiagnostics == (injectFailure ? 1 : 0),
+            "only the injected O69 UTF-8 failure may report one legacy fallback");
+}
+
+void TestO69RussianLabel()
+{
+    TestO69DuelLabel(LANGUAGE_RUSSIAN, false, false);
+}
+
+void TestO69NonRussianLegacy()
+{
+    TestO69DuelLabel(LANGUAGE_ENGLISH_US, false, false);
+}
+
+void TestO69PirateDayLegacy()
+{
+    TestO69DuelLabel(LANGUAGE_RUSSIAN, true, false);
+}
+
+void TestO69AtomicFallback()
+{
+    TestO69DuelLabel(LANGUAGE_RUSSIAN, false, true);
 }
 
 void TestFianceChallengeAtomicFallback(int failOperation)
@@ -4336,6 +4394,14 @@ int main(int argc, char** argv)
             TestC11AtomicFallback(1);
         } else if (scenario == "c11_last_fragment_fallback") {
             TestC11AtomicFallback(2);
+        } else if (scenario == "o69_russian_label") {
+            TestO69RussianLabel();
+        } else if (scenario == "o69_non_russian_legacy") {
+            TestO69NonRussianLegacy();
+        } else if (scenario == "o69_pirate_day_legacy") {
+            TestO69PirateDayLegacy();
+        } else if (scenario == "o69_fallback") {
+            TestO69AtomicFallback();
         } else if (scenario == "c12_o34_first_grant") {
             TestEstateO34FirstGrant();
         } else if (scenario == "c12_o35_estate_increase") {

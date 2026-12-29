@@ -1530,6 +1530,7 @@ static const char s_governorSuitorLossFarewell[] =
 static int s_governorSuitorInvitationTestFailure = 0;
 static int s_governorSuitorInvitationTestChoice = 0;
 static int s_governorSuitorLossTestFailure = 0;
+static int s_governorSuitorDuelLabelTestFailure = 0;
 #endif
 
 static void BuildGovernorSuitorInvitationText(TownUtf8Chain& text, int rankIndex)
@@ -1725,7 +1726,25 @@ static bool RunGovernorSuitorDuel(int cityIndex, CityStats& stats, City& town, i
     StopMansionSounds(true);
     PopCamera();
 #endif
+#ifdef PIRATES_MODERN
+    const bool useUtf8DuelLabel =
+        g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8DuelLabel) {
+        TownUtf8Chain fianceDuelLabel;
+        const char* labelSource = "Fiance";
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorSuitorDuelLabelTestFailure == 1) {
+            labelSource = "\xC0"; // Exercise only O69's original SetText fallback.
+        }
+#endif
+        fianceDuelLabel.SetLiteral(labelSource, [] { g_textFormatter.SetText("Fiance"); });
+        fianceDuelLabel.Publish();
+    } else {
+        g_textFormatter.SetText("Fiance");
+    }
+#else
     g_textFormatter.SetText("Fiance");
+#endif
     DuelOutcome result;
     DuelOutcome outcome =
         *Duel(DST_GardenFountain, &result, s_governorDuelNoCrew, s_governorDuelPlayerLevel, s_governorDuelNoCrew,
@@ -1740,17 +1759,19 @@ static bool RunGovernorSuitorDuel(int cityIndex, CityStats& stats, City& town, i
 
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
 bool GovernorTestRunSuitorDuel(int cityIndex, int choice, int duelResult,
-                                int invitationFailure, int lossFailure)
+                                int invitationFailure, int lossFailure, int labelFailure)
 {
     s_governorSuitorInvitationTestChoice = choice;
     s_governorSuitorInvitationTestFailure = invitationFailure;
     s_governorSuitorLossTestFailure = lossFailure;
+    s_governorSuitorDuelLabelTestFailure = labelFailure;
     GovernorPackage3ESetSuitorDuelResult(duelResult);
     const bool shouldLeave = RunGovernorSuitorDuel(
         cityIndex, g_cityStats[cityIndex], g_cities[cityIndex],
         g_cities[cityIndex].daughterBeauty % 4);
     s_governorSuitorInvitationTestFailure = 0;
     s_governorSuitorLossTestFailure = 0;
+    s_governorSuitorDuelLabelTestFailure = 0;
     return shouldLeave;
 }
 #endif
