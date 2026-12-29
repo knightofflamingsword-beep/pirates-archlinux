@@ -80,7 +80,14 @@ for scenario in (
     "g3e_o36_higher_rank_ineligible",
     "g3e_o36_higher_favor_ineligible",
     "g3e_o36_whole_message_fallback",
+    "g3e_o36_equality_boundary",
 ):
     assert scenario in TESTS, f"missing production-linked O36 scenario: {scenario}"
 assert "GovernorTestRunSpeakToLeaderPledge" in TESTS
 print("Governor O36 typed UTF-8 source contract: OK")
+
+assert "bool equalAllCrowns = false" in TESTS
+assert "g_bNoGovernorDiscount = true;" in TESTS
+assert "g_player.promotions[nation] = static_cast<short>(R_Duke);" in TESTS
+assert "g_player.favorWithNations[nation] = 50;" in TESTS
+assert "void TestGovernorO36EqualityBoundary()" in TESTS
