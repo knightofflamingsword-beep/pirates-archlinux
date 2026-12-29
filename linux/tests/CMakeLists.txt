@@ -901,8 +901,8 @@ set_tests_properties(game.land_battle_setup.utf8_labels PROPERTIES
   TIMEOUT 240)
 
 # Production adapter and source-contract coverage for LandingParty dig-result messages.
-add_test(NAME game.landing_party.dig_utf8
+add_test(NAME game.landing_party.dig_result_utf8
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_landing_party_dig_utf8.py)
-set_tests_properties(game.landing_party.dig_utf8 PROPERTIES
+set_tests_properties(game.landing_party.dig_result_utf8 PROPERTIES
   LABELS "linux;unit;utf8;formatter;game;landing-party"
   TIMEOUT 240)
