@@ -39,6 +39,7 @@ The extended formatter_package_3e_governor_check target calls the real SpeakToLe
 | No rank | Rejected by the production condition |
 | Another crown has a higher rank | The pre-pledge promotion completes, then another crown's higher rank rejects O36 |
 | Another crown has greater favor | The pre-pledge promotion completes, then greater favor on an equal-rank crown rejects O36 |
+| All four crowns equal in rank and favor | Spanish, English, French and Dutch are all Duke/favour 50; the real O36 eligibility condition accepts the pledge without a prior promotion |
 | Typed RANK failure | One complete legacy SetText + WordWrap replay; acceptance and all scene/game state match success |
 
 The test harness also checks O36 geometry, timeout, flash, peace-animation placement, redress/cleanup order, and that fallback does not duplicate side effects. These are production-linked native tests, not in-game visual verification.
@@ -53,6 +54,6 @@ Source contract:
 
     python3 tests/test_formatter_package_3e_governor_pledge.py
 
-The independent Task 3 oracle report named in the task preconditions was not found in the accessible conversation files or repository during implementation. The scenario matrix above covers the scenario classes explicitly requested in the task and the production-path requirements recorded in the immutable G3E-13 audit; it should not be represented as a line-by-line reproduction of the unavailable report.
+The independent production oracle is recorded in PR #181. Its equality-boundary requirement is covered by the follow-up production-linked scenario `g3e_o36_equality_boundary`: all four crowns are initialized at Duke/favour 50 with the town discount disabled, and the real `SpeakToLeader()` path must offer the pledge without a prior promotion.
 
 No visual parity or complete interactive gameplay parity is claimed.
