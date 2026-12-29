@@ -303,14 +303,14 @@ PR #156 merge commit: `ef193d43b0308e8baaab542df0ec6d007a8ceba5`. CI #958 ran on
 | 3B | 20 | 20 | 0 |
 | 3C | 68 | 68 | 0 |
 | 3D | 84 | 84 | 0 |
-| 3E Governor | 83 | 49 | 34 |
+| 3E Governor | 83 | 28 | 55 |
 | 3F Exceptional dialogues | 33 | 33 | 0 |
 | Separate residuals | 2 | 2 | 0 |
-| **Total** | **325** | **291** | **34** |
+| **Total** | **325** | **270** | **55** |
 
-**Current merged-main Package 3 migration: 291/325 (89.5%).** Governor has 49/83 migrated operations: C01/O01–O06 (6), C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), C09/O60–O62 plus independent O63 (4), C10/O64–O68 (5), C11/O70–O71 (2), G3E-12 O34/O35 (2), G3E-14 O37/O38/O39 (3), and G3E-15 O40/O41 (2). The remaining 34 operations all belong to Governor Package 3E.
+**Historical Package 3 migration at the PR #156 snapshot: 270/325 (83.1%).** The 28 migrated Governor operations were C02/O07–O18 (12), C05/O29–O31 (3), C06/O32–O33 (2), C07/O42–O43 (2), C08/O53–O58 (6), and C09/O60–O62 (3). At that snapshot, all 55 remaining operations belonged to Governor Package 3E.
 
-Package 3F is complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations are complete as well. The next bounded Governor implementation scope is C03/C04, O19–O28; see the latest implementation baseline below.
+Package 3F was complete: VisitMerchant 3/3, DivideLoot 20/20, and prize-ship panel 10/10. Both separate residual operations were also complete. C10/O64–O68 and C11/O70–O71 were the next bounded candidate after PR #156; they were subsequently migrated in PR #162. The current status is recorded in the latest implementation baseline below.
 
 **Evidence limits:** PR #141 tests the production helper and non-Headless guard, not the complete interactive Shipwright Run loop. PR #143 tests the selected-refusal publication helper plus a source contract; the full VisitMerchant scene is outside the harness. PR #156's DivideLoot and prize-panel tests exercise the production functions through narrow switches/stubs; stubbed engine function internals are not tested. No in-game visual sign-off is claimed. The 37-category Tavern matrix remains partial. No Russian refusal translation rows were added.
 
