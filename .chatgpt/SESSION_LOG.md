@@ -246,3 +246,11 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - Cross-checked `m_output` initialization in `InitEngine` and identified the exact R1 caller prefix in open PR #179. That PR is not merged and the combined encoding/fallback contract remains to be tested.
 - Updated the audit register and current continuity notes. Preserved Package 3 at 291/325; these audits are not implementation authorization.
 
+## 2026-12-29 — Revision 2: MaroonAndPrison and VillainQuests gate closeout
+
+- Current main was verified at 40bdef0aa5447ada927070a808b34df5954dbf8b; both source blobs match their historical audit blobs exactly. Maroon remains 27 calls; VillainQuests remains 49 lexical calls; Package 3 remains 325.
+- Maroon: g_cityNames bridge and specialItems domain closed; R1 prefix/caller traced to LandingParty and coordinated with open PR #179; R1/R2/R3/R4 formatter counts fixed at 1/2/1/0. Catalogue method/keys computed, but exact TSV membership remains unobserved; R1 whole-chain fallback must avoid UTF-8/CP1251 mixing.
+- VillainQuests: five caller paths and append-only summary buffer ownership resolved; NPC ship-name provenance, index domains and VQ-42/VQ-43 alternatives resolved. VQ-49 caller remains unlocated but is non-blocking because it owns its buffer. Exhaustive catalogue membership and two latent runtime reachability questions remain open.
+- Raw CP1251 text.ini is required for inline LIST key reconstruction; normalized catalogue.tsv is not sufficient. Production-linked test batches remain proposals, not executed tests.
+- Documentation-only closeout; no implementation or test execution. Owner authorization is still required before either consumer is migrated.
+
