@@ -998,6 +998,64 @@ void TestC08CopyCapacityFallback()
     VerifyJewelryGivenState(1);
 }
 
+
+std::string LegacyJewelryThanksExpected()
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    g_textFormatter.SetText("Oh my goodness, you shouldn't.\\nWell OK. I'm overwhelmed!\\n");
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void TestO59GiftReply(int language, bool pirateDay, bool injectFailure)
+{
+    InitializeJewelry(2);
+    g_textFormatter.m_language = language;
+    g_bTalkLikeAPirateDay = pirateDay;
+    const std::string expected = LegacyJewelryThanksExpected();
+
+    Require(GovernorTestRunJewelryRequest(0, 2, 0, injectFailure ? 7 : 0),
+            "the production jewelry request must complete after the separate O59 reply");
+    Require(s_jewelryBoxes.size() == 2,
+            "O59 must publish exactly one follow-up box after the original jewelry request");
+    if (language == LANGUAGE_RUSSIAN && !pirateDay && !injectFailure) {
+        Require(Utf8Text::IsValid(s_jewelryBoxes[1].text),
+                "Russian non-Pirate-Day O59 output must be valid UTF-8");
+        Require(s_jewelryBoxes[1].text ==
+                    "О, мой Бог, не надо.\\nНу, что ж. Я разбит!\\n",
+                "O59 must resolve the existing Russian catalogue entry for source hash 45B8E87E");
+    } else {
+        Require(s_jewelryBoxes[1].text == expected,
+                "O59 legacy and fallback paths must preserve the original SetText reply");
+    }
+    Require(s_fallbackDiagnostics == (injectFailure ? 1 : 0),
+            "only an injected O59 staging failure may replay its original SetText");
+    RequireJewelryOrder(DAUGHTER_ANIM_JEWELRY_GIVEN);
+    VerifyJewelryGivenState(2);
+}
+
+void TestO59RussianGiftReply()
+{
+    TestO59GiftReply(LANGUAGE_RUSSIAN, false, false);
+}
+
+void TestO59NonRussianLegacy()
+{
+    TestO59GiftReply(LANGUAGE_ENGLISH_US, false, false);
+}
+
+void TestO59PirateDayLegacy()
+{
+    TestO59GiftReply(LANGUAGE_RUSSIAN, true, false);
+}
+
+void TestO59GiftReplyFallback()
+{
+    TestO59GiftReply(LANGUAGE_RUSSIAN, false, true);
+}
+
 void InitializeFencingMaster(int language = LANGUAGE_RUSSIAN)
 {
     Package3AResetGameState();
@@ -4896,6 +4954,14 @@ int main(int argc, char** argv)
             TestGovernorSummaryFallback(GOV_SUMMARY_C04_LAST);
         } else if (scenario == "g3e_summary_russian_and_legacy") {
             TestGovernorSummaryRussianUtf8AndLegacyLocales();
+        } else if (scenario == "o59_russian_gift_reply") {
+            TestO59RussianGiftReply();
+        } else if (scenario == "o59_non_russian_legacy") {
+            TestO59NonRussianLegacy();
+        } else if (scenario == "o59_pirate_day_legacy") {
+            TestO59PirateDayLegacy();
+        } else if (scenario == "o59_fallback") {
+            TestO59GiftReplyFallback();
         } else if (scenario == "g3e_o36_russian_accept") {
             TestGovernorO36RussianAccept();
         } else if (scenario == "g3e_o36_russian_decline") {
