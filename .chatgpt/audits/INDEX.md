@@ -2,7 +2,8 @@
 
 **Last reconciled:** 2026-12-29  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Current migration documentation baseline:** ebd8bb9767d6d44934faae91ae3205a4ab5ef91b  
+**Current main at latest audit revalidation:** 40bdef0aa5447ada927070a808b34df5954dbf8b  
+**Historical source-audit baseline:** ebd8bb9767d6d44934faae91ae3205a4ab5ef91b  
 **Resources submodule:** 9670b872380232611887a65837e1841314b07fe7  
 **Scope:** Linux / Arch Linux only.
 
@@ -148,16 +149,31 @@ These findings are recorded as durable outcomes, not as a transcript of the conv
 
 ## E. New consumer audits outside the Package 3 census — 2026-12-29
 
-These are separate `src/scene/` and `src/quest/` consumers. They do **not** alter the historical 325-operation Package 3 denominator and do not authorize implementation.
+These are separate src/scene/ and src/quest/ consumers. They do **not** alter the historical 325-operation Package 3 denominator and do not authorize implementation. Revision 2 independently revalidated both source files against current main 40bdef0aa5447ada927070a808b34df5954dbf8b; both Git blob IDs are identical to the historical audit baseline ebd8bb9767d6d44934faae91ae3205a4ab5ef91b.
 
-| Consumer | Source inventory | Status | Canonical report | Open gates |
+| Consumer | Source inventory | Revision 2 status | Canonical report | Remaining analytical gates |
 |---|---:|---|---|---|
-| `src/scene/MaroonAndPrison.cpp` | 27 source call sites: 13 `SetText` + 14 `AppendText` | Read-only audit recorded; implementation prep incomplete | [MaroonAndPrison audit](../../docs/maroon-and-prison-utf8-migration-audit.md) | Verify exact RU catalogue keys/hashes, `g_cityNames` provenance/encoding and the 0/1/2 special-item level domain. Coordinate R1's caller-owned `@RELATIVE` prefix with open PR #179. |
-| `src/quest/VillainQuests.cpp` | 49 lexical call sites: 36 `SetText` + 13 `AppendText` | Read-only audit recorded; implementation prep incomplete | [VillainQuests audit](../../docs/villain-quests-utf8-migration-audit.md) | Trace external callers and buffer/reset ownership; enumerate exact RU catalogue keys/hashes and placeholder multisets; retain name provenance, RNG/state and per-frame publication constraints. |
+| src/scene/MaroonAndPrison.cpp | 27 source calls: 13 SetText + 14 AppendText | **Analytical closeout accepted for source facts; catalogue membership partial** | [MaroonAndPrison audit](../../docs/maroon-and-prison-utf8-migration-audit.md) | Exact membership of computed Maroon keys in strings.tsv is unobserved; MP-0 must calculate from raw CP1251 text.ini. R1 whole-chain legacy fallback must handle an already-published UTF-8 prefix and coordinate with still-open PR #179. |
+| src/quest/VillainQuests.cpp | 49 lexical calls: 36 SetText + 13 AppendText | **Five caller traces and buffer contract resolved; catalogue membership partial** | [VillainQuests audit](../../docs/villain-quests-utf8-migration-audit.md) | Exhaustive catalogue membership and placeholder cross-product require raw text.ini; VQ-49 caller remains unlocated but non-blocking; runtime reachability of nRelativesFound==4 and targetShip==-1 cases remains unconfirmed. |
 
-**Cross-audit resolutions:** the Maroon report's `m_output` initialization question is answered by the VillainQuests report's same-baseline `InitEngine` evidence (`m_output = g_strBuffer`, capacity = `sizeof(g_strBuffer)`). The Maroon R1 prefix is identifiable in open PR #179 as `You have rescued your long lost @RELATIVE! `; that PR is not part of current `main`, so end-to-end encoding/fallback behavior remains a coordination gate. VillainQuests VQ-42/VQ-43 are mutually exclusive build alternatives but both remain lexical source call sites in the 49-site inventory.
+### MaroonAndPrison closeout
 
-Neither report claims production-linked tests have been run, and neither is an implementation authorization.
+- Current-main blob b2ae561778c0acc622f5ee2c9941f1ed5a429714 is identical to the historical blob; the 27-call inventory is unchanged.
+- g_cityNames.text is a CP1251 legacy NameRecord even for Modern Russian; Utf8FormatName::TryCreate is the established bridge. The special-item domain is exactly {0,1,2}, with IT_Lockpicks=15 and IT_ShipSignal=16.
+- The exact external R1 prefix is "You have rescued your long lost @RELATIVE! ". PR #179 remains open (head 284765005de4a380b71dc10133b3533d9d372b42; base ebd8bb9767d6d44934faae91ae3205a4ab5ef91b). If the caller has published UTF-8 and a callee fragment fails, fallback must restore a wholly legacy chain; appending CP1251 to the UTF-8 prefix is invalid.
+- Reunion formatter counts are R1=1, R2=2, R3=1, R4=0. m_output remains closed by prior same-baseline InitEngine evidence; it was not re-investigated in this pass.
+- Hash method is verified by four exact VQ anchors. Maroon key values are computed, not row-membership evidence. Inline LIST keys consume raw text.ini bytes. MP-0…MP-6 are proposals only; no test ran.
+
+### VillainQuests closeout
+
+- Current-main blob bc4b0afbc11695c0969f6bd7d455d53a2098b1ef is identical to the historical blob; 49 lexical calls remain 36 Set + 13 Append. VQ-42/VQ-43 are mutually exclusive preprocessor alternatives counted as two source sites.
+- Caller map: Tavern calls GetVillainQuestInfo / GetClosestVillainQuestInfo / ShowVillainQuestSummary; SummarizeVillainQuest is used only by RunVillainQuestSummary; ShowVillainQuestPage is called by TreasureMaps.cpp::ShowTreasureMapsPage for the Quests tab. ShowDefeatedTopPirateAnimation caller was not located, but VQ-49 overwrites/wraps/copies its own buffer and this does not block the migration contract.
+- SummarizeVillainQuest is append-only: its sole caller owns reset, raw newline concatenation, wrap width 52 and draw; Tavern owns hint publication/reset/wrap. Screen consumers require publish/reset at each original HUD boundary.
+- Villain target ships use NPC name records at indices >= FLEET_SIZE, so Utf8FormatName::TryCreate(g_sTmpShipName) is the appropriate bridge; player-fleet names are structurally excluded.
+- Index domains are documented; runtime reachability of nRelativesFound==4 and VQF_ShipUpgradeKnown with targetShip==-1 is still unconfirmed. Preserve these quirks.
+- Exact catalogue anchors validate the method, not full row coverage. VQ catalogue values are computed; raw text.ini and NUM==1 variants must be covered by the proposed contract. VQ-A/B/C are proposals only; no tests ran.
+
+Neither report claims production-linked tests have passed, and neither is implementation authorization. The original historical baselines and inventories remain intact; current-main validation is recorded separately.
 
 ## F. Audit maintenance and correction policy
 
