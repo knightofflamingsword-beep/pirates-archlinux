@@ -265,3 +265,11 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Remaining prep gates are recorded: Maroon catalogue hashes, city-name provenance/encoding and special-item bounds; VillainQuests external caller/buffer-reset trace and exact RU catalogue-key/placeholder validation. The reports remain read-only and do not authorize implementation.
 - Documentation-only update; no production source, tests, assets, resources or runtime behavior changed.
 
+## 2026-12-29 — MaroonAndPrison / VillainQuests analytical gates revised and revalidated
+
+- Revalidated both audited source files at current main 40bdef0aa5447ada927070a808b34df5954dbf8b; their blobs exactly match the historical baseline: MaroonAndPrison b2ae561778c0acc622f5ee2c9941f1ed5a429714, VillainQuests bc4b0afbc11695c0969f6bd7d455d53a2098b1ef. Inventories remain 27 and 49 lexical calls; Package 3 remains 325.
+- Maroon revision 2 closes city-name provenance, special-item domain, R1 caller/prefix facts and reunion counts. Catalogue row membership remains unobserved; inline LIST hashing must use raw CP1251 text.ini. R1's mixed-encoding fallback risk is explicitly tied to still-open PR #179 (head 284765005de4a380b71dc10133b3533d9d372b42).
+- VillainQuests revision 2 resolves five caller paths, append-only summary buffer ownership, NPC ship-name provenance, index domains and VQ-42/VQ-43 build alternatives. VQ-49 caller remains unlocated but non-blocking. Exhaustive catalogue membership and two runtime-reachability questions remain open.
+- Added explicit MP-0…MP-6 and VQ-A/B/C production-linked test proposals and marked all as unexecuted. No implementation authorization was granted.
+- Updated both canonical reports and the central audit index. This documentation record changes no production code, tests, CMake, assets, resources, save format or Package 3 accounting.
+
