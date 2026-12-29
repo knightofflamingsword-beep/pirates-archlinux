@@ -2307,6 +2307,53 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 #endif
 
 
+static const char s_governorWeddingPronouncement[] =
+    "'I now pronounce you man and wife - you may kiss the bride.'\n";
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorWeddingPronouncementTestFailure = 0;
+#endif
+
+static void SetGovernorWeddingPronouncement()
+{
+#ifdef PIRATES_MODERN
+    const bool useUtf8 =
+        g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+    if (useUtf8) {
+        TownUtf8Chain weddingText;
+        const char* source = s_governorWeddingPronouncement;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorWeddingPronouncementTestFailure == 1) {
+            source = "\xC0"; // Exercise O74's complete legacy SetText + WordWrap fallback.
+        }
+#endif
+        weddingText.SetLiteral(source, [] {
+            g_textFormatter.SetText(s_governorWeddingPronouncement);
+        });
+        weddingText.Wrap(40, 0);
+        weddingText.Publish();
+    } else {
+        g_textFormatter.SetText(s_governorWeddingPronouncement);
+        WordWrap(40, 0);
+    }
+#else
+    g_textFormatter.SetText(s_governorWeddingPronouncement);
+    WordWrap(40, 0);
+#endif
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+bool GovernorTestRunWeddingPronouncement(int failure)
+{
+    s_governorWeddingPronouncementTestFailure = failure;
+    SetGovernorWeddingPronouncement();
+    s_governorWeddingPronouncementTestFailure = 0;
+    return true;
+}
+#endif
+
+
+
 void SpeakToLeader(int cityIndex)
 {
     ForgetSound2D(&g_governorSpeech);
@@ -2977,8 +3024,7 @@ fencingMaster:
             g_sceneEndsBoxWait = 1;
             ShowGovernorBox(g_hudWidth / 8, s_governorDaughterTop, s_governorWeddingTimeout);
             StopTownDialogSounds();
-            g_textFormatter.SetText("'I now pronounce you man and wife - you may kiss the bride.'\n");
-            WordWrap(40, 0);
+            SetGovernorWeddingPronouncement();
             g_sceneEndsBoxWait = 0;
             PlayWeddingScene(g_lastCityVisited, 0, 0);
             float fade;
