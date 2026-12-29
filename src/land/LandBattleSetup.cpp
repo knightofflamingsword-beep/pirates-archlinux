@@ -9,6 +9,7 @@
 #include "audio/AudioScripts.h"
 #include "core/Angles.h"
 #include "core/TextFormat.h"
+#include "land/LandBattleSetupText.h"
 #include "game/GameGlobals.h"
 #include "game/ShipSpawn.h"
 #include "input/Input.h"
@@ -123,10 +124,10 @@ void DrawLandModifierKeys()
         DrawHudQuad(texture, 0, 0, width, height, g_hudWidth * 4 / 5 + 52, g_hudHeight * 2 / 3 + 12, 52, 16,
                  0xffffffff, 0);
     }
-    g_textFormatter.SetText("Ctrl");
+    LandBattleSetupText::SetLabel(g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN, "Ctrl", g_strBuffer, sizeof(g_strBuffer));
     DrawHudText(NULL, g_strBuffer, g_hudWidth * 4 / 5 + 10, g_hudHeight * 2 / 3 + 14, 60, 0xffffffff,
                 HUD_ALIGN_LEFT, -1, 0);
-    g_textFormatter.SetText("Shift");
+    LandBattleSetupText::SetLabel(g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN, "Shift", g_strBuffer, sizeof(g_strBuffer));
     DrawHudText(NULL, g_strBuffer, g_hudWidth * 4 / 5 + 60, g_hudHeight * 2 / 3 + 14, 60, 0xffffffff,
                 HUD_ALIGN_LEFT, -1, 0);
 }
@@ -428,17 +429,17 @@ chooseStarts:
                 DrawHudQuad(NULL, 0, 0, 0, 0, g_hudWidth / 4 + 8, (highlighted + 1) * 22 + g_hudHeight / 24,
                          g_hudWidth / 2 - 32, 24, s_placementHighlightColour, 0xa0);
             }
-            g_textFormatter.SetText("Troop Placement");
+            LandBattleSetupText::SetLabel(g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN, "Troop Placement", g_strBuffer, sizeof(g_strBuffer));
             DrawHudText(NULL, g_strBuffer, g_hudWidth / 2, g_hudHeight / 24 + 16, 100, 0xffffffff,
                         HUD_ALIGN_CENTRED, -1, 0);
-            g_textFormatter.SetText("Change start location");
+            LandBattleSetupText::SetLabel(g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN, "Change start location", g_strBuffer, sizeof(g_strBuffer));
             DrawHudModel(&g_menuBulletModel, g_hudWidth / 4 + 24, g_hudHeight / 24 + 56, 12.0f, 0.0f);
             DrawHudText(NULL, g_strBuffer, g_hudWidth / 4 + 36, g_hudHeight / 24 + 46, 80, 0xffffffff,
                         HUD_ALIGN_LEFT, -1, 0);
             int left = g_hudWidth / 4 + 8;
             int top = g_hudHeight / 24 + 44;
             AddClickRegion(PLACEMENT_CHANGE_START, left, top, g_hudWidth / 2 - 32 + left, top + 24);
-            g_textFormatter.SetText("Start the battle!");
+            LandBattleSetupText::SetLabel(g_textFormatter, g_bTalkLikeAPirateDay, LANGUAGE_RUSSIAN, "Start the battle!", g_strBuffer, sizeof(g_strBuffer));
             DrawHudText(NULL, g_strBuffer, g_hudWidth / 4 + 36, g_hudHeight / 24 + 68, 80, 0xffffffff,
                         HUD_ALIGN_LEFT, -1, 0);
             DrawHudModel(&g_menuBulletModel, g_hudWidth / 4 + 24, g_hudHeight / 24 + 78, 12.0f, 0.0f);

@@ -872,3 +872,10 @@ add_test(NAME game.formatter_package_3c.shipwright_refusal.source_contract
 set_tests_properties(game.formatter_package_3c.shipwright_refusal.source_contract PROPERTIES
   LABELS "linux;unit;utf8;formatter;package3c;shipwright;source"
   TIMEOUT 30)
+
+# Production formatter-adapter and source-contract coverage for LandBattleSetup HUD labels.
+add_test(NAME game.land_battle_setup.utf8_labels
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_land_battle_setup_utf8.py)
+set_tests_properties(game.land_battle_setup.utf8_labels PROPERTIES
+  LABELS "linux;unit;utf8;formatter;game"
+  TIMEOUT 240)
