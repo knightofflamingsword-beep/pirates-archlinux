@@ -1003,7 +1003,7 @@ std::string LegacyJewelryThanksExpected()
 {
     char saved[sizeof(g_strBuffer)];
     std::memcpy(saved, g_strBuffer, sizeof(saved));
-    g_textFormatter.SetText("Oh my goodness, you shouldn't.\\nWell OK. I'm overwhelmed!\\n");
+    g_textFormatter.SetText("Oh my goodness, you shouldn't.\nWell OK. I'm overwhelmed!\n");
     const std::string expected(g_strBuffer);
     std::memcpy(g_strBuffer, saved, sizeof(saved));
     return expected;
@@ -1024,7 +1024,7 @@ void TestO59GiftReply(int language, bool pirateDay, bool injectFailure)
         Require(Utf8Text::IsValid(s_jewelryBoxes[1].text),
                 "Russian non-Pirate-Day O59 output must be valid UTF-8");
         Require(s_jewelryBoxes[1].text ==
-                    "О, мой Бог, не надо.\\nНу, что ж. Я разбит!\\n",
+                    "О, мой Бог, не надо.\nНу, что ж. Я разбит!\n",
                 "O59 must resolve the existing Russian catalogue entry for source hash 45B8E87E");
     } else {
         Require(s_jewelryBoxes[1].text == expected,
