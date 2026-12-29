@@ -237,3 +237,12 @@ Each entry should answer: what changed in durable project knowledge, what baseli
 - PR #143 is one selected-refusal formatter operation with six literal alternatives. The six alternatives are not six inventory operations.
 - Prepared three bounded implementation tasks: Governor C08/O53–O58; two generic VisitMerchant NATIONALITY fallback operations; and R3 city-name publication interval reproduction. No agent implementation PRs were open/submitted at the time of this update.
 - Task coordination is explicit: only Governor C08 may edit `linux/tests/CMakeLists.txt`; VisitMerchant and R3 must use existing registrations. The present notebook reconciliation is Markdown-only under `.chatgpt/`.
+
+## 2026-12-29 — Two additional UTF-8 consumer audits
+
+- Read and registered the full MaroonAndPrison and VillainQuests read-only audits in `docs/`; both pin to `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b` and preserve their verified source blob IDs.
+- MaroonAndPrison inventory: 27 source formatter calls (13 SetText + 14 AppendText); key risks include repeated use of the same prison buffer, normal/Ironman order differences, RNG inside open message boxes and the rescued-relative prefix owned by LandingParty.
+- VillainQuests inventory: 49 lexical call sites (36 SetText + 13 AppendText), separately tracked outside Package 3; key risks include append-only summary ownership, per-frame HUD publication, `g_sTmpShipName` provenance, and hint/ship-name RNG/state changes.
+- Cross-checked `m_output` initialization in `InitEngine` and identified the exact R1 caller prefix in open PR #179. That PR is not merged and the combined encoding/fallback contract remains to be tested.
+- Updated the audit register and current continuity notes. Preserved Package 3 at 291/325; these audits are not implementation authorization.
+

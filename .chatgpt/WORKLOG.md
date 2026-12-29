@@ -255,3 +255,13 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Current Package 3 accounting: **217/325 migrated; 108 remain** (Governor 76, Package 3F 32, no separate residuals). PR #143 counts as one formatter operation, not six.
 - Three bounded task briefs are prepared and awaiting agent handoff/results: Governor C08/O53–O58; the two remaining VisitMerchant generic NATIONALITY fallback operations; and R3 city-name synchronization reproduction with a conditional minimal fix. No implementation PRs for these tasks had been submitted at this reconciliation.
 - File ownership: Task 1 alone may edit `linux/tests/CMakeLists.txt`; Tasks 2 and 3 must reuse existing test registrations; this notebook task changes only the five specified `.chatgpt/` Markdown files.
+
+## 2026-12-29 — MaroonAndPrison and VillainQuests read-only audits recorded
+
+- Added the blob-verified `src/scene/MaroonAndPrison.cpp` audit at baseline `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b`: 27 source formatter call sites (13 `SetText`, 14 `AppendText`). It maps island/prison/reunion chains, repeated message-box buffer consumption, Ironman save/resume order, RNG timing and the required production-linked test seams.
+- Added the blob-verified `src/quest/VillainQuests.cpp` audit at the same baseline: 49 lexical source call sites (36 `SetText`, 13 `AppendText`). It maps hint selection, summary append ownership, per-frame HUD publication, name provenance, RNG/state invariants, rendering lifetime and a proposed production-linked CTest target.
+- Kept both consumers separate from the historical 325-operation Package 3 denominator. Their call-site counts are additional audit inventory only; no production operations are marked migrated.
+- Cross-audit verification resolves Maroon's `m_output` question: `InitEngine` binds `m_output` to `g_strBuffer` with the global buffer capacity. The open PR #179 diff identifies the rescued-relative caller prefix as `You have rescued your long lost @RELATIVE! `; the PR is not part of `main`, so R1 must be tested across its UTF-8 success and legacy fallback paths.
+- Remaining prep gates are recorded: Maroon catalogue hashes, city-name provenance/encoding and special-item bounds; VillainQuests external caller/buffer-reset trace and exact RU catalogue-key/placeholder validation. The reports remain read-only and do not authorize implementation.
+- Documentation-only update; no production source, tests, assets, resources or runtime behavior changed.
+

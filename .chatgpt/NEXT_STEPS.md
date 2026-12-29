@@ -1,12 +1,20 @@
 # Next steps
 
-**Verified baseline:** upstream `main` at `cdd20177498c6dfcca15293af35effac2a10929c`; Resources submodule `9670b872380232611887a65837e1841314b07fe7`. The canonical docs ledger records **217/325 Package 3 formatter operations migrated; 108 remain** (Governor 76, Package 3F 32, no separate residuals).
+**Verified baseline:** upstream `main` at `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b`; Resources submodule `9670b872380232611887a65837e1841314b07fe7`. The canonical docs ledger records **291/325 Package 3 formatter operations migrated; 34 remain** (Governor 34; Package 3F and separate residuals complete).
 
 Read [PROJECT_STATE.md](PROJECT_STATE.md), [DECISIONS.md](DECISIONS.md) and [audits/INDEX.md](audits/INDEX.md) before continuing. Re-check live `main`, the exact task PR head and current CI before review.
 
-## Current implementation batch
+## Newly recorded read-only audits — 2026-12-29
 
-The following three task briefs are prepared. At the time of this notebook reconciliation, no implementation PRs have been submitted for them.
+- [MaroonAndPrison](../docs/maroon-and-prison-utf8-migration-audit.md): 27 source call sites. Before implementation, verify catalogue hashes, `g_cityNames` representation/synchronization, special-item bounds, and the R1 caller prefix/fallback shared with PR #179.
+- [VillainQuests](../docs/villain-quests-utf8-migration-audit.md): 49 lexical source call sites outside Package 3. Before implementation, trace every external caller and the append-only buffer contract, and validate all RU catalogue keys and placeholder domains.
+- Preserve the 325-operation Package 3 denominator. These are additional audited consumers, not Package 3 operations.
+- These audits are recorded, not implementation-authorized. Keep the remaining analysis read-only until the listed gates are resolved and the owner approves a bounded task.
+
+
+## Historical implementation batch prepared on 2026-12-28 (superseded by current main)
+
+The following briefs describe a prior task snapshot based on the 2026-12-28 documentation reconciliation; later merges superseded their status. Use the current audit register and live GitHub PR state instead of treating this queue as current.
 
 ### 1. Governor C08 — O53–O58
 
@@ -46,6 +54,10 @@ When agent PRs arrive:
 4. Run or verify the required Python/tool, localization/catalogue, Linux/Arch build, native CTest and package checks on the latest PR head.
 5. Record the result in the appropriate canonical report and update this notebook only after the implementation status is evidenced.
 6. Present findings and wait for owner approval before merging. Do not mark a task complete merely because a PR exists.
+
+## Documentation reconciliation (historical notebook scope)
+
+The 2026-12-28 update below is retained as a historical record. The 2026-12-29 audit recording is confined to the two canonical reports and the five `.chatgpt/` continuity files.
 
 ## Documentation reconciliation
 

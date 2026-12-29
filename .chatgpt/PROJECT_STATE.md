@@ -1,8 +1,8 @@
 # Project state
 
-**Last updated:** 2026-12-28  
+**Last updated:** 2026-12-29  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Current upstream main:** `cdd20177498c6dfcca15293af35effac2a10929c`  
+**Current upstream main:** `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b`  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`  
 **Audit baseline for Package 3:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Platform:** Linux / Arch Linux only.
@@ -11,9 +11,9 @@
 
 Continue the bounded UTF-8 formatter-consumer migration. Preserve the accepted formatter contracts and existing gameplay behavior. Do not expand into unrelated gameplay, graphics, global string semantics, save/P64X formats, resources or translations.
 
-The current Package 3 ledger is **217/325 operations migrated (66.8%)**, with **108 remaining**:
-- Governor (Package 3E): **7/83 migrated; 76 remain**.
-- Exceptional dialogues (Package 3F): **1/33 migrated; 32 remain**.
+The current Package 3 ledger is **291/325 operations migrated (89.5%)**, with **34 remaining**:
+- Governor (Package 3E): **49/83 migrated; 34 remain**.
+- Exceptional dialogues (Package 3F): **33/33 migrated; none remain**.
 - Separately scoped residuals: **2/2 migrated; none remain**.
 
 This is an inventory count, not blanket authorization to migrate every remaining operation. Full details and evidence are in [the canonical inventory](../docs/formatter-package-3-inventory.md), [roadmap](../docs/formatter-migration-roadmap.md), [UTF-8 audit](../docs/utf8-migration-audit.md) and [testing baseline](../docs/testing-baseline.md).
@@ -43,32 +43,24 @@ PR #142 was superseded by the conflict-resolved PR #144. PR #145 updated the can
 | 3B — TownMenu::VisitTown | 20 | Complete, PR #131 |
 | 3C — TownLeaders + TownGossip | 68 | Complete, PR #135 |
 | 3D — Tavern | 84 | Complete, PR #136; 36 production-linked scenarios + source contract; broader 37-category matrix remains partial |
-| 3E — Governor | 83 | C05 (3), C06 (2), C07 (2) migrated in #137/#138/#144; 76 remain |
-| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | One VisitMerchant selected-refusal operation migrated in #143; 32 remain: two VisitMerchant generic fallbacks, 20 DivideLoot, 10 prize panel |
+| 3E — Governor | 83 | 49 | 34 |
+| 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 33 | 0 |
 | Separate residuals | 2 | Both complete in #140/#141 |
 
 PR #143 migrated **one** formatter operation with six static refusal alternatives; do not count the six alternatives as six operations.
 
 Tavern's complete 37-category matrix, exhaustive gameplay/RNG parity and in-game visual sign-off are not claimed. The Shipwright #141 tests exercise the production refusal helper and non-Headless guard, not the full interactive `Run` loop.
 
-## Current task queue — prepared, awaiting implementation PRs
+## Current analytical follow-ups — 2026-12-29
 
-Three bounded agent tasks have been prepared. As of this reconciliation, no implementation PRs for these tasks have been submitted or are open. Do not describe them as implemented or tested.
+Two new read-only consumer audits are now recorded. Neither changes the Package 3 inventory or authorizes production implementation.
 
-1. **Governor C08/O53–O58:** migrate the six-operation jewelry request/response chain. Extend the existing production-linked `formatter_package_3e_governor_check` and add its CTest registrations.
-2. **VisitMerchant generic fallback:** migrate the two remaining `NATIONALITY` formatter operations, preserving `(int)g_player.allegiance`, the generic message-box geometry and selected-refusal fallback semantics. Extend existing tests only.
-3. **Name lifecycle R3:** reproduce or disprove the observable city-name UTF-8 synchronization interval after `PublishCityNames` and before save-time reconciliation. Implement a minimal transactional fix only if production-linked evidence justifies it.
+1. **MaroonAndPrison** — 27 source call sites in `src/scene/MaroonAndPrison.cpp` (13 SetText + 14 AppendText). First close the RU catalogue/key inventory, verify `g_cityNames` provenance and special-item level domain, and coordinate the R1 external prefix with PR #179. See [the full audit](../docs/maroon-and-prison-utf8-migration-audit.md).
+2. **VillainQuests** — 49 lexical source call sites in `src/quest/VillainQuests.cpp` (36 SetText + 13 AppendText), tracked separately from the 325-operation Package 3 census. First trace all external callers and buffer/reset ownership, then verify exact RU catalogue hashes and placeholder domains. See [the full audit](../docs/villain-quests-utf8-migration-audit.md).
 
-### File ownership for this task batch
+The Maroon report's `m_output` binding question is resolved by the same-baseline VillainQuests audit: `InitEngine` binds the formatter mirror to `g_strBuffer`. The rescued-relative prefix is confirmed in open PR #179 as `You have rescued your long lost @RELATIVE! `, but the PR is not merged into `main`; test both UTF-8 success and whole-chain legacy fallback before the Maroon R1 migration.
 
-- Task 1 is the only agent task authorized to edit `linux/tests/CMakeLists.txt`.
-- Tasks 2 and 3 must reuse existing CTest registrations and must not edit `linux/tests/CMakeLists.txt`.
-- Task 4 changes only the five Markdown files under `.chatgpt/` named in the task.
-- Keep each implementation in its own focused PR. Review current PR head, changed-file scope, production-linked tests and Linux/Arch CI before recommending merge. Do not merge without owner approval.
-
-## Name lifecycle note
-
-The canonical [name lifecycle audit](../docs/name-lifecycle-audit.md) records R3 as source-confirmed but latent: `BeginSignupSheet` resets names before city-table loading; `PublishCityNames` updates `g_cityNames` but does not itself synchronize the UTF-8 city store; save-time reconciliation repairs it. The audit did not establish a user-visible runtime failure, and validated city tables are CP1251-representable. QuickStart is not classified as stale. Task 3 is a targeted production-linked reproduction, not an assumption that a production fix is required.
+The next Package 3 implementation scope remains C03/C04 O19–O28 according to the canonical roadmap. The two new consumer audits are independent workstreams and must not be bundled with that scope. No implementation is authorized by this notebook update.
 
 ## Durable constraints
 
@@ -89,4 +81,6 @@ Full technical reports live in `docs/`; this directory is only the working index
 - [Governor Package 3E audit](../docs/formatter-package-3e-governor-audit.md)
 - [Exceptional dialogues Package 3F audit](../docs/formatter-package-3f-exceptional-dialogues-audit.md)
 - [Name lifecycle audit](../docs/name-lifecycle-audit.md)
+- [MaroonAndPrison UTF-8 audit](../docs/maroon-and-prison-utf8-migration-audit.md)
+- [VillainQuests UTF-8 audit](../docs/villain-quests-utf8-migration-audit.md)
 - [Testing baseline](../docs/testing-baseline.md)
