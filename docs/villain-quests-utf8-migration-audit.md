@@ -2,7 +2,7 @@
 >
 > **Counting rule.** The 49 figure is the lexical source-call-site inventory (36 `SetText` + 13 `AppendText`). VQ-42 and VQ-43 are mutually exclusive Modern/Matching preprocessor alternatives; both source sites remain in the static inventory, but only one executes in a given build. The historical Package 3 denominator remains 325 and is not modified by this new `src/quest/` consumer.
 >
-> **Status.** Recorded for future planning, not implementation authorization. The two material gates identified by the analyst remain open: external callers and the caller-owned buffer/reset contract for the append-only summary helper must be traced; exact Russian `strings.tsv` catalogue-key/hash coverage and placeholder multisets must be verified before implementation. Name provenance, RNG/state non-reentry, per-frame publication, and visual/headless evidence limits remain binding.
+> **Revision 2 status.** Current main 40bdef0aa5447ada927070a808b34df5954dbf8b was independently revalidated and the source blob is unchanged. Five function caller paths and the summary buffer/reset contract are now resolved; VQ-42/VQ-43 and NPC ship-name provenance are resolved. Exhaustive catalogue membership remains unobserved, and the VQ-49 caller location plus two latent runtime-reachability questions remain open (the VQ-49 item is non-blocking). This record remains read-only: proposed tests are not executed and implementation is not authorized. See the Revision 2 closeout below.
 
 ---
 
@@ -318,12 +318,12 @@ One target, `villain_quests_utf8_check`, following the 3C/3E pattern: compile re
 6. **R-F — English decorations.** Pirate-Day/Canadian hooks apply to all these literals in legacy; the Russian-only gate preserves them by keeping legacy for non-Russian. *Confirmed.*
 7. **R-G — city-store R3 interval.** Hints/summaries read `g_cityNames` through the authoritative store; current arrival-save ordering protects it. Preserve the ordering dependency. **[D]**
 
-### Unresolved questions / trace items
-- **[U]** External callers of `GetVillainQuestInfo`, `GetClosestVillainQuestInfo`, `SummarizeVillainQuest`, `ShowVillainQuestSummary`, `ShowVillainQuestPage`, `ShowDefeatedTopPirateAnimation` (Quests-tab page loop, sailing/duel sites) were not located; `PauseMenu.cpp` is negative. Their buffer-reset discipline around `SummarizeVillainQuest` must be traced before implementation.
-- **[U]** Exact RU catalogue rows/hashes for these 49 literals were not enumerated here; the proposed catalogue-contract test must compute them from the real `strings.tsv` (18,397 rows) rather than assume coverage.
-- **[U]** Reachability of `nRelativesFound == 4` with an active Raymondo quest, and of `VQF_ShipUpgradeKnown` with `targetShip == -1`, in stock gameplay.
-- **[U]** Whether any external consumer holds the legacy `char*` return across calls (none inside this file does).
-- **[D/U]** Interactive visual parity (parchment centering, RU glyph coverage, page layout) remains a manual sign-off gate, consistent with every prior package.
+### Unresolved questions / trace items (superseded by Revision 2 below)
+
+- **[U]** Exhaustive exact Russian catalogue-row membership and the full placeholder cross-product for all 49 source sites; the extractor did not expose the relevant strings.tsv rows. The proposed raw-text.ini catalogue-contract test is not executed.
+- **[U]** Runtime reachability of nRelativesFound == 4 with an active Raymondo quest, and of VQF_ShipUpgradeKnown together with targetShip == -1.
+- **[U, non-blocking]** The external caller of ShowDefeatedTopPirateAnimation remains unlocated in the examined candidate files; VQ-49 owns and copies its buffer, so this is not a buffer-publication gate.
+- **[D/U]** Interactive visual parity (parchment centering, RU glyph coverage and page layout) remains a manual sign-off gate.
 
 ### Recommended bounded implementation batches (each its own PR after owner approval)
 - **Batch VQ-A — hint producer + summary fragments (VQ-01…31, 31 operations).** One chain per hint/summary; snapshot selection before staging; `GetShipName` and flag/city mutations outside callbacks; publish at function return; tests drive the real functions with scripted RNG. This is the highest-invariant-density group and the natural first scope.
@@ -337,3 +337,63 @@ Do not bundle any of these with the remaining Governor C03/C04 work or other con
 `src/quest/VillainQuests.cpp` (blob-verified) and `.h`; `src/core/TextFormat.h/.cpp`, `Utf8Text.h`, `Utf8FormatName.h/.cpp`, `String.h`, `TextWrap.h/.cpp`; `src/game/GameTypes.h`, `GameGlobals.h/.cpp`, `ShipSpawn.cpp`, `NameTables.cpp`, `CityQueries.cpp`; `src/town/TownUtf8Chain.h`, `TavernUtf8Chain.h`, `TownGossip.cpp`; `src/render/HudDraw.h/.cpp`; `src/ui/FFont.h/.cpp`; `src/platform/WinMain.cpp`; `src/menu/PauseMenu.cpp` (negative caller check); `localization/ru/text.ini`; pinned resources `Assets/Pak/text.ini` (gitlink `9670b872…`); `linux/tests/CMakeLists.txt` and test listings; docs: `formatter-migration-roadmap.md`, `formatter-package-3-inventory.md`, `formatter-compatibility-audit.md`, `testing-baseline.md`, `name-lifecycle-audit.md`, `utf8-text-core-api.md`.
 
 *End of report — submitted for owner review; no implementation has begun.*
+
+---
+
+## Revision 2 — analytic gate closeout and current-main revalidation (2026-12-29)
+
+**Current-main revalidation:** commit 40bdef0aa5447ada927070a808b34df5954dbf8b was checked independently of the historical baseline. The current source blob is identical to the audited blob: bc4b0afbc11695c0969f6bd7d455d53a2098b1ef (46,610 bytes; 983 source lines). The lexical inventory remains **49 call sites (36 SetText + 13 AppendText)**. VQ-42/VQ-43 are mutually exclusive Modern/Matching source alternatives; both remain in the lexical inventory. Package 3 remains 325 operations, unaffected by this separate consumer. No source, test, CMake, resource, asset, save-format, branch or runtime change is included.
+
+### Gate disposition
+
+| Gate | Revision 2 status | Accepted finding / remaining boundary |
+|---|---|---|
+| 1. External callers | **Resolved for five functions; one non-blocking location remains open** | GetVillainQuestInfo and GetClosestVillainQuestInfo are called from Tavern barmaid rumour paths; the latter also calls the former internally. SummarizeVillainQuest has exactly one caller, RunVillainQuestSummary. ShowVillainQuestSummary has three Tavern callers (bartender, barmaid and traveler-family paths). ShowVillainQuestPage is called by TreasureMaps.cpp::ShowTreasureMapsPage for the Modern Quests tab; PauseMenu reaches the page through that function and does not call VQ directly. The caller of ShowDefeatedTopPirateAnimation was not found in the examined candidate files, but this is non-blocking because VQ-49 overwrites its own buffer, wraps it, then copies the result to a local String for use across frames. |
+| 2. Buffer reset/append ownership | **Resolved** | SummarizeVillainQuest is append-only. Its sole caller draws the name header, resets g_strBuffer[0]='\0', appends the summary, adds raw newline strcat calls and optional home-port/skill/last-seen fragments, then calls WordWrap(52,0) and draws the result. The caller owns reset, newline insertion, wrap and publication. GetVillainQuestInfo resets the global buffer itself on each attempt; Tavern publishes/resets, wraps at 52 and displays it. The screen rewrites the global buffer between labels, so a staging adapter must publish at each original DrawHudText boundary and reset around external rewrites. |
+| 3. Exact Russian catalogue membership and placeholders | **Partially closed** | The hash/expansion method is verified by exact anchors, and representative VQ families are directly observed. Computed keys are recorded below. Full membership for all 49 sites and the complete cross-product remains unobserved. Inline LIST keys must be reconstructed from raw CP1251 text.ini values, not normalized catalogue.tsv. The proposed catalogue contract is not executed. |
+| 4. g_sTmpShipName provenance | **Resolved** | ShipSpawn.cpp::GetShipName returns player-fleet names only for indices < FLEET_SIZE; villain target ships are NPC indices >= FLEET_SIZE and originate from validated g_shipNames entries. SetTmpShipName copies text/gender/plural into g_sTmpShipName, so Utf8FormatName::TryCreate(g_sTmpShipName) is the correct consumer bridge. The fleet-name/authoritative UTF-8 path is structurally excluded for these villain ships. The g_playerName bridge remains the accepted legacy mirror; non-CP1251 player-name lifecycle concerns belong to the separate name-lifecycle R3 analysis. |
+| 5. Index domains and reachability | **Source domains resolved; two runtime questions remain open** | Villain classes: top pirates 1–9, criminals 30–34, evil villains 40–42 with the corresponding name-array offsets. ORDINAL: sentinel −1, otherwise 12 entries. UPGRADE: bits 0–7. CITYNAME: 0–127, guarded −1 paths. RELATIVE: 0–3; nRelativesFound==4 is a latent OOB case whose runtime reachability is unconfirmed. DUELINGSKILL: 0–9, with −1 guarded at the relevant call. A negative mission index producing a character below 'A' and VQF_ShipUpgradeKnown with targetShip==-1 are preserved quirks; reachability of the latter is unconfirmed. |
+| 6. VQ-42/VQ-43 Modern/Matching relation | **Resolved** | The #ifdef PIRATES_MODERN / #else upgrade loop has one SetText per build. Modern adds a two-column layout; Matching uses the single-column position. Both lexical sites remain in the 49-call inventory, while one logical call executes in each build. |
+
+### Catalogue hash evidence
+
+Four exact observed rows validate the legacy hash = hash*33 + (signed char)byte method, CP1251/ASCII handling and placeholder order: VQ-27 Wanted Criminal = 14822E12; VQ-45 Next = 002C831F; VQ-48 Exit = 0027E29A; VQ-35 Home port: @CITYNAME__MALE0 = 142D1E8F. Directly observed Russian families include hint name/ship/ordinal/city/skill forms, VQ-27, and summary-screen home-port, Next and Exit labels. These anchors validate the method, but do not establish exhaustive membership.
+
+Representative computed keys (a computed value is not proof of an observed row):
+
+~~~text
+VQ-32                 F59E383E
+VQ-34                 5EBCC801
+VQ-33                 3823F2D6
+VQ-47 MALE/FEMALE     923D9607 / 06889432
+VQ-37 MALE/FEMALE     C9DADA6B / 6C33CB76
+VQ-38 MALE/FEMALE     354655E5 / A7008A70
+VQ-28 MALE/FEMALE     C6CF0C4D / DDF29F98
+VQ-36                 72AAD879
+VQ-42/43 UPG[0..7]    3754067C 53AB59DA D33F3047 71EF709A
+                      AEEA38CA 776871C4 BA7F9A3C 7F05414F
+VQ-26 ORD variants    CB76C261 / 16DE4A65 / CF6BF068
+VQ-29 REL[0..3]       448A7FAF FDEBCA2C FDF24B41 EC3AD0C8
+VQ-49                 BEAC9E6A
+VQ-39 / VQ-40         AFAA2C6A / FFC5AD64
+~~~
+
+**Raw inline-LIST requirement:** VQ-41's source-less row 025B3FF1 could not be reconstructed from the normalized catalogue.tsv ship-type value. The key hashes raw Value bytes from text.ini; case or form can differ. The supplementary catalogue test must load text.ini as CP1251. It must also cover the NUM==1 literal rule for VQ-38/VQ-40, and all name/number/string placeholder multisets and source-order argument indices.
+
+### Proposed production-linked coverage (not executed)
+
+Target: villain_quests_utf8_check compiling the real VillainQuests.cpp, text stack, ShipSpawn.cpp, NameTables.cpp, Utf8Names* and CityQueries.cpp, with Modern/Russian resources, legacy CP1251, deterministic PiratesRand and narrow SceneModel/render/input/audio/pause-menu stubs.
+
+- **VQ-A:** hint producer and summary fragments (VQ-01…31; 31 operations), real producer paths, scripted RNG, caller-owned buffer publication and whole-chain fallback without repeating quest/state/RNG effects.
+- **VQ-B:** screen labels (VQ-32…48; 17 operations), publish/reset at every original DrawHudText boundary, preserve raw flag-name scratch and raw newline concatenation, exercise pages/hover/standalone/timing boundaries.
+- **VQ-C:** defeated pirate (VQ-49; 1 operation), preserve local-copy lifetime, wrap/measure behavior and manual visual review.
+- Supplementary source/catalogue contracts must enumerate 49 sites, preserve one Modern and one Matching alternative per conditional site, keep raw strcat newlines, compute h33 keys from raw text.ini, and verify placeholder multisets/order plus ORDINAL/RELATIVE/UPGRADE/DUELINGSKILL domains.
+
+### Remaining questions and risk boundary
+
+1. Exhaustive Russian catalogue membership for all 49 sites and full cross-product remains unobserved; the test proposal is not evidence that it passed.
+2. The caller location of VQ-49 remains unlocated but is non-blocking for buffer ownership.
+3. Runtime reachability of nRelativesFound==4 and VQF_ShipUpgradeKnown with targetShip==-1 remains unconfirmed. Preserve both quirks; do not fix them during migration without separate authorization.
+4. Keep R-A append/reset and per-frame publication, R-C RNG/state non-reentry, R-D wrap/measurement and manual visual parity, English pirate-day decorations, and city-store reconciliation ordering as implementation constraints.
+
+This revision supersedes the older unresolved-caller and generic-catalogue statements above where explicitly listed. The original source inventory, line references and historical baseline remain intact. No proposed test is claimed as executed and this audit does not authorize implementation.
