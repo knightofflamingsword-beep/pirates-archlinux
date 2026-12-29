@@ -1176,7 +1176,7 @@ static void SetGovernorJewelryThanks()
         const char* source = s_governorJewelryThanks;
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
         if (s_governorJewelryTestFailure == 7) {
-            source = "\\xC0"; // Exercise only O59's SetText fallback.
+            source = "\xC0"; // Exercise only O59's SetText fallback.
         }
 #endif
         thanksText.SetLiteral(source, [] {
