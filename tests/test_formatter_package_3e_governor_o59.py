@@ -78,7 +78,7 @@ require("thanksText.SetLiteral(source, []" in BUILDER and
 require("g_textFormatter.SetText(s_governorJewelryThanks);" in BUILDER,
         "O59 fallback and all legacy locales must retain the original SetText")
 require("s_governorJewelryTestFailure == 7" in BUILDER and
-        'source = "\\xC0";' in BUILDER,
+        'source = "\xC0";' in BUILDER,
         "O59 failure injection must be isolated from C08's six chain fragments")
 require("thanksText.Wrap(" not in BUILDER and "WordWrap(" not in BUILDER,
         "O59 must not gain a new wrapping operation")
