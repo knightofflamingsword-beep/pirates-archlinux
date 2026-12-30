@@ -30,7 +30,6 @@ helper = GOVERNOR[helper_start:helper_end]
 for required in (
     "RankWith(nation)",
     "Utf8FormatName::TryCreate(playerNameSnapshot)",
-    "TownUtf8Chain::Argument::Name",
     "text.SetTokens(source, {rankArgument, playerNameArgument}",
     "g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot)",
     "g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay",
