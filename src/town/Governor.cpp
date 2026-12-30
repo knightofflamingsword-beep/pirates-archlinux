@@ -2547,6 +2547,9 @@ static void FormatGovernorFarewell(int nation)
                            g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
                        });
         text.Publish();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
+#endif
         return;
     }
 #endif
@@ -2554,6 +2557,9 @@ static void FormatGovernorFarewell(int nation)
     ++s_governorFarewellTestDirectSetCalls;
 #endif
     g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
+#endif
 }
 
 static const char s_governorWeddingPronouncement[] =
