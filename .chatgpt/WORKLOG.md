@@ -273,3 +273,13 @@ Chronological record of accepted, durable project knowledge. This is a milestone
 - Added explicit MP-0…MP-6 and VQ-A/B/C production-linked test proposals and marked all as unexecuted. No implementation authorization was granted.
 - Updated both canonical reports and the central audit index. This documentation record changes no production code, tests, CMake, assets, resources, save format or Package 3 accounting.
 
+## 2026-12-30 — Governor migration batch and ledger refresh
+
+- Verified upstream main at 1b555ec2296dae9793f568d721e23a9854509843; no open PRs remain.
+- Merged Governor operations: O44 in #178, O36 in #180, O69 in #182, O59 in #183 and O74 in #184. All five final PR-head Python and Linux/Arch jobs passed.
+- #181 added the independent O36 production oracle; #187 added the production-linked equal-rank/equal-favor boundary case. The latter runs the real SpeakToLeader path with all four crowns at Duke/favor 50 and the town discount disabled.
+- #177 (LandBattleSetup) and #179 (LandingParty) are merged outside the 325-operation Package 3 census. PR #179 intentionally keeps the rescued-relative caller prefix on legacy SetText until Maroon R1–R4 can be migrated as one whole chain.
+- #185/#186 updated the MaroonAndPrison and VillainQuests analytical records. Their remaining catalogue/runtime evidence boundaries stay separate from Package 3 implementation work.
+- Current Package 3 ledger: **306/325 migrated (94.2%)**; Governor **64/83**, 19 operations remain: O45–O52, O72–O73, O75–O76, O77–O82 and O83.
+- Next compact candidate: O72/O73 proposal prompt/reply. Keep independent lookup/wrap/fallback owners and verify both accepted and declined proposal paths through production-linked coverage.
+- No source/test changes were made by this documentation reconciliation.

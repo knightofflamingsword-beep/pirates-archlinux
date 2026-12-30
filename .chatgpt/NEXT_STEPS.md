@@ -1,16 +1,27 @@
 # Next steps
 
-**Verified baseline:** upstream `main` at `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b`; Resources submodule `9670b872380232611887a65837e1841314b07fe7`. The canonical docs ledger records **291/325 Package 3 formatter operations migrated; 34 remain** (Governor 34; Package 3F and separate residuals complete).
+**Verified baseline (2026-12-30):** upstream `main` at `1b555ec2296dae9793f568d721e23a9854509843`; Resources submodule `9670b872380232611887a65837e1841314b07fe7`. Package 3 is **306/325 migrated (94.2%); 19 remain**, all in Governor (64/83). No open PRs were found.
 
 Read [PROJECT_STATE.md](PROJECT_STATE.md), [DECISIONS.md](DECISIONS.md) and [audits/INDEX.md](audits/INDEX.md) before continuing. Re-check live `main`, the exact task PR head and current CI before review.
 
 ## Newly recorded read-only audits — 2026-12-29
 
-- [MaroonAndPrison](../docs/maroon-and-prison-utf8-migration-audit.md): 27 source call sites. Before implementation, verify catalogue hashes, `g_cityNames` representation/synchronization, special-item bounds, and the R1 caller prefix/fallback shared with PR #179.
-- [VillainQuests](../docs/villain-quests-utf8-migration-audit.md): 49 lexical source call sites outside Package 3. Before implementation, trace every external caller and the append-only buffer contract, and validate all RU catalogue keys and placeholder domains.
+- [MaroonAndPrison](../docs/maroon-and-prison-utf8-migration-audit.md): 27 source call sites. PR #179 is merged; its caller-owned R1 rescue prefix remains legacy SetText until the whole Maroon R1–R4 chain can be migrated atomically. Exact catalogue membership remains a gate; inline LIST hashes require raw CP1251 text.ini.
+- [VillainQuests](../docs/villain-quests-utf8-migration-audit.md): 49 lexical source call sites outside Package 3. Caller/buffer/name provenance is recorded; exhaustive catalogue membership and two latent runtime-reachability questions remain open.
 - Preserve the 325-operation Package 3 denominator. These are additional audited consumers, not Package 3 operations.
-- These audits are recorded, not implementation-authorized. Keep the remaining analysis read-only until the listed gates are resolved and the owner approves a bounded task.
+- Keep these consumers separate from Package 3; neither changes the 325-operation denominator. Do not bundle their unresolved catalogue/runtime questions into Governor work.
 
+
+## Next bounded implementation candidate — Governor O72/O73
+
+Scope: two independent operations in src/town/Governor.cpp, in the accepted daughter-proposal path immediately before migrated O74.
+
+- O72 is the proposal prompt with typed RANK and PCNAME. Keep its own SetText, WordWrap(48, 0), and no-timeout proposal choice box.
+- O73 is the accepted-proposal reply with typed RANK and PCNAME. Keep its own SetText, WordWrap(48, 0), timed daughter box, and original handoff to O74.
+- Exercise the real production proposal path for both ASK and decline. O73 must be absent on decline.
+- Test Russian/non-Pirate-Day UTF-8 against the existing RU catalogue; non-Russian and Pirate Day retain legacy hooks. Inject independent O72 and O73 failures and prove one original formatter/wrap replay per failed message.
+- Keep choice selection, animation, boxes, audio cleanup, O74, wedding-scene entry, music and marriage/event state outside formatter fallback. No translation additions, gameplay changes, resource/save changes or broad refactors.
+- Reuse the production-linked Governor harness and source-contract suite. Make only focused CMake registration changes if new named CTest cases require them. No visual/interactive-engine parity claim from headless tests.
 
 ## Historical implementation batch prepared on 2026-12-28 (superseded by current main)
 

@@ -1,8 +1,8 @@
 # Project state
 
-**Last updated:** 2026-12-29  
+**Last updated:** 2026-12-30  
 **Repository:** knightofflamingsword-beep/pirates-archlinux  
-**Current upstream main:** `ebd8bb9767d6d44934faae91ae3205a4ab5ef91b`  
+**Current upstream main:** `1b555ec2296dae9793f568d721e23a9854509843`  
 **Resources submodule:** `9670b872380232611887a65837e1841314b07fe7`  
 **Audit baseline for Package 3:** `e5c2cc66c9fa67a8c6df719efb137b207a1d45a5`  
 **Platform:** Linux / Arch Linux only.
@@ -11,8 +11,8 @@
 
 Continue the bounded UTF-8 formatter-consumer migration. Preserve the accepted formatter contracts and existing gameplay behavior. Do not expand into unrelated gameplay, graphics, global string semantics, save/P64X formats, resources or translations.
 
-The current Package 3 ledger is **291/325 operations migrated (89.5%)**, with **34 remaining**:
-- Governor (Package 3E): **49/83 migrated; 34 remain**.
+The current Package 3 ledger is **306/325 operations migrated (94.2%)**, with **19 remaining**:
+- Governor (Package 3E): **64/83 migrated; 19 remain**.
 - Exceptional dialogues (Package 3F): **33/33 migrated; none remain**.
 - Separately scoped residuals: **2/2 migrated; none remain**.
 
@@ -43,7 +43,7 @@ PR #142 was superseded by the conflict-resolved PR #144. PR #145 updated the can
 | 3B — TownMenu::VisitTown | 20 | Complete, PR #131 |
 | 3C — TownLeaders + TownGossip | 68 | Complete, PR #135 |
 | 3D — Tavern | 84 | Complete, PR #136; 36 production-linked scenarios + source contract; broader 37-category matrix remains partial |
-| 3E — Governor | 83 | 49 | 34 |
+| 3E — Governor | 83 | 64 | 19 |
 | 3F — VisitMerchant + DivideLoot + prize-ship panel | 33 | 33 | 0 |
 | Separate residuals | 2 | Both complete in #140/#141 |
 
@@ -51,16 +51,18 @@ PR #143 migrated **one** formatter operation with six static refusal alternative
 
 Tavern's complete 37-category matrix, exhaustive gameplay/RNG parity and in-game visual sign-off are not claimed. The Shipwright #141 tests exercise the production refusal helper and non-Headless guard, not the full interactive `Run` loop.
 
-## Current analytical follow-ups — 2026-12-29
+## Current analytical follow-ups — verified 2026-12-30
 
 Two new read-only consumer audits are now recorded. Neither changes the Package 3 inventory or authorizes production implementation.
 
 1. **MaroonAndPrison** — 27 source call sites in `src/scene/MaroonAndPrison.cpp` (13 SetText + 14 AppendText). First close the RU catalogue/key inventory, verify `g_cityNames` provenance and special-item level domain, and coordinate the R1 external prefix with PR #179. See [the full audit](../docs/maroon-and-prison-utf8-migration-audit.md).
 2. **VillainQuests** — 49 lexical source call sites in `src/quest/VillainQuests.cpp` (36 SetText + 13 AppendText), tracked separately from the 325-operation Package 3 census. First trace all external callers and buffer/reset ownership, then verify exact RU catalogue hashes and placeholder domains. See [the full audit](../docs/villain-quests-utf8-migration-audit.md).
 
-The Maroon report's `m_output` binding question is resolved by the same-baseline VillainQuests audit: `InitEngine` binds the formatter mirror to `g_strBuffer`. The rescued-relative prefix is confirmed in open PR #179 as `You have rescued your long lost @RELATIVE! `, but the PR is not merged into `main`; test both UTF-8 success and whole-chain legacy fallback before the Maroon R1 migration.
+The Maroon report's `m_output` binding question is resolved: `InitEngine` binds the formatter mirror to `g_strBuffer`. PR #179 is merged at 8dccee7635208d86653fe29d550c088ab89c1923; current LandingParty.cpp deliberately keeps the rescue-relative prefix on legacy SetText until the Maroon R1–R4 chain is migrated, preventing a UTF-8/CP1251 mixed buffer. Exact Russian catalogue-row membership remains a gate; inline LIST hashes require raw CP1251 text.ini.
 
-The next Package 3 implementation scope remains C03/C04 O19–O28 according to the canonical roadmap. The two new consumer audits are independent workstreams and must not be bundled with that scope. No implementation is authorized by this notebook update.
+VillainQuests remains a separate 49-call consumer outside Package 3. Its audit records resolved caller/buffer/name provenance, while exhaustive catalogue membership and two runtime-reachability questions remain open. Neither consumer changes the 325-operation denominator.
+
+The next bounded Package 3 candidate is Governor O72/O73, immediately before the already-migrated O74 wedding pronouncement. Preserve separate text lookups and wrapping; exercise real proposal acceptance and decline and keep all scene/gameplay effects outside formatter fallback.
 
 ## Durable constraints
 
@@ -84,3 +86,14 @@ Full technical reports live in `docs/`; this directory is only the working index
 - [MaroonAndPrison UTF-8 audit](../docs/maroon-and-prison-utf8-migration-audit.md)
 - [VillainQuests UTF-8 audit](../docs/villain-quests-utf8-migration-audit.md)
 - [Testing baseline](../docs/testing-baseline.md)
+
+## Latest merged implementation batch — 2026-12-30
+
+PRs #177–#187 are all closed and merged; no open PRs remain at the verified baseline.
+
+- Package 3 Governor additions: #178 O44, #180 O36, #182 O69, #183 O59 and #184 O74 — five operations.
+- Outside Package 3: #177 LandBattleSetup and #179 LandingParty dig-result messages.
+- Supporting records/tests: #181 independent O36 oracle, #185/#186 MaroonAndPrison and VillainQuests audit updates, #187 O36 equality-boundary production test.
+- All final Python and Linux/Arch checks on these PR heads are green; exact CI evidence is in docs/formatter-migration-roadmap.md §12.
+
+Current Package 3 ledger: **306/325**, Governor **64/83**, 19 remaining. The next candidate is O72/O73; no implementation PR has yet been created for that pair.

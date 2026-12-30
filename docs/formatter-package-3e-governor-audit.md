@@ -761,3 +761,24 @@ This is a task-scoped continuation of the accepted read-only audit, not a reason
 - Use Russian/non-Pirate-Day typed UTF-8 and preserve complete legacy formatter behavior for other locales/Pirate Day. No catalogue/resource translation work is in scope.
 
 Do not expand this task to C12/C13, O75/O76, O83, other Governor operations, global String/WideString semantics, save/P64X, resources, or gameplay changes. The production implementation PR must include production-linked C03/C04 tests, a supplementary source contract, and `docs/formatter-package-3e-governor-event-summaries.md`.
+
+## 14. Current implementation status after PR #187 — 2026-12-30
+
+Verified upstream main: 1b555ec2296dae9793f568d721e23a9854509843.
+
+The migrated Governor operations now total **64/83**, with **19 remaining**. In addition to the 59 operations listed after PR #176, five independent operations are merged:
+
+| PR | Operation | Scope | Merge commit | Final CI |
+|---|---|---|---|---|
+| [#178](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/178) | O44 | Instructor duel label | 273145ca92f67d6f0b2400cade5f34e6ab8d996d | [#52458425730](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52458425730) passed |
+| [#180](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/180) | O36 | Typed allegiance pledge | cb8f218da0006681b68b682185f4097408dec121 | [#52461178948](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52461178948) passed |
+| [#182](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/182) | O69 | Fiance duel label | 43de07331163937c0d965b19da50e1947bdefef5 | [#52461348639](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52461348639) passed |
+| [#183](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/183) | O59 | Jewelry gift reply | 2d9573d3e38d7bbd10e01c449c40f4f803763296 | [#52474873788](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52474873788) passed |
+| [#184](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/184) | O74 | Wedding pronouncement | e68994d1376f625600dd71e1717c3870877b9171 | [#52476452977](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52476452977) passed |
+| [#187](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/187) | Test only | O36 equal-rank/equal-favor production boundary | 1b555ec2296dae9793f568d721e23a9854509843 | [#52477941928](https://github.com/knightofflamingsword-beep/pirates-archlinux/actions/runs/52477941928) passed |
+
+PR #181 supplies the independent O36 production oracle. The equality-boundary scenario in #187 exercises the real SpeakToLeader eligibility path with all four crowns at Duke/favor 50 and the town discount disabled. No in-game visual parity is claimed.
+
+### Remaining Governor operations
+
+The 19 unconverted operations are O45–O52 (8), O72–O73 (2), O75–O76 (2), O77–O82 (6) and O83 (1). The next compact implementation candidate is O72/O73. Preserve their separate SetText lookups and WordWrap(48, 0) boundaries. Cover both proposal outcomes through the real production path, plus Russian/non-Pirate-Day, non-Russian, Pirate-Day and per-message whole fallback. Fallback must not replay proposal choices, animation, message boxes, sound cleanup, wedding-scene entry, music or marriage-state changes.

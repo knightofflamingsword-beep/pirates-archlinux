@@ -1,6 +1,6 @@
 # Formatter Package 3 — source inventory and migration audit
 
-**Status:** historical 325-operation source census with current implementation addenda below. The original audit and pinned source inventory are preserved; the merged implementation and validation state are summarized here.
+**Status:** immutable historical 325-operation source census. Latest merged-main status as of 2026-12-30 is **306/325 (94.2%)**, with **19 Governor operations remaining**; see §22. Earlier totals and source baselines below are dated snapshots.
 
 > **Last merged implementation status — PR #156 (historical snapshot, merged at `ef193d43b0308e8baaab542df0ec6d007a8ceba5`):**
 >
@@ -1050,7 +1050,7 @@ No localization/resource changes, gameplay-rule changes, save/P64X changes, glob
 C03/C04, O19–O28 (ten operations), are the next task-scoped candidate. The exact event-selection and buffer invariants are in `docs/formatter-package-3e-governor-audit.md` §§5.2–5.3. Keep `DescribeLogEvent(eventIndex, TavernUtf8Chain*)` as the production description helper; do not duplicate its event-type switch or re-run the event selection during fallback. The production implementation PR must add production-linked cases and a focused event-summary implementation record.
 
 
-## 21. Current merged-main ledger — PR #176; O36 candidate branch (2026-12-29)
+## 21. Historical merged-main ledger — PR #176; O36 candidate branch (2026-12-29; superseded by §22)
 
 **Verified upstream main:** ebd8bb9767d6d44934faae91ae3205a4ab5ef91b.  
 **PR #176:** [Governor C03/C04 O19–O28](https://github.com/knightofflamingsword-beep/pirates-archlinux/pull/176), merged at ebd8bb9767d6d44934faae91ae3205a4ab5ef91b.  
@@ -1076,3 +1076,28 @@ Governor's 59 migrated operations include the ten C03/C04 operations O19–O28 a
 O36, the modern-only allegiance pledge, is implemented on branch feat/governor-o36-allegiance-pledge-utf8 from the exact merged-main baseline above. It is not part of merged main and is not included in the 301/325 merged-main count. If its PR is independently reviewed and merged, the candidate ledger would become 302/325 overall and 60/83 for Governor, with 23 Package 3 operations remaining.
 
 The focused implementation record is formatter-package-3e-governor-pledge.md. No visual or complete interactive gameplay parity is inferred from its production-linked tests.
+
+## 22. Current merged-main ledger — PRs #178, #180, #182–#184 and #187 (2026-12-30)
+
+Verified upstream main: 1b555ec2296dae9793f568d721e23a9854509843. The original audit baseline e5c2cc66c9fa67a8c6df719efb137b207a1d45a5 and 325-operation denominator are unchanged.
+
+| Group | Total | Migrated | Remaining |
+|---|---:|---:|---:|
+| 3A — TradeScreen + Shipwright | 35 | 35 | 0 |
+| 3B — TownMenu::VisitTown | 20 | 20 | 0 |
+| 3C — TownLeaders + TownGossip | 68 | 68 | 0 |
+| 3D — Tavern | 84 | 84 | 0 |
+| 3E — Governor | 83 | 64 | 19 |
+| 3F — VisitMerchant + DivideLoot + prize panel | 33 | 33 | 0 |
+| Separate residuals | 2 | 2 | 0 |
+| **Total** | **325** | **306** | **19** |
+
+The 59 Governor operations previously recorded after PR #176 are joined by five separately migrated operations: O44 in #178, O36 in #180, O69 in #182, O59 in #183 and O74 in #184. PR #187 adds a production-linked O36 equality-boundary scenario and does not change the operation count. All final Python and Linux/Arch checks on these PR heads passed; workflow IDs are listed in the current-main addendum in the roadmap.
+
+### Remaining Governor inventory
+
+The 19 remaining operations are O45–O52 (8), O72–O73 (2), O75–O76 (2), O77–O82 (6) and O83 (1).
+
+### Next bounded candidate
+
+O72/O73 are the next compact candidate: the proposal prompt and accepted-proposal reply adjacent to migrated O74. They are two independent SetText operations with separate original WordWrap(48, 0) and consumer boundaries. Test proposal acceptance and decline, Russian/non-Pirate-Day UTF-8, non-Russian and Pirate-Day legacy behavior, and separate full fallback for each message. O73 fallback must not replay the proposal choice, animation, timed box, sound cleanup, O74 wedding pronouncement, PlayWeddingScene, music or marriage-state mutations. No visual parity is inferred from headless production-linked tests.
