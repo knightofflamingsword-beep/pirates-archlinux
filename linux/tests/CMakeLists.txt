@@ -894,6 +894,24 @@ set_tests_properties(game.formatter_package_3e.governor.g3e_o36_source_contract 
   LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-o36"
   TIMEOUT 30)
 
+# G3E O83: production SpeakToLeader farewell formatting and unchanged scene exits.
+foreach(case_name IN ITEMS
+    g3e_o83_nation_templates
+    g3e_o83_russian_fallback
+    g3e_o83_legacy_and_farewell_states)
+  add_test(NAME game.formatter_package_3e.governor.${case_name}
+    COMMAND formatter_package_3e_governor_check ${case_name})
+  set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
+    LABELS "linux;unit;utf8;formatter;package3e;governor;production;g3e-o83"
+    TIMEOUT 60)
+endforeach()
+
+add_test(NAME game.formatter_package_3e.governor.g3e_o83_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o83.py)
+set_tests_properties(game.formatter_package_3e.governor.g3e_o83_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source;g3e-o83"
+  TIMEOUT 30)
+
 # Dedicated non-Headless production-linked coverage for Shipwright's pirate-haven refusal.
 # Do not define PIRATES_FORMATTER_PACKAGE_3A_TEST here: the target must compile the real Run() guard.
 add_executable(formatter_package_3c_shipwright_refusal_check
