@@ -2692,13 +2692,9 @@ void SpeakToLeader(int cityIndex)
     StopTownDialogSounds();
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     if (s_governorOpeningTestStopAfterGreeting) {
-#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
         farewell = s_governorFarewellTestOverride >= GOVERNOR_FAREWELL_NONE
             ? s_governorFarewellTestOverride : GOVERNOR_FAREWELL_ALONE;
         s_governorFarewellTestExpectBox = farewell != GOVERNOR_FAREWELL_NONE;
-#else
-        farewell = GOVERNOR_FAREWELL_ALONE;
-#endif
         goto sayFarewell;
     }
 #endif
