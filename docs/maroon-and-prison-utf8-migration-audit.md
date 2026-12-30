@@ -269,3 +269,9 @@ Proposed production-linked target: maroon_prison_utf8_check using real MaroonAnd
 1. Exact membership of all Maroon computed keys in strings.tsv remains unobserved; MP-0 must establish it.
 2. R1 whole-chain fallback must be coordinated with open PR #179 as described above.
 3. No new runtime reachability claims are made for the preserved quirks; the audit does not authorize implementation.
+
+## Current-main integration update — 2026-12-30
+
+PR #179, which migrates the two LandingParty dig-result messages, is now merged at 8dccee7635208d86653fe29d550c088ab89c1923. Its current caller implementation deliberately keeps the external R1 rescue-relative prefix as legacy g_textFormatter.SetText("You have rescued your long lost @RELATIVE! ", ...) until the Maroon R1–R4 chain is migrated together. This confirms the safe current integration state: no UTF-8 prefix is published ahead of the still-legacy Maroon appends.
+
+The original Revision 2 statements that #179 was open are historical as of the audit snapshot and are superseded by this update. The Maroon 27-operation inventory is unchanged. Exact row membership for computed Russian keys remains unobserved; before implementation, the catalogue contract must read the raw CP1251 text.ini values for inline LIST expansion. No Maroon production-linked scenario has been executed by this documentation update, and this record does not authorize or claim that migration.

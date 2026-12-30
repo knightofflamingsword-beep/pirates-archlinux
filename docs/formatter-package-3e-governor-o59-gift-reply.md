@@ -23,3 +23,7 @@ Russian, non-Pirate-Day Modern is the UTF-8 path. Other Modern locales and Russi
 The existing production-linked Governor harness invokes the real `ShowGovernorJewelryRequest` and captures both message-box boundaries. Four new CTest scenarios cover Russian UTF-8 source fallback, non-Russian legacy, Pirate-Day legacy and an injected O59-only failure. They assert the second-box text, exactly-once gift state and fallback count. A separate source contract protects the O59 owner boundary and confirms there is no added wrapping.
 
 The headless harness does not claim interactive visual parity.
+
+## Merge status
+
+Merged in PR #183 at 2d9573d3e38d7bbd10e01c449c40f4f803763296. Final workflow #52474873788 passed Python and Linux/Arch jobs. O59 is included in the current Governor ledger.

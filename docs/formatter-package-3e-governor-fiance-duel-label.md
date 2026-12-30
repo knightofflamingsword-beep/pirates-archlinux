@@ -39,4 +39,8 @@ The scenarios also retain the existing C10 accepted-duel assertions for the orig
 
 The harness links the production Governor code and observes the label and Duel arguments through a test Duel stub. Engine-side fencing, rendering and the live interactive scene are not executed. No visual or full in-game duel parity is claimed.
 
-O36, O44, C10, C11 and the merged-main Package 3 ledger are outside this change.
+C10 and C11 remain outside this O69 change. O69 was merged in PR #182 at 43de07331163937c0d965b19da50e1947bdefef5; final workflow #52461348639 passed both Python and Linux/Arch jobs.
+
+## Merge status
+
+Merged in PR #182 at 43de07331163937c0d965b19da50e1947bdefef5. Final workflow #52461348639 passed both Python and Linux/Arch jobs. O69 is included in the current Governor ledger.

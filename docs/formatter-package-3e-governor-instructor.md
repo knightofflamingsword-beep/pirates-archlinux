@@ -42,4 +42,8 @@ The failure injection uses the existing test-only `PIRATES_FORMATTER_PACKAGE_3E_
 
 The test links the production Governor code and reaches the real O44 call site, but replaces the engine's `Duel` implementation with a test stub that observes the label and arguments. Camera/audio/scene boundaries are likewise recorded by test stubs. This proves the buffer content and call contract, not visual presentation or a live fencing duel in the game engine.
 
-O36 and its implementation/tests are outside this task. The merged-main ledger is intentionally not updated before this PR is merged.
+O44 was merged in PR #178 at 273145ca92f67d6f0b2400cade5f34e6ab8d996d. Final workflow #52458425730 passed both Python and Linux/Arch jobs. O36 and its implementation/tests remain separately scoped; O44 is included in the current Governor ledger.
+
+## Merge status
+
+Merged in PR #178 at 273145ca92f67d6f0b2400cade5f34e6ab8d996d. Final workflow #52458425730 passed both Python and Linux/Arch jobs. O44 is included in the current Governor ledger.

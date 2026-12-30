@@ -20,3 +20,7 @@ The fallback callback contains only the original SetText; the adapter replays th
 The production-linked Governor harness tests the helper with the real Russian catalogue and production WordWrap at width 40. Four CTest cases cover Russian UTF-8, non-Russian legacy, Pirate-Day legacy, and injected atomic fallback. A source contract verifies the call remains in the accepted-marriage branch before the unchanged wedding/gameplay sequence.
 
 The harness directly invokes the production text owner rather than driving the entire interactive proposal scene; it does not claim visual or complete wedding-scene parity.
+
+## Merge status
+
+Merged in PR #184 at e68994d1376f625600dd71e1717c3870877b9171. Final workflow #52476452977 passed Python and Linux/Arch jobs. O74 is included in the current Governor ledger.

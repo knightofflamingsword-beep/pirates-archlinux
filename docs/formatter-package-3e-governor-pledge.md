@@ -4,7 +4,7 @@
 **Implementation baseline:** ebd8bb9767d6d44934faae91ae3205a4ab5ef91b.  
 **Audit baseline:** e5c2cc66c9fa67a8c6df719efb137b207a1d45a5 (immutable).  
 **Branch:** feat/governor-o36-allegiance-pledge-utf8.  
-**Status:** implemented on this PR branch; not merged.
+**Status:** merged in PR #180 at cb8f218da0006681b68b682185f4097408dec121; final workflow #52461178948 passed. Independent oracle: PR #181; equality-boundary production test: PR #187.
 
 ## Production boundary
 
@@ -57,3 +57,7 @@ Source contract:
 The independent production oracle is recorded in PR #181. Its equality-boundary requirement is covered by the follow-up production-linked scenario `g3e_o36_equality_boundary`: all four crowns are initialized at Duke/favour 50 with the town discount disabled, and the real `SpeakToLeader()` path must offer the pledge without a prior promotion.
 
 No visual parity or complete interactive gameplay parity is claimed.
+
+## Merge follow-up — 2026-12-30
+
+PR #187 adds g3e_o36_equality_boundary, exercising the real SpeakToLeader eligibility condition with all four crowns at rank Duke/favor 50 and the town discount disabled. The test asserts that O36 is offered without a prior promotion. The final #187 workflow #52477941928 passed. This does not change the single-operation O36 inventory count.
