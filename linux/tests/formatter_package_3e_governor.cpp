@@ -4094,8 +4094,9 @@ void TestGovernorO83RussianAndFallback()
     const GovernorFarewellRun fallback =
         RunGovernorFarewell(NAT_Spanish, 0, LANGUAGE_RUSSIAN, false, 1);
     Require(success.formatCalls == 1 && success.directSetCalls == 0 &&
-            success.replayCalls == 0 && success.wrapCalls == 0,
-            "Russian Modern O83 must publish UTF-8 once and must not call WordWrap");
+            success.replayCalls == 0 && success.wrapCalls == 0 &&
+            success.fallbackDiagnostics == 0 && Utf8Text::IsValid(success.text),
+            "Russian Modern O83 must publish valid UTF-8 once without legacy replay or WordWrap");
     Require(fallback.text == LegacyGovernorFarewellExpected(NAT_Spanish),
             "O83 failure must replay the complete original legacy SetText");
     Require(fallback.formatCalls == 1 && fallback.replayCalls == 1 &&
