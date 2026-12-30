@@ -44,31 +44,35 @@ for literal in (
 ):
     require(literal in proposal_text, f"missing original proposal literal: {literal}")
 
-require(
-    proposal_text.count("static void ShowGovernorProposal") == 2,
-    "O72 and O73 must remain separate formatter helpers",
-)
-require(
-    proposal_text.count("GovernorRankArgument(rankSnapshot)") == 2,
-    "both messages must use the typed rank argument",
-)
-require(
-    proposal_text.count("Utf8FormatName::TryCreate(playerNameSnapshot)") == 2,
-    "both messages must validate the snapshotted player name",
-)
-require(
-    proposal_text.count(".Wrap(48, 0);") == 2
-    and proposal_text.count(".Publish();") == 2,
-    "both independent messages must wrap and publish once",
-)
-
 o72 = proposal_text[
     proposal_text.index("static void ShowGovernorProposalPrompt") :
     proposal_text.index("static void ShowGovernorProposalAcceptedReply")
 ]
 o73 = proposal_text[
     proposal_text.index("static void ShowGovernorProposalAcceptedReply") :
+    proposal_text.index("static const char s_governorFarewellSpanish[]")
 ]
+require(
+    proposal_text.count("static void ShowGovernorProposal") == 2,
+    "O72 and O73 must remain separate formatter helpers",
+)
+require(
+    o72.count("GovernorRankArgument(rankSnapshot)") == 1
+    and o73.count("GovernorRankArgument(rankSnapshot)") == 1,
+    "both messages must use the typed rank argument",
+)
+require(
+    o72.count("Utf8FormatName::TryCreate(playerNameSnapshot)") == 1
+    and o73.count("Utf8FormatName::TryCreate(playerNameSnapshot)") == 1,
+    "both messages must validate the snapshotted player name",
+)
+require(
+    o72.count(".Wrap(48, 0);") == 1
+    and o73.count(".Wrap(48, 0);") == 1
+    and o72.count(".Publish();") == 1
+    and o73.count(".Publish();") == 1,
+    "both independent messages must wrap and publish once",
+)
 require(
     "s_governorProposalTestFailure == 1" in o72
     and "s_governorProposalTestFailure == 2" in o73,
