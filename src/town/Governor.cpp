@@ -544,6 +544,17 @@ static char s_governorProposalTestReplyBuffer[sizeof(g_strBuffer)] = {};
 static char s_governorPledgeTestBuffer[sizeof(g_strBuffer)] = {};
 static bool s_governorOpeningTestCapture = false;
 static bool s_governorOpeningTestStopAfterGreeting = false;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorFarewellTestFailure = 0;
+static int s_governorFarewellTestReplayCalls = 0;
+static int s_governorFarewellTestDirectSetCalls = 0;
+static int s_governorFarewellTestFormatCalls = 0;
+static int s_governorFarewellTestWrapCalls = 0;
+static int s_governorFarewellTestBoxCalls = 0;
+static bool s_governorFarewellTestExpectBox = false;
+static char s_governorFarewellTestBuffer[sizeof(g_strBuffer)] = {};
+static int s_governorFarewellTestOverride = -2;
+#endif
 static bool s_governorEventSummaryTestStopAfterSummaries = false;
 static bool s_governorEventSummaryTestCountingBoxes = false;
 static int s_governorEventSummaryTestBoxCount = 0;
@@ -2493,18 +2504,6 @@ static const char s_governorFarewellSpanish[] = "Good Bye, @RANK @PCNAME.\n";
 static const char s_governorFarewellFrench[] = "Au revoir, @RANK @PCNAME.\n";
 static const char s_governorFarewellDutch[] = "'Till next time, @RANK @PCNAME.\n";
 static const char s_governorFarewellDefault[] = "Good day @RANK @PCNAME.\n";
-
-#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-static int s_governorFarewellTestFailure = 0;
-static int s_governorFarewellTestReplayCalls = 0;
-static int s_governorFarewellTestDirectSetCalls = 0;
-static int s_governorFarewellTestFormatCalls = 0;
-static int s_governorFarewellTestWrapCalls = 0;
-static int s_governorFarewellTestBoxCalls = 0;
-static bool s_governorFarewellTestExpectBox = false;
-static char s_governorFarewellTestBuffer[sizeof(g_strBuffer)] = {};
-static int s_governorFarewellTestOverride = -2;
-#endif
 
 static const char* GovernorFarewellFormatForNation(int nation)
 {
