@@ -84,7 +84,7 @@ for case in cases:
     require(case in CMAKE, f"O83 production scenario is not registered in CTest: {case}")
 require(
     "game.formatter_package_3e.governor.g3e_o83_source_contract" in CMAKE
-    and "\${ROOT}/tests/test_formatter_package_3e_governor_o83.py" in CMAKE,
+    and "${ROOT}/tests/test_formatter_package_3e_governor_o83.py" in CMAKE,
     "O83 Python source contract is not registered in CTest",
 )
 
