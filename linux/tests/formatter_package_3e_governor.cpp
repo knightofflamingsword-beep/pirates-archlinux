@@ -4025,6 +4025,7 @@ struct GovernorFarewellRun {
     int fallbackDiagnostics = 0;
     std::vector<int> animations;
     std::vector<std::string> events;
+    std::vector<GovernorOpeningBoxCall> boxes;
     int endSceneCalls = 0;
     int stopMansionCalls = 0;
     unsigned int gameFlags = 0;
@@ -4052,6 +4053,7 @@ GovernorFarewellRun RunGovernorFarewell(int nation, int farewell, int language,
     run.fallbackDiagnostics = s_fallbackDiagnostics;
     run.animations = s_governorOpeningAnimations;
     run.events = s_governorOpeningEvents;
+    run.boxes = s_governorOpeningBoxes;
     run.endSceneCalls = s_governorOpeningEndSceneCalls;
     run.stopMansionCalls = s_governorOpeningStopMansionCalls;
     run.gameFlags = g_gameFlags;
@@ -4133,6 +4135,14 @@ void TestGovernorO83LegacyModesAndFarewellStates()
     Require(daughter.formatCalls == 1 && daughter.farewellBoxCalls == 1 &&
             std::find(daughter.animations.begin(), daughter.animations.end(), 1478) != daughter.animations.end(),
             "DAUGHTER must retain its daughter exit animation and one farewell box");
+    Require(alone.boxes.size() >= 2 && daughter.boxes.size() >= 2 &&
+            alone.boxes.back().x == g_hudWidth / 4 &&
+            alone.boxes.back().y == g_hudHeight / 12 &&
+            alone.boxes.back().timeout == 9999 &&
+            daughter.boxes.back().x == g_hudWidth / 4 &&
+            daughter.boxes.back().y == g_hudHeight / 12 &&
+            daughter.boxes.back().timeout == 9999,
+            "both farewell boxes must preserve their original coordinates and timeout");
 }
 
 void TestGovernorO72O73RussianAsk()
