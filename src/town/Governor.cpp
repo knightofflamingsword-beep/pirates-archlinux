@@ -608,6 +608,11 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
             ++s_governorProposalTestReplyBoxCount;
             memcpy(s_governorProposalTestReplyBuffer, g_strBuffer, sizeof(s_governorProposalTestReplyBuffer));
         }
+        if (s_governorFarewellTestExpectBox) {
+            s_governorFarewellTestExpectBox = false;
+            ++s_governorFarewellTestBoxCalls;
+            memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
+        }
         return capturedChoice;
     }
     if (s_governorEstateTestCapture) {
@@ -2071,6 +2076,33 @@ int GovernorTestEstateLastLegacyMessage()
 }
 
 
+bool GovernorTestRunSpeakToLeaderFarewell(int cityIndex, int farewell, int failure)
+{
+    s_governorFarewellTestFailure = failure;
+    s_governorFarewellTestReplayCalls = 0;
+    s_governorFarewellTestDirectSetCalls = 0;
+    s_governorFarewellTestFormatCalls = 0;
+    s_governorFarewellTestWrapCalls = 0;
+    s_governorFarewellTestBoxCalls = 0;
+    s_governorFarewellTestExpectBox = false;
+    s_governorFarewellTestBuffer[0] = '\0';
+    s_governorFarewellTestOverride = farewell;
+    s_governorOpeningTestStopAfterGreeting = true;
+    s_governorOpeningTestCapture = true;
+    SpeakToLeader(cityIndex);
+    s_governorOpeningTestCapture = false;
+    s_governorOpeningTestStopAfterGreeting = false;
+    s_governorFarewellTestOverride = -2;
+    s_governorFarewellTestFailure = 0;
+    return true;
+}
+const char* GovernorTestFarewellBuffer() { return s_governorFarewellTestBuffer; }
+int GovernorTestFarewellReplayCalls() { return s_governorFarewellTestReplayCalls; }
+int GovernorTestFarewellDirectSetCalls() { return s_governorFarewellTestDirectSetCalls; }
+int GovernorTestFarewellFormatCalls() { return s_governorFarewellTestFormatCalls; }
+int GovernorTestFarewellWrapCalls() { return s_governorFarewellTestWrapCalls; }
+int GovernorTestFarewellBoxCalls() { return s_governorFarewellTestBoxCalls; }
+
 bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting)
 {
     // This seam only installs deterministic observations/failure injection. All
@@ -2457,6 +2489,73 @@ static void ShowGovernorProposalAcceptedReply(int rankSnapshot, const NameRecord
     WordWrap(48, 0);
 }
 
+static const char s_governorFarewellSpanish[] = "Good Bye, @RANK @PCNAME.\n";
+static const char s_governorFarewellFrench[] = "Au revoir, @RANK @PCNAME.\n";
+static const char s_governorFarewellDutch[] = "'Till next time, @RANK @PCNAME.\n";
+static const char s_governorFarewellDefault[] = "Good day @RANK @PCNAME.\n";
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorFarewellTestFailure = 0;
+static int s_governorFarewellTestReplayCalls = 0;
+static int s_governorFarewellTestDirectSetCalls = 0;
+static int s_governorFarewellTestFormatCalls = 0;
+static int s_governorFarewellTestWrapCalls = 0;
+static int s_governorFarewellTestBoxCalls = 0;
+static bool s_governorFarewellTestExpectBox = false;
+static char s_governorFarewellTestBuffer[sizeof(g_strBuffer)] = {};
+static int s_governorFarewellTestOverride = -2;
+#endif
+
+static const char* GovernorFarewellFormatForNation(int nation)
+{
+    switch (nation) {
+        case NAT_Spanish: return s_governorFarewellSpanish;
+        case NAT_French: return s_governorFarewellFrench;
+        case NAT_Dutch: return s_governorFarewellDutch;
+        default: return s_governorFarewellDefault;
+    }
+}
+
+// O83 owns formatting only. Scene, animation, message-box, audio and cleanup remain
+// in SpeakToLeader so a failed UTF-8 publication cannot replay any of those effects.
+static void FormatGovernorFarewell(int nation)
+{
+    const char* format = GovernorFarewellFormatForNation(nation);
+    const int rankSnapshot = RankWith(nation);
+    const NameRecord playerNameSnapshot = g_playerName;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorFarewellTestFormatCalls;
+#endif
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain text;
+        const TownUtf8Chain::Argument rankArgument = GovernorRankArgument(rankSnapshot);
+        const TownUtf8Chain::Argument playerNameArgument{
+            Utf8FormatName::TryCreate(playerNameSnapshot)
+        };
+        const char* source = format;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorFarewellTestFailure == 1) {
+            source = "\xC0";
+        }
+#endif
+        text.SetTokens(source, {rankArgument, playerNameArgument},
+                       [format, rankSnapshot, playerNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                           ++s_governorFarewellTestReplayCalls;
+#endif
+                           g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
+                       });
+        text.Publish();
+        return;
+    }
+#endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorFarewellTestDirectSetCalls;
+#endif
+    g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
+}
+
 static const char s_governorWeddingPronouncement[] =
     "'I now pronounce you man and wife - you may kiss the bride.'\n";
 
@@ -2588,7 +2687,13 @@ void SpeakToLeader(int cityIndex)
     StopTownDialogSounds();
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     if (s_governorOpeningTestStopAfterGreeting) {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        farewell = s_governorFarewellTestOverride >= GOVERNOR_FAREWELL_NONE
+            ? s_governorFarewellTestOverride : GOVERNOR_FAREWELL_ALONE;
+        s_governorFarewellTestExpectBox = farewell != GOVERNOR_FAREWELL_NONE;
+#else
         farewell = GOVERNOR_FAREWELL_ALONE;
+#endif
         goto sayFarewell;
     }
 #endif
@@ -3293,22 +3398,7 @@ governorBusiness:
 sayFarewell:
     {
         g_pendingScreenFlash = s_governorBoxAnchor;
-        const char* format;
-        switch (stats.nation) {
-            case NAT_Spanish:
-                format = "Good Bye, @RANK @PCNAME.\n";
-                break;
-            case NAT_French:
-                format = "Au revoir, @RANK @PCNAME.\n";
-                break;
-            case NAT_Dutch:
-                format = "'Till next time, @RANK @PCNAME.\n";
-                break;
-            default:
-                format = "Good day @RANK @PCNAME.\n";
-                break;
-        }
-        g_textFormatter.SetText(format, RankWith(stats.nation), g_playerName);
+        FormatGovernorFarewell(stats.nation);
         if (farewell == GOVERNOR_FAREWELL_DAUGHTER) {
             g_sceneEndsBoxWait = 1;
             PlayTownSceneAnimation(GOVERNOR_ANIM_EXIT_DAUGHTER);
