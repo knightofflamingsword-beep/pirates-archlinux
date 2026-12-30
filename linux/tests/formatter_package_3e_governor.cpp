@@ -62,6 +62,13 @@ bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAft
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure);
 bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);
+bool GovernorTestRunSpeakToLeaderFarewell(int cityIndex, int farewell, int failure);
+const char* GovernorTestFarewellBuffer();
+int GovernorTestFarewellReplayCalls();
+int GovernorTestFarewellDirectSetCalls();
+int GovernorTestFarewellFormatCalls();
+int GovernorTestFarewellWrapCalls();
+int GovernorTestFarewellBoxCalls();
 const char* GovernorTestProposalPromptBuffer();
 const char* GovernorTestProposalReplyBuffer();
 int GovernorTestProposalPromptBoxCount();
@@ -4008,6 +4015,126 @@ void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const G
     Require(left.boxes.size() == right.boxes.size(), "fallback must preserve message-box count");
 }
 
+struct GovernorFarewellRun {
+    std::string text;
+    int replayCalls = 0;
+    int directSetCalls = 0;
+    int formatCalls = 0;
+    int wrapCalls = 0;
+    int farewellBoxCalls = 0;
+    int fallbackDiagnostics = 0;
+    std::vector<int> animations;
+    std::vector<std::string> events;
+    int endSceneCalls = 0;
+    int stopMansionCalls = 0;
+    unsigned int gameFlags = 0;
+};
+
+GovernorFarewellRun RunGovernorFarewell(int nation, int farewell, int language,
+                                        bool pirateDay, int failure = 0)
+{
+    InitializeGovernorOpening(true, 0, false, language, pirateDay);
+    g_cityStats[0].nation = static_cast<eNation>(nation);
+    g_player.promotions[nation] = R_Duke;
+    g_cities[0].romanceProgress = RP_GotRescueReward;
+    s_captureGovernorOpeningEvents = true;
+    Require(GovernorTestRunSpeakToLeaderFarewell(0, farewell, failure),
+            "O83 must execute through the real SpeakToLeader production path");
+    s_captureGovernorOpeningEvents = false;
+
+    GovernorFarewellRun run;
+    run.text = GovernorTestFarewellBuffer();
+    run.replayCalls = GovernorTestFarewellReplayCalls();
+    run.directSetCalls = GovernorTestFarewellDirectSetCalls();
+    run.formatCalls = GovernorTestFarewellFormatCalls();
+    run.wrapCalls = GovernorTestFarewellWrapCalls();
+    run.farewellBoxCalls = GovernorTestFarewellBoxCalls();
+    run.fallbackDiagnostics = s_fallbackDiagnostics;
+    run.animations = s_governorOpeningAnimations;
+    run.events = s_governorOpeningEvents;
+    run.endSceneCalls = s_governorOpeningEndSceneCalls;
+    run.stopMansionCalls = s_governorOpeningStopMansionCalls;
+    run.gameFlags = g_gameFlags;
+    return run;
+}
+
+std::string LegacyGovernorFarewellExpected(int nation)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const char* format = nation == NAT_Spanish ? "Good Bye, @RANK @PCNAME.\n"
+        : nation == NAT_French ? "Au revoir, @RANK @PCNAME.\n"
+        : nation == NAT_Dutch ? "'Till next time, @RANK @PCNAME.\n"
+        : "Good day @RANK @PCNAME.\n";
+    g_textFormatter.SetText(format, R_Duke, g_playerName);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void TestGovernorO83NationTemplates()
+{
+    for (int nation : {NAT_Spanish, NAT_French, NAT_Dutch, NAT_English}) {
+        const GovernorFarewellRun run =
+            RunGovernorFarewell(nation, 0, LANGUAGE_ENGLISH_US, false);
+        Require(run.text == LegacyGovernorFarewellExpected(nation),
+                "O83 must preserve each original nation-specific legacy template");
+        Require(run.formatCalls == 1 && run.directSetCalls == 1 &&
+                run.replayCalls == 0 && run.wrapCalls == 0,
+                "legacy O83 must format exactly once without WordWrap");
+    }
+}
+
+void TestGovernorO83RussianAndFallback()
+{
+    const GovernorFarewellRun success =
+        RunGovernorFarewell(NAT_Spanish, 0, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun fallback =
+        RunGovernorFarewell(NAT_Spanish, 0, LANGUAGE_RUSSIAN, false, 1);
+    Require(success.formatCalls == 1 && success.directSetCalls == 0 &&
+            success.replayCalls == 0 && success.wrapCalls == 0,
+            "Russian Modern O83 must publish UTF-8 once and must not call WordWrap");
+    Require(fallback.text == LegacyGovernorFarewellExpected(NAT_Spanish),
+            "O83 failure must replay the complete original legacy SetText");
+    Require(fallback.formatCalls == 1 && fallback.replayCalls == 1 &&
+            fallback.directSetCalls == 0 && fallback.wrapCalls == 0 &&
+            fallback.fallbackDiagnostics == success.fallbackDiagnostics + 1,
+            "O83 fallback must replay formatting once and never add wrapping");
+    Require(success.animations == fallback.animations &&
+            success.events == fallback.events &&
+            success.endSceneCalls == fallback.endSceneCalls &&
+            success.stopMansionCalls == fallback.stopMansionCalls &&
+            success.gameFlags == fallback.gameFlags &&
+            success.farewellBoxCalls == fallback.farewellBoxCalls,
+            "O83 fallback must not duplicate scene, animation, audio, box or cleanup effects");
+}
+
+void TestGovernorO83LegacyModesAndFarewellStates()
+{
+    const GovernorFarewellRun nonRussian =
+        RunGovernorFarewell(NAT_French, 0, LANGUAGE_ENGLISH_US, false);
+    const GovernorFarewellRun pirateDay =
+        RunGovernorFarewell(NAT_Dutch, 0, LANGUAGE_RUSSIAN, true);
+    Require(nonRussian.directSetCalls == 1 && nonRussian.replayCalls == 0 &&
+            pirateDay.directSetCalls == 1 && pirateDay.replayCalls == 0,
+            "non-Russian and Pirate Day O83 must retain direct legacy formatting");
+
+    const GovernorFarewellRun none =
+        RunGovernorFarewell(NAT_English, -1, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun alone =
+        RunGovernorFarewell(NAT_English, 0, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun daughter =
+        RunGovernorFarewell(NAT_English, 1, LANGUAGE_RUSSIAN, false);
+    Require(none.formatCalls == 1 && none.farewellBoxCalls == 0,
+            "GOVERNOR_FAREWELL_NONE must format O83 but show no farewell box");
+    Require(alone.formatCalls == 1 && alone.farewellBoxCalls == 1 &&
+            std::find(alone.animations.begin(), alone.animations.end(), 1498) != alone.animations.end(),
+            "ALONE must retain its own exit animation and one farewell box");
+    Require(daughter.formatCalls == 1 && daughter.farewellBoxCalls == 1 &&
+            std::find(daughter.animations.begin(), daughter.animations.end(), 1478) != daughter.animations.end(),
+            "DAUGHTER must retain its daughter exit animation and one farewell box");
+}
+
 void TestGovernorO72O73RussianAsk()
 {
     const GovernorProposalRun run = RunGovernorProposal(0);
@@ -5364,6 +5491,12 @@ int main(int argc, char** argv)
             TestGovernorO36WholeMessageFallback();
         } else if (scenario == "g3e_o36_equality_boundary") {
             TestGovernorO36EqualityBoundary();
+        } else if (scenario == "g3e_o83_nation_templates") {
+            TestGovernorO83NationTemplates();
+        } else if (scenario == "g3e_o83_russian_fallback") {
+            TestGovernorO83RussianAndFallback();
+        } else if (scenario == "g3e_o83_legacy_and_farewell_states") {
+            TestGovernorO83LegacyModesAndFarewellStates();
         } else if (scenario == "g3e_o72_o73_russian_ask") {
             TestGovernorO72O73RussianAsk();
         } else if (scenario == "g3e_o72_o73_decline") {
