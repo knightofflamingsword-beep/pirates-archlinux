@@ -3007,11 +3007,11 @@ void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
     g_shipTypes[ST_MailRunner].maxCannons = 20;
     g_shipTypes[ST_MailRunner].maxCargo = 200;
     const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
-    const int shipNameBase =
-        (static_cast<int>(g_shipTypes[ST_MailRunner].type) +
-         static_cast<int>(g_cityStats[0].nation) * 3) * 64;
-    for (int name = 0; name < 64; ++name) {
-        LifecycleTest::SetRecord(g_shipNames[shipNameBase + name], shipName, NG_FEMALE, 0);
+    // SpawnDeliveryMission links the real GetShipName implementation. Seed every
+    // valid role/nation list so this focused fixture cannot spin forever if the
+    // production ship table maps the carrier through a different valid section.
+    for (int name = 0; name < 960; ++name) {
+        LifecycleTest::SetRecord(g_shipNames[name], shipName, NG_FEMALE, 0);
     }
     g_strBuffer[0] = '\0';
 }
