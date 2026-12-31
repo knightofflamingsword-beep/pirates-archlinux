@@ -3006,6 +3006,13 @@ void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
     g_shipTypes[ST_MailRunner].maxCrew = 80;
     g_shipTypes[ST_MailRunner].maxCannons = 20;
     g_shipTypes[ST_MailRunner].maxCargo = 200;
+    const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
+    const int shipNameBase =
+        (static_cast<int>(g_shipTypes[ST_MailRunner].type) +
+         static_cast<int>(g_cityStats[0].nation) * 3) * 64;
+    for (int name = 0; name < 64; ++name) {
+        LifecycleTest::SetRecord(g_shipNames[shipNameBase + name], shipName, NG_FEMALE, 0);
+    }
     g_strBuffer[0] = '\0';
 }
 
@@ -4280,7 +4287,7 @@ void TestGovernorO50NormalDifficultyFailure()
         LANGUAGE_RUSSIAN, false, false, 50);
     VerifyGovernorDaughterMessage(run, 50, GovernorDaughterRussianExpected(50, DB_Attractive), 160, 8);
     Require(run.danceCalls == 1 && run.giftCalls == 0 && run.romance == RP_None &&
-            run.playerFavor == 5 && run.danceScore == 0,
+            run.playerFavor == 6 && run.danceScore == 0,
             "O50 fail effects: dance=" + std::to_string(run.danceCalls) +
                 " gift=" + std::to_string(run.giftCalls) + " romance=" + std::to_string(run.romance) +
                 " favor=" + std::to_string(run.playerFavor) + " score=" + std::to_string(run.danceScore));
@@ -4296,7 +4303,7 @@ void TestGovernorO50DancePassBoundary()
         LANGUAGE_RUSSIAN, false, false, 99);
     Require(run.targetBoxes == 0 && run.danceCalls == 1 && run.giftCalls == 1,
             "a score exactly at DANCE_PASS_SCORE must pass and call the gift boundary once, not show O50");
-    Require(run.giftLevel == 0 && run.romance == RP_DancedWell && run.playerFavor == 6 &&
+    Require(run.giftLevel == 0 && run.romance == RP_DancedWell && run.playerFavor == 7 &&
             run.danceScore == DANCE_PASS_SCORE,
             "the pass boundary must preserve level-0 gift at score 50 and original romance/favor/score increments");
 }

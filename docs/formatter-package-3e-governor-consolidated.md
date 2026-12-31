@@ -27,3 +27,14 @@ The first consolidated Linux build reached the Governor test-harness link and re
 ## CI linker correction (second pass)
 
 The next Linux build successfully compiled and linked the game executable and reached the Governor harness link. Linking the real `Missions.cpp` to exercise the production `SpawnDeliveryMission()` also retained unrelated villain-quest code in that translation unit, which referenced `AddVillainQuest()`, `GetRandomDuelingSkill()`, and `UpdateVillainQuestInfo()`. The focused harness intentionally does not link the villain-quest or duel subsystems, and none of the Governor carrier scenarios should enter those paths. Added fail-closed harness stubs for these three unrelated dependencies; the real delivery-spawn implementation remains linked and exercised. The O77–O82 source contract now asserts that all three fail-closed stubs remain present. The complete Linux build, native CTest suite, and package build must be confirmed by the rerun.
+
+
+## CTest fixture corrections (third pass)
+
+The previous run passed compilation and reached all 325 native tests. It exposed three fixture/contract issues rather than production formatting regressions:
+
+- The O77–O82 production-spawn scenarios reached the real `GetShipName()` loop, but their focused fixture had not populated the ship-name table section selected by `(ship class + nation * 3) * 64`. The fixture now initializes all 64 entries in the exact section used by the spawned carrier, allowing the real spawn and single name lookup to complete deterministically.
+- O50 tests use `CF_PromotedThisVisit`, whose existing production promotion branch increments town favor once before the dance. The failed-dance expectation is therefore baseline + 1 (6), and a passing dance adds its own increment (7); only the assertions were corrected.
+- The O77–O82 source-contract parser omitted the final CMake foreach item because its line also carried the closing parenthesis. The parser now accepts that CMake syntax.
+
+No production gameplay logic was changed for these corrections. The next CI run must verify all 325 CTest cases and the Arch package build.

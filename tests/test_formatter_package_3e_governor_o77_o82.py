@@ -267,7 +267,7 @@ def test_production_linked_scenarios_and_ctest_placement():
     require(previous < start < following,
             "Task 3 CTest registrations must follow G3E-15 and precede G3E-Opening")
     block = CMAKE[start:following]
-    registered = tuple(re.findall(r"(?m)^\s+(g3e_o77_o82_[a-z0-9_]+)\s*$", block))
+    registered = tuple(re.findall(r"(?m)^\s+(g3e_o77_o82_[a-z0-9_]+)\s*\)?\s*$", block))
     require(registered == CASES, f"O77-O82 CTest scenario list mismatch: {registered!r}")
     require(
         "add_test(NAME game.formatter_package_3e.governor.g3e_o77_o82_source_contract" in block
