@@ -3434,14 +3434,6 @@ int ReceiveGiftFromDaughter(int, int level) {
 void ShowShipRouteOnMap(const char*, int, int) {
     ++s_governorOpeningUnexpectedExternalCalls;
 }
-int CreateMendozaQuest(int) {
-    ++s_governorOpeningUnexpectedExternalCalls;
-    return -1;
-}
-int DescribeNearbyDeliveryMission(int, int, int) {
-    ++s_governorOpeningUnexpectedExternalCalls;
-    return 0;
-}
 int Dance(int, BOOL, int) {
     if (GovernorPackage3EDaughterTestActive) {
         ++s_governorDaughterDanceCalls;
