@@ -23,11 +23,12 @@ assert "MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal" in branc
 assert branch.count("TownUtf8Chain text;") == 1
 assert "g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay" in branch
 assert "TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipType))" in branch
-assert "TownUtf8Chain::Argument::Name(shipNameSnapshot)" in branch
+assert "const TownUtf8Chain::Argument shipName = TownUtf8Chain::Argument::Name(shipNameSnapshot);" in branch
 assert "TownUtf8Chain::Argument::Name(cityNameSnapshot)" in branch
 assert "text.Wrap(48, 0);" in branch and "text.Publish();" in branch
-assert "s_governorDeliveryNoticeTestFailure == (ultimatum ? 1 : 2)" in branch
+assert "s_governorDeliveryNoticeTestFailure" not in branch
 assert "[source, shipType, shipNameSnapshot, cityNameSnapshot]" in branch
+assert "g_textFormatter.SetText(source, shipType, shipNameSnapshot, cityNameSnapshot);" in branch
 assert "GetShipName(" not in branch[branch.index("[source, shipType"):branch.index("text.Wrap")]
 assert "ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);" in branch
 assert "StopTownDialogSounds();" in branch

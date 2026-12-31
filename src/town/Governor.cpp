@@ -532,7 +532,6 @@ static int s_governorPledgeTestBoxCount = 0;
 static int s_governorPledgeTestWrapCount = 0;
 static int s_governorPledgeTestLegacyReplayCalls = 0;
 static int s_governorPledgeTestDirectLegacySetCalls = 0;
-static int s_governorDeliveryNoticeTestFailure = 0;
 static bool s_governorProposalTestExpectPrompt = false;
 static bool s_governorProposalTestExpectReply = false;
 static int s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
@@ -3914,12 +3913,7 @@ governorBusiness:
 #ifdef PIRATES_MODERN
             if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
                 TownUtf8Chain text;
-                TownUtf8Chain::Argument shipName = TownUtf8Chain::Argument::Name(shipNameSnapshot);
-#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-                if (s_governorDeliveryNoticeTestFailure == (ultimatum ? 1 : 2)) {
-                    shipName = TownUtf8Chain::Argument::Number(shipType);
-                }
-#endif
+                const TownUtf8Chain::Argument shipName = TownUtf8Chain::Argument::Name(shipNameSnapshot);
                 text.SetTokens(source,
                     {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipType)),
                      shipName, TownUtf8Chain::Argument::Name(cityNameSnapshot)},
