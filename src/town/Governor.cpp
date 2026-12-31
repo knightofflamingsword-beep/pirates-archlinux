@@ -526,6 +526,7 @@ static int s_governorPledgeTestBoxCount = 0;
 static int s_governorPledgeTestWrapCount = 0;
 static int s_governorPledgeTestLegacyReplayCalls = 0;
 static int s_governorPledgeTestDirectLegacySetCalls = 0;
+static int s_governorDeliveryNoticeTestFailure = 0;
 static bool s_governorProposalTestExpectPrompt = false;
 static bool s_governorProposalTestExpectReply = false;
 static int s_governorProposalTestChoice = PROPOSAL_CHOICE_ASK;
@@ -3330,19 +3331,45 @@ governorBusiness:
     if (town.escortOrAttackMission > 0) {
         int shipIndex = g_missions[town.escortOrAttackMission].ship;
         GetShipName(shipIndex);
-        if (g_missions[town.escortOrAttackMission].detailedType == MT_DeliverUltimatum) {
-            g_textFormatter.SetText("I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering an ultimatum to "
-                              "@CITYNAME.\n",
-                              (int)g_ships[shipIndex].type, g_sTmpShipName,
-                              g_cityNames[g_ships[shipIndex].destinationCity]);
+        const int shipType = (int)g_ships[shipIndex].type;
+        const int destinationCity = g_ships[shipIndex].destinationCity;
+        const NameRecord shipNameSnapshot = g_sTmpShipName;
+        const NameRecord cityNameSnapshot = g_cityNames[destinationCity];
+        const int detailedType = g_missions[town.escortOrAttackMission].detailedType;
+        if (detailedType == MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal) {
+            const bool ultimatum = detailedType == MT_DeliverUltimatum;
+            const char* source = ultimatum
+                ? "I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering an ultimatum to "
+                  "@CITYNAME.\n"
+                : "I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering a peace treaty to "
+                  "@CITYNAME.\n";
+#ifdef PIRATES_MODERN
+            if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+                TownUtf8Chain text;
+                TownUtf8Chain::Argument shipName = TownUtf8Chain::Argument::Name(shipNameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (s_governorDeliveryNoticeTestFailure == (ultimatum ? 1 : 2)) {
+                    shipName = TownUtf8Chain::Argument::Number(shipType);
+                }
+#endif
+                text.SetTokens(source,
+                    {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipType)),
+                     shipName, TownUtf8Chain::Argument::Name(cityNameSnapshot)},
+                    [source, shipType, shipNameSnapshot, cityNameSnapshot] {
+                        g_textFormatter.SetText(source, shipType, shipNameSnapshot, cityNameSnapshot);
+                    });
+                text.Wrap(48, 0);
+                text.Publish();
+            } else
+#endif
+            {
+                g_textFormatter.SetText(source, shipType, shipNameSnapshot, cityNameSnapshot);
+                WordWrap(48, 0);
+            }
+        } else {
+            // Preserve the original common postlude for a positive non-O75/O76 mission.
+            WordWrap(48, 0);
         }
-        if (g_missions[town.escortOrAttackMission].detailedType == MT_DeliverPeaceProposal) {
-            g_textFormatter.SetText("I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering a peace treaty to "
-                              "@CITYNAME.\n",
-                              (int)g_ships[shipIndex].type, g_sTmpShipName,
-                              g_cityNames[g_ships[shipIndex].destinationCity]);
-        }
-        WordWrap(48, 0);
         ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
         ShowShipRouteOnMap("", shipIndex, SRK_ShipName);

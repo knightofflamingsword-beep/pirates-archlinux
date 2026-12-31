@@ -667,6 +667,13 @@ foreach(case_name IN ITEMS
     TIMEOUT 60)
 endforeach()
 
+# G3E O75/O76: active Governor diplomatic delivery notices.
+add_test(NAME game.formatter_package_3e.governor.governor_o75_o76_source_contract
+  COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o75_o76.py)
+set_tests_properties(game.formatter_package_3e.governor.governor_o75_o76_source_contract PROPERTIES
+  LABELS "linux;unit;utf8;formatter;package3e;governor;source"
+  TIMEOUT 30)
+
 add_test(NAME game.formatter_package_3e.governor.o74_source_contract
   COMMAND ${Python3_EXECUTABLE} ${ROOT}/tests/test_formatter_package_3e_governor_o74.py)
 set_tests_properties(game.formatter_package_3e.governor.o74_source_contract PROPERTIES
