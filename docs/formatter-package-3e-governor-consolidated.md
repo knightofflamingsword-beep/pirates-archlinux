@@ -18,3 +18,7 @@ This report tracks the consolidated Governor Package 3E migration PR. It combine
 ## Validation
 
 All task-specific runtime and source-contract tests are registered with the Linux CTest target. The consolidated branch's full Linux build and CTest result are pending for this exact integration commit; earlier task-branch checks are not treated as validation of the combined result.
+
+## CI linker correction
+
+The first consolidated Linux build reached the Governor test-harness link and reported duplicate definitions for `CreateMendozaQuest(int)` and `DescribeNearbyDeliveryMission(int, int, int)`: the harness had retained stubs after the real `Missions.cpp` object was linked for the O77–O82 mission-spawn tests. Both obsolete stubs have been removed so these references resolve to the production implementations. The rerun must confirm the complete link, native CTest suite, and package build on the updated branch head.
