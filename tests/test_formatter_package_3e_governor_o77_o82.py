@@ -248,6 +248,12 @@ def test_production_linked_scenarios_and_ctest_placement():
             "the focused Governor harness must link the real delivery spawn and mission allocator")
     require("int SpawnDeliveryMission(" not in HARNESS,
             "the focused Governor harness must not replace the production spawn with a stub")
+    for dependency in (
+        "int AddVillainQuest(eVillainQuestType, int, int, eVillain)",
+        "eDuelingSkill GetRandomDuelingSkill(bool)",
+        "void UpdateVillainQuestInfo(int)",
+    ):
+        require(dependency in HARNESS, f"unrelated Missions.cpp dependency must fail closed in the harness: {dependency}")
     require(
         "GovernorTestBuildDiplomaticMissionText" in HARNESS
         and "ExpectedGovernorDiplomaticMissionUtf8" in HARNESS

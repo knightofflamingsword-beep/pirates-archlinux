@@ -18,6 +18,7 @@
 #include "game/Challenge.h"
 #include "game/Utf8Names.h"
 #include "quest/DeliveryMissions.h"
+#include "quest/VillainQuests.h"
 #include "quest/Missions.h"
 #include "render/SceneModel.h"
 #include "scene/WeddingAndLostCity.h"
@@ -26,6 +27,7 @@
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "duel/Duel.h"
+#include "duel/DuelSetup.h"
 #include "game/CityQueries.h"
 #include "formatter_package_3a_test_support.h"
 #include "game/EventLog.h"
@@ -120,6 +122,13 @@ int GovernorTestEstateLastLegacyMessage();
 // The production delivery spawn's hunter-only branch is not entered by these NAT_None
 // carrier scenarios; keep its city-query dependency deterministic in this focused harness.
 int GetClosestCityEx(int, int, int, int, int, int) { return -1; }
+
+// Missions.cpp also contains unrelated villain-quest code. This focused target links
+// the real translation unit for SpawnDeliveryMission(), but intentionally omits the
+// villain-quest and duel implementations. Fail closed if those unrelated paths run.
+int AddVillainQuest(eVillainQuestType, int, int, eVillain) { std::abort(); }
+eDuelingSkill GetRandomDuelingSkill(bool) { std::abort(); }
+void UpdateVillainQuestInfo(int) { std::abort(); }
 
 // Globals referenced by the retained SpeakToLeader function. The integration
 // scenarios never enter the promotion, ballroom, map-routing or wedding branches.

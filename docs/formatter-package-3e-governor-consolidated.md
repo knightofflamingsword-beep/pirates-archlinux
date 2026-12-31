@@ -22,3 +22,8 @@ All task-specific runtime and source-contract tests are registered with the Linu
 ## CI linker correction
 
 The first consolidated Linux build reached the Governor test-harness link and reported duplicate definitions for `CreateMendozaQuest(int)` and `DescribeNearbyDeliveryMission(int, int, int)`: the harness had retained stubs after the real `Missions.cpp` object was linked for the O77–O82 mission-spawn tests. Both obsolete stubs have been removed so these references resolve to the production implementations. The rerun must confirm the complete link, native CTest suite, and package build on the updated branch head.
+
+
+## CI linker correction (second pass)
+
+The next Linux build successfully compiled and linked the game executable and reached the Governor harness link. Linking the real `Missions.cpp` to exercise the production `SpawnDeliveryMission()` also retained unrelated villain-quest code in that translation unit, which referenced `AddVillainQuest()`, `GetRandomDuelingSkill()`, and `UpdateVillainQuestInfo()`. The focused harness intentionally does not link the villain-quest or duel subsystems, and none of the Governor carrier scenarios should enter those paths. Added fail-closed harness stubs for these three unrelated dependencies; the real delivery-spawn implementation remains linked and exercised. The O77–O82 source contract now asserts that all three fail-closed stubs remain present. The complete Linux build, native CTest suite, and package build must be confirmed by the rerun.
