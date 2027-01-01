@@ -157,6 +157,7 @@ def test_snapshots_and_mission_type_order():
     )
     require(
         TEST_HOOK.count("SpawnDeliveryMission(") == 1
+        and "static_cast<eNation>(hunterNation), MT_Any" in TEST_HOOK
         and TEST_HOOK.index("SpawnDeliveryMission(") < TEST_HOOK.index("GetShipName(shipIndex);")
         < TEST_HOOK.index("BuildGovernorDiplomaticMissionText("),
         "the production-linked test seam must restore the selected carrier name after real hunter creation",
@@ -175,7 +176,9 @@ def test_snapshots_and_mission_type_order():
     require(
         "g3e_o77_o82_hunter_name_restored" in HARNESS
         and "s_governorTestHunterDestination = 1;" in HARNESS
-        and "g_ships[hunterIndex].career == CAR_Privateer" in HARNESS,
+        and "g_ships[hunterIndex].career == CAR_Privateer" in HARNESS
+        and "RunGovernorDiplomaticMissionHunterNameRestored(true);" in HARNESS
+        and "RunGovernorDiplomaticMissionHunterNameRestored(false);" in HARNESS,
         "the hunter regression must create a real privateer and verify the courier-name restoration",
     )
 
