@@ -78,7 +78,7 @@ Registered scenarios cover:
 - Exact legacy output and wrapping for legacy/fallback paths.
 - Correct detailedType for both alternatives.
 - One real SpawnDeliveryMission call per scenario; the production spawn names the carrier and any hunters, then the Governor restores the carrier name from its fixed nameIndex.
-- A dedicated hunter scenario creates a real privateer with a distinct name and asserts that the published offer contains the courier's name, not the hunter's.
+- Dedicated C12 and C13 hunter scenarios each create a real privateer with a distinct name and assert that the published offer contains the courier's name, not the hunter's.
 - Zero replay calls on success and four text-only replay callbacks on fallback.
 
 A separate Python source-contract is registered in CTest after G3E-15 and before G3E-Opening. It protects original mission-selection ordering, the spawn/helper call order, the absence of a second Governor-side GetShipName call, typed argument order, detailedType placement, common-fragment ownership, and CTest registration.
