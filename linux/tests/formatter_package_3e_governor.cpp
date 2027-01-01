@@ -3000,6 +3000,11 @@ void InitializeGovernorOpening(bool ordinary, int lostCityCount, bool married,
 void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
 {
     InitializeGovernorOpening(true, 0, false, language, pirateDay);
+    // This fixture links the real AddMission allocator. Its free-slot sentinel is -1,
+    // unlike the zero-filled global storage used by the shared headless reset.
+    for (int mission = 1; mission < MISSION_COUNT; ++mission) {
+        g_missions[mission].basicType = BMT_Invalid;
+    }
     g_cityNames[1] = g_playerName;
     g_shipTypes[ST_MailRunner].size = 50;
     g_shipTypes[ST_MailRunner].type = SR_Merchant;
