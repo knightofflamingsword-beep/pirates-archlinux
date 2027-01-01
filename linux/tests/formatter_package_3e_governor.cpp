@@ -18,6 +18,7 @@
 #include "game/Challenge.h"
 #include "game/Utf8Names.h"
 #include "quest/DeliveryMissions.h"
+#include "quest/VillainQuests.h"
 #include "quest/Missions.h"
 #include "render/SceneModel.h"
 #include "scene/WeddingAndLostCity.h"
@@ -26,6 +27,7 @@
 #include "core/Utf8FormatName.h"
 #include "core/Utf8Text.h"
 #include "duel/Duel.h"
+#include "duel/DuelSetup.h"
 #include "game/CityQueries.h"
 #include "formatter_package_3a_test_support.h"
 #include "game/EventLog.h"
@@ -62,6 +64,25 @@ bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAft
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure);
 bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);
+int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure, int hunterNation = NAT_None);
+int GovernorTestDiplomaticMissionLegacyReplayCalls();
+int GovernorTestDiplomaticMissionSpawnCalls();
+bool GovernorTestRunSpeakToLeaderDaughter(int cityIndex, int stopAfterMessage, int choice,
+                                          int failure, int danceScore);
+const char* GovernorTestDaughterBuffer(int id);
+int GovernorTestDaughterBoxCount(int id);
+int GovernorTestDaughterWrapCount(int id);
+int GovernorTestDaughterReplayCount(int id);
+int GovernorTestDaughterDirectSetCount(int id);
+extern int GovernorPackage3EDaughterDanceScore;
+extern bool GovernorPackage3EDaughterTestActive;
+bool GovernorTestRunSpeakToLeaderFarewell(int cityIndex, int farewell, int failure);
+const char* GovernorTestFarewellBuffer();
+int GovernorTestFarewellReplayCalls();
+int GovernorTestFarewellDirectSetCalls();
+int GovernorTestFarewellFormatCalls();
+int GovernorTestFarewellWrapCalls();
+int GovernorTestFarewellBoxCalls();
 const char* GovernorTestProposalPromptBuffer();
 const char* GovernorTestProposalReplyBuffer();
 int GovernorTestProposalPromptBoxCount();
@@ -97,6 +118,20 @@ enum eGovernorEventSummaryFailurePoint {
 void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
+
+// Most delivery scenarios suppress hunters; the dedicated O77-O82 regression scenario
+// enables one real hunter by selecting a deterministic destination.
+namespace {
+int s_governorTestHunterDestination = -1;
+}
+int GetClosestCityEx(int, int, int, int, int, int) { return s_governorTestHunterDestination; }
+
+// Missions.cpp also contains unrelated villain-quest code. This focused target links
+// the real translation unit for SpawnDeliveryMission(), but intentionally omits the
+// villain-quest and duel implementations. Fail closed if those unrelated paths run.
+int AddVillainQuest(eVillainQuestType, int, int, eVillain) { std::abort(); }
+eDuelingSkill GetRandomDuelingSkill(bool) { std::abort(); }
+void UpdateVillainQuestInfo(int) { std::abort(); }
 
 // Globals referenced by the retained SpeakToLeader function. The integration
 // scenarios never enter the promotion, ballroom, map-routing or wedding branches.
@@ -270,6 +305,9 @@ int s_governorOpeningEndSceneCalls = 0;
 int s_governorOpeningWeddingSceneCalls = 0;
 std::string s_governorOpeningWeddingSceneText;
 bool s_captureGovernorProposalWedding = false;
+int s_governorDaughterDanceCalls = 0;
+int s_governorDaughterGiftCalls = 0;
+int s_governorDaughterGiftLevel = -1;
 
 
 void Require(bool condition, const std::string& message)
@@ -2903,6 +2941,189 @@ void TestG3E15LegacyPaths(bool pirateDay)
     RunLegacyOfferAndCompare(false, language, pirateDay);
 }
 
+const char kGovernorPeaceMissionPrefix[] =
+    "The King has ordered me to dispatch an offer of peace to the @NATIONALITY city of @CITYNAME.";
+const char kGovernorUltimatumPrefix[] =
+    "The King has ordered me to dispatch an ultimatum to the @NATIONALITY city of @CITYNAME which will surely lead to war with @NATION.";
+const char kGovernorPeaceMissionShip[] =
+    " The offer will be carried by the @SHIPTYPE '@SHIPNAME'.";
+const char kGovernorUltimatumShip[] =
+    " The ultimatum will be carried by the @SHIPTYPE '@SHIPNAME'.";
+const char kGovernorMissionArrival[] =
+    " Please insure that this vessel arrives safely at it's destination.\n";
+const char kGovernorMissionChoices[] =
+    " I will escort it personally.\n I doubt an escort is necessary.\n";
+
+std::string ExpectedGovernorDiplomaticMissionUtf8(bool peaceProposal)
+{
+    const auto cityName = Utf8FormatName::TryCreate(g_cityNames[1]);
+    const auto shipName = Utf8FormatName::TryCreate(g_sTmpShipName);
+    Require(cityName.has_value() && shipName.has_value(),
+            "O77-O82 fixture names must pass Utf8FormatName::TryCreate");
+    std::string expected;
+    if (peaceProposal) {
+        AppendExpectedUtf8(expected, kGovernorPeaceMissionPrefix,
+                           {Utf8FormatArgument::ListIndex(NAT_English), *cityName});
+        AppendExpectedUtf8(expected, kGovernorPeaceMissionShip,
+                           {Utf8FormatArgument::ListIndex(ST_MailRunner), *shipName});
+    } else {
+        AppendExpectedUtf8(expected, kGovernorUltimatumPrefix,
+                           {Utf8FormatArgument::ListIndex(NAT_English), *cityName,
+                            Utf8FormatArgument::ListIndex(NAT_English)});
+        AppendExpectedUtf8(expected, kGovernorUltimatumShip,
+                           {Utf8FormatArgument::ListIndex(ST_MailRunner), *shipName});
+    }
+    AppendExpectedUtf8(expected, kGovernorMissionArrival, {});
+    AppendExpectedUtf8(expected, kGovernorMissionChoices, {});
+    return WrappedExpectedAtWidth(expected, 58);
+}
+
+std::string ExpectedGovernorDiplomaticMissionLegacy(bool peaceProposal)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    if (peaceProposal) {
+        g_textFormatter.SetText(kGovernorPeaceMissionPrefix, NAT_English, g_cityNames[1]);
+        g_textFormatter.AppendText(kGovernorPeaceMissionShip, ST_MailRunner, g_sTmpShipName);
+    } else {
+        g_textFormatter.SetText(kGovernorUltimatumPrefix, NAT_English, g_cityNames[1], NAT_English);
+        g_textFormatter.AppendText(kGovernorUltimatumShip, ST_MailRunner, g_sTmpShipName);
+    }
+    g_textFormatter.AppendText(kGovernorMissionArrival);
+    g_textFormatter.AppendText(kGovernorMissionChoices);
+    WordWrap(58, 0);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void InitializeGovernorOpening(bool ordinary, int lostCityCount, bool married,
+                               int language, bool pirateDay);
+
+void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
+{
+    InitializeGovernorOpening(true, 0, false, language, pirateDay);
+    // This fixture links the real AddMission allocator. Its free-slot sentinel is -1,
+    // unlike the zero-filled global storage used by the shared headless reset.
+    for (int mission = 1; mission < MISSION_COUNT; ++mission) {
+        g_missions[mission].basicType = BMT_Invalid;
+    }
+    g_cityNames[1] = g_playerName;
+    g_shipTypes[ST_MailRunner].size = 50;
+    g_shipTypes[ST_MailRunner].type = SR_Merchant;
+    g_shipTypes[ST_MailRunner].maxCrew = 80;
+    g_shipTypes[ST_MailRunner].maxCannons = 20;
+    g_shipTypes[ST_MailRunner].maxCargo = 200;
+    g_shipTypes[ST_SloopOfWar].type = SR_Merchant;
+    g_shipTypes[ST_SloopOfWar].maxCrew = 80;
+    g_shipTypes[ST_SloopOfWar].maxCannons = 20;
+    g_shipTypes[ST_SloopOfWar].maxCargo = 200;
+    g_cityStats[0].wealthLevel = 100;
+    const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
+    // SpawnDeliveryMission links the real GetShipName implementation. Seed every
+    // valid role/nation list so this focused fixture cannot spin forever if the
+    // production ship table maps the carrier through a different valid section.
+    for (int name = 0; name < 960; ++name) {
+        LifecycleTest::SetRecord(g_shipNames[name], shipName, NG_FEMALE, 0);
+    }
+    g_strBuffer[0] = '\0';
+}
+
+void RunGovernorDiplomaticMissionHunterNameRestored(bool peaceProposal)
+{
+    InitializeGovernorDiplomaticMissionFixture(LANGUAGE_RUSSIAN, false);
+    const int hunterNation = NAT_French;
+    const int carrierNameStart = (SR_Merchant + NAT_Spanish * 3) * 64;
+    const int hunterNameStart = (SR_Merchant + hunterNation * 3) * 64;
+    for (int name = 0; name < 64; ++name) {
+        LifecycleTest::SetRecord(g_shipNames[carrierNameStart + name], "Courier", NG_MALE, 0);
+        LifecycleTest::SetRecord(g_shipNames[hunterNameStart + name], "Hunter", NG_MALE, 0);
+    }
+
+    s_governorTestHunterDestination = 1;
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(peaceProposal ? 1 : 0, 0, hunterNation);
+    s_governorTestHunterDestination = -1;
+
+    const int carrierIndex = FLEET_SIZE;
+    const int hunterIndex = FLEET_SIZE + 1;
+    const int expectedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    Require(detailedType == expectedType,
+            "O77-O82 hunter regression must preserve the selected C12/C13 mission type");
+    Require(g_ships[hunterIndex].type == ST_SloopOfWar &&
+            g_ships[hunterIndex].career == CAR_Privateer,
+            "O77-O82 regression must create a real privateer hunter after the carrier");
+    const int carrierNameIndex =
+        (g_shipTypes[g_ships[carrierIndex].type].type + g_ships[carrierIndex].nation * 3) * 64 +
+        g_ships[carrierIndex].nameIndex;
+    const int hunterNameIndex =
+        (g_shipTypes[g_ships[hunterIndex].type].type + g_ships[hunterIndex].nation * 3) * 64 +
+        g_ships[hunterIndex].nameIndex;
+    Require(std::string(g_shipNames[carrierNameIndex].text.m_chars) == "Courier" &&
+            std::string(g_shipNames[hunterNameIndex].text.m_chars) == "Hunter",
+            "O77-O82 regression fixture must give the carrier and hunter distinct real ship names");
+    Require(std::string(g_sTmpShipName.text.m_chars) == "Courier",
+            "O77-O82 must restore the carrier name after the hunter's GetShipName overwrites the shared buffer");
+    Require(std::string(g_strBuffer).find("Courier") != std::string::npos &&
+            std::string(g_strBuffer).find("Hunter") == std::string::npos,
+            "O77-O82 diplomatic offer must publish the courier name, never the privateer hunter name");
+    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionUtf8(peaceProposal),
+            "O77-O82 hunter regression output must match the independent courier-name oracle");
+}
+
+void TestGovernorDiplomaticMissionHunterNameRestored()
+{
+    // Production passes MT_Any to SpawnDeliveryMission before selecting C12/C13,
+    // so hunter creation must be exercised for both diplomatic outcomes.
+    RunGovernorDiplomaticMissionHunterNameRestored(true);
+    RunGovernorDiplomaticMissionHunterNameRestored(false);
+}
+
+void TestGovernorDiplomaticMissionRussian(bool peaceProposal)
+{
+    InitializeGovernorDiplomaticMissionFixture(LANGUAGE_RUSSIAN, false);
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(peaceProposal ? 1 : 0, 0);
+    const int expectedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    const std::string expected = ExpectedGovernorDiplomaticMissionUtf8(peaceProposal);
+    Require(detailedType == expectedType,
+            "O77-O82 must assign the selected diplomatic detailedType exactly once");
+    Require(std::string(g_strBuffer) == expected,
+            "O77-O82 Russian Modern output must match the independently formatted typed fragments");
+    Require(Utf8Text::IsValid(g_strBuffer),
+            "O77-O82 Russian Modern publication must remain valid UTF-8");
+    Require(GovernorTestDiplomaticMissionLegacyReplayCalls() == 0 &&
+            GovernorTestDiplomaticMissionSpawnCalls() == 1 && s_fallbackDiagnostics == 0,
+            "O77-O82 Russian Modern success must use one ship-name lookup without legacy replay");
+}
+
+void TestGovernorDiplomaticMissionLegacy(bool peaceProposal, bool pirateDay)
+{
+    InitializeGovernorDiplomaticMissionFixture(
+        pirateDay ? LANGUAGE_RUSSIAN : LANGUAGE_ENGLISH_US, pirateDay);
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(peaceProposal ? 1 : 0, 0);
+    const int expectedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    Require(detailedType == expectedType,
+            "O77-O82 legacy mode must preserve the selected mission detailedType");
+    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionLegacy(peaceProposal),
+            "O77-O82 non-Russian/Pirate Day must preserve the exact legacy fragment order and wrap");
+    Require(GovernorTestDiplomaticMissionLegacyReplayCalls() == 0 &&
+            GovernorTestDiplomaticMissionSpawnCalls() == 1 && s_fallbackDiagnostics == 0,
+            "O77-O82 non-Russian/Pirate Day must use direct legacy formatting and one ship-name lookup");
+}
+
+void TestGovernorDiplomaticMissionFallback(bool peaceProposal, int failure)
+{
+    InitializeGovernorDiplomaticMissionFixture(LANGUAGE_RUSSIAN, false);
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(peaceProposal ? 1 : 0, failure);
+    const int expectedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    Require(detailedType == expectedType,
+            "O77-O82 formatter fallback must not change the selected mission type");
+    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionLegacy(peaceProposal),
+            "O77-O82 failure must replay the complete original legacy chain without partial UTF-8");
+    Require(GovernorTestDiplomaticMissionLegacyReplayCalls() == 4 &&
+            GovernorTestDiplomaticMissionSpawnCalls() == 1 && s_fallbackDiagnostics == 1,
+            "O77-O82 failure must replay four text-only operations without repeating ship-name lookup");
+}
+
 std::string DescribeBlockadeTraderDifference(const BlockadeTraderSnapshot& a,
                                                const BlockadeTraderSnapshot& b)
 {
@@ -3278,7 +3499,12 @@ void SpeakToPirateCaptain(int) { ++s_governorOpeningUnexpectedExternalCalls; }
 void SpeakToMayor(int) { ++s_governorOpeningUnexpectedExternalCalls; }
 void SpeakToAbbot(int) { ++s_governorOpeningUnexpectedExternalCalls; }
 void SpeakToIndianChief(int) { ++s_governorOpeningUnexpectedExternalCalls; }
-int ReceiveGiftFromDaughter(int, int) {
+int ReceiveGiftFromDaughter(int, int level) {
+    if (GovernorPackage3EDaughterTestActive) {
+        ++s_governorDaughterGiftCalls;
+        s_governorDaughterGiftLevel = level;
+        return 0;
+    }
     ++s_governorOpeningUnexpectedExternalCalls;
     return 0;
 }
@@ -3286,19 +3512,11 @@ int ReceiveGiftFromDaughter(int, int) {
 void ShowShipRouteOnMap(const char*, int, int) {
     ++s_governorOpeningUnexpectedExternalCalls;
 }
-int SpawnDeliveryMission(int, int, eShipType, eNation, eMissionType) {
-    ++s_governorOpeningUnexpectedExternalCalls;
-    return -1;
-}
-int CreateMendozaQuest(int) {
-    ++s_governorOpeningUnexpectedExternalCalls;
-    return -1;
-}
-int DescribeNearbyDeliveryMission(int, int, int) {
-    ++s_governorOpeningUnexpectedExternalCalls;
-    return 0;
-}
 int Dance(int, BOOL, int) {
+    if (GovernorPackage3EDaughterTestActive) {
+        ++s_governorDaughterDanceCalls;
+        return GovernorPackage3EDaughterDanceScore;
+    }
     ++s_governorOpeningUnexpectedExternalCalls;
     return 0;
 }
@@ -3844,6 +4062,395 @@ void TestGovernorO36EqualityBoundary()
 }
 
 
+
+// Governor Package 3E O45-O52: daughter invitations, lesson, dance result and repeat greetings.
+const char kGovernorDaughterO45[] =
+    "The governor's @BEAUTY daughter enters the room, 'My Mr. @PCNAME, you are quite a "
+    "handsome young ruffian. Perhaps when you have achieved the rank of @RANK, you could "
+    "escort me to the grand ball!'\n";
+const char kGovernorDaughterO46[] =
+    "The governor's @BEAUTY daughter enters the room, she admires your stylish clothing and "
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
+const char kGovernorDaughterO47[] =
+    "The governor's @BEAUTY daughter enters the room, she seems quite taken with you and "
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
+const char kGovernorDaughterO48[] =
+    "'Darling! How wonderful to see you again. Surely you will accompany me to this evening's "
+    "grand ball.' Do you...\n Accept her invitation.\n Beat a hasty retreat.\n";
+const char kGovernorDaughterO49[] =
+    "Excellent! Just follow my hand gestures and you'll do just fine.\n";
+const char kGovernorDaughterO50[] =
+    "Why, @RANK @PCNAME you are so witty and charming. However, I hope your seamanship "
+    "is better than your terpsichory!\n";
+const char kGovernorDaughterO51[] =
+    "The governor's @BEAUTY daughter enters the room, '@RANK @PCNAME, how nice to see you "
+    "again.'\n";
+const char kGovernorDaughterO52[] =
+    "The governor's @BEAUTY daughter enters the room, 'Darling! How wonderful to see you "
+    "again.'\n";
+
+const char* GovernorDaughterSource(int id)
+{
+    switch (id) {
+    case 45: return kGovernorDaughterO45;
+    case 46: return kGovernorDaughterO46;
+    case 47: return kGovernorDaughterO47;
+    case 48: return kGovernorDaughterO48;
+    case 49: return kGovernorDaughterO49;
+    case 50: return kGovernorDaughterO50;
+    case 51: return kGovernorDaughterO51;
+    case 52: return kGovernorDaughterO52;
+    default: return "";
+    }
+}
+
+int GovernorDaughterWidth(int id)
+{
+    return id == 50 ? 56 : (id >= 51 ? 40 : 48);
+}
+
+std::string GovernorDaughterRussianExpected(int id, int beauty)
+{
+    const char* source = GovernorDaughterSource(id);
+    const auto name = Utf8FormatName::TryCreate(g_playerName);
+    Require(name.has_value(), "O45-O52 player NameRecord must be UTF-8 formattable");
+    std::string raw;
+    if (id == 48 || id == 49) {
+        Utf8Text formatted;
+        Require(g_textFormatter.FormatUtf8Literal(source, &formatted),
+                "O48/O49 literal must format through the Russian UTF-8 catalogue");
+        const std::string_view bytes = formatted.Bytes();
+        raw.assign(bytes.data(), bytes.size());
+    } else if (id == 45) {
+        const int danceRank = ((g_playerSkill != PS_Romance) + 1) * beauty + 2;
+        raw = ExpectedUtf8Fragment(source, {
+            Utf8FormatArgument::ListIndex(static_cast<std::size_t>(beauty)),
+            *name, Utf8FormatArgument::ListIndex(static_cast<std::size_t>(danceRank))
+        });
+    } else if (id == 46 || id == 47 || id == 52) {
+        raw = ExpectedUtf8Fragment(source, {
+            Utf8FormatArgument::ListIndex(static_cast<std::size_t>(beauty))
+        });
+    } else if (id == 50) {
+        raw = ExpectedUtf8Fragment(source, {
+            Utf8FormatArgument::ListIndex(static_cast<std::size_t>(g_player.promotions[NAT_Spanish])),
+            *name
+        });
+    } else if (id == 51) {
+        raw = ExpectedUtf8Fragment(source, {
+            Utf8FormatArgument::ListIndex(static_cast<std::size_t>(beauty)),
+            Utf8FormatArgument::ListIndex(static_cast<std::size_t>(g_player.promotions[NAT_Spanish])),
+            *name
+        });
+    }
+    return WrappedExpectedAtWidth(raw, GovernorDaughterWidth(id));
+}
+
+std::string GovernorDaughterLegacyExpected(int id, int beauty)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const char* source = GovernorDaughterSource(id);
+    const int rank = static_cast<int>(g_player.promotions[NAT_Spanish]);
+    switch (id) {
+    case 45: {
+        const int danceRank = ((g_playerSkill != PS_Romance) + 1) * beauty + 2;
+        g_textFormatter.SetText(source, beauty, g_playerName, danceRank);
+        break;
+    }
+    case 46:
+    case 47:
+    case 52:
+        g_textFormatter.SetText(source, beauty);
+        break;
+    case 48:
+        g_textFormatter.SetText(source, beauty); // Original unused argument retained.
+        break;
+    case 49:
+        g_textFormatter.SetText(source);
+        break;
+    case 50:
+        g_textFormatter.SetText(source, rank, g_playerName);
+        break;
+    case 51:
+        g_textFormatter.SetText(source, beauty, rank, g_playerName);
+        break;
+    default:
+        break;
+    }
+    WordWrap(GovernorDaughterWidth(id), 0);
+    const std::string result(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return result;
+}
+
+struct GovernorDaughterRun {
+    std::string text;
+    std::vector<GovernorOpeningBoxCall> boxes;
+    std::vector<std::string> events;
+    std::vector<int> animations;
+    int targetBoxes = 0;
+    int wraps = 0;
+    int replays = 0;
+    int directSets = 0;
+    int fallbackDiagnostics = 0;
+    int messageBoxes = 0;
+    int animationCalls = 0;
+    int releaseCalls = 0;
+    int danceCalls = 0;
+    int giftCalls = 0;
+    int giftLevel = -1;
+    int romance = 0;
+    int playerFavor = 0;
+    int danceScore = 0;
+    unsigned int cityFlags = 0;
+    unsigned int gameFlags = 0;
+    int logCount = 0;
+    int unexpectedExternalCalls = 0;
+};
+
+GovernorDaughterRun RunGovernorO45O52(int id, int romance, int beauty, int rank, int hat,
+                                     unsigned int cityFlags, int difficulty, int choice,
+                                     int failure = 0, int score = 0,
+                                     int language = LANGUAGE_RUSSIAN, bool pirateDay = false,
+                                     bool gameMarried = false, int stopAfter = -1)
+{
+    InitializeGovernorOpening(true, 0, gameMarried, language, pirateDay);
+    g_cities[0].playerFavor = 5;
+    s_governorDaughterDanceCalls = 0;
+    s_governorDaughterGiftCalls = 0;
+    s_governorDaughterGiftLevel = -1;
+    g_cities[0].romanceProgress = romance;
+    g_cities[0].daughterBeauty = beauty;
+    g_cityStats[0].flags = static_cast<eCityFlags>(cityFlags);
+    g_player.promotions[NAT_Spanish] = static_cast<short>(rank);
+    g_player.specialItems[IT_StylishHat] = static_cast<char>(hat);
+    g_playerSkill = PS_Romance;
+    g_difficulty = difficulty;
+    s_captureGovernorOpeningEvents = true;
+    Require(GovernorTestRunSpeakToLeaderDaughter(
+                0, stopAfter, choice, failure, score),
+            "O45-O52 scenario must call the real SpeakToLeader production entry point");
+    s_captureGovernorOpeningEvents = false;
+
+    GovernorDaughterRun run;
+    run.text = GovernorTestDaughterBuffer(id);
+    run.boxes = s_governorOpeningBoxes;
+    run.events = s_governorOpeningEvents;
+    run.animations = s_governorOpeningAnimations;
+    run.targetBoxes = GovernorTestDaughterBoxCount(id);
+    run.wraps = GovernorTestDaughterWrapCount(id);
+    run.replays = GovernorTestDaughterReplayCount(id);
+    run.directSets = GovernorTestDaughterDirectSetCount(id);
+    run.fallbackDiagnostics = s_fallbackDiagnostics;
+    run.messageBoxes = s_messageBoxCalls;
+    run.animationCalls = s_animationCalls;
+    run.releaseCalls = s_releaseSpeechCalls;
+    run.danceCalls = s_governorDaughterDanceCalls;
+    run.giftCalls = s_governorDaughterGiftCalls;
+    run.giftLevel = s_governorDaughterGiftLevel;
+    run.romance = g_cities[0].romanceProgress;
+    run.playerFavor = g_cities[0].playerFavor;
+    run.danceScore = g_cities[0].totalDanceScore;
+    run.cityFlags = static_cast<unsigned int>(g_cityStats[0].flags);
+    run.gameFlags = g_gameFlags;
+    run.logCount = g_logEventCount;
+    run.unexpectedExternalCalls = s_governorOpeningUnexpectedExternalCalls;
+    return run;
+}
+
+void VerifyGovernorDaughterMessage(const GovernorDaughterRun& run, int id,
+                                   const std::string& expected, int x, int y)
+{
+    Require(run.targetBoxes == 1 && run.wraps == 1,
+            "O" + std::to_string(id) + " expected one wrap/box, got wraps=" +
+                std::to_string(run.wraps) + " boxes=" + std::to_string(run.targetBoxes));
+    Require(run.replays == 0 && run.directSets == 0 && run.fallbackDiagnostics == 0,
+            "Russian Modern O45-O52 success must publish from UTF-8 without legacy replay");
+    Require(run.text == expected,
+            "O45-O52 captured production text must match its wrapped source oracle");
+    const auto found = std::find_if(run.boxes.begin(), run.boxes.end(),
+        [&expected](const GovernorOpeningBoxCall& box) { return box.text == expected; });
+    Require(found != run.boxes.end(), "O45-O52 must reach the existing governor message-box consumer");
+    Require(found->x == x && found->y == y && found->timeout == MESSAGE_BOX_NO_TIMEOUT,
+            "O45-O52 must preserve the original box coordinates and no-timeout boundary");
+    Require(id >= 45 && id <= 52, "unexpected daughter message identifier");
+}
+
+void RequireSameGovernorDaughterEffects(const GovernorDaughterRun& baseline,
+                                        const GovernorDaughterRun& fallback)
+{
+    Require(baseline.events == fallback.events && baseline.animations == fallback.animations,
+            "O45-O52 fallback must not repeat scene animations or box/audio actions");
+    Require(baseline.boxes.size() == fallback.boxes.size() &&
+            baseline.messageBoxes == fallback.messageBoxes &&
+            baseline.animationCalls == fallback.animationCalls &&
+            baseline.releaseCalls == fallback.releaseCalls,
+            "O45-O52 fallback must preserve box, animation and audio-release counts");
+    Require(baseline.romance == fallback.romance &&
+            baseline.playerFavor == fallback.playerFavor &&
+            baseline.danceScore == fallback.danceScore &&
+            baseline.cityFlags == fallback.cityFlags && baseline.gameFlags == fallback.gameFlags &&
+            baseline.logCount == fallback.logCount &&
+            baseline.danceCalls == fallback.danceCalls &&
+            baseline.giftCalls == fallback.giftCalls &&
+            baseline.giftLevel == fallback.giftLevel &&
+            baseline.unexpectedExternalCalls == fallback.unexpectedExternalCalls,
+            "O45-O52 fallback must preserve romance, favor, score, inventory-gift boundary and event-log effects");
+}
+
+void TestGovernorO45O48InvitationBranching()
+{
+    const GovernorDaughterRun o45 = RunGovernorO45O52(
+        45, RP_None, DB_Attractive, R_LetterOfMarque, 0, CF_PromotedThisVisit,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 45);
+    VerifyGovernorDaughterMessage(o45, 45, GovernorDaughterRussianExpected(45, DB_Attractive), 176, 12);
+
+    const GovernorDaughterRun o46 = RunGovernorO45O52(
+        46, RP_None, DB_Beautiful, R_Captain, 2, CF_PromotedThisVisit,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 46);
+    VerifyGovernorDaughterMessage(o46, 46, GovernorDaughterRussianExpected(46, DB_Beautiful), 176, 12);
+
+    const GovernorDaughterRun o47 = RunGovernorO45O52(
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 47);
+    VerifyGovernorDaughterMessage(o47, 47, GovernorDaughterRussianExpected(47, DB_Attractive), 176, 12);
+
+    const GovernorDaughterRun o48 = RunGovernorO45O52(
+        48, RP_None, DB_Beautiful, R_Captain, 2, static_cast<unsigned int>(CF_MarriedDaughter | CF_PromotedThisVisit),
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, true, 48);
+    VerifyGovernorDaughterMessage(o48, 48, GovernorDaughterRussianExpected(48, DB_Beautiful), 176, 12);
+    Require(o45.danceCalls == 0 && o46.danceCalls == 0 && o47.danceCalls == 0 && o48.danceCalls == 0,
+            "the retreat choice must not enter the dance algorithm");
+    for (const auto* run : {&o45, &o46, &o47, &o48}) {
+        Require(std::find(run->animations.begin(), run->animations.end(),
+                          DAUGHTER_ANIM_BALL_REFUSED) != run->animations.end(),
+                "each retreat choice must reach the original ballroom-refused animation");
+    }
+}
+
+void TestGovernorO49ApprenticeLesson()
+{
+    const GovernorDaughterRun run = RunGovernorO45O52(
+        49, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
+        DIF_Apprentice, 0, 0, 0, LANGUAGE_RUSSIAN, false, false, 49);
+    VerifyGovernorDaughterMessage(run, 49, GovernorDaughterRussianExpected(49, DB_Attractive), 176, 12);
+    Require(run.danceCalls == 0 && run.giftCalls == 0,
+            "the Apprentice lesson is shown before the dance algorithm starts");
+}
+
+void TestGovernorO50NormalDifficultyFailure()
+{
+    const GovernorDaughterRun run = RunGovernorO45O52(
+        50, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
+        DIF_Adventurer, 0, 0, DANCE_PASS_SCORE - 1,
+        LANGUAGE_RUSSIAN, false, false, 50);
+    VerifyGovernorDaughterMessage(run, 50, GovernorDaughterRussianExpected(50, DB_Attractive), 160, 8);
+    Require(run.danceCalls == 1 && run.giftCalls == 0 && run.romance == RP_None &&
+            run.playerFavor == 6 && run.danceScore == 0,
+            "O50 fail effects: dance=" + std::to_string(run.danceCalls) +
+                " gift=" + std::to_string(run.giftCalls) + " romance=" + std::to_string(run.romance) +
+                " favor=" + std::to_string(run.playerFavor) + " score=" + std::to_string(run.danceScore));
+    Require(GovernorTestDaughterBoxCount(49) == 0,
+            "normal difficulty must not show the Apprentice-only O49 lesson");
+}
+
+void TestGovernorO50DancePassBoundary()
+{
+    const GovernorDaughterRun run = RunGovernorO45O52(
+        50, RP_None, DB_Attractive, R_Captain, 1, CF_PromotedThisVisit,
+        DIF_Adventurer, 0, 0, DANCE_PASS_SCORE,
+        LANGUAGE_RUSSIAN, false, false, 99);
+    Require(run.targetBoxes == 0 && run.danceCalls == 1 && run.giftCalls == 1,
+            "a score exactly at DANCE_PASS_SCORE must pass and call the gift boundary once, not show O50");
+    Require(run.giftLevel == 0 && run.romance == RP_DancedWell && run.playerFavor == 7 &&
+            run.danceScore == DANCE_PASS_SCORE,
+            "the pass boundary must preserve level-0 gift at score 50 and original romance/favor/score increments");
+}
+
+void TestGovernorO51O52RepeatMeetings()
+{
+    const GovernorDaughterRun o51 = RunGovernorO45O52(
+        51, RP_DancedWell, DB_Attractive, R_Captain, 1, CF_None,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 51);
+    VerifyGovernorDaughterMessage(o51, 51,
+        GovernorDaughterRussianExpected(51, DB_Attractive), 106, 16);
+
+    const GovernorDaughterRun o52 = RunGovernorO45O52(
+        52, RP_GotRescueReward, DB_Attractive, R_Captain, 1, CF_None,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, false, false, 52);
+    VerifyGovernorDaughterMessage(o52, 52,
+        GovernorDaughterRussianExpected(52, DB_Attractive), 106, 16);
+}
+
+void TestGovernorO45O52LegacyLocales()
+{
+    const GovernorDaughterRun english = RunGovernorO45O52(
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_ENGLISH_US, false, false, 47);
+    Require(english.directSets == 1 && english.replays == 0 &&
+            english.text == GovernorDaughterLegacyExpected(47, DB_Attractive),
+            "non-Russian locale must retain the direct legacy O47 formatter path");
+    const GovernorDaughterRun pirateDay = RunGovernorO45O52(
+        47, RP_None, DB_Attractive, R_Major, 0, CF_None,
+        DIF_Adventurer, 1, 0, 0, LANGUAGE_RUSSIAN, true, false, 47);
+    Require(pirateDay.directSets == 1 && pirateDay.replays == 0 &&
+            pirateDay.text == GovernorDaughterLegacyExpected(47, DB_Attractive),
+            "Pirate Day must retain the direct legacy O47 formatter path");
+}
+
+void TestGovernorO45O52IndependentFallbacks()
+{
+    const int ids[] = {45,46,47,48,49,50,51,52};
+    for (const int id : ids) {
+        int romance = RP_None;
+        int beauty = DB_Attractive;
+        int rank = R_Captain;
+        int hat = 1;
+        unsigned int flags = CF_None;
+        int difficulty = DIF_Adventurer;
+        int choice = 1;
+        int score = 0;
+        bool married = false;
+        int stopAfter = id;
+        if (id == 45) {
+            beauty = DB_Attractive; rank = R_LetterOfMarque; hat = 0; flags = CF_PromotedThisVisit;
+        } else if (id == 46) {
+            beauty = DB_Beautiful; rank = R_Captain; hat = 2; flags = CF_PromotedThisVisit;
+        } else if (id == 47) {
+            rank = R_Major; hat = 0;
+        } else if (id == 48) {
+            beauty = DB_Beautiful;
+            flags = static_cast<unsigned int>(CF_MarriedDaughter | CF_PromotedThisVisit);
+            married = true;
+        } else if (id == 49) {
+            flags = CF_PromotedThisVisit; difficulty = DIF_Apprentice; choice = 0;
+        } else if (id == 50) {
+            flags = CF_PromotedThisVisit; choice = 0; score = DANCE_PASS_SCORE - 1;
+        } else if (id == 51) {
+            romance = RP_DancedWell;
+        } else if (id == 52) {
+            romance = RP_GotRescueReward;
+        }
+        const GovernorDaughterRun baseline = RunGovernorO45O52(
+            id, romance, beauty, rank, hat, flags, difficulty, choice, 0, score,
+            LANGUAGE_RUSSIAN, false, married, stopAfter);
+        const GovernorDaughterRun fallback = RunGovernorO45O52(
+            id, romance, beauty, rank, hat, flags, difficulty, choice, id, score,
+            LANGUAGE_RUSSIAN, false, married, stopAfter);
+        Require(fallback.replays == 1 && fallback.directSets == 0 && fallback.fallbackDiagnostics > 0,
+                "O" + std::to_string(id) + " fallback counters: replay=" +
+                    std::to_string(fallback.replays) + " direct=" + std::to_string(fallback.directSets) +
+                    " diagnostics=" + std::to_string(fallback.fallbackDiagnostics));
+        Require(fallback.text == GovernorDaughterLegacyExpected(id, beauty),
+                "each injected O45-O52 failure must produce the complete original legacy message");
+        RequireSameGovernorDaughterEffects(baseline, fallback);
+    }
+}
+
+
 struct GovernorProposalRun {
     std::vector<GovernorOpeningBoxCall> boxes;
     std::vector<std::string> events;
@@ -4006,6 +4613,137 @@ void RequireSameGovernorProposalEffects(const GovernorProposalRun& left, const G
             left.unexpectedExternalCalls == right.unexpectedExternalCalls,
             "fallback must not duplicate wedding scene/music, audio cleanup or marriage-state effects");
     Require(left.boxes.size() == right.boxes.size(), "fallback must preserve message-box count");
+}
+
+struct GovernorFarewellRun {
+    std::string text;
+    int replayCalls = 0;
+    int directSetCalls = 0;
+    int formatCalls = 0;
+    int wrapCalls = 0;
+    int farewellBoxCalls = 0;
+    int fallbackDiagnostics = 0;
+    std::vector<int> animations;
+    std::vector<std::string> events;
+    std::vector<GovernorOpeningBoxCall> boxes;
+    int endSceneCalls = 0;
+    int stopMansionCalls = 0;
+    unsigned int gameFlags = 0;
+};
+
+GovernorFarewellRun RunGovernorFarewell(int nation, int farewell, int language,
+                                        bool pirateDay, int failure = 0)
+{
+    InitializeGovernorOpening(true, 0, false, language, pirateDay);
+    g_cityStats[0].nation = static_cast<eNation>(nation);
+    g_player.promotions[nation] = R_Duke;
+    g_cities[0].romanceProgress = RP_GotRescueReward;
+    s_captureGovernorOpeningEvents = true;
+    Require(GovernorTestRunSpeakToLeaderFarewell(0, farewell, failure),
+            "O83 must execute through the real SpeakToLeader production path");
+    s_captureGovernorOpeningEvents = false;
+
+    GovernorFarewellRun run;
+    run.text = GovernorTestFarewellBuffer();
+    run.replayCalls = GovernorTestFarewellReplayCalls();
+    run.directSetCalls = GovernorTestFarewellDirectSetCalls();
+    run.formatCalls = GovernorTestFarewellFormatCalls();
+    run.wrapCalls = GovernorTestFarewellWrapCalls();
+    run.farewellBoxCalls = GovernorTestFarewellBoxCalls();
+    run.fallbackDiagnostics = s_fallbackDiagnostics;
+    run.animations = s_governorOpeningAnimations;
+    run.events = s_governorOpeningEvents;
+    run.boxes = s_governorOpeningBoxes;
+    run.endSceneCalls = s_governorOpeningEndSceneCalls;
+    run.stopMansionCalls = s_governorOpeningStopMansionCalls;
+    run.gameFlags = g_gameFlags;
+    return run;
+}
+
+std::string LegacyGovernorFarewellExpected(int nation)
+{
+    char saved[sizeof(g_strBuffer)];
+    std::memcpy(saved, g_strBuffer, sizeof(saved));
+    const char* format = nation == NAT_Spanish ? "Good Bye, @RANK @PCNAME.\n"
+        : nation == NAT_French ? "Au revoir, @RANK @PCNAME.\n"
+        : nation == NAT_Dutch ? "'Till next time, @RANK @PCNAME.\n"
+        : "Good day @RANK @PCNAME.\n";
+    g_textFormatter.SetText(format, R_Duke, g_playerName);
+    const std::string expected(g_strBuffer);
+    std::memcpy(g_strBuffer, saved, sizeof(saved));
+    return expected;
+}
+
+void TestGovernorO83NationTemplates()
+{
+    for (int nation : {NAT_Spanish, NAT_French, NAT_Dutch, NAT_English}) {
+        const GovernorFarewellRun run =
+            RunGovernorFarewell(nation, 0, LANGUAGE_ENGLISH_US, false);
+        Require(run.text == LegacyGovernorFarewellExpected(nation),
+                "O83 must preserve each original nation-specific legacy template");
+        Require(run.formatCalls == 1 && run.directSetCalls == 1 &&
+                run.replayCalls == 0 && run.wrapCalls == 0,
+                "legacy O83 must format exactly once without WordWrap");
+    }
+}
+
+void TestGovernorO83RussianAndFallback()
+{
+    const GovernorFarewellRun success =
+        RunGovernorFarewell(NAT_Spanish, 0, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun fallback =
+        RunGovernorFarewell(NAT_Spanish, 0, LANGUAGE_RUSSIAN, false, 1);
+    Require(success.formatCalls == 1 && success.directSetCalls == 0 &&
+            success.replayCalls == 0 && success.wrapCalls == 0 &&
+            success.fallbackDiagnostics == 0 && Utf8Text::IsValid(success.text),
+            "Russian Modern O83 must publish valid UTF-8 once without legacy replay or WordWrap");
+    Require(fallback.text == LegacyGovernorFarewellExpected(NAT_Spanish),
+            "O83 failure must replay the complete original legacy SetText");
+    Require(fallback.formatCalls == 1 && fallback.replayCalls == 1 &&
+            fallback.directSetCalls == 0 && fallback.wrapCalls == 0 &&
+            fallback.fallbackDiagnostics == success.fallbackDiagnostics + 1,
+            "O83 fallback must replay formatting once and never add wrapping");
+    Require(success.animations == fallback.animations &&
+            success.events == fallback.events &&
+            success.endSceneCalls == fallback.endSceneCalls &&
+            success.stopMansionCalls == fallback.stopMansionCalls &&
+            success.gameFlags == fallback.gameFlags &&
+            success.farewellBoxCalls == fallback.farewellBoxCalls,
+            "O83 fallback must not duplicate scene, animation, audio, box or cleanup effects");
+}
+
+void TestGovernorO83LegacyModesAndFarewellStates()
+{
+    const GovernorFarewellRun nonRussian =
+        RunGovernorFarewell(NAT_French, 0, LANGUAGE_ENGLISH_US, false);
+    const GovernorFarewellRun pirateDay =
+        RunGovernorFarewell(NAT_Dutch, 0, LANGUAGE_RUSSIAN, true);
+    Require(nonRussian.directSetCalls == 1 && nonRussian.replayCalls == 0 &&
+            pirateDay.directSetCalls == 1 && pirateDay.replayCalls == 0,
+            "non-Russian and Pirate Day O83 must retain direct legacy formatting");
+
+    const GovernorFarewellRun none =
+        RunGovernorFarewell(NAT_English, -1, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun alone =
+        RunGovernorFarewell(NAT_English, 0, LANGUAGE_RUSSIAN, false);
+    const GovernorFarewellRun daughter =
+        RunGovernorFarewell(NAT_English, 1, LANGUAGE_RUSSIAN, false);
+    Require(none.formatCalls == 1 && none.farewellBoxCalls == 0,
+            "GOVERNOR_FAREWELL_NONE must format O83 but show no farewell box");
+    Require(alone.formatCalls == 1 && alone.farewellBoxCalls == 1 &&
+            std::find(alone.animations.begin(), alone.animations.end(), 1498) != alone.animations.end(),
+            "ALONE must retain its own exit animation and one farewell box");
+    Require(daughter.formatCalls == 1 && daughter.farewellBoxCalls == 1 &&
+            std::find(daughter.animations.begin(), daughter.animations.end(), 1478) != daughter.animations.end(),
+            "DAUGHTER must retain its daughter exit animation and one farewell box");
+    Require(alone.boxes.size() >= 2 && daughter.boxes.size() >= 2 &&
+            alone.boxes.back().x == g_hudWidth / 4 &&
+            alone.boxes.back().y == g_hudHeight / 12 &&
+            alone.boxes.back().timeout == 9999 &&
+            daughter.boxes.back().x == g_hudWidth / 4 &&
+            daughter.boxes.back().y == g_hudHeight / 12 &&
+            daughter.boxes.back().timeout == 9999,
+            "both farewell boxes must preserve their original coordinates and timeout");
 }
 
 void TestGovernorO72O73RussianAsk()
@@ -5250,6 +5988,36 @@ int main(int argc, char** argv)
             TestNearestEnemyNoticeFallback(30, false);
         } else if (scenario == "g3e14_route_label_fallback") {
             TestNearestEnemyRouteLabelFallback();
+        } else if (scenario == "g3e_o77_o82_c12_russian") {
+            TestGovernorDiplomaticMissionRussian(true);
+        } else if (scenario == "g3e_o77_o82_c13_russian") {
+            TestGovernorDiplomaticMissionRussian(false);
+        } else if (scenario == "g3e_o77_o82_c12_non_russian_legacy") {
+            TestGovernorDiplomaticMissionLegacy(true, false);
+        } else if (scenario == "g3e_o77_o82_c13_non_russian_legacy") {
+            TestGovernorDiplomaticMissionLegacy(false, false);
+        } else if (scenario == "g3e_o77_o82_c12_pirate_day_legacy") {
+            TestGovernorDiplomaticMissionLegacy(true, true);
+        } else if (scenario == "g3e_o77_o82_c13_pirate_day_legacy") {
+            TestGovernorDiplomaticMissionLegacy(false, true);
+        } else if (scenario == "g3e_o77_o82_c12_first_fallback") {
+            TestGovernorDiplomaticMissionFallback(true, 1);
+        } else if (scenario == "g3e_o77_o82_c12_middle_fallback") {
+            TestGovernorDiplomaticMissionFallback(true, 2);
+        } else if (scenario == "g3e_o77_o82_c12_arrival_fallback") {
+            TestGovernorDiplomaticMissionFallback(true, 3);
+        } else if (scenario == "g3e_o77_o82_c12_choices_fallback") {
+            TestGovernorDiplomaticMissionFallback(true, 4);
+        } else if (scenario == "g3e_o77_o82_c13_first_fallback") {
+            TestGovernorDiplomaticMissionFallback(false, 1);
+        } else if (scenario == "g3e_o77_o82_c13_middle_fallback") {
+            TestGovernorDiplomaticMissionFallback(false, 2);
+        } else if (scenario == "g3e_o77_o82_c13_arrival_fallback") {
+            TestGovernorDiplomaticMissionFallback(false, 3);
+        } else if (scenario == "g3e_o77_o82_c13_choices_fallback") {
+            TestGovernorDiplomaticMissionFallback(false, 4);
+        } else if (scenario == "g3e_o77_o82_hunter_name_restored") {
+            TestGovernorDiplomaticMissionHunterNameRestored();
         } else if (scenario == "g3e15_russian_text") {
             TestG3E15RussianText();
         } else if (scenario == "g3e15_difficulty_boundaries") {
@@ -5364,6 +6132,26 @@ int main(int argc, char** argv)
             TestGovernorO36WholeMessageFallback();
         } else if (scenario == "g3e_o36_equality_boundary") {
             TestGovernorO36EqualityBoundary();
+        } else if (scenario == "g3e_o45_o48_invitation_branching") {
+            TestGovernorO45O48InvitationBranching();
+        } else if (scenario == "g3e_o49_apprentice_lesson") {
+            TestGovernorO49ApprenticeLesson();
+        } else if (scenario == "g3e_o50_normal_difficulty_failure") {
+            TestGovernorO50NormalDifficultyFailure();
+        } else if (scenario == "g3e_o50_dance_pass_boundary") {
+            TestGovernorO50DancePassBoundary();
+        } else if (scenario == "g3e_o51_o52_repeat_meetings") {
+            TestGovernorO51O52RepeatMeetings();
+        } else if (scenario == "g3e_o45_o52_legacy_locales") {
+            TestGovernorO45O52LegacyLocales();
+        } else if (scenario == "g3e_o45_o52_independent_fallbacks") {
+            TestGovernorO45O52IndependentFallbacks();
+        } else if (scenario == "g3e_o83_nation_templates") {
+            TestGovernorO83NationTemplates();
+        } else if (scenario == "g3e_o83_russian_fallback") {
+            TestGovernorO83RussianAndFallback();
+        } else if (scenario == "g3e_o83_legacy_and_farewell_states") {
+            TestGovernorO83LegacyModesAndFarewellStates();
         } else if (scenario == "g3e_o72_o73_russian_ask") {
             TestGovernorO72O73RussianAsk();
         } else if (scenario == "g3e_o72_o73_decline") {

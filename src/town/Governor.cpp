@@ -512,6 +512,12 @@ static const char s_governorAllegiancePledgeText[] =
     "allegiance to the @NATIONALITY crown?\n I would be honored.\n Perhaps another time.\n";
 #endif
 
+enum eGovernorDaughterMessage {
+    GOV_DAUGHTER_O45 = 45, GOV_DAUGHTER_O46 = 46, GOV_DAUGHTER_O47 = 47, GOV_DAUGHTER_O48 = 48,
+    GOV_DAUGHTER_O49 = 49, GOV_DAUGHTER_O50 = 50, GOV_DAUGHTER_O51 = 51, GOV_DAUGHTER_O52 = 52,
+    GOV_DAUGHTER_TEST_STOP_AFTER_DANCE = 99
+};
+
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
 static bool s_governorEstateTestCapture = false;
 static int s_governorEstateTestFailure = 0;
@@ -541,9 +547,44 @@ static int s_governorProposalTestReplyDirectSetCalls = 0;
 static int s_governorProposalTestWeddingMusicCalls = 0;
 static char s_governorProposalTestPromptBuffer[sizeof(g_strBuffer)] = {};
 static char s_governorProposalTestReplyBuffer[sizeof(g_strBuffer)] = {};
+static bool s_governorDaughterTestCapture = false;
+static int s_governorDaughterTestFailure = 0;
+static int s_governorDaughterTestChoice = 1;
+static int s_governorDaughterTestExpectedBox = 0;
+static int s_governorDaughterTestStopAfterMessage = 0;
+static int s_governorDaughterTestWrapCounts[8] = {};
+static int s_governorDaughterTestReplayCounts[8] = {};
+static int s_governorDaughterTestDirectSetCounts[8] = {};
+static int s_governorDaughterTestBoxCounts[8] = {};
+static char s_governorDaughterTestBuffers[8][sizeof(g_strBuffer)] = {};
+int GovernorPackage3EDaughterDanceScore = 0;
+bool GovernorPackage3EDaughterTestActive = false;
+static int GovernorDaughterTestIndex(int id) { return id - GOV_DAUGHTER_O45; }
+static void GovernorDaughterRecordReplay(int id) { ++s_governorDaughterTestReplayCounts[GovernorDaughterTestIndex(id)]; }
+static void GovernorDaughterRecordDirectSet(int id) { ++s_governorDaughterTestDirectSetCounts[GovernorDaughterTestIndex(id)]; }
+static void GovernorDaughterRecordWrap(int id) { ++s_governorDaughterTestWrapCounts[GovernorDaughterTestIndex(id)]; }
+static bool GovernorDaughterShouldStopAfter(int id)
+{
+    if (s_governorDaughterTestCapture && s_governorDaughterTestStopAfterMessage == id) {
+        s_governorDaughterTestStopAfterMessage = 0;
+        return true;
+    }
+    return false;
+}
 static char s_governorPledgeTestBuffer[sizeof(g_strBuffer)] = {};
 static bool s_governorOpeningTestCapture = false;
 static bool s_governorOpeningTestStopAfterGreeting = false;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorFarewellTestFailure = 0;
+static int s_governorFarewellTestReplayCalls = 0;
+static int s_governorFarewellTestDirectSetCalls = 0;
+static int s_governorFarewellTestFormatCalls = 0;
+static int s_governorFarewellTestWrapCalls = 0;
+static int s_governorFarewellTestBoxCalls = 0;
+static bool s_governorFarewellTestExpectBox = false;
+static char s_governorFarewellTestBuffer[sizeof(g_strBuffer)] = {};
+static int s_governorFarewellTestOverride = -2;
+#endif
 static bool s_governorEventSummaryTestStopAfterSummaries = false;
 static bool s_governorEventSummaryTestCountingBoxes = false;
 static int s_governorEventSummaryTestBoxCount = 0;
@@ -607,6 +648,19 @@ static __forceinline int ShowGovernorBox(int x, int y, unsigned int timeoutMs)
             s_governorProposalTestExpectReply = false;
             ++s_governorProposalTestReplyBoxCount;
             memcpy(s_governorProposalTestReplyBuffer, g_strBuffer, sizeof(s_governorProposalTestReplyBuffer));
+        }
+        if (s_governorDaughterTestCapture && s_governorDaughterTestExpectedBox >= GOV_DAUGHTER_O45 &&
+            s_governorDaughterTestExpectedBox <= GOV_DAUGHTER_O52) {
+            const int index = GovernorDaughterTestIndex(s_governorDaughterTestExpectedBox);
+            ++s_governorDaughterTestBoxCounts[index];
+            memcpy(s_governorDaughterTestBuffers[index], g_strBuffer, sizeof(s_governorDaughterTestBuffers[index]));
+            s_governorDaughterTestExpectedBox = 0;
+            return s_governorDaughterTestChoice;
+        }
+        if (s_governorFarewellTestExpectBox) {
+            s_governorFarewellTestExpectBox = false;
+            ++s_governorFarewellTestBoxCalls;
+            memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
         }
         return capturedChoice;
     }
@@ -2071,6 +2125,33 @@ int GovernorTestEstateLastLegacyMessage()
 }
 
 
+bool GovernorTestRunSpeakToLeaderFarewell(int cityIndex, int farewell, int failure)
+{
+    s_governorFarewellTestFailure = failure;
+    s_governorFarewellTestReplayCalls = 0;
+    s_governorFarewellTestDirectSetCalls = 0;
+    s_governorFarewellTestFormatCalls = 0;
+    s_governorFarewellTestWrapCalls = 0;
+    s_governorFarewellTestBoxCalls = 0;
+    s_governorFarewellTestExpectBox = false;
+    s_governorFarewellTestBuffer[0] = '\0';
+    s_governorFarewellTestOverride = farewell;
+    s_governorOpeningTestStopAfterGreeting = true;
+    s_governorOpeningTestCapture = true;
+    SpeakToLeader(cityIndex);
+    s_governorOpeningTestCapture = false;
+    s_governorOpeningTestStopAfterGreeting = false;
+    s_governorFarewellTestOverride = -2;
+    s_governorFarewellTestFailure = 0;
+    return true;
+}
+const char* GovernorTestFarewellBuffer() { return s_governorFarewellTestBuffer; }
+int GovernorTestFarewellReplayCalls() { return s_governorFarewellTestReplayCalls; }
+int GovernorTestFarewellDirectSetCalls() { return s_governorFarewellTestDirectSetCalls; }
+int GovernorTestFarewellFormatCalls() { return s_governorFarewellTestFormatCalls; }
+int GovernorTestFarewellWrapCalls() { return s_governorFarewellTestWrapCalls; }
+int GovernorTestFarewellBoxCalls() { return s_governorFarewellTestBoxCalls; }
+
 bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAfterGreeting)
 {
     // This seam only installs deterministic observations/failure injection. All
@@ -2148,6 +2229,58 @@ bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure
     s_governorProposalTestFailure = 0;
     return true;
 }
+bool GovernorTestRunSpeakToLeaderDaughter(int cityIndex, int stopAfterMessage, int choice,
+                                          int failure, int danceScore)
+{
+    s_governorDaughterTestCapture = true;
+    s_governorDaughterTestFailure = failure;
+    s_governorDaughterTestChoice = choice;
+    s_governorDaughterTestExpectedBox = 0;
+    s_governorDaughterTestStopAfterMessage = stopAfterMessage;
+    memset(s_governorDaughterTestWrapCounts, 0, sizeof(s_governorDaughterTestWrapCounts));
+    memset(s_governorDaughterTestReplayCounts, 0, sizeof(s_governorDaughterTestReplayCounts));
+    memset(s_governorDaughterTestDirectSetCounts, 0, sizeof(s_governorDaughterTestDirectSetCounts));
+    memset(s_governorDaughterTestBoxCounts, 0, sizeof(s_governorDaughterTestBoxCounts));
+    memset(s_governorDaughterTestBuffers, 0, sizeof(s_governorDaughterTestBuffers));
+    GovernorPackage3EDaughterDanceScore = danceScore;
+    GovernorPackage3EDaughterTestActive = true;
+    s_governorOpeningTestCapture = true;
+    SpeakToLeader(cityIndex);
+    s_governorOpeningTestCapture = false;
+    s_governorDaughterTestCapture = false;
+    GovernorPackage3EDaughterTestActive = false;
+    GovernorPackage3EDaughterDanceScore = 0;
+    s_governorDaughterTestFailure = 0;
+    s_governorDaughterTestExpectedBox = 0;
+    s_governorDaughterTestStopAfterMessage = 0;
+    return true;
+}
+const char* GovernorTestDaughterBuffer(int id)
+{
+    if (id < GOV_DAUGHTER_O45 || id > GOV_DAUGHTER_O52) return "";
+    return s_governorDaughterTestBuffers[GovernorDaughterTestIndex(id)];
+}
+int GovernorTestDaughterBoxCount(int id)
+{
+    if (id < GOV_DAUGHTER_O45 || id > GOV_DAUGHTER_O52) return 0;
+    return s_governorDaughterTestBoxCounts[GovernorDaughterTestIndex(id)];
+}
+int GovernorTestDaughterWrapCount(int id)
+{
+    if (id < GOV_DAUGHTER_O45 || id > GOV_DAUGHTER_O52) return 0;
+    return s_governorDaughterTestWrapCounts[GovernorDaughterTestIndex(id)];
+}
+int GovernorTestDaughterReplayCount(int id)
+{
+    if (id < GOV_DAUGHTER_O45 || id > GOV_DAUGHTER_O52) return 0;
+    return s_governorDaughterTestReplayCounts[GovernorDaughterTestIndex(id)];
+}
+int GovernorTestDaughterDirectSetCount(int id)
+{
+    if (id < GOV_DAUGHTER_O45 || id > GOV_DAUGHTER_O52) return 0;
+    return s_governorDaughterTestDirectSetCounts[GovernorDaughterTestIndex(id)];
+}
+
 const char* GovernorTestProposalPromptBuffer(){return s_governorProposalTestPromptBuffer;}
 const char* GovernorTestProposalReplyBuffer(){return s_governorProposalTestReplyBuffer;}
 int GovernorTestProposalPromptBoxCount(){return s_governorProposalTestPromptBoxCount;}
@@ -2368,6 +2501,264 @@ bool GovernorTestRunNearestEnemyMap(int cityIndex, const int* distances,
 #endif
 
 
+// Governor daughter invitation, lesson, dance-failure and repeat-meeting messages O45-O52.
+static const char s_governorDaughterO45[] =
+    "The governor's @BEAUTY daughter enters the room, 'My Mr. @PCNAME, you are quite a "
+    "handsome young ruffian. Perhaps when you have achieved the rank of @RANK, you could "
+    "escort me to the grand ball!'\n";
+static const char s_governorDaughterO46[] =
+    "The governor's @BEAUTY daughter enters the room, she admires your stylish clothing and "
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
+static const char s_governorDaughterO47[] =
+    "The governor's @BEAUTY daughter enters the room, she seems quite taken with you and "
+    "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
+    "hasty retreat.\n";
+static const char s_governorDaughterO48[] =
+    "'Darling! How wonderful to see you again. Surely you will accompany me to this evening's "
+    "grand ball.' Do you...\n Accept her invitation.\n Beat a hasty retreat.\n";
+static const char s_governorDaughterO49[] =
+    "Excellent! Just follow my hand gestures and you'll do just fine.\n";
+static const char s_governorDaughterO50[] =
+    "Why, @RANK @PCNAME you are so witty and charming. However, I hope your seamanship "
+    "is better than your terpsichory!\n";
+static const char s_governorDaughterO51[] =
+    "The governor's @BEAUTY daughter enters the room, '@RANK @PCNAME, how nice to see you "
+    "again.'\n";
+static const char s_governorDaughterO52[] =
+    "The governor's @BEAUTY daughter enters the room, 'Darling! How wonderful to see you "
+    "again.'\n";
+
+static bool GovernorUsesRussianDaughterUtf8()
+{
+#ifdef PIRATES_MODERN
+    return g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay;
+#else
+    return false;
+#endif
+}
+
+static void PrepareGovernorDaughterMessage(TownUtf8Chain& text, bool useUtf8, int id,
+                                           int beauty, int rankSnapshot, const NameRecord& nameSnapshot)
+{
+    const char* original = NULL;
+    switch (id) {
+    case GOV_DAUGHTER_O45: original = s_governorDaughterO45; break;
+    case GOV_DAUGHTER_O46: original = s_governorDaughterO46; break;
+    case GOV_DAUGHTER_O47: original = s_governorDaughterO47; break;
+    case GOV_DAUGHTER_O48: original = s_governorDaughterO48; break;
+    case GOV_DAUGHTER_O49: original = s_governorDaughterO49; break;
+    case GOV_DAUGHTER_O50: original = s_governorDaughterO50; break;
+    case GOV_DAUGHTER_O51: original = s_governorDaughterO51; break;
+    case GOV_DAUGHTER_O52: original = s_governorDaughterO52; break;
+    default: return;
+    }
+#ifdef PIRATES_MODERN
+    const char* source = original;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    if (useUtf8 && s_governorDaughterTestFailure == id) source = "\xC0";
+#endif
+    switch (id) {
+    case GOV_DAUGHTER_O45: {
+        if (useUtf8) {
+            const TownUtf8Chain::Argument nameArgument{Utf8FormatName::TryCreate(nameSnapshot)};
+            text.SetTokens(source,
+                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(beauty)),
+                 nameArgument, GovernorRankArgument(rankSnapshot)},
+                [beauty, rankSnapshot, nameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    GovernorDaughterRecordReplay(GOV_DAUGHTER_O45);
+#endif
+                    g_textFormatter.SetText(s_governorDaughterO45, beauty, nameSnapshot, rankSnapshot);
+                });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, beauty, nameSnapshot, rankSnapshot);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O46:
+    case GOV_DAUGHTER_O47: {
+        if (useUtf8) {
+            const int messageId = id;
+            text.SetTokens(source, {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(beauty))},
+                [beauty, messageId] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    GovernorDaughterRecordReplay(messageId);
+#endif
+                    g_textFormatter.SetText(messageId == GOV_DAUGHTER_O46
+                                                ? s_governorDaughterO46 : s_governorDaughterO47, beauty);
+                });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, beauty);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O48: {
+        if (useUtf8) {
+            text.SetLiteral(source, [beauty] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                GovernorDaughterRecordReplay(GOV_DAUGHTER_O48);
+#endif
+                g_textFormatter.SetText(s_governorDaughterO48, beauty);
+            });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, beauty);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O49: {
+        if (useUtf8) {
+            text.SetLiteral(source, [] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                GovernorDaughterRecordReplay(GOV_DAUGHTER_O49);
+#endif
+                g_textFormatter.SetText(s_governorDaughterO49);
+            });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O50: {
+        if (useUtf8) {
+            const TownUtf8Chain::Argument nameArgument{Utf8FormatName::TryCreate(nameSnapshot)};
+            text.SetTokens(source, {GovernorRankArgument(rankSnapshot), nameArgument},
+                [rankSnapshot, nameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    GovernorDaughterRecordReplay(GOV_DAUGHTER_O50);
+#endif
+                    g_textFormatter.SetText(s_governorDaughterO50, rankSnapshot, nameSnapshot);
+                });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, rankSnapshot, nameSnapshot);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O51: {
+        if (useUtf8) {
+            const TownUtf8Chain::Argument nameArgument{Utf8FormatName::TryCreate(nameSnapshot)};
+            text.SetTokens(source,
+                {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(beauty)),
+                 GovernorRankArgument(rankSnapshot), nameArgument},
+                [beauty, rankSnapshot, nameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    GovernorDaughterRecordReplay(GOV_DAUGHTER_O51);
+#endif
+                    g_textFormatter.SetText(s_governorDaughterO51, beauty, rankSnapshot, nameSnapshot);
+                });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, beauty, rankSnapshot, nameSnapshot);
+        }
+        break;
+    }
+    case GOV_DAUGHTER_O52: {
+        if (useUtf8) {
+            text.SetTokens(source, {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(beauty))},
+                [beauty] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                    GovernorDaughterRecordReplay(GOV_DAUGHTER_O52);
+#endif
+                    g_textFormatter.SetText(s_governorDaughterO52, beauty);
+                });
+        } else {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            GovernorDaughterRecordDirectSet(id);
+#endif
+            g_textFormatter.SetText(original, beauty);
+        }
+        break;
+    }
+    default: break;
+    }
+#else
+    (void)text;
+    (void)useUtf8;
+    switch (id) {
+    case GOV_DAUGHTER_O45:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty, nameSnapshot, rankSnapshot);
+        break;
+    case GOV_DAUGHTER_O46:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty);
+        break;
+    case GOV_DAUGHTER_O47:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty);
+        break;
+    case GOV_DAUGHTER_O48:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty);
+        break;
+    case GOV_DAUGHTER_O49:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(s_governorDaughterO49);
+        break;
+    case GOV_DAUGHTER_O50:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, rankSnapshot, nameSnapshot);
+        break;
+    case GOV_DAUGHTER_O51:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty, rankSnapshot, nameSnapshot);
+        break;
+    case GOV_DAUGHTER_O52:
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        GovernorDaughterRecordDirectSet(id);
+#endif
+        g_textFormatter.SetText(original, beauty);
+        break;
+    default:
+        break;
+    }
+#endif
+}
+
+static void WrapGovernorDaughterMessage(TownUtf8Chain& text, bool useUtf8, int id, int width)
+{
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    GovernorDaughterRecordWrap(id);
+#endif
+    if (useUtf8) {
+        text.Wrap(width, 0);
+        text.Publish();
+    } else {
+        WordWrap(width, 0);
+    }
+}
+
 // Governor daughter proposal, O72 and O73. Each message is an independent UTF-8 transaction.
 static const char s_governorProposalPrompt[] =
     "'@RANK @PCNAME, I believe you have a very important question to ask my father...'\n Sir, "
@@ -2457,6 +2848,67 @@ static void ShowGovernorProposalAcceptedReply(int rankSnapshot, const NameRecord
     WordWrap(48, 0);
 }
 
+static const char s_governorFarewellSpanish[] = "Good Bye, @RANK @PCNAME.\n";
+static const char s_governorFarewellFrench[] = "Au revoir, @RANK @PCNAME.\n";
+static const char s_governorFarewellDutch[] = "'Till next time, @RANK @PCNAME.\n";
+static const char s_governorFarewellDefault[] = "Good day @RANK @PCNAME.\n";
+
+static const char* GovernorFarewellFormatForNation(int nation)
+{
+    switch (nation) {
+        case NAT_Spanish: return s_governorFarewellSpanish;
+        case NAT_French: return s_governorFarewellFrench;
+        case NAT_Dutch: return s_governorFarewellDutch;
+        default: return s_governorFarewellDefault;
+    }
+}
+
+// O83 owns formatting only. Scene, animation, message-box, audio and cleanup remain
+// in SpeakToLeader so a failed UTF-8 publication cannot replay any of those effects.
+static void FormatGovernorFarewell(int nation)
+{
+    const char* format = GovernorFarewellFormatForNation(nation);
+    const int rankSnapshot = RankWith(nation);
+    const NameRecord playerNameSnapshot = g_playerName;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorFarewellTestFormatCalls;
+#endif
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain text;
+        const TownUtf8Chain::Argument rankArgument = GovernorRankArgument(rankSnapshot);
+        const TownUtf8Chain::Argument playerNameArgument{
+            Utf8FormatName::TryCreate(playerNameSnapshot)
+        };
+        const char* source = format;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorFarewellTestFailure == 1) {
+            source = "\xC0";
+        }
+#endif
+        text.SetTokens(source, {rankArgument, playerNameArgument},
+                       [format, rankSnapshot, playerNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                           ++s_governorFarewellTestReplayCalls;
+#endif
+                           g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
+                       });
+        text.Publish();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
+#endif
+        return;
+    }
+#endif
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    ++s_governorFarewellTestDirectSetCalls;
+#endif
+    g_textFormatter.SetText(format, rankSnapshot, playerNameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+    memcpy(s_governorFarewellTestBuffer, g_strBuffer, sizeof(s_governorFarewellTestBuffer));
+#endif
+}
+
 static const char s_governorWeddingPronouncement[] =
     "'I now pronounce you man and wife - you may kiss the bride.'\n";
 
@@ -2503,6 +2955,169 @@ bool GovernorTestRunWeddingPronouncement(int failure)
 #endif
 
 
+
+// Governor diplomatic delivery offer, C12/C13 (O77-O82). Gameplay selection and
+// SpawnDeliveryMission stay in SpeakToLeader; this helper owns text formatting only.
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+static int s_governorDiplomaticMissionTestFailure = 0;
+static int s_governorDiplomaticMissionTestLegacyReplayCalls = 0;
+static int s_governorDiplomaticMissionTestSpawnCalls = 0;
+#endif
+
+static void BuildGovernorDiplomaticMissionText(Mission& mission, int recipient, int target,
+                                                int shipIndex, bool peaceProposal)
+{
+    // The caller restores the carrier's already-selected name after SpawnDeliveryMission:
+    // privateer hunters are named afterward and reuse the same g_sTmpShipName buffer.
+    const int recipientSnapshot = recipient;
+    const int shipTypeSnapshot = static_cast<int>(g_ships[shipIndex].type);
+    const NameRecord shipNameSnapshot = g_sTmpShipName;
+    const NameRecord cityNameSnapshot = g_cityNames[target];
+    const char* prefix = peaceProposal
+        ? "The King has ordered me to dispatch an offer of peace to the @NATIONALITY city of @CITYNAME."
+        : "The King has ordered me to dispatch an ultimatum to the @NATIONALITY city of @CITYNAME which will surely lead to war with @NATION.";
+    const char* shipFragment = peaceProposal
+        ? " The offer will be carried by the @SHIPTYPE '@SHIPNAME'."
+        : " The ultimatum will be carried by the @SHIPTYPE '@SHIPNAME'.";
+
+#ifdef PIRATES_MODERN
+    if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+        TownUtf8Chain text;
+        TownUtf8Chain::Argument nationalityArgument =
+            TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(recipientSnapshot));
+        TownUtf8Chain::Argument cityArgument = TownUtf8Chain::Argument::Name(cityNameSnapshot);
+        TownUtf8Chain::Argument nationArgument =
+            TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(recipientSnapshot));
+        TownUtf8Chain::Argument shipTypeArgument =
+            TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipTypeSnapshot));
+        TownUtf8Chain::Argument shipNameArgument = TownUtf8Chain::Argument::Name(shipNameSnapshot);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorDiplomaticMissionTestFailure == 1) {
+            nationalityArgument = TownUtf8Chain::Argument::Number(recipientSnapshot);
+        } else if (s_governorDiplomaticMissionTestFailure == 2) {
+            shipNameArgument = TownUtf8Chain::Argument::Number(shipTypeSnapshot);
+        }
+        const char* prefixSource = s_governorDiplomaticMissionTestFailure == 1 ? "\xC0" : prefix;
+        const char* shipSource = s_governorDiplomaticMissionTestFailure == 2 ? "\xC0" : shipFragment;
+        const char* arrivalSource = s_governorDiplomaticMissionTestFailure == 3 ? "\xC0"
+            : " Please insure that this vessel arrives safely at it's destination.\n";
+        const char* choicesSource = s_governorDiplomaticMissionTestFailure == 4 ? "\xC0"
+            : " I will escort it personally.\n I doubt an escort is necessary.\n";
+#else
+        const char* prefixSource = prefix;
+        const char* shipSource = shipFragment;
+        const char* arrivalSource = " Please insure that this vessel arrives safely at it's destination.\n";
+        const char* choicesSource = " I will escort it personally.\n I doubt an escort is necessary.\n";
+#endif
+        if (peaceProposal) {
+            text.SetTokens(prefixSource, {nationalityArgument, cityArgument},
+                           [recipientSnapshot, cityNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                               ++s_governorDiplomaticMissionTestLegacyReplayCalls;
+#endif
+                               g_textFormatter.SetText(
+                                   "The King has ordered me to dispatch an offer of peace to the @NATIONALITY city of @CITYNAME.",
+                                   recipientSnapshot, cityNameSnapshot);
+                           });
+        } else {
+            text.SetTokens(prefixSource, {nationalityArgument, cityArgument, nationArgument},
+                           [recipientSnapshot, cityNameSnapshot] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                               ++s_governorDiplomaticMissionTestLegacyReplayCalls;
+#endif
+                               g_textFormatter.SetText(
+                                   "The King has ordered me to dispatch an ultimatum to the @NATIONALITY city of @CITYNAME which will surely lead to war with @NATION.",
+                                   recipientSnapshot, cityNameSnapshot, recipientSnapshot);
+                           });
+        }
+        text.AppendTokens(shipSource, {shipTypeArgument, shipNameArgument},
+                          [shipTypeSnapshot, shipNameSnapshot, peaceProposal] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                              ++s_governorDiplomaticMissionTestLegacyReplayCalls;
+#endif
+                              if (peaceProposal) {
+                                  g_textFormatter.AppendText(
+                                      " The offer will be carried by the @SHIPTYPE '@SHIPNAME'.",
+                                      shipTypeSnapshot, shipNameSnapshot);
+                              } else {
+                                  g_textFormatter.AppendText(
+                                      " The ultimatum will be carried by the @SHIPTYPE '@SHIPNAME'.",
+                                      shipTypeSnapshot, shipNameSnapshot);
+                              }
+                          });
+
+        // Keep the mission-type mutation at its original point between O78/O80 and O81.
+        mission.detailedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+
+        text.AppendLiteral(arrivalSource, [] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            ++s_governorDiplomaticMissionTestLegacyReplayCalls;
+#endif
+            g_textFormatter.AppendText(" Please insure that this vessel arrives safely at it's destination.\n");
+        });
+        text.AppendLiteral(choicesSource, [] {
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+            ++s_governorDiplomaticMissionTestLegacyReplayCalls;
+#endif
+            g_textFormatter.AppendText(" I will escort it personally.\n I doubt an escort is necessary.\n");
+        });
+        text.Wrap(58, 0);
+        text.Publish();
+        return;
+    }
+#endif
+
+    if (peaceProposal) {
+        g_textFormatter.SetText(
+            "The King has ordered me to dispatch an offer of peace to the @NATIONALITY city of @CITYNAME.",
+            recipientSnapshot, cityNameSnapshot);
+        g_textFormatter.AppendText(
+            " The offer will be carried by the @SHIPTYPE '@SHIPNAME'.",
+            shipTypeSnapshot, shipNameSnapshot);
+    } else {
+        g_textFormatter.SetText(
+            "The King has ordered me to dispatch an ultimatum to the @NATIONALITY city of @CITYNAME which will surely lead to war with @NATION.",
+            recipientSnapshot, cityNameSnapshot, recipientSnapshot);
+        g_textFormatter.AppendText(
+            " The ultimatum will be carried by the @SHIPTYPE '@SHIPNAME'.",
+            shipTypeSnapshot, shipNameSnapshot);
+    }
+    mission.detailedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    g_textFormatter.AppendText(" Please insure that this vessel arrives safely at it's destination.\n");
+    g_textFormatter.AppendText(" I will escort it personally.\n I doubt an escort is necessary.\n");
+    WordWrap(58, 0);
+}
+
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure, int hunterNation)
+{
+    const int target = 1;
+    s_governorDiplomaticMissionTestFailure = failure;
+    s_governorDiplomaticMissionTestLegacyReplayCalls = 0;
+    s_governorDiplomaticMissionTestSpawnCalls = 0;
+    ++s_governorDiplomaticMissionTestSpawnCalls;
+    const int missionIndex = SpawnDeliveryMission(0, target, ST_MailRunner,
+                                                   static_cast<eNation>(hunterNation), MT_Any);
+    if (missionIndex == -1) {
+        s_governorDiplomaticMissionTestFailure = 0;
+        return -1;
+    }
+    const int shipIndex = g_missions[missionIndex].ship;
+    GetShipName(shipIndex);
+    BuildGovernorDiplomaticMissionText(g_missions[missionIndex], NAT_English,
+                                       target, shipIndex, peaceProposal != 0);
+    s_governorDiplomaticMissionTestFailure = 0;
+    return g_missions[missionIndex].detailedType;
+}
+int GovernorTestDiplomaticMissionLegacyReplayCalls()
+{
+    return s_governorDiplomaticMissionTestLegacyReplayCalls;
+}
+int GovernorTestDiplomaticMissionSpawnCalls()
+{
+    return s_governorDiplomaticMissionTestSpawnCalls;
+}
+#endif
 
 void SpeakToLeader(int cityIndex)
 {
@@ -2588,7 +3203,9 @@ void SpeakToLeader(int cityIndex)
     StopTownDialogSounds();
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
     if (s_governorOpeningTestStopAfterGreeting) {
-        farewell = GOVERNOR_FAREWELL_ALONE;
+        farewell = s_governorFarewellTestOverride >= GOVERNOR_FAREWELL_NONE
+            ? s_governorFarewellTestOverride : GOVERNOR_FAREWELL_ALONE;
+        s_governorFarewellTestExpectBox = farewell != GOVERNOR_FAREWELL_NONE;
         goto sayFarewell;
     }
 #endif
@@ -2958,6 +3575,10 @@ fencingMaster:
         // The ball.
         int animation;
         int needed;
+        int invitationMessage = GOV_DAUGHTER_O47;
+        TownUtf8Chain invitationText;
+        TownUtf8Chain marriedInvitationText;
+        const bool useUtf8Invitation = GovernorUsesRussianDaughterUtf8();
         if (RankWith(stats.nation) < danceRank) {
             needed = beauty;
             if (needed < s_daughterHatLevelMin) {
@@ -2966,35 +3587,37 @@ fencingMaster:
                 needed = s_daughterHatLevelMax;
             }
             if (g_player.specialItems[IT_StylishHat] < needed) {
-                g_textFormatter.SetText("The governor's @BEAUTY daughter enters the room, 'My Mr. @PCNAME, you are quite a "
-                                  "handsome young ruffian. Perhaps when you have achieved the rank of @RANK, you could "
-                                  "escort me to the grand ball!'\n",
-                                  beauty, g_playerName, danceRank);
+                invitationMessage = GOV_DAUGHTER_O45;
+                PrepareGovernorDaughterMessage(invitationText, useUtf8Invitation,
+                                               invitationMessage, beauty, danceRank, g_playerName);
                 animation = DAUGHTER_ANIM_ENTERS;
                 goto inviteShown;
             }
         }
         if (g_player.specialItems[IT_StylishHat] != 0) {
-            g_textFormatter.SetText("The governor's @BEAUTY daughter enters the room, she admires your stylish clothing and "
-                              "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
-                              "hasty retreat.\n",
-                              beauty);
+            invitationMessage = GOV_DAUGHTER_O46;
         } else {
-            g_textFormatter.SetText("The governor's @BEAUTY daughter enters the room, she seems quite taken with you and "
-                              "invites you to this evening's grand ball. Do you...\n Accept her invitation.\n Beat a "
-                              "hasty retreat.\n",
-                              beauty);
+            invitationMessage = GOV_DAUGHTER_O47;
         }
+        PrepareGovernorDaughterMessage(invitationText, useUtf8Invitation,
+                                       invitationMessage, beauty, 0, g_playerName);
         animation = DAUGHTER_ANIM_INVITES;
     inviteShown:
         PlayTownSceneAnimation(animation);
+        TownUtf8Chain* publishedInvitationText = &invitationText;
+        int publishedInvitationMessage = invitationMessage;
         if (stats.flags & CF_MarriedDaughter) {
-            g_textFormatter.SetText("'Darling! How wonderful to see you again. Surely you will accompany me to this evening's "
-                              "grand ball.' Do you...\n Accept her invitation.\n Beat a hasty retreat.\n",
-                              beauty);
+            publishedInvitationMessage = GOV_DAUGHTER_O48;
+            PrepareGovernorDaughterMessage(marriedInvitationText, useUtf8Invitation,
+                                           publishedInvitationMessage, beauty, 0, g_playerName);
+            publishedInvitationText = &marriedInvitationText;
         }
-        WordWrap(48, 0);
+        WrapGovernorDaughterMessage(*publishedInvitationText, useUtf8Invitation,
+                                    publishedInvitationMessage, 48);
         g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorDaughterTestCapture) s_governorDaughterTestExpectedBox = publishedInvitationMessage;
+#endif
         int choice = ShowGovernorBox(g_hudWidth / 4 + 16, 12, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
         if (romance == RP_None && !(stats.flags & CF_MetDaughter)) {
@@ -3004,11 +3627,23 @@ fencingMaster:
         if (choice == BALL_CHOICE_ACCEPT) {
             if (g_difficulty == DIF_Apprentice) {
                 PlayTownSceneAnimation(DAUGHTER_ANIM_INVITE_IDLE);
-                g_textFormatter.SetText("Excellent! Just follow my hand gestures and you'll do just fine.\n");
+                TownUtf8Chain lessonText;
+                const bool useUtf8Lesson = GovernorUsesRussianDaughterUtf8();
+                PrepareGovernorDaughterMessage(lessonText, useUtf8Lesson,
+                                               GOV_DAUGHTER_O49, beauty, 0, g_playerName);
                 g_pendingScreenFlash = s_governorBoxAnchor;
-                WordWrap(48, 0);
+                WrapGovernorDaughterMessage(lessonText, useUtf8Lesson, GOV_DAUGHTER_O49, 48);
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (s_governorDaughterTestCapture) s_governorDaughterTestExpectedBox = GOV_DAUGHTER_O49;
+#endif
                 ShowGovernorBox(g_hudWidth / 4 + 16, 12, MESSAGE_BOX_NO_TIMEOUT);
                 StopTownDialogSounds();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (GovernorDaughterShouldStopAfter(GOV_DAUGHTER_O49)) {
+                    farewell = GOVERNOR_FAREWELL_NONE;
+                    goto sayFarewell;
+                }
+#endif
             }
             PlayTownSceneAnimation(DAUGHTER_ANIM_TO_BALL);
             g_sceneEndsBoxWait = 1;
@@ -3027,10 +3662,15 @@ fencingMaster:
                 g_townSceneModel0->SetLitNode(g_spActorRoot);
             }
             BeginTownScene(TOWN_SCENE_MANSION, cityIndex);
-            if (score < DANCE_PASS_SCORE) {
-                g_textFormatter.SetText("Why, @RANK @PCNAME you are so witty and charming. However, I hope your seamanship "
-                                  "is better than your terpsichory!\n",
-                                  RankWith(stats.nation), g_playerName);
+            const bool danceFailed = score < DANCE_PASS_SCORE;
+            TownUtf8Chain danceFailureText;
+            const bool useUtf8DanceFailure = GovernorUsesRussianDaughterUtf8();
+            if (danceFailed) {
+                const int danceFailureRankSnapshot = RankWith(stats.nation);
+                const NameRecord danceFailureNameSnapshot = g_playerName;
+                PrepareGovernorDaughterMessage(danceFailureText, useUtf8DanceFailure,
+                                               GOV_DAUGHTER_O50, beauty,
+                                               danceFailureRankSnapshot, danceFailureNameSnapshot);
                 PlayTownSceneAnimation(DAUGHTER_ANIM_REWARD_INFO);
             } else {
                 if (!(stats.flags & CF_MarriedDaughter)) {
@@ -3059,15 +3699,33 @@ fencingMaster:
                 }
                 rewarded = ReceiveGiftFromDaughter(cityIndex, level);
                 farewell = GOVERNOR_FAREWELL_NONE;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (GovernorDaughterShouldStopAfter(GOV_DAUGHTER_TEST_STOP_AFTER_DANCE)) {
+                    goto sayFarewell;
+                }
+#endif
                 if (g_townSceneAnimation == DAUGHTER_ANIM_FAREWELL) {
                     goto sayFarewell;
                 }
             }
-            if (g_strBuffer[0] != '\0') {
+            if (danceFailed) {
+                WrapGovernorDaughterMessage(danceFailureText, useUtf8DanceFailure, GOV_DAUGHTER_O50, 56);
+            } else if (g_strBuffer[0] != '\0') {
                 WordWrap(56, 0);
+            }
+            if (g_strBuffer[0] != '\0') {
                 g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (danceFailed && s_governorDaughterTestCapture) s_governorDaughterTestExpectedBox = GOV_DAUGHTER_O50;
+#endif
                 ShowGovernorBox(g_hudWidth / 4, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT);
                 StopTownDialogSounds();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+                if (danceFailed && GovernorDaughterShouldStopAfter(GOV_DAUGHTER_O50)) {
+                    farewell = GOVERNOR_FAREWELL_NONE;
+                    goto sayFarewell;
+                }
+#endif
             }
         } else if (choice == BALL_CHOICE_RETREAT) {
             PlayTownSceneAnimation(DAUGHTER_ANIM_BALL_REFUSED);
@@ -3080,18 +3738,36 @@ fencingMaster:
             goto sayFarewell;
         }
     } else if (romance != RP_Kidnapped) {
-        g_textFormatter.SetText("The governor's @BEAUTY daughter enters the room, '@RANK @PCNAME, how nice to see you "
-                          "again.'\n",
-                          beauty, RankWith(stats.nation), g_playerName);
+        const int repeatMeetingRankSnapshot = RankWith(stats.nation);
+        const NameRecord repeatMeetingNameSnapshot = g_playerName;
+        const bool useUtf8RepeatGreeting = GovernorUsesRussianDaughterUtf8();
+        TownUtf8Chain repeatMeetingText;
+        TownUtf8Chain replacementGreetingText;
+        PrepareGovernorDaughterMessage(repeatMeetingText, useUtf8RepeatGreeting,
+                                       GOV_DAUGHTER_O51, beauty, repeatMeetingRankSnapshot,
+                                       repeatMeetingNameSnapshot);
+        int greetingMessage = GOV_DAUGHTER_O51;
+        TownUtf8Chain* publishedGreetingText = &repeatMeetingText;
         if (romance > RP_Rescued) {
-            g_textFormatter.SetText("The governor's @BEAUTY daughter enters the room, 'Darling! How wonderful to see you "
-                              "again.'\n",
-                              beauty);
+            greetingMessage = GOV_DAUGHTER_O52;
+            PrepareGovernorDaughterMessage(replacementGreetingText, useUtf8RepeatGreeting,
+                                           greetingMessage, beauty, 0, g_playerName);
+            publishedGreetingText = &replacementGreetingText;
         }
-        WordWrap(40, 0);
+        WrapGovernorDaughterMessage(*publishedGreetingText, useUtf8RepeatGreeting,
+                                    greetingMessage, 40);
         g_pendingScreenFlash = s_governorBoxAnchor;
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (s_governorDaughterTestCapture) s_governorDaughterTestExpectedBox = greetingMessage;
+#endif
         ShowGovernorBox(g_hudWidth / 6, 16, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
+#ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
+        if (GovernorDaughterShouldStopAfter(greetingMessage)) {
+            farewell = GOVERNOR_FAREWELL_NONE;
+            goto sayFarewell;
+        }
+#endif
     }
 
     if (romance == RP_DancedWell) {
@@ -3224,19 +3900,40 @@ governorBusiness:
     if (town.escortOrAttackMission > 0) {
         int shipIndex = g_missions[town.escortOrAttackMission].ship;
         GetShipName(shipIndex);
-        if (g_missions[town.escortOrAttackMission].detailedType == MT_DeliverUltimatum) {
-            g_textFormatter.SetText("I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering an ultimatum to "
-                              "@CITYNAME.\n",
-                              (int)g_ships[shipIndex].type, g_sTmpShipName,
-                              g_cityNames[g_ships[shipIndex].destinationCity]);
+        const int detailedType = g_missions[town.escortOrAttackMission].detailedType;
+        if (detailedType == MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal) {
+            const int shipType = (int)g_ships[shipIndex].type;
+            const int destinationCity = g_ships[shipIndex].destinationCity;
+            const NameRecord shipNameSnapshot = g_sTmpShipName;
+            const NameRecord cityNameSnapshot = g_cityNames[destinationCity];
+            const bool ultimatum = detailedType == MT_DeliverUltimatum;
+            const char* source = ultimatum
+                ? "I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering an ultimatum to "
+                  "@CITYNAME.\n"
+                : "I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering a peace treaty to "
+                  "@CITYNAME.\n";
+#ifdef PIRATES_MODERN
+            if (g_textFormatter.m_language == LANGUAGE_RUSSIAN && !g_bTalkLikeAPirateDay) {
+                TownUtf8Chain text;
+                const TownUtf8Chain::Argument shipName = TownUtf8Chain::Argument::Name(shipNameSnapshot);
+                text.SetTokens(source,
+                    {TownUtf8Chain::Argument::ListIndex(static_cast<std::size_t>(shipType)),
+                     shipName, TownUtf8Chain::Argument::Name(cityNameSnapshot)},
+                    [source, shipType, shipNameSnapshot, cityNameSnapshot] {
+                        g_textFormatter.SetText(source, shipType, shipNameSnapshot, cityNameSnapshot);
+                    });
+                text.Wrap(48, 0);
+                text.Publish();
+            } else
+#endif
+            {
+                g_textFormatter.SetText(source, shipType, shipNameSnapshot, cityNameSnapshot);
+                WordWrap(48, 0);
+            }
+        } else {
+            // Preserve the original common postlude for a positive non-O75/O76 mission.
+            WordWrap(48, 0);
         }
-        if (g_missions[town.escortOrAttackMission].detailedType == MT_DeliverPeaceProposal) {
-            g_textFormatter.SetText("I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering a peace treaty to "
-                              "@CITYNAME.\n",
-                              (int)g_ships[shipIndex].type, g_sTmpShipName,
-                              g_cityNames[g_ships[shipIndex].destinationCity]);
-        }
-        WordWrap(48, 0);
         ShowGovernorBox(g_hudWidth / 8, g_hudHeight / 12, MESSAGE_BOX_NO_TIMEOUT);
         StopTownDialogSounds();
         ShowShipRouteOnMap("", shipIndex, SRK_ShipName);
@@ -3263,25 +3960,11 @@ governorBusiness:
                                                (eNation)hunter, MT_Any);
             town.escortOrAttackMission = mission;
             int shipIndex = g_missions[mission].ship;
+            // SpawnDeliveryMission names the carrier before creating privateer hunters.
+            // Each hunter reuses g_sTmpShipName, so restore the carrier's selected nameIndex.
             GetShipName(shipIndex);
-            if (RelationOf(stats.nation, g_cityStats[target].nation) == WP_War) {
-                g_textFormatter.SetText("The King has ordered me to dispatch an offer of peace to the @NATIONALITY city of "
-                                  "@CITYNAME.",
-                                  recipient, g_cityNames[target]);
-                g_textFormatter.AppendText(" The offer will be carried by the @SHIPTYPE '@SHIPNAME'.",
-                                     (int)g_ships[shipIndex].type, g_sTmpShipName);
-                g_missions[mission].detailedType = MT_DeliverPeaceProposal;
-            } else {
-                g_textFormatter.SetText("The King has ordered me to dispatch an ultimatum to the @NATIONALITY city of "
-                                  "@CITYNAME which will surely lead to war with @NATION.",
-                                  recipient, g_cityNames[target], recipient);
-                g_textFormatter.AppendText(" The ultimatum will be carried by the @SHIPTYPE '@SHIPNAME'.",
-                                     (int)g_ships[shipIndex].type, g_sTmpShipName);
-                g_missions[mission].detailedType = MT_DeliverUltimatum;
-            }
-            g_textFormatter.AppendText(" Please insure that this vessel arrives safely at it's destination.\n");
-            g_textFormatter.AppendText(" I will escort it personally.\n I doubt an escort is necessary.\n");
-            WordWrap(58, 0);
+            const bool peaceProposal = RelationOf(stats.nation, g_cityStats[target].nation) == WP_War;
+            BuildGovernorDiplomaticMissionText(g_missions[mission], recipient, target, shipIndex, peaceProposal);
             g_pendingScreenFlash = s_governorBoxAnchor;
             if (ShowGovernorBox(g_hudWidth / 5, s_governorDaughterTop, MESSAGE_BOX_NO_TIMEOUT) == ESCORT_CHOICE_ESCORT) {
                 g_ships[shipIndex].flags = (eShipFlags)(g_ships[shipIndex].flags | SF_FollowingPlayer);
@@ -3293,22 +3976,7 @@ governorBusiness:
 sayFarewell:
     {
         g_pendingScreenFlash = s_governorBoxAnchor;
-        const char* format;
-        switch (stats.nation) {
-            case NAT_Spanish:
-                format = "Good Bye, @RANK @PCNAME.\n";
-                break;
-            case NAT_French:
-                format = "Au revoir, @RANK @PCNAME.\n";
-                break;
-            case NAT_Dutch:
-                format = "'Till next time, @RANK @PCNAME.\n";
-                break;
-            default:
-                format = "Good day @RANK @PCNAME.\n";
-                break;
-        }
-        g_textFormatter.SetText(format, RankWith(stats.nation), g_playerName);
+        FormatGovernorFarewell(stats.nation);
         if (farewell == GOVERNOR_FAREWELL_DAUGHTER) {
             g_sceneEndsBoxWait = 1;
             PlayTownSceneAnimation(GOVERNOR_ANIM_EXIT_DAUGHTER);
