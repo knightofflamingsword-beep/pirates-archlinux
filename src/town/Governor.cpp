@@ -2967,8 +2967,8 @@ static int s_governorDiplomaticMissionTestSpawnCalls = 0;
 static void BuildGovernorDiplomaticMissionText(Mission& mission, int recipient, int target,
                                                 int shipIndex, bool peaceProposal)
 {
-    // SpawnDeliveryMission has already called GetShipName exactly once. Snapshot
-    // its result and every other formatter input before staging any text.
+    // The caller restores the carrier's already-selected name after SpawnDeliveryMission:
+    // privateer hunters are named afterward and reuse the same g_sTmpShipName buffer.
     const int recipientSnapshot = recipient;
     const int shipTypeSnapshot = static_cast<int>(g_ships[shipIndex].type);
     const NameRecord shipNameSnapshot = g_sTmpShipName;
@@ -3089,7 +3089,7 @@ static void BuildGovernorDiplomaticMissionText(Mission& mission, int recipient, 
 }
 
 #ifdef PIRATES_FORMATTER_PACKAGE_3E_GOVERNOR_TESTING
-int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure)
+int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure, int hunterNation)
 {
     const int target = 1;
     const eMissionType missionType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
@@ -3097,13 +3097,16 @@ int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure)
     s_governorDiplomaticMissionTestLegacyReplayCalls = 0;
     s_governorDiplomaticMissionTestSpawnCalls = 0;
     ++s_governorDiplomaticMissionTestSpawnCalls;
-    const int missionIndex = SpawnDeliveryMission(0, target, ST_MailRunner, NAT_None, missionType);
+    const int missionIndex = SpawnDeliveryMission(0, target, ST_MailRunner,
+                                                   static_cast<eNation>(hunterNation), missionType);
     if (missionIndex == -1) {
         s_governorDiplomaticMissionTestFailure = 0;
         return -1;
     }
+    const int shipIndex = g_missions[missionIndex].ship;
+    GetShipName(shipIndex);
     BuildGovernorDiplomaticMissionText(g_missions[missionIndex], NAT_English,
-                                       target, g_missions[missionIndex].ship, peaceProposal != 0);
+                                       target, shipIndex, peaceProposal != 0);
     s_governorDiplomaticMissionTestFailure = 0;
     return g_missions[missionIndex].detailedType;
 }
@@ -3898,12 +3901,12 @@ governorBusiness:
     if (town.escortOrAttackMission > 0) {
         int shipIndex = g_missions[town.escortOrAttackMission].ship;
         GetShipName(shipIndex);
-        const int shipType = (int)g_ships[shipIndex].type;
-        const int destinationCity = g_ships[shipIndex].destinationCity;
-        const NameRecord shipNameSnapshot = g_sTmpShipName;
-        const NameRecord cityNameSnapshot = g_cityNames[destinationCity];
         const int detailedType = g_missions[town.escortOrAttackMission].detailedType;
         if (detailedType == MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal) {
+            const int shipType = (int)g_ships[shipIndex].type;
+            const int destinationCity = g_ships[shipIndex].destinationCity;
+            const NameRecord shipNameSnapshot = g_sTmpShipName;
+            const NameRecord cityNameSnapshot = g_cityNames[destinationCity];
             const bool ultimatum = detailedType == MT_DeliverUltimatum;
             const char* source = ultimatum
                 ? "I trust you will tend to the @SHIPTYPE '@SHIPNAME' which is delivering an ultimatum to "
@@ -3958,8 +3961,9 @@ governorBusiness:
                                                (eNation)hunter, MT_Any);
             town.escortOrAttackMission = mission;
             int shipIndex = g_missions[mission].ship;
-            // SpawnDeliveryMission already populated g_sTmpShipName with its one
-            // GetShipName call; the formatter helper snapshots it without rerolling.
+            // SpawnDeliveryMission names the carrier before creating privateer hunters.
+            // Each hunter reuses g_sTmpShipName, so restore the carrier's selected nameIndex.
+            GetShipName(shipIndex);
             const bool peaceProposal = RelationOf(stats.nation, g_cityStats[target].nation) == WP_War;
             BuildGovernorDiplomaticMissionText(g_missions[mission], recipient, target, shipIndex, peaceProposal);
             g_pendingScreenFlash = s_governorBoxAnchor;
