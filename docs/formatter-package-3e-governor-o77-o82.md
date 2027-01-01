@@ -49,7 +49,7 @@ For non-Russian languages and Pirate Day, the helper preserves the direct legacy
 
 ## 3. Ship-name and mission side effects
 
-`SpawnDeliveryMission()` already calls `GetShipName(shipIndex)` while initializing the spawned carrier. The redundant second call in the Governor caller was removed. The formatter helper snapshots the resulting `g_sTmpShipName`; it does not call `GetShipName()` itself.
+`SpawnDeliveryMission()` selects and stores the carrier's `nameIndex`, then may create privateer hunters. Each hunter calls `GetShipName(hunterIndex)`, overwriting the shared `g_sTmpShipName` buffer. The Governor caller therefore calls `GetShipName(shipIndex)` again after the spawn returns. Because the carrier's `nameIndex` is already set, this lookup restores the selected carrier name without another random draw. The formatter helper snapshots that restored name and remains text-only.
 
 The mission creation, recipient/hunter selection, target lookup, ship selection, ship spawning, mission-field assignment, detailed-type mutation, screen flash, choice box, escort flag update, and sound cleanup remain outside formatter callbacks. Fallback callbacks contain only the original text formatter calls. They do not repeat RNG, mission creation, ship creation, name selection, flag mutation, flash, UI, or audio effects.
 
@@ -77,7 +77,8 @@ Registered scenarios cover:
 - Expected typed output built independently from the real formatter and Russian catalogue.
 - Exact legacy output and wrapping for legacy/fallback paths.
 - Correct detailedType for both alternatives.
-- One real SpawnDeliveryMission call per scenario; the production spawn owns the carrier's single GetShipName call.
+- One real SpawnDeliveryMission call per scenario; the production spawn names the carrier and any hunters, then the Governor restores the carrier name from its fixed nameIndex.
+- A dedicated hunter scenario creates a real privateer with a distinct name and asserts that the published offer contains the courier's name, not the hunter's.
 - Zero replay calls on success and four text-only replay callbacks on fallback.
 
 A separate Python source-contract is registered in CTest after G3E-15 and before G3E-Opening. It protects original mission-selection ordering, the spawn/helper call order, the absence of a second Governor-side GetShipName call, typed argument order, detailedType placement, common-fragment ownership, and CTest registration.
