@@ -6,7 +6,7 @@ This report tracks the consolidated Governor Package 3E migration PR. It combine
 
 - **O45–O52:** daughter invitation, apprentice lesson, dance-failure, and repeat-meeting messages. Production-linked scenarios exercise the original `SpeakToLeader()` paths, UTF-8 publication, legacy locales, fallback, and unchanged gameplay outcomes.
 - **O75/O76:** active ultimatum and peace-treaty delivery notices. Ship type/name and destination arguments are snapshotted before typed formatting; route-map, dialog and audio effects remain outside fallback callbacks.
-- **O77–O82:** diplomatic mission offer/ultimatum chains. The real `SpawnDeliveryMission()` supplies the carrier and performs its existing single ship-name generation; typed text formatting does not repeat gameplay or ship-name side effects.
+- **O77–O82:** diplomatic mission offer/ultimatum chains. `SpawnDeliveryMission()` names the carrier, then may create privateer hunters whose `GetShipName()` calls overwrite `g_sTmpShipName`; `SpeakToLeader()` restores the carrier's stored `nameIndex` after spawning, without another random draw. A production-linked C12/C13 regression creates a real hunter with a distinct name and verifies that the notice contains the courier's name.
 - **O83:** governor farewell templates, including the Russian Modern typed UTF-8 path and legacy replay.
 
 ## Integration fixes
@@ -17,7 +17,7 @@ This report tracks the consolidated Governor Package 3E migration PR. It combine
 
 ## Validation
 
-All task-specific runtime and source-contract tests are registered with the Linux CTest target. The consolidated branch's full Linux build and CTest result are pending for this exact integration commit; earlier task-branch checks are not treated as validation of the combined result.
+All task-specific runtime and source-contract tests are registered with the Linux CTest target. An earlier consolidated head passed the full Linux build, 325 native CTest cases, and Arch package build. Follow-up review corrections restore the courier name after real hunter creation, add C12/C13 hunter regressions, and guard O75/O76 destination-name snapshots behind the mission-type check. Final-head CI is required to validate these corrections before merge.
 
 ## CI linker correction
 
