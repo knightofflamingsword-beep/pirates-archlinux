@@ -11,13 +11,19 @@ end = SOURCE.index("if (rewarded == 0 && town.escortOrAttackMission <= 0", start
 branch = SOURCE[start:end]
 
 assert branch.count("GetShipName(shipIndex);") == 1
+guard = "if (detailedType == MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal) {"
+guard_start = branch.index(guard)
+guard_end = branch.index("} else {", guard_start)
 for snapshot in (
     "const int shipType = (int)g_ships[shipIndex].type;",
     "const int destinationCity = g_ships[shipIndex].destinationCity;",
     "const NameRecord shipNameSnapshot = g_sTmpShipName;",
     "const NameRecord cityNameSnapshot = g_cityNames[destinationCity];",
 ):
-    assert snapshot in branch, f"missing immutable argument snapshot: {snapshot}"
+    snapshot_index = branch.index(snapshot)
+    assert guard_start < snapshot_index < guard_end, (
+        f"{snapshot} must only be evaluated for O75/O76 mission types"
+    )
 
 assert "MT_DeliverUltimatum || detailedType == MT_DeliverPeaceProposal" in branch
 assert branch.count("TownUtf8Chain text;") == 1
