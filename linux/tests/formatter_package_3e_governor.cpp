@@ -3029,7 +3029,7 @@ void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
     g_strBuffer[0] = '\0';
 }
 
-void TestGovernorDiplomaticMissionHunterNameRestored()
+void RunGovernorDiplomaticMissionHunterNameRestored(bool peaceProposal)
 {
     InitializeGovernorDiplomaticMissionFixture(LANGUAGE_RUSSIAN, false);
     const int hunterNation = NAT_French;
@@ -3041,13 +3041,14 @@ void TestGovernorDiplomaticMissionHunterNameRestored()
     }
 
     s_governorTestHunterDestination = 1;
-    const int detailedType = GovernorTestBuildDiplomaticMissionText(0, 0, hunterNation);
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(peaceProposal ? 1 : 0, 0, hunterNation);
     s_governorTestHunterDestination = -1;
 
     const int carrierIndex = FLEET_SIZE;
     const int hunterIndex = FLEET_SIZE + 1;
-    Require(detailedType == MT_DeliverUltimatum,
-            "O77-O82 hunter regression must exercise the ultimatum delivery path");
+    const int expectedType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
+    Require(detailedType == expectedType,
+            "O77-O82 hunter regression must preserve the selected C12/C13 mission type");
     Require(g_ships[hunterIndex].type == ST_SloopOfWar &&
             g_ships[hunterIndex].career == CAR_Privateer,
             "O77-O82 regression must create a real privateer hunter after the carrier");
@@ -3065,8 +3066,16 @@ void TestGovernorDiplomaticMissionHunterNameRestored()
     Require(std::string(g_strBuffer).find("Courier") != std::string::npos &&
             std::string(g_strBuffer).find("Hunter") == std::string::npos,
             "O77-O82 diplomatic offer must publish the courier name, never the privateer hunter name");
-    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionUtf8(false),
+    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionUtf8(peaceProposal),
             "O77-O82 hunter regression output must match the independent courier-name oracle");
+}
+
+void TestGovernorDiplomaticMissionHunterNameRestored()
+{
+    // Production passes MT_Any to SpawnDeliveryMission before selecting C12/C13,
+    // so hunter creation must be exercised for both diplomatic outcomes.
+    RunGovernorDiplomaticMissionHunterNameRestored(true);
+    RunGovernorDiplomaticMissionHunterNameRestored(false);
 }
 
 void TestGovernorDiplomaticMissionRussian(bool peaceProposal)
