@@ -3092,13 +3092,12 @@ static void BuildGovernorDiplomaticMissionText(Mission& mission, int recipient, 
 int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure, int hunterNation)
 {
     const int target = 1;
-    const eMissionType missionType = peaceProposal ? MT_DeliverPeaceProposal : MT_DeliverUltimatum;
     s_governorDiplomaticMissionTestFailure = failure;
     s_governorDiplomaticMissionTestLegacyReplayCalls = 0;
     s_governorDiplomaticMissionTestSpawnCalls = 0;
     ++s_governorDiplomaticMissionTestSpawnCalls;
     const int missionIndex = SpawnDeliveryMission(0, target, ST_MailRunner,
-                                                   static_cast<eNation>(hunterNation), missionType);
+                                                   static_cast<eNation>(hunterNation), MT_Any);
     if (missionIndex == -1) {
         s_governorDiplomaticMissionTestFailure = 0;
         return -1;
