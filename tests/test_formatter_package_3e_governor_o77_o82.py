@@ -24,6 +24,7 @@ CASES = (
     "g3e_o77_o82_c13_middle_fallback",
     "g3e_o77_o82_c13_arrival_fallback",
     "g3e_o77_o82_c13_choices_fallback",
+    "g3e_o77_o82_hunter_name_restored",
 )
 
 
@@ -152,13 +153,30 @@ def test_snapshots_and_mission_type_order():
     require(
         "const NameRecord shipNameSnapshot = g_sTmpShipName" in HELPER
         and "GetShipName(" not in HELPER,
-        "the formatter helper must consume the SpawnDeliveryMission name snapshot without rerolling",
+        "the formatter helper must remain text-only and consume the restored carrier-name snapshot",
     )
     require(
         TEST_HOOK.count("SpawnDeliveryMission(") == 1
-        and "GovernorTestDiplomaticMissionSpawnCalls" in SOURCE
+        and TEST_HOOK.index("SpawnDeliveryMission(") < TEST_HOOK.index("GetShipName(shipIndex);")
+        < TEST_HOOK.index("BuildGovernorDiplomaticMissionText("),
+        "the production-linked test seam must restore the selected carrier name after real hunter creation",
+    )
+    require(
+        "GetShipName(shipIndex);" in MISSION_OWNER
+        and MISSION_OWNER.index("SpawnDeliveryMission(") < MISSION_OWNER.index("GetShipName(shipIndex);")
+        < MISSION_OWNER.index("BuildGovernorDiplomaticMissionText("),
+        "SpeakToLeader must restore the carrier name after SpawnDeliveryMission has named any hunters",
+    )
+    require(
+        "GovernorTestDiplomaticMissionSpawnCalls" in SOURCE
         and "GovernorTestDiplomaticMissionSpawnCalls() == 1" in HARNESS,
         "the production-linked test seam must execute exactly one real delivery spawn before formatting",
+    )
+    require(
+        "g3e_o77_o82_hunter_name_restored" in HARNESS
+        and "s_governorTestHunterDestination = 1;" in HARNESS
+        and "g_ships[hunterIndex].career == CAR_Privateer" in HARNESS,
+        "the hunter regression must create a real privateer and verify the courier-name restoration",
     )
 
 
@@ -217,12 +235,13 @@ def test_mission_selection_and_creation_remain_in_original_owner():
         "one spawned mission must feed one C12/C13 formatter chain",
     )
     require(
-        "GetShipName(shipIndex);" not in MISSION_OWNER,
-        "Governor must not repeat the GetShipName already performed by SpawnDeliveryMission",
+        MISSION_OWNER.count("GetShipName(shipIndex);") == 1,
+        "Governor must restore the already-selected carrier name exactly once after SpawnDeliveryMission",
     )
+    delivery = (ROOT / "src/quest/DeliveryMissions.cpp").read_text(encoding="utf-8")
     require(
-        "GetShipName(shipIndex);" in (ROOT / "src/quest/DeliveryMissions.cpp").read_text(encoding="utf-8"),
-        "SpawnDeliveryMission must remain the single production GetShipName owner",
+        "GetShipName(shipIndex);" in delivery and "GetShipName(hunterIndex);" in delivery,
+        "SpawnDeliveryMission must name the carrier and any privateer hunters before the Governor restores the carrier name",
     )
     require(
         MISSION_OWNER.index("recipient;") < MISSION_OWNER.index("hunter;")
