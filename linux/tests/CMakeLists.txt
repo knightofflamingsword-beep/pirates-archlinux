@@ -872,7 +872,8 @@ foreach(case_name IN ITEMS
     g3e_o77_o82_c13_first_fallback
     g3e_o77_o82_c13_middle_fallback
     g3e_o77_o82_c13_arrival_fallback
-    g3e_o77_o82_c13_choices_fallback)
+    g3e_o77_o82_c13_choices_fallback
+    g3e_o77_o82_hunter_name_restored)
   add_test(NAME game.formatter_package_3e.governor.${case_name}
     COMMAND formatter_package_3e_governor_check ${case_name})
   set_tests_properties(game.formatter_package_3e.governor.${case_name} PROPERTIES
