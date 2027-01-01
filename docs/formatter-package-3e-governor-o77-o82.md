@@ -83,16 +83,17 @@ Registered scenarios cover:
 
 A separate Python source-contract is registered in CTest after G3E-15 and before G3E-Opening. It protects original mission-selection ordering, the spawn/helper call order, the absence of a second Governor-side GetShipName call, typed argument order, detailedType placement, common-fragment ownership, and CTest registration.
 
-**Production-spawn coverage:** the focused Governor harness links the real `SpawnDeliveryMission()` implementation and the real mission allocator. Each O77–O82 runtime scenario creates an actual carrier and mission through that path before formatting the created mission. The source-contract test additionally protects the complete production `SpeakToLeader()` selection order and confirms that the Governor does not repeat the spawn owner's `GetShipName()` call.
+**Production-spawn coverage:** the focused Governor harness links the real `SpawnDeliveryMission()` implementation and the real mission allocator. Each O77–O82 runtime scenario creates an actual carrier and mission through that path before formatting the created mission. The C12/C13 hunter regression scenarios pass the same `MT_Any` argument as `SpeakToLeader()`, create a real privateer hunter, and verify that the courier's distinct name—not the hunter's—is published. The source contract protects the production selection order and confirms that the Governor restores the carrier name after the spawn returns.
 
 ## 5. Validation status
 
 - The fork `main` was fast-forwarded to the specified baseline before the task branch was created.
 - Source-level contract checks were inspected against the branch contents; the production owner retains one SpawnDeliveryMission call and one formatter-helper call.
-- Fourteen native CTest scenarios and one Python source-contract test are registered.
+- Fifteen native CTest scenarios and one Python source-contract test are registered.
 - The initial PR CI Python/localization checks passed; Linux build was still in progress at the time of the last check.
-- The harness was then strengthened to link real `SpawnDeliveryMission()`; the updated commit has a new CI run pending.
-- Native CTest execution, full Linux/Arch build, full CTest suite, and package build remain unverified until that updated CI run completes.
+- The initial consolidated head passed the full Linux build, 325 native CTest cases, and Arch package build.
+- Review then identified the shared ship-name buffer being overwritten by privateer hunter creation. The Governor now restores the carrier's stored `nameIndex`; C12/C13 production-linked hunter scenarios cover that behavior. O75/O76 snapshots are also guarded by mission type.
+- Final-head CI is pending for these follow-up corrections; no result from the earlier green head is treated as validation of the final code.
 - No merge was performed.
 
 ## 6. Baseline evidence
