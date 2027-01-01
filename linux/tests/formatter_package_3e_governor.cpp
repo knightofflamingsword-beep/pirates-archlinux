@@ -64,7 +64,7 @@ bool GovernorTestRunSpeakToLeader(int cityIndex, int failOperation, bool stopAft
 bool GovernorTestRunSpeakToLeaderEventSummaries(int cityIndex, int failOperation);
 bool GovernorTestRunSpeakToLeaderPledge(int cityIndex, int choice, int failure);
 bool GovernorTestRunSpeakToLeaderProposal(int cityIndex, int choice, int failure);
-int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure);
+int GovernorTestBuildDiplomaticMissionText(int peaceProposal, int failure, int hunterNation = NAT_None);
 int GovernorTestDiplomaticMissionLegacyReplayCalls();
 int GovernorTestDiplomaticMissionSpawnCalls();
 bool GovernorTestRunSpeakToLeaderDaughter(int cityIndex, int stopAfterMessage, int choice,
@@ -119,9 +119,12 @@ void GovernorTestSetResetFavorOnPromotion(bool enabled);
 int GovernorTestEstateLegacySetCalls();
 int GovernorTestEstateLastLegacyMessage();
 
-// The production delivery spawn's hunter-only branch is not entered by these NAT_None
-// carrier scenarios; keep its city-query dependency deterministic in this focused harness.
-int GetClosestCityEx(int, int, int, int, int, int) { return -1; }
+// Most delivery scenarios suppress hunters; the dedicated O77-O82 regression scenario
+// enables one real hunter by selecting a deterministic destination.
+namespace {
+int s_governorTestHunterDestination = -1;
+}
+int GetClosestCityEx(int, int, int, int, int, int) { return s_governorTestHunterDestination; }
 
 // Missions.cpp also contains unrelated villain-quest code. This focused target links
 // the real translation unit for SpawnDeliveryMission(), but intentionally omits the
@@ -3011,6 +3014,11 @@ void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
     g_shipTypes[ST_MailRunner].maxCrew = 80;
     g_shipTypes[ST_MailRunner].maxCannons = 20;
     g_shipTypes[ST_MailRunner].maxCargo = 200;
+    g_shipTypes[ST_SloopOfWar].type = SR_Merchant;
+    g_shipTypes[ST_SloopOfWar].maxCrew = 80;
+    g_shipTypes[ST_SloopOfWar].maxCannons = 20;
+    g_shipTypes[ST_SloopOfWar].maxCargo = 200;
+    g_cityStats[0].wealthLevel = 100;
     const std::string shipName("\xC0\xEB\xFC\xE1\xE0\xF2\xF0\xEE\xF1", 9); // Альбатрос, CP1251
     // SpawnDeliveryMission links the real GetShipName implementation. Seed every
     // valid role/nation list so this focused fixture cannot spin forever if the
@@ -3019,6 +3027,46 @@ void InitializeGovernorDiplomaticMissionFixture(int language, bool pirateDay)
         LifecycleTest::SetRecord(g_shipNames[name], shipName, NG_FEMALE, 0);
     }
     g_strBuffer[0] = '\0';
+}
+
+void TestGovernorDiplomaticMissionHunterNameRestored()
+{
+    InitializeGovernorDiplomaticMissionFixture(LANGUAGE_RUSSIAN, false);
+    const int hunterNation = NAT_French;
+    const int carrierNameStart = (SR_Merchant + NAT_Spanish * 3) * 64;
+    const int hunterNameStart = (SR_Merchant + hunterNation * 3) * 64;
+    for (int name = 0; name < 64; ++name) {
+        LifecycleTest::SetRecord(g_shipNames[carrierNameStart + name], "Courier", NG_MALE, 0);
+        LifecycleTest::SetRecord(g_shipNames[hunterNameStart + name], "Hunter", NG_MALE, 0);
+    }
+
+    s_governorTestHunterDestination = 1;
+    const int detailedType = GovernorTestBuildDiplomaticMissionText(0, 0, hunterNation);
+    s_governorTestHunterDestination = -1;
+
+    const int carrierIndex = FLEET_SIZE;
+    const int hunterIndex = FLEET_SIZE + 1;
+    Require(detailedType == MT_DeliverUltimatum,
+            "O77-O82 hunter regression must exercise the ultimatum delivery path");
+    Require(g_ships[hunterIndex].type == ST_SloopOfWar &&
+            g_ships[hunterIndex].career == CAR_Privateer,
+            "O77-O82 regression must create a real privateer hunter after the carrier");
+    const int carrierNameIndex =
+        (g_shipTypes[g_ships[carrierIndex].type].type + g_ships[carrierIndex].nation * 3) * 64 +
+        g_ships[carrierIndex].nameIndex;
+    const int hunterNameIndex =
+        (g_shipTypes[g_ships[hunterIndex].type].type + g_ships[hunterIndex].nation * 3) * 64 +
+        g_ships[hunterIndex].nameIndex;
+    Require(std::string(g_shipNames[carrierNameIndex].text.m_chars) == "Courier" &&
+            std::string(g_shipNames[hunterNameIndex].text.m_chars) == "Hunter",
+            "O77-O82 regression fixture must give the carrier and hunter distinct real ship names");
+    Require(std::string(g_sTmpShipName.text.m_chars) == "Courier",
+            "O77-O82 must restore the carrier name after the hunter's GetShipName overwrites the shared buffer");
+    Require(std::string(g_strBuffer).find("Courier") != std::string::npos &&
+            std::string(g_strBuffer).find("Hunter") == std::string::npos,
+            "O77-O82 diplomatic offer must publish the courier name, never the privateer hunter name");
+    Require(std::string(g_strBuffer) == ExpectedGovernorDiplomaticMissionUtf8(false),
+            "O77-O82 hunter regression output must match the independent courier-name oracle");
 }
 
 void TestGovernorDiplomaticMissionRussian(bool peaceProposal)
@@ -5959,6 +6007,8 @@ int main(int argc, char** argv)
             TestGovernorDiplomaticMissionFallback(false, 3);
         } else if (scenario == "g3e_o77_o82_c13_choices_fallback") {
             TestGovernorDiplomaticMissionFallback(false, 4);
+        } else if (scenario == "g3e_o77_o82_hunter_name_restored") {
+            TestGovernorDiplomaticMissionHunterNameRestored();
         } else if (scenario == "g3e15_russian_text") {
             TestG3E15RussianText();
         } else if (scenario == "g3e15_difficulty_boundaries") {
